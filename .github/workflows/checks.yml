@@ -231,6 +231,13 @@ jobs:
             app: webcomponents
 
     steps:
+      # FIXME: remove this once cypress is upgraded to v15+
+      # E2E tests will fail with Chrome v158+, see https://github.com/cypress-io/cypress/issues/35195
+      - uses: browser-actions/setup-chrome@v2
+        id: setup-chrome
+        with:
+          chrome-version: 157
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -253,6 +260,13 @@ jobs:
             ${{ runner.os }}-npm-nx-cypress-${{ hashFiles('**/package-lock.json') }}
             ${{ runner.os }}-npm-nx-cypress-
 
+      - id: chrome-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.setup-chrome.outputs.chrome-path }}
+          key: ${{ runner.os }}-chrome-157
+          restore-keys: ${{ runner.os }}-chrome-157
+
       - run: npm ci
         if: steps.npm-cache.outputs.cache-hit != 'true'
 
@@ -270,14 +284,14 @@ jobs:
         if: ${{ (matrix.app != 'webcomponents') }}
         env:
           APP: ${{ matrix.app }}
-        run: npx nx e2e "$APP-e2e"
+        run: npx nx e2e "$APP-e2e" --browser ${{ steps.setup-chrome.outputs.chrome-path }}
 
         # web components require a different command for the tests since we need to start the docs server first
       - name: Run e2e tests for ${{ matrix.app }}
         if: ${{ (matrix.app == 'webcomponents') }}
         env:
           APP: ${{ matrix.app }}
-        run: npm run webcomponents:e2e:ci
+        run: npm run webcomponents:e2e:ci -- --browser ${{ steps.setup-chrome.outputs.chrome-path }}
 
       - uses: actions/upload-artifact@v7
         if: always()
