@@ -248,6 +248,27 @@ describe('record-actions', () => {
     cy.editor_readFormUniqueIdentifier().then((uuid: string) =>
       cy.deleteRecord(uuid)
     )
+
+    // a duplicated document with a feature catalog should still be found in search
+    cy.visit('/duplicate/03b2709e-8adf-490a-91f5-b95b97ddef02')
+    cy.editor_readFormUniqueIdentifier().as('documentCopyUuid')
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('[data-test=feature-catalog-create]').click()
+    cy.get('[data-test=feature-catalog-name] input').type('Dry grasslands')
+    cy.intercept({ method: 'PUT', pathname: '**/records' }).as(
+      'publishDocument'
+    )
+    cy.get('md-editor-publish-button').click()
+    cy.wait('@publishDocument')
+    cy.visit('/catalog/search')
+    cy.get('gn-ui-fuzzy-search input').type(
+      '{selectall}{del}{enter}combe de Vaux{enter}'
+    )
+    cy.get('[data-cy="resultItemTitle"]').should(
+      'contain.text',
+      'Copy of record ENS SL047'
+    )
+    cy.get<string>('@documentCopyUuid').then((uuid) => cy.deleteRecord(uuid))
   })
 
   it('import action', () => {
