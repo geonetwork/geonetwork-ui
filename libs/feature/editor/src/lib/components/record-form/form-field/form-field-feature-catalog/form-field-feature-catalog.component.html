@@ -35,11 +35,13 @@
   </div>
 } @else {
   <div
-    class="flex justify-center py-4 bg-gray-50 border border-gray-600 rounded-lg"
+    class="group flex justify-center py-6 bg-white border border-gray-200 hover:border-gray-600 hover:bg-gray-50 rounded-lg"
   >
     <gn-ui-button
       type="gray"
-      extraClass="gap-2 font-bold text-sm"
+      [style.--gn-ui-button-height]="'40px'"
+      [style.--gn-ui-button-padding]="'8px 12px'"
+      extraClass="gap-2 font-bold text-sm group-hover:bg-gray-200"
       (buttonClick)="createFeatureType()"
       data-test="feature-catalog-create"
     >
