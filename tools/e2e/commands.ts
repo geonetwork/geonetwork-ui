@@ -62,9 +62,7 @@ declare global {
 Cypress.Commands.add(
   'login',
   (username = 'admin', password = 'admin', redirect = false) => {
-    cy.clearCookie('XSRF-TOKEN', {
-      domain: 'http://localhost:8080/', // we're also clearing the cookie on the geonetwork domain, to make sure it doesn't persist there
-    })
+    cy.clearCookie('XSRF-TOKEN')
     // first request to get the XSRF cookie
     cy.request({
       method: 'GET',
@@ -105,12 +103,8 @@ Cypress.Commands.add(
 )
 
 Cypress.Commands.add('signOut', () => {
-  cy.clearCookie('XSRF-TOKEN', {
-    domain: 'http://localhost:8080/', // we're also clearing the cookie on the geonetwork domain, to make sure it doesn't persist there
-  })
-  cy.clearCookie('JSESSIONID', {
-    domain: 'http://localhost:8080/',
-  })
+  cy.clearCookie('XSRF-TOKEN')
+  cy.clearCookie('JSESSIONID')
 })
 
 Cypress.Commands.add('addUser', (username, password, email, name, surname) => {

@@ -37,7 +37,7 @@ Alternatively, you can also adjust the GeoNetwork instance used as a backend in 
 
 ### Specifying a different GeoNetwork version
 
-By default, the version of GeoNetwork used as a backend is 4.2.2. You can specify another one by adding the matching file from the `versions/` folder:
+By default, the version of GeoNetwork used as a backend is 4.2.5. You can specify another one by adding the matching file from the `versions/` folder:
 
 ```shell
 $ docker compose -f docker-compose.yml -f versions/gn-4.4.8.yml up -d

@@ -176,7 +176,7 @@ jobs:
           echo "skip_datahub=[\"$([[ $AFFECTED_E2E =~ "datahub-e2e" ]] && echo "false" || echo "true")\"]" >> "$GITHUB_OUTPUT"
           echo "skip_editor=[\"$([[ $AFFECTED_E2E =~ "metadata-editor-e2e" ]] && echo "false" || echo "true")\"]" >> "$GITHUB_OUTPUT"
           echo "skip_webcomponents=[\"$([[ $AFFECTED_APPS =~ "webcomponents" ]] && echo "false" || echo "true")\"]" >> "$GITHUB_OUTPUT"
-          echo "skip_all_e2e=$( [[ -z $AFFECTED_E2E ]] && echo "true" || echo "false" )" >> "$GITHUB_OUTPUT"
+          echo "skip_all_e2e=$( [[ -z $AFFECTED_E2E && $SKIP_WEBCOMPONENTS == "true" ]] && echo "true" || echo "false" )" >> "$GITHUB_OUTPUT"
 
   affected-recap:
     if: github.event.pull_request.draft == false && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'

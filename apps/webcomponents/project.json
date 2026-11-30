@@ -5,6 +5,7 @@
   "sourceRoot": "apps/webcomponents/src",
   "prefix": "wc",
   "tags": ["type:app", "scope:webcomponents"],
+  "implicitDependencies": ["database-dump"],
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",

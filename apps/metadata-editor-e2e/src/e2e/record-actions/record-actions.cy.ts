@@ -393,7 +393,7 @@ describe('record-actions', () => {
     cy.wait('@publishDefault')
       .its('request.body')
       .should('include', 'codeListValue="eng"')
-    cy.wrap(function () {
+    cy.then(function () {
       cy.deleteRecord(this.defaultLangRecordUuid)
     })
 
@@ -409,7 +409,7 @@ describe('record-actions', () => {
     cy.wait('@publishFrench')
       .its('request.body')
       .should('include', 'codeListValue="fre"')
-    cy.wrap(function () {
+    cy.then(function () {
       cy.deleteRecord(this.frenchLangRecordUuid)
     })
   })
@@ -423,7 +423,7 @@ describe('record-actions', () => {
     cy.wait('@publishDefault')
       .its('request.body')
       .should('include', '<gmd:MD_Metadata')
-    cy.wrap(function () {
+    cy.then(function () {
       cy.deleteRecord(this.defaultStandardRecordUuid)
     })
 
@@ -439,7 +439,7 @@ describe('record-actions', () => {
     cy.wait('@publishIso3')
       .its('request.body')
       .should('include', '<mdb:MD_Metadata')
-    cy.wrap(function () {
+    cy.then(function () {
       cy.deleteRecord(this.iso191153RecordUuid)
     })
   })
