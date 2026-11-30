@@ -418,6 +418,9 @@ describe('record-actions', () => {
     // with no editor config (defaults to iso19139; body contains gmd root element)
     cy.get('[data-cy="create-record"]').click()
     cy.editor_readFormUniqueIdentifier().as('defaultStandardRecordUuid')
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('gn-ui-form-field-online-resources').should('exist')
+    cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishDefault')
     cy.get('md-editor-publish-button').click()
     cy.wait('@publishDefault')
@@ -434,11 +437,26 @@ describe('record-actions', () => {
     cy.visit('/catalog/search')
     cy.get('[data-cy="create-record"]').click()
     cy.editor_readFormUniqueIdentifier().as('iso191153RecordUuid')
+
+    // the feature catalog can be edited right away
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('[data-test=feature-catalog-create]').click()
+    cy.get('[data-test=feature-catalog-name] input').type('First table')
+    cy.get('[data-test=feature-catalog-delete]').click()
+    cy.get('[data-cy=confirm-button]').click()
+    cy.get('[data-test=feature-catalog-table]').should('not.exist')
+    cy.get('[data-test=feature-catalog-create]').click()
+    cy.get('[data-test=feature-catalog-name] input').type('Bike racks')
+    cy.get('[data-test=feature-catalog-description] textarea').type(
+      'Bike racks of the MEL'
+    )
+
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishIso3')
     cy.get('md-editor-publish-button').click()
-    cy.wait('@publishIso3')
-      .its('request.body')
-      .should('include', '<mdb:MD_Metadata')
+    cy.wait('@publishIso3').its('request.body').as('iso3Body')
+    cy.get('@iso3Body').should('include', '<mdb:MD_Metadata')
+    cy.get('@iso3Body').should('include', 'Bike racks of the MEL')
+    cy.get('@iso3Body').should('not.include', 'First table')
     cy.then(function () {
       cy.deleteRecord(this.iso191153RecordUuid)
     })

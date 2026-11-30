@@ -956,6 +956,9 @@ describe('editor form', () => {
     it('distributions', () => {
       cy.get('@resourcePageBtn').click()
 
+      // no feature catalog for an ISO19139 record
+      cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
+
       // adds a resource
       // item count before adding
       cy.get(
