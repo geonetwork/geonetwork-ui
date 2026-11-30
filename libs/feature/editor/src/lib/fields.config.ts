@@ -203,7 +203,7 @@ export const DEFAULT_CONFIGURATION: EditorConfig = {
         // Section: Feature catalog
         {
           hidden:
-            '${record.kind != "dataset" || source.standard == "iso19139"}',
+            '${record.kind != "dataset" || context.recordStandard == "iso19139"}',
           labelKey: marker('editor.record.form.section.featureCatalog.label'),
           fields: [
             {
