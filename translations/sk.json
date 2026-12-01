@@ -673,6 +673,7 @@
   "search.filters.clear": "Obnoviť",
   "search.filters.contact": "Kontakty",
   "search.filters.documentStandard": "",
+  "search.filters.flags": "",
   "search.filters.format": "Formáty",
   "search.filters.inspireKeyword": "Kľúčové slová INSPIRE",
   "search.filters.isSpatial": "Je priestorový údaj",

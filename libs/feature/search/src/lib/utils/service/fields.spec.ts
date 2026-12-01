@@ -9,6 +9,7 @@ import {
   LicenseSearchField,
   MultilingualSearchField,
   OrganizationSearchField,
+  RecordFlagsSearchField,
   RecordKindField,
   ResourceCreationRevisionDateSearchField,
   SimpleSearchField,
@@ -119,6 +120,21 @@ class RecordsRepositoryMock {
             {
               term: 'johndoe|Doe|John|Editor',
               count: 1,
+            },
+          ],
+        },
+      })
+    if (aggName === 'cat.keyword')
+      return of({
+        'cat.keyword': {
+          buckets: [
+            {
+              term: 'geonetwork-ui-flag:IS_REFERENCE_DATASET',
+              count: 4,
+            },
+            {
+              term: 'someCategory',
+              count: 7,
             },
           ],
         },
@@ -940,6 +956,97 @@ describe('search fields implementations', () => {
       })
       it('returns the first value only', () => {
         expect(values).toEqual(['no'])
+      })
+    })
+  })
+
+  describe('RecordFlagsSearchField', () => {
+    beforeEach(() => {
+      searchField = new RecordFlagsSearchField(injector)
+    })
+    describe('#getAvailableValues', () => {
+      let values
+      beforeEach(async () => {
+        values = await lastValueFrom(searchField.getAvailableValues())
+      })
+      it('only aggregates on flag categories', () => {
+        expect(repository.aggregate).toHaveBeenCalledWith({
+          'cat.keyword': expect.objectContaining({
+            field: 'cat.keyword',
+            includeValues: ['geonetwork-ui-flag:IS_REFERENCE_DATASET'],
+          }),
+        })
+      })
+      it('returns the flag names as values, ignoring other categories', () => {
+        expect(values).toEqual([
+          {
+            count: 4,
+            label: 'editor.record.form.field.flags.IS_REFERENCE_DATASET (4)',
+            value: 'IS_REFERENCE_DATASET',
+          },
+        ])
+      })
+    })
+    describe('#getFiltersForValues', () => {
+      let filter
+      beforeEach(async () => {
+        filter = await lastValueFrom(
+          searchField.getFiltersForValues(['IS_REFERENCE_DATASET'])
+        )
+      })
+      it('returns a filter on the flag categories', () => {
+        expect(filter).toEqual({
+          'cat.keyword': { 'geonetwork-ui-flag:IS_REFERENCE_DATASET': true },
+        })
+      })
+      it('ignores empty values instead of filtering on the bare prefix', async () => {
+        filter = await lastValueFrom(
+          searchField.getFiltersForValues(['IS_REFERENCE_DATASET', ''])
+        )
+        expect(filter).toEqual({
+          'cat.keyword': { 'geonetwork-ui-flag:IS_REFERENCE_DATASET': true },
+        })
+      })
+      it('returns a filter on several flags', async () => {
+        filter = await lastValueFrom(
+          searchField.getFiltersForValues(['IS_REFERENCE_DATASET', 'OTHER'])
+        )
+        expect(filter).toEqual({
+          'cat.keyword': {
+            'geonetwork-ui-flag:IS_REFERENCE_DATASET': true,
+            'geonetwork-ui-flag:OTHER': true,
+          },
+        })
+      })
+      it('returns an empty filter when no value is given', async () => {
+        filter = await lastValueFrom(searchField.getFiltersForValues([]))
+        expect(filter).toEqual({ 'cat.keyword': {} })
+      })
+    })
+    describe('#getValuesForFilters', () => {
+      let values
+      beforeEach(async () => {
+        values = await lastValueFrom(
+          searchField.getValuesForFilter({
+            'cat.keyword': {
+              'geonetwork-ui-flag:IS_REFERENCE_DATASET': true,
+              'another-category': true,
+            },
+          })
+        )
+      })
+      it('returns the flag names only', () => {
+        expect(values).toEqual(['IS_REFERENCE_DATASET'])
+      })
+      it('returns no value when there is no filter', async () => {
+        values = await lastValueFrom(searchField.getValuesForFilter({}))
+        expect(values).toEqual([])
+      })
+      it('returns no value for an expression filter', async () => {
+        values = await lastValueFrom(
+          searchField.getValuesForFilter({ 'cat.keyword': 'some expression' })
+        )
+        expect(values).toEqual([])
       })
     })
   })

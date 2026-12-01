@@ -673,6 +673,7 @@
   "search.filters.clear": "Réinitialiser",
   "search.filters.contact": "Contacts",
   "search.filters.documentStandard": "Norme de document",
+  "search.filters.flags": "Labels",
   "search.filters.format": "Formats",
   "search.filters.inspireKeyword": "Mot-clé INSPIRE",
   "search.filters.isSpatial": "Données spatiales",
