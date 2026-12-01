@@ -378,11 +378,6 @@ Cette section contient des *caractères internationaux* (ainsi que des "caractè
             </mri:resourceConstraints>
             <mri:resourceConstraints>
                 <mco:MD_SecurityConstraints>
-                    <mco:classification>
-                        <mco:MD_ClassificationCode
-                                codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ClassificationCode"
-                                codeListValue="restricted"/>
-                    </mco:classification>
                     <mco:useLimitation>
                         <gcx:Anchor xlink:href="https://security.org/document.pdf">Contains sensitive information related to national defense</gcx:Anchor>
                         <lan:PT_FreeText>
@@ -394,6 +389,11 @@ Cette section contient des *caractères internationaux* (ainsi que des "caractè
                             </mdb:textGroup>
                         </lan:PT_FreeText>
                     </mco:useLimitation>
+                    <mco:classification>
+                        <mco:MD_ClassificationCode
+                                codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ClassificationCode"
+                                codeListValue="restricted"/>
+                    </mco:classification>
                 </mco:MD_SecurityConstraints>
             </mri:resourceConstraints>
             <mri:resourceConstraints>

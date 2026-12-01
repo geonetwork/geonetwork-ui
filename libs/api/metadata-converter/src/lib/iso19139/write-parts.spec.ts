@@ -1012,9 +1012,6 @@ describe('write parts', () => {
         <gmd:MD_DataIdentification>
             <gmd:resourceConstraints>
                 <gmd:MD_SecurityConstraints>
-                    <gmd:classification>
-                        <gmd:MD_ClassificationCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ClassificationCode" codeListValue="restricted"/>
-                    </gmd:classification>
                     <gmd:useLimitation>
                         <gmx:Anchor xlink:href="https://security.org/document.pdf">Contains sensitive information related to national defense</gmx:Anchor>
                         <gmd:PT_FreeText>
@@ -1026,6 +1023,9 @@ describe('write parts', () => {
                             </gmd:textGroup>
                         </gmd:PT_FreeText>
                     </gmd:useLimitation>
+                    <gmd:classification>
+                        <gmd:MD_ClassificationCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ClassificationCode" codeListValue="restricted"/>
+                    </gmd:classification>
                 </gmd:MD_SecurityConstraints>
             </gmd:resourceConstraints>
             <gmd:resourceConstraints>
