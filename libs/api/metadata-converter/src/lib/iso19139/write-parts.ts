@@ -511,17 +511,6 @@ export function createConstraint(
       ),
       appendChildren(
         pipe(
-          createNestedElement(
-            'gmd:classification',
-            'gmd:MD_ClassificationCode'
-          ),
-          writeAttribute(
-            'codeList',
-            'http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ClassificationCode'
-          ),
-          writeAttribute('codeListValue', 'restricted')
-        ),
-        pipe(
           createElement('gmd:useLimitation'),
           'url' in constraint
             ? writeLocalizedAnchor(
@@ -535,6 +524,17 @@ export function createConstraint(
                 constraint.translations?.text,
                 defaultLanguage
               )
+        ),
+        pipe(
+          createNestedElement(
+            'gmd:classification',
+            'gmd:MD_ClassificationCode'
+          ),
+          writeAttribute(
+            'codeList',
+            'http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ClassificationCode'
+          ),
+          writeAttribute('codeListValue', 'restricted')
         )
       )
     )
