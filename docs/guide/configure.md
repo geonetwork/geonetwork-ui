@@ -305,6 +305,7 @@ filters.inspireKeyword = ['http://inspire.ec.europa.eu/theme/er']
 filters.topic = ['boundaries']
 filters.publicationYear = ['2023', '2022']
 filters.isSpatial = ['yes']
+filters.flags = ['IS_REFERENCE_DATASET']
 filters.license = ['unknown']
 sort = '-resourceDate.date'
 

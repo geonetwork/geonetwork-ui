@@ -664,6 +664,7 @@
   "search.filters.clear": "Reset",
   "search.filters.contact": "Contacts",
   "search.filters.documentStandard": "Document standard",
+  "search.filters.flags": "Labels",
   "search.filters.format": "Formats",
   "search.filters.inspireKeyword": "INSPIRE keyword",
   "search.filters.isSpatial": "Is spatial data",

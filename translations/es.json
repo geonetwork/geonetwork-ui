@@ -664,6 +664,7 @@
   "search.filters.clear": "",
   "search.filters.contact": "",
   "search.filters.documentStandard": "",
+  "search.filters.flags": "",
   "search.filters.format": "",
   "search.filters.inspireKeyword": "",
   "search.filters.isSpatial": "",

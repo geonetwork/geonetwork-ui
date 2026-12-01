@@ -98,6 +98,7 @@ describe('FieldsService', () => {
           'keyword',
           'documentStandard',
           'isSpatial',
+          'flags',
           'q',
           'license',
           'owner',
@@ -152,6 +153,20 @@ describe('FieldsService', () => {
           any: 'any',
         })
       })
+      describe('with a single flag value, as given by the router', () => {
+        beforeEach(async () => {
+          filters = await lastValueFrom(
+            service.buildFiltersFromFieldValues({
+              flags: 'IS_REFERENCE_DATASET',
+            })
+          )
+        })
+        it('converts it to a filter on the flag category', () => {
+          expect(filters).toEqual({
+            'cat.keyword': { 'geonetwork-ui-flag:IS_REFERENCE_DATASET': true },
+          })
+        })
+      })
       describe('when no field value matches', () => {
         beforeEach(async () => {
           filters = await lastValueFrom(
@@ -182,6 +197,7 @@ describe('FieldsService', () => {
           inspireKeyword: [],
           keyword: [],
           isSpatial: [],
+          flags: [],
           license: [],
           publicationYear: [],
           organization: ['orgB'],

@@ -86,6 +86,15 @@ Because such keywords are part of a controlled list, they can be shown in the co
 
 This field offers the only two values "yes" and "no" according to whether a record contains data with a (geo-)spatial component.
 
+### Record flags
+
+> Field id: `flags`
+
+This field targets the flags set on a record from the Metadata Editor. The only supported value for now is `IS_REFERENCE_DATASET`, which keeps only the records tagged as reference datasets, for instance:  
+`/search?flags=IS_REFERENCE_DATASET`
+
+Flags are stored as GeoNetwork categories prefixed with `geonetwork-ui-flag:` (e.g. `geonetwork-ui-flag:IS_REFERENCE_DATASET`); these categories have to exist on the GeoNetwork backend for the flags to be set from the Metadata Editor.
+
 ### License
 
 > Field id: `license`

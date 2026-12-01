@@ -11,6 +11,7 @@ import {
   MultilingualSearchField,
   OrganizationSearchField,
   OwnerSearchField,
+  RecordFlagsSearchField,
   RecordKindField,
   ResourceCreationRevisionDateSearchField,
   ResourceTypeLegacyField,
@@ -48,6 +49,7 @@ marker('search.filters.resourceCreationRevisionDate')
 marker('search.filters.temporalExtent')
 marker('search.filters.spatialExtent')
 marker('search.filters.documentStandard')
+marker('search.filters.flags')
 
 export interface CustomSearchField {
   name: string
@@ -95,6 +97,7 @@ export class FieldsService {
       'asc'
     ),
     isSpatial: new IsSpatialSearchField(this.injector),
+    flags: new RecordFlagsSearchField(this.injector),
     q: new FullTextSearchField(),
     license: new LicenseSearchField(this.injector),
     owner: new OwnerSearchField(this.injector),
