@@ -1,7 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store'
 import { EDITOR_FEATURE_KEY, EditorState } from './editor.reducer'
 import { EditorSectionWithValues } from './editor.models'
-import { findStandardForDocument } from '@geonetwork-ui/api/metadata-converter'
 
 export const selectEditorState =
   createFeatureSelector<EditorState>(EDITOR_FEATURE_KEY)
@@ -14,12 +13,6 @@ export const selectRecord = createSelector(
 export const selectRecordSource = createSelector(
   selectEditorState,
   (state: EditorState) => state.recordSource
-)
-
-export const selectRecordStandard = createSelector(
-  selectRecordSource,
-  (recordSource) =>
-    recordSource ? findStandardForDocument(recordSource) : null
 )
 
 export const selectRecordSaving = createSelector(

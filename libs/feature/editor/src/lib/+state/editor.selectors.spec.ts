@@ -39,16 +39,6 @@ describe('Editor Selectors', () => {
       expect(result).toBe('<xml>blabla</xml>')
     })
 
-    it('selectRecordStandard() should return the standard of the record source', () => {
-      state.editor.recordSource = '<?xml version="1.0"?><mdb:MD_Metadata/>'
-      expect(EditorSelectors.selectRecordStandard(state)).toBe('iso19115-3')
-    })
-
-    it('selectRecordStandard() should return null if there is no record source', () => {
-      state.editor.recordSource = null
-      expect(EditorSelectors.selectRecordStandard(state)).toBe(null)
-    })
-
     it('selectRecordSaving() should return the current "saving" state', () => {
       const result = EditorSelectors.selectRecordSaving(state)
       expect(result).toBe(false)

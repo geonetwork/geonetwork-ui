@@ -25,6 +25,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { evaluate, isExpression } from '../../expressions'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
+import { findStandardForDocument } from '@geonetwork-ui/api/metadata-converter'
 
 @Component({
   selector: 'gn-ui-record-form',
@@ -126,7 +127,11 @@ export class RecordFormComponent implements OnInit, OnDestroy {
   private recordSignal = toSignal(this.facade.record$, { requireSync: true })
   private userSignal = toSignal(this.platform.getMe())
   private isAdminSignal = toSignal(this.platform.isAdministrator())
-  private recordStandardSignal = toSignal(this.facade.recordStandard$)
+  private recordStandardSignal = toSignal(
+    this.facade.recordSource$.pipe(
+      map((source) => (source ? findStandardForDocument(source) : null))
+    )
+  )
   private expressionCache = new Map<string, Signal<EditorFieldValue>>()
 
   // only compiles the expression into an evaluator the first time;

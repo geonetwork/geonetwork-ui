@@ -14,9 +14,14 @@ import { EditorSectionWithValues } from '../../+state/editor.models'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { DEFAULT_CONFIGURATION } from '../../fields.config'
 
+const SOURCES = {
+  'iso19115-3': '<?xml version="1.0"?><mdb:MD_Metadata/>',
+  iso19139: '<?xml version="1.0"?><gmd:MD_Metadata/>',
+}
+
 class EditorFacadeMock {
   record$ = new BehaviorSubject(datasetRecordsFixture()[0])
-  recordStandard$ = new BehaviorSubject<string>(null)
+  recordSource$ = new BehaviorSubject<string>(null)
   focusedField$ = new Subject<string | null>()
   editorConfig$ = new BehaviorSubject(editorConfigFixture())
   currentSections$ = new BehaviorSubject<EditorSectionWithValues[]>([])
@@ -237,7 +242,7 @@ describe('RecordFormComponent', () => {
     it('exposes the record standard', () => {
       const result = component.evaluateExpression('${context.recordStandard}')
       expect(result()).toBe(null)
-      facade.recordStandard$.next('iso19115-3')
+      facade.recordSource$.next(SOURCES['iso19115-3'])
       expect(result()).toBe('iso19115-3')
     })
   })
@@ -246,7 +251,7 @@ describe('RecordFormComponent', () => {
     let hidden: () => unknown
 
     function openRecordWithStandard(standard: string) {
-      facade.recordStandard$.next(standard)
+      facade.recordSource$.next(SOURCES[standard])
     }
 
     beforeEach(() => {
