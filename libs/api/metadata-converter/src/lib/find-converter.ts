@@ -2,6 +2,7 @@ import { Iso19139Converter } from './iso19139'
 import { BaseConverter } from './base.converter'
 import { Iso191153Converter } from './iso19115-3'
 import { DcatApConverter } from './dcat-ap'
+import type { ContentType } from 'rdflib/lib/types'
 
 export type MetadataStandard = 'iso19115-3' | 'iso19139' | 'dcat-ap'
 
@@ -35,18 +36,29 @@ function findDcatContentType(document: string) {
   return null
 }
 
-export function findConverterForDocument(
-  document: string
+export function findConverterForStandard(
+  standard: MetadataStandard,
+  dcatContentType?: ContentType
 ): BaseConverter<string> {
-  switch (findStandardForDocument(document)) {
+  switch (standard) {
     case 'iso19115-3':
       return new Iso191153Converter()
     case 'iso19139':
       return new Iso19139Converter()
     case 'dcat-ap':
-      return new DcatApConverter(findDcatContentType(document))
+      return new DcatApConverter(dcatContentType)
     default:
-      throw new Error(`No suitable converter found for the following document:
+      throw new Error(`No converter found for the standard: ${standard}`)
+  }
+}
+
+export function findConverterForDocument(
+  document: string
+): BaseConverter<string> {
+  const standard = findStandardForDocument(document)
+  if (!standard) {
+    throw new Error(`No suitable converter found for the following document:
 ${document.substring(0, 400)}...`)
   }
+  return findConverterForStandard(standard, findDcatContentType(document))
 }

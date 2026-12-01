@@ -45,10 +45,7 @@ import { appRoutes } from './app.routes'
 import { extModules } from './build-specifics'
 import { DashboardPageComponent } from './dashboard/dashboard-page.component'
 import { EditorRouterService } from './router.service'
-import {
-  Iso19139Converter,
-  Iso191153Converter,
-} from '@geonetwork-ui/api/metadata-converter'
+import { findConverterForStandard } from '@geonetwork-ui/api/metadata-converter'
 
 @NgModule({
   declarations: [AppComponent],
@@ -91,9 +88,9 @@ import {
     {
       provide: DEFAULT_RECORD_CONVERTER,
       useFactory: () =>
-        getOptionalEditorConfig()?.NEW_RECORD_STANDARD === 'iso19115-3'
-          ? new Iso191153Converter()
-          : new Iso19139Converter(),
+        findConverterForStandard(
+          getOptionalEditorConfig()?.NEW_RECORD_STANDARD ?? 'iso19139'
+        ),
     },
     provideAnimations(),
     {

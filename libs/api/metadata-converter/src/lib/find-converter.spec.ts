@@ -1,6 +1,8 @@
 import {
   findConverterForDocument,
+  findConverterForStandard,
   findStandardForDocument,
+  MetadataStandard,
 } from './find-converter'
 import { Iso19139Converter } from './iso19139'
 import { Iso191153Converter } from './iso19115-3'
@@ -29,5 +31,25 @@ describe('findConverterForDocument', () => {
       DcatApConverter
     )
     expect(() => findConverterForDocument('<root/>')).toThrow()
+  })
+})
+
+describe('findConverterForStandard', () => {
+  it('returns the converter for the standard', () => {
+    expect(findConverterForStandard('iso19139')).toBeInstanceOf(
+      Iso19139Converter
+    )
+    expect(findConverterForStandard('iso19115-3')).toBeInstanceOf(
+      Iso191153Converter
+    )
+    expect(findConverterForStandard('dcat-ap')).toBeInstanceOf(DcatApConverter)
+    expect(() =>
+      findConverterForStandard('unknown' as MetadataStandard)
+    ).toThrow()
+  })
+
+  it('passes the content type to the DCAT converter', () => {
+    const converter = findConverterForStandard('dcat-ap', 'text/turtle')
+    expect(converter['contentType']).toBe('text/turtle')
   })
 })
