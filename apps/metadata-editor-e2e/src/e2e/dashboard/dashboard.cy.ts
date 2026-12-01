@@ -126,27 +126,30 @@ describe('dashboard (landing page)', () => {
     // SORTING
 
     // it should order the result list on click
-    cy.get('gn-ui-results-table')
-      .find('.table-row-cell')
-      .eq(1)
-      .invoke('text')
-      .invoke('trim')
-      .as('originalFirstItem')
-
-    // order by title descending
+    cy.intercept('POST', '**/_search*', (req) => {
+      if (JSON.stringify(req.body.sort ?? []).includes('resourceTitleObject')) {
+        req.alias = 'sortByTitle'
+      }
+    })
     cy.get('.table-header-cell').eq(1).click()
     cy.url().should('include', 'sort=resourceTitleObject.default.keyword')
+    cy.wait('@sortByTitle')
+    cy.get('gn-ui-results-table')
+      .find('[data-cy="resultItemTitle"]')
+      .first()
+      .invoke('text')
+      .invoke('trim')
+      .as('ascendingFirstTitle', { type: 'static' })
     cy.get('.table-header-cell').eq(1).click()
     cy.url().should('include', 'sort=-resourceTitleObject.default.keyword')
-
-    // this is wrapped in a then call because we want to have access to `this.originalFirstItem`
-    cy.get('gn-ui-results-table').then(function (table) {
-      cy.wrap(table)
-        .find('.table-row-cell')
-        .eq(1)
+    cy.wait('@sortByTitle')
+    cy.then(function () {
+      cy.get('gn-ui-results-table')
+        .find('[data-cy="resultItemTitle"]')
+        .first()
         .invoke('text')
         .invoke('trim')
-        .should('not.equal', this.originalFirstItem)
+        .should('not.equal', this.ascendingFirstTitle)
     })
   })
 
