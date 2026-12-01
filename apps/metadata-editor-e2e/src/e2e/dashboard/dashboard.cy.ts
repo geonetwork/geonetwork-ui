@@ -126,27 +126,30 @@ describe('dashboard (landing page)', () => {
     // SORTING
 
     // it should order the result list on click
-    cy.get('gn-ui-results-table')
-      .find('.table-row-cell')
-      .eq(1)
-      .invoke('text')
-      .invoke('trim')
-      .as('originalFirstItem')
-
-    // order by title descending
+    cy.intercept('POST', '**/_search*', (req) => {
+      if (JSON.stringify(req.body.sort ?? []).includes('resourceTitleObject')) {
+        req.alias = 'sortByTitle'
+      }
+    })
     cy.get('.table-header-cell').eq(1).click()
     cy.url().should('include', 'sort=resourceTitleObject.default.keyword')
+    cy.wait('@sortByTitle')
+    cy.get('gn-ui-results-table')
+      .find('[data-cy="resultItemTitle"]')
+      .first()
+      .invoke('text')
+      .invoke('trim')
+      .as('ascendingFirstTitle', { type: 'static' })
     cy.get('.table-header-cell').eq(1).click()
     cy.url().should('include', 'sort=-resourceTitleObject.default.keyword')
-
-    // this is wrapped in a then call because we want to have access to `this.originalFirstItem`
-    cy.get('gn-ui-results-table').then(function (table) {
-      cy.wrap(table)
-        .find('.table-row-cell')
-        .eq(1)
+    cy.wait('@sortByTitle')
+    cy.then(function () {
+      cy.get('gn-ui-results-table')
+        .find('[data-cy="resultItemTitle"]')
+        .first()
         .invoke('text')
         .invoke('trim')
-        .should('not.equal', this.originalFirstItem)
+        .should('not.equal', this.ascendingFirstTitle)
     })
   })
 
@@ -576,31 +579,27 @@ describe('editing restrictions as non admin', () => {
   })
 
   it('editing access restrictions', () => {
-    // sort by owner, inverted
-    cy.get('gn-ui-results-table').find('.table-header-cell').eq(3).click()
-    cy.get('gn-ui-results-table').find('.table-header-cell').eq(3).click()
+    // sort by title, so that the record is on the first page
+    cy.get('gn-ui-results-table').find('.table-header-cell').eq(1).click()
 
     // it should not have edit rights on other organization records
     cy.get('gn-ui-results-table')
-      .find('[data-cy="table-row"]')
-      .eq(2)
-      .as('secondDatasetRecord')
-    cy.get('@secondDatasetRecord')
+      .find('[data-cy-title="Accroches vélos MEL"]')
+      .as('otherOrgRecord')
+    cy.get('@otherOrgRecord')
       .children('div')
       .eq(4)
       .find('span')
       .invoke('text')
       .should('eq', 'admin admin')
-    cy.get('@secondDatasetRecord').should(
+    cy.get('@otherOrgRecord').should(
       'have.attr',
       'title',
       'You are not an editor of the allowed groups'
     )
-    cy.get('@secondDatasetRecord').children('div').eq(2).click()
+    cy.get('@otherOrgRecord').children('div').eq(2).click()
     cy.url().should('include', '/catalog/')
-    cy.get('@secondDatasetRecord')
-      .find('[data-test="record-menu-button"]')
-      .click()
+    cy.get('@otherOrgRecord').find('[data-test="record-menu-button"]').click()
     cy.get('[data-test="record-menu-delete-button"]')
       .find('button')
       .should('be.disabled')
