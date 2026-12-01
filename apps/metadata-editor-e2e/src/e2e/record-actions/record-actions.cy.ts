@@ -248,6 +248,27 @@ describe('record-actions', () => {
     cy.editor_readFormUniqueIdentifier().then((uuid: string) =>
       cy.deleteRecord(uuid)
     )
+
+    // a duplicated document with a feature catalog should still be found in search
+    cy.visit('/duplicate/03b2709e-8adf-490a-91f5-b95b97ddef02')
+    cy.editor_readFormUniqueIdentifier().as('documentCopyUuid')
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('[data-test=feature-catalog-create]').click()
+    cy.get('[data-test=feature-catalog-name] input').type('Dry grasslands')
+    cy.intercept({ method: 'PUT', pathname: '**/records' }).as(
+      'publishDocument'
+    )
+    cy.get('md-editor-publish-button').click()
+    cy.wait('@publishDocument')
+    cy.visit('/catalog/search')
+    cy.get('gn-ui-fuzzy-search input').type(
+      '{selectall}{del}{enter}combe de Vaux{enter}'
+    )
+    cy.get('[data-cy="resultItemTitle"]').should(
+      'contain.text',
+      'Copy of record ENS SL047'
+    )
+    cy.get<string>('@documentCopyUuid').then((uuid) => cy.deleteRecord(uuid))
   })
 
   it('import action', () => {
@@ -418,6 +439,9 @@ describe('record-actions', () => {
     // with no editor config (defaults to iso19139; body contains gmd root element)
     cy.get('[data-cy="create-record"]').click()
     cy.editor_readFormUniqueIdentifier().as('defaultStandardRecordUuid')
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('gn-ui-form-field-online-resources').should('exist')
+    cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishDefault')
     cy.get('md-editor-publish-button').click()
     cy.wait('@publishDefault')
@@ -434,11 +458,26 @@ describe('record-actions', () => {
     cy.visit('/catalog/search')
     cy.get('[data-cy="create-record"]').click()
     cy.editor_readFormUniqueIdentifier().as('iso191153RecordUuid')
+
+    // the feature catalog can be edited right away
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('[data-test=feature-catalog-create]').click()
+    cy.get('[data-test=feature-catalog-name] input').type('First table')
+    cy.get('[data-test=feature-catalog-delete]').click()
+    cy.get('[data-cy=confirm-button]').click()
+    cy.get('[data-test=feature-catalog-table]').should('not.exist')
+    cy.get('[data-test=feature-catalog-create]').click()
+    cy.get('[data-test=feature-catalog-name] input').type('Bike racks')
+    cy.get('[data-test=feature-catalog-description] textarea').type(
+      'Bike racks of the MEL'
+    )
+
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishIso3')
     cy.get('md-editor-publish-button').click()
-    cy.wait('@publishIso3')
-      .its('request.body')
-      .should('include', '<mdb:MD_Metadata')
+    cy.wait('@publishIso3').its('request.body').as('iso3Body')
+    cy.get('@iso3Body').should('include', '<mdb:MD_Metadata')
+    cy.get('@iso3Body').should('include', 'Bike racks of the MEL')
+    cy.get('@iso3Body').should('not.include', 'First table')
     cy.then(function () {
       cy.deleteRecord(this.iso191153RecordUuid)
     })

@@ -12,9 +12,16 @@ import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { EditorSectionWithValues } from '../../+state/editor.models'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
+import { DEFAULT_CONFIGURATION } from '../../fields.config'
+
+const SOURCES = {
+  'iso19115-3': '<?xml version="1.0"?><mdb:MD_Metadata/>',
+  iso19139: '<?xml version="1.0"?><gmd:MD_Metadata/>',
+}
 
 class EditorFacadeMock {
   record$ = new BehaviorSubject(datasetRecordsFixture()[0])
+  recordSource$ = new BehaviorSubject<string>(null)
   focusedField$ = new Subject<string | null>()
   editorConfig$ = new BehaviorSubject(editorConfigFixture())
   currentSections$ = new BehaviorSubject<EditorSectionWithValues[]>([])
@@ -230,6 +237,47 @@ describe('RecordFormComponent', () => {
       component.evaluateExpression('${unknownFunc()}')
       component.evaluateExpression('${unknownFunc()}')
       expect(notifications.showNotification).toHaveBeenCalledTimes(1)
+    })
+
+    it('exposes the record standard', () => {
+      const result = component.evaluateExpression('${context.recordStandard}')
+      expect(result()).toBe(null)
+      facade.recordSource$.next(SOURCES['iso19115-3'])
+      expect(result()).toBe('iso19115-3')
+    })
+  })
+
+  describe('feature catalog section', () => {
+    let hidden: () => unknown
+
+    function openRecordWithStandard(standard: string) {
+      facade.recordSource$.next(SOURCES[standard])
+    }
+
+    beforeEach(() => {
+      const section = DEFAULT_CONFIGURATION.pages
+        .flatMap((page) => page.sections)
+        .find(
+          (s) =>
+            s.labelKey === 'editor.record.form.section.featureCatalog.label'
+        )
+      hidden = component.evaluateExpression(section.hidden)
+    })
+
+    it('is shown for an ISO19115-3 dataset', () => {
+      openRecordWithStandard('iso19115-3')
+      expect(hidden()).toBe(false)
+    })
+
+    it('is hidden for an ISO19139 dataset', () => {
+      openRecordWithStandard('iso19139')
+      expect(hidden()).toBe(true)
+    })
+
+    it('is hidden for a service', () => {
+      openRecordWithStandard('iso19115-3')
+      facade.record$.next({ ...datasetRecordsFixture()[0], kind: 'service' })
+      expect(hidden()).toBe(true)
     })
   })
 })
