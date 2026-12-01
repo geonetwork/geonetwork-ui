@@ -70,4 +70,15 @@ export type EsResourceType = EsResourceTypeValues | EsResourceTypeValues[]
 // This prefix is part of the category names stored in GeoNetwork: changing it
 // would silently drop the flags already set on existing catalogs.
 export const RECORD_FLAG_CATEGORY_PREFIX = 'geonetwork-ui-flag:'
-export const REFERENCE_DATASET_CATEGORY = `${RECORD_FLAG_CATEGORY_PREFIX}${'IS_REFERENCE_DATASET' satisfies RecordFlag}`
+
+export const flagToCategory = (flag: string) =>
+  `${RECORD_FLAG_CATEGORY_PREFIX}${flag}`
+
+export const categoryToFlag = (category: string): string | null =>
+  category.startsWith(RECORD_FLAG_CATEGORY_PREFIX)
+    ? category.slice(RECORD_FLAG_CATEGORY_PREFIX.length)
+    : null
+
+export const REFERENCE_DATASET_CATEGORY = flagToCategory(
+  'IS_REFERENCE_DATASET' satisfies RecordFlag
+)
