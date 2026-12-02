@@ -76,7 +76,7 @@
     "@ngx-translate/http-loader": "~17.0.0",
     "@rgrove/parse-xml": "4.2.0",
     "apache-arrow": "~17.0.0",
-    "chart.js": "~4.5.1",
+    "chart.js": "~4.6.2",
     "chroma-js": "~3.2.0",
     "date-fns": "4.4.0",
     "document-register-element": "~1.14.10",
