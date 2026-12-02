@@ -80,43 +80,45 @@ describe('home', () => {
       cy.url().should('include', '/organisations')
     })
   })
+})
 
-  describe('my favorites button', () => {
-    beforeEach(() => {
-      cy.login()
-      cy.clearFavorites()
-      cy.visit('/search')
+// not nested in 'home': its cy.visit('/') would let the anonymous app
+// overwrite the session cookie set by cy.login()
+describe('home: my favorites button', () => {
+  beforeEach(() => {
+    cy.login()
+    cy.clearFavorites()
+    cy.visit('/search')
+  })
+  it('button shows up and works as expected', () => {
+    // select the 6th record as the new favorite
+    cy.get('gn-ui-results-list-item').eq(6).as('favoriteItem')
+    cy.get('@favoriteItem')
+      .find('[data-cy=recordTitle]')
+      .invoke('text')
+      .as('favoriteTitle')
+    cy.get('@favoriteItem').find('gn-ui-favorite-star button').click()
+
+    // wait for the favorite count to change before filtering
+    cy.get('@favoriteItem')
+      .find('[data-test=favorite-count]')
+      .invoke('text')
+      .should('eq', '1')
+
+    // show my favorites only
+    cy.get('datahub-header-badge-button[label$=favorites] button').click({
+      force: true,
     })
-    it('button shows up and works as expected', () => {
-      // select the 6th record as the new favorite
-      cy.get('gn-ui-results-list-item').eq(6).as('favoriteItem')
-      cy.get('@favoriteItem')
-        .find('[data-cy=recordTitle]')
-        .invoke('text')
-        .as('favoriteTitle')
-      cy.get('@favoriteItem').find('gn-ui-favorite-star button').click()
 
-      // wait for the favorite count to change before filtering
-      cy.get('@favoriteItem')
-        .find('[data-test=favorite-count]')
-        .invoke('text')
-        .should('eq', '1')
-
-      // show my favorites only
-      cy.get('datahub-header-badge-button[label$=favorites] button').click({
-        force: true,
+    // only shows one record, same as the favorite one
+    cy.get('gn-ui-results-list-item').should('have.length', 1)
+    cy.get('gn-ui-results-list-item')
+      .eq(0)
+      .find('[data-cy=recordTitle]')
+      .invoke('text')
+      .then(function (resultTitle) {
+        expect(resultTitle).to.eql(this.favoriteTitle)
       })
-
-      // only shows one record, same as the favorite one
-      cy.get('gn-ui-results-list-item').should('have.length', 1)
-      cy.get('gn-ui-results-list-item')
-        .eq(0)
-        .find('[data-cy=recordTitle]')
-        .invoke('text')
-        .then(function (resultTitle) {
-          expect(resultTitle).to.eql(this.favoriteTitle)
-        })
-      cy.screenshot({ capture: 'viewport' })
-    })
+    cy.screenshot({ capture: 'viewport' })
   })
 })
