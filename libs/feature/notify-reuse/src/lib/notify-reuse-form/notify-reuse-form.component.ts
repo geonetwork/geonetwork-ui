@@ -5,7 +5,7 @@ import {
   ScrollStrategyOptions,
 } from '@angular/cdk/overlay'
 import { TemplatePortal } from '@angular/cdk/portal'
-import { LocationStrategy } from '@angular/common';
+import { LocationStrategy } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -62,8 +62,8 @@ export const NEW_RECORD_DEFAULT_LANGUAGE = new InjectionToken<string>(
     TranslatePipe,
     TranslateDirective,
     NgIcon,
-    MatProgressSpinner
-],
+    MatProgressSpinner,
+  ],
   templateUrl: './notify-reuse-form.component.html',
   styleUrl: './notify-reuse-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

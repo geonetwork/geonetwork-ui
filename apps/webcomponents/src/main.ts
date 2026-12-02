@@ -5,5 +5,7 @@ import { WebcomponentsModule } from './app/webcomponents.module'
 enableProdMode()
 
 platformBrowserDynamic()
-  .bootstrapModule(WebcomponentsModule, { applicationProviders: [provideZoneChangeDetection()], })
+  .bootstrapModule(WebcomponentsModule, {
+    applicationProviders: [provideZoneChangeDetection()],
+  })
   .catch((err) => console.error(err))

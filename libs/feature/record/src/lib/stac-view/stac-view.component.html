@@ -1,7 +1,7 @@
 <div class="mt-6 bg-white border border-gray-300 overflow-hidden rounded-lg">
   <div
     class="w-full h-[700px] md:h-[366px] flex md:flex-row flex-col border-b border-gray-300"
-    >
+  >
     @let filterState = filterState$ | async;
 
     <div class="w-full md:w-5/12 h-[366px] flex flex-col">
@@ -16,7 +16,7 @@
             id="reset-filters-button"
             type="light"
             (buttonClick)="onResetFilters()"
-            >
+          >
             <span translate>stac.filter.reset</span>
             <ng-icon name="matDeleteOutline" class="ml-2"></ng-icon>
           </gn-ui-button>
@@ -31,10 +31,10 @@
         (extentChange)="onSpatialExtentChange($event)"
         (resolvedExtentChange)="onResolvedMapExtentChange($event)"
         class="w-full h-full"
-        >
+      >
         <div
           class="bg-white rounded-xl shadow-xl absolute left-1/2 transform -translate-x-1/2 bottom-0 mb-2.5 px-4 py-2 z-10 max-w-[90%] w-max"
-          >
+        >
           <gn-ui-check-toggle
             [value]="filterState.isSpatialExtentFilterEnabled"
             (toggled)="onSpatialFilterToggle($event)"
@@ -47,15 +47,13 @@
   </div>
   <div
     class="relative mx-5 my-[30px] min-h-[274px] flex items-center justify-center flex-col"
-    >
+  >
     <!-- Keep grid outside ngIf to keep items$ observable alive -->
     <gn-ui-stac-items-result-grid
       [items]="items$ | async"
     ></gn-ui-stac-items-result-grid>
     @if ((items$ | async)?.length > 0) {
-      <div
-        class="mt-[20px] mx-auto flex justify-center"
-        >
+      <div class="mt-[20px] mx-auto flex justify-center">
         <gn-ui-previous-next-buttons
           [listComponent]="this"
           [displayLabels]="true"
@@ -67,20 +65,20 @@
           type="warning"
           icon="matErrorOutlineOutline"
           class="absolute left-0 top-0 w-full block"
-          >
+        >
           <span translate>{{ error }}</span>
         </gn-ui-popup-alert>
       }
       @if ((error$ | async) === null) {
         <div
           class="flex items-center justify-center flex-col h-full gap-[10px]"
-          >
+        >
           <h2 class="text-center text-xl" translate>stac.results.noResults</h2>
           <gn-ui-button
             id="no-results-button"
             type="secondary"
             (buttonClick)="onResetFilters()"
-            >
+          >
             <span translate>stac.filter.reset</span>
             <ng-icon name="matDeleteOutline" class="ml-2"></ng-icon>
           </gn-ui-button>

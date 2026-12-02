@@ -6,7 +6,7 @@ import {
 } from '@geonetwork-ui/util/shared'
 import { SearchRouterContainerDirective } from '@geonetwork-ui/feature/router'
 import { Router, RouterOutlet } from '@angular/router'
-import { ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common'
 
 @Component({
   selector: 'datahub-root',
