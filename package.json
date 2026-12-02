@@ -142,7 +142,7 @@
     "angular-eslint": "21.4.0",
     "autoprefixer": "^10.4.22",
     "concurrently": "~10.0.7",
-    "cypress": "15.9.0",
+    "cypress": "15.21.2",
     "cypress-browser-permissions": "^1.1.0",
     "cypress-real-events": "^1.15.0",
     "cypress-terminal-report": "^7.1.0",
@@ -183,11 +183,11 @@
     "@openapitools/openapi-generator-cli@2.43.0": true,
     "@parcel/watcher": true,
     "@scarf/scarf@1.4.0": true,
-    "cypress@15.9.0": true,
     "esbuild": true,
     "msgpackr-extract@3.0.3": true,
     "nx@22.6.5": true,
     "unrs-resolver@1.11.1": true,
-    "lmdb@3.5.1": true
+    "lmdb@3.5.1": true,
+    "cypress@15.21.2": true
   }
 }
