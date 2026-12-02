@@ -90,7 +90,7 @@
     "ngx-translate-messageformat-compiler": "~7.3.0",
     "ol": "~10.11.0",
     "proj4": "~2.23.0",
-    "rdflib": "~2.3.5",
+    "rdflib": "~2.4.1",
     "rxjs": "~7.8.2",
     "semver": "~7.8.6",
     "tippy.js": "6.3.7",
