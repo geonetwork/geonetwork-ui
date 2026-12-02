@@ -1,4 +1,3 @@
-
 describe('editor form', () => {
   let recordUuid: any
 
