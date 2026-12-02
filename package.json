@@ -163,7 +163,7 @@
     "ng-packagr": "21.2.7",
     "ngrx-store-freeze": "^0.2.4",
     "nx": "22.6.5",
-    "postcss": "^8.5.18",
+    "postcss": "^8.5.34",
     "prettier": "3.10.1",
     "storybook": "10.6.9",
     "tailwindcss": "^3.3.3",
