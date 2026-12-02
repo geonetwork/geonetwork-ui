@@ -1,5 +1,5 @@
-import { fileURLToPath } from "node:url";
-import { dirname } from "node:path";
+import { fileURLToPath } from 'node:url'
+import { dirname } from 'node:path'
 import { StorybookConfig } from '@storybook/angular'
 
 const config: StorybookConfig = {
@@ -10,11 +10,11 @@ const config: StorybookConfig = {
   ],
 
   framework: {
-    name: getAbsolutePath("@storybook/angular"),
+    name: getAbsolutePath('@storybook/angular'),
     options: {},
   },
 
-  addons: [getAbsolutePath("@storybook/addon-docs")],
+  addons: [getAbsolutePath('@storybook/addon-docs')],
 
   staticDirs: [{ from: '../../../translations/', to: '/assets/i18n' }],
 
@@ -38,5 +38,5 @@ export default config
 // and https://nx.dev/packages/storybook/documents/custom-builder-configs
 
 function getAbsolutePath(value: string): any {
-  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)))
 }
