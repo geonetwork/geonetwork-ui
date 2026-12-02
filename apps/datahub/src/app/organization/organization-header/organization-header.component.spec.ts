@@ -1,3 +1,4 @@
+import { signal } from '@angular/core'
 import { Location } from '@angular/common'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { Router } from '@angular/router'
@@ -18,9 +19,9 @@ jest.mock('@geonetwork-ui/util/app-config', () => ({
 }))
 
 const routerMock: Partial<Router> = {
-  lastSuccessfulNavigation: {
+  lastSuccessfulNavigation: signal({
     previousNavigation: null,
-  } as any,
+  } as any),
   navigateByUrl: jest.fn(),
 }
 const locationMock: Partial<Location> = {
