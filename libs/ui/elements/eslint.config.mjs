@@ -2,7 +2,9 @@ import { FlatCompat } from '@eslint/eslintrc'
 import { dirname } from 'path'
 import { fileURLToPath } from 'url'
 import js from '@eslint/js'
-import baseConfig, { templateAccessibilityOff } from '../../../eslint.config.mjs'
+import baseConfig, {
+  templateAccessibilityOff,
+} from '../../../eslint.config.mjs'
 import nx from '@nx/eslint-plugin'
 
 const compat = new FlatCompat({
