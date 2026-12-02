@@ -16,7 +16,9 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "target": "es2020",
-    "lib": ["dom", "es2020", "dom.iterable"]
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "module": "preserve",
+    "moduleResolution": "bundler"
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

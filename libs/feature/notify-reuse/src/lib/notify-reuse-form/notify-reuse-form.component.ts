@@ -5,7 +5,7 @@ import {
   ScrollStrategyOptions,
 } from '@angular/cdk/overlay'
 import { TemplatePortal } from '@angular/cdk/portal'
-import { CommonModule, LocationStrategy } from '@angular/common'
+import { LocationStrategy } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,15 +56,14 @@ export const NEW_RECORD_DEFAULT_LANGUAGE = new InjectionToken<string>(
   selector: 'gn-ui-notify-reuse-form',
   standalone: true,
   imports: [
-    CommonModule,
     OverlayModule,
     TextInputComponent,
     ButtonComponent,
     TranslatePipe,
     TranslateDirective,
     NgIcon,
-    MatProgressSpinner,
-  ],
+    MatProgressSpinner
+],
   templateUrl: './notify-reuse-form.component.html',
   styleUrl: './notify-reuse-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
