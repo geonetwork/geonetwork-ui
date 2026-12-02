@@ -33,7 +33,7 @@
     "@ngrx/operators": "19.x || 20.x || 21.x",
     "@ngx-translate/core": "17.x",
     "@ngx-translate/http-loader": "17.x",
-    "flag-icons": "~7.5.0",
+    "flag-icons": "~7.6.0",
     "rxjs": "7.x",
     "zone.js": "*",
     "tailwindcss": "3.x"
@@ -60,7 +60,7 @@
     "document-register-element": "~1.14.10",
     "duration-relativetimeformat": "~2.0.4",
     "embla-carousel": "~8.6.0",
-    "flag-icons": "~7.5.0",
+    "flag-icons": "~7.6.0",
     "geojson-validation": "~1.0.2",
     "jsonpointer": "^5.0.1",
     "marked": "~17.0.4",
