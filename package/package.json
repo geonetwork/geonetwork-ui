@@ -67,7 +67,7 @@
     "ngx-dropzone": "~3.1.0",
     "ngx-translate-messageformat-compiler": "~7.3.0",
     "ol": "~10.11.0",
-    "proj4": "~2.20.4",
+    "proj4": "~2.23.0",
     "rdflib": "~2.3.5",
     "semver": "~7.7.4",
     "tippy.js": "6.3.7",
