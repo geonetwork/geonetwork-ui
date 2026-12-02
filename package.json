@@ -127,7 +127,7 @@
     "@nx/node": "22.6.5",
     "@nx/storybook": "22.6.5",
     "@nx/workspace": "22.6.5",
-    "@openapitools/openapi-generator-cli": "^2.43.0",
+    "@openapitools/openapi-generator-cli": "^2.44.0",
     "@schematics/angular": "21.2.9",
     "@storybook/addon-docs": "10.6.9",
     "@storybook/angular": "10.6.9",
@@ -180,7 +180,6 @@
     }
   },
   "allowScripts": {
-    "@openapitools/openapi-generator-cli@2.43.0": true,
     "@parcel/watcher": true,
     "@scarf/scarf@1.4.0": true,
     "esbuild": true,
@@ -188,6 +187,7 @@
     "nx@22.6.5": true,
     "unrs-resolver@1.11.1": true,
     "lmdb@3.5.1": true,
-    "cypress@15.21.2": true
+    "cypress@15.21.2": true,
+    "@openapitools/openapi-generator-cli@2.44.0": true
   }
 }
