@@ -87,7 +87,7 @@
     "jsonpointer": "^5.0.1",
     "marked": "~17.0.4",
     "ngx-dropzone": "~3.1.0",
-    "ngx-translate-messageformat-compiler": "~7.2.0",
+    "ngx-translate-messageformat-compiler": "~7.3.0",
     "ol": "~10.8.0",
     "proj4": "~2.20.4",
     "rdflib": "~2.3.5",
