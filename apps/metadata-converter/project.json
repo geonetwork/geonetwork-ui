@@ -7,13 +7,15 @@
   "tags": ["type:app"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath.base}"],
       "options": {
-        "outputPath": "dist/apps/metadata-converter",
+        "outputPath": {
+          "base": "dist/apps/metadata-converter",
+          "browser": ""
+        },
         "index": "apps/metadata-converter/src/index.html",
-        "main": "apps/metadata-converter/src/main.ts",
-        "polyfills": "apps/metadata-converter/src/polyfills.ts",
+        "polyfills": ["apps/metadata-converter/src/polyfills.ts"],
         "tsConfig": "apps/metadata-converter/tsconfig.app.json",
         "assets": [
           "apps/metadata-converter/src/favicon.ico",
@@ -23,7 +25,8 @@
           "tailwind.base.css",
           "apps/metadata-converter/src/styles.css"
         ],
-        "scripts": []
+        "scripts": [],
+        "browser": "apps/metadata-converter/src/main.ts"
       },
       "configurations": {
         "production": {
@@ -48,9 +51,7 @@
           "outputHashing": "all"
         },
         "development": {
-          "buildOptimizer": false,
           "optimization": false,
-          "vendorChunk": true,
           "extractLicenses": false,
           "sourceMap": true,
           "namedChunks": true

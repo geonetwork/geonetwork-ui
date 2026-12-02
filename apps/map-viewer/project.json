@@ -7,13 +7,15 @@
   "tags": ["type:app"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath.base}"],
       "options": {
-        "outputPath": "dist/apps/map-viewer",
+        "outputPath": {
+          "base": "dist/apps/map-viewer",
+          "browser": ""
+        },
         "index": "apps/map-viewer/src/index.html",
-        "main": "apps/map-viewer/src/main.ts",
-        "polyfills": "apps/map-viewer/src/polyfills.ts",
+        "polyfills": ["apps/map-viewer/src/polyfills.ts"],
         "tsConfig": "apps/map-viewer/tsconfig.app.json",
         "assets": [
           "apps/map-viewer/src/favicon.ico",
@@ -29,7 +31,8 @@
           "apps/map-viewer/src/styles.css",
           "node_modules/ol/ol.css"
         ],
-        "scripts": []
+        "scripts": [],
+        "browser": "apps/map-viewer/src/main.ts"
       },
       "configurations": {
         "production": {
@@ -54,9 +57,7 @@
           "outputHashing": "all"
         },
         "development": {
-          "buildOptimizer": false,
           "optimization": false,
-          "vendorChunk": true,
           "extractLicenses": false,
           "sourceMap": true,
           "namedChunks": true

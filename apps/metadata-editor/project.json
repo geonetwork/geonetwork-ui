@@ -7,12 +7,14 @@
   "tags": ["type:app"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath.base}"],
       "options": {
-        "outputPath": "dist/apps/metadata-editor",
+        "outputPath": {
+          "base": "dist/apps/metadata-editor",
+          "browser": ""
+        },
         "index": "apps/metadata-editor/src/index.html",
-        "main": "apps/metadata-editor/src/main.ts",
         "polyfills": ["zone.js"],
         "tsConfig": "apps/metadata-editor/tsconfig.app.json",
         "assets": [
@@ -60,7 +62,8 @@
           "jsonld",
           "buffer",
           "readable-stream"
-        ]
+        ],
+        "browser": "apps/metadata-editor/src/main.ts"
       },
       "configurations": {
         "production": {
@@ -85,9 +88,7 @@
           "outputHashing": "all"
         },
         "development": {
-          "buildOptimizer": false,
           "optimization": false,
-          "vendorChunk": true,
           "extractLicenses": false,
           "sourceMap": true,
           "namedChunks": true,
