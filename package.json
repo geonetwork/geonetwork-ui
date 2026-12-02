@@ -149,7 +149,7 @@
     "dotenv": "10.0.0",
     "eslint": "^9.8.0",
     "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-cypress": "^3.5.0",
+    "eslint-plugin-cypress": "^6.4.4",
     "eslint-plugin-no-only-tests": "3.3.0",
     "eslint-plugin-storybook": "10.6.9",
     "gh-pages": "^5.0.0",

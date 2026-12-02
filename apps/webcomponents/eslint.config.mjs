@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url'
 import js from '@eslint/js'
 import baseConfig, { templateAccessibilityOff } from '../../eslint.config.mjs'
 import nx from '@nx/eslint-plugin'
+import pluginCypress from 'eslint-plugin-cypress'
 
 const compat = new FlatCompat({
   baseDirectory: dirname(fileURLToPath(import.meta.url)),
@@ -15,7 +16,7 @@ export default [
     ignores: ['**/dist', '**/out-tsc'],
   },
   ...baseConfig,
-  ...compat.extends('plugin:cypress/recommended'),
+  pluginCypress.configs.recommended,
   ...nx.configs['flat/angular'],
   ...compat
     .config({
