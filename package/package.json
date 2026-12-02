@@ -47,7 +47,7 @@
     "@geospatial-sdk/legend": "0.0.5-dev.86.sha-124eae3",
     "@geospatial-sdk/openlayers": "0.0.5-dev.86.sha-124eae3",
     "@ltd/j-toml": "~1.38.0",
-    "@messageformat/core": "~3.4.0",
+    "@messageformat/core": "~3.4.1",
     "@ng-icons/core": "~34.0.0",
     "@ng-icons/iconoir": "~34.0.0",
     "@ng-icons/material-icons": "~34.0.0",
