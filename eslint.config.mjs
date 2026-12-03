@@ -4,7 +4,7 @@ import eslintPluginNoOnlyTests from 'eslint-plugin-no-only-tests'
 
 export default [
   {
-    ignores: ['**/dist', '**/out-tsc'],
+    ignores: ['**/dist', '**/out-tsc', '**/tailwind.config.js'],
   },
   ...nx.configs['flat/base'],
   { plugins: { 'no-only-tests': eslintPluginNoOnlyTests } },

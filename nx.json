@@ -31,12 +31,6 @@
       "service": {
         "type": "service"
       },
-      "scam": {
-        "type": "component"
-      },
-      "scam-directive": {
-        "type": "directive"
-      },
       "guard": {
         "typeSeparator": "."
       },
@@ -97,19 +91,22 @@
       "inputs": ["default", "^production", "{workspaceRoot}/.storybook/**/*"],
       "cache": true
     },
-    "@nx/jest:jest": {
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-      "cache": true,
-      "options": {
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
+    "test": [
+      {
+        "filter": {
+          "plugin": "@nx/jest/plugin"
+        },
+        "configurations": {
+          "ci": {
+            "ci": true,
+            "coverage": true
+          }
+        },
+        "options": {
+          "passWithNoTests": true
         }
       }
-    }
+    ]
   },
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
@@ -126,5 +123,105 @@
   },
   "parallel": 1,
   "useInferencePlugins": false,
-  "defaultBase": "remotes/origin/main"
+  "defaultBase": "remotes/origin/main",
+  "affected": {
+    "legacy": true
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/cypress/plugin",
+      "options": {
+        "targetName": "e2e",
+        "ciTargetName": "e2e-ci",
+        "componentTestingTargetName": "component-test",
+        "openTargetName": "open-cypress"
+      },
+      "include": [
+        "apps/datahub-e2e/**/*",
+        "apps/metadata-editor-e2e/**/*",
+        "apps/webcomponents/**/*"
+      ]
+    },
+    {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "test"
+      },
+      "include": [
+        "apps/datahub/**/*",
+        "apps/demo/**/*",
+        "apps/map-viewer/**/*",
+        "apps/metadata-converter/**/*",
+        "apps/metadata-editor/**/*",
+        "apps/search/**/*",
+        "apps/webcomponents/**/*",
+        "libs/api/metadata-converter/**/*",
+        "libs/api/repository/**/*",
+        "libs/feature/catalog/**/*",
+        "libs/feature/dataviz/**/*",
+        "libs/feature/editor/**/*",
+        "libs/feature/map/**/*",
+        "libs/feature/notifications/**/*",
+        "libs/feature/notify-reuse/**/*",
+        "libs/feature/record/**/*",
+        "libs/feature/router/**/*",
+        "libs/feature/search/**/*",
+        "libs/ui/catalog/**/*",
+        "libs/ui/dataviz/**/*",
+        "libs/ui/elements/**/*",
+        "libs/ui/inputs/**/*",
+        "libs/ui/layout/**/*",
+        "libs/ui/map/**/*",
+        "libs/ui/search/**/*",
+        "libs/ui/widgets/**/*",
+        "libs/util/app-config/**/*",
+        "libs/util/data-fetcher/**/*",
+        "libs/util/i18n/**/*",
+        "libs/util/shared/**/*"
+      ]
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": [
+        "apps/datahub/**/*",
+        "apps/datahub-e2e/**/*",
+        "apps/demo/**/*",
+        "apps/map-viewer/**/*",
+        "apps/metadata-converter/**/*",
+        "apps/metadata-editor/**/*",
+        "apps/metadata-editor-e2e/**/*",
+        "apps/search/**/*",
+        "apps/webcomponents/**/*",
+        "libs/api/metadata-converter/**/*",
+        "libs/api/repository/**/*",
+        "libs/common/domain/**/*",
+        "libs/common/fixtures/**/*",
+        "libs/feature/catalog/**/*",
+        "libs/feature/dataviz/**/*",
+        "libs/feature/editor/**/*",
+        "libs/feature/map/**/*",
+        "libs/feature/notifications/**/*",
+        "libs/feature/notify-reuse/**/*",
+        "libs/feature/record/**/*",
+        "libs/feature/router/**/*",
+        "libs/feature/search/**/*",
+        "libs/ui/catalog/**/*",
+        "libs/ui/dataviz/**/*",
+        "libs/ui/elements/**/*",
+        "libs/ui/inputs/**/*",
+        "libs/ui/layout/**/*",
+        "libs/ui/map/**/*",
+        "libs/ui/search/**/*",
+        "libs/ui/widgets/**/*",
+        "libs/util/app-config/**/*",
+        "libs/util/data-fetcher/**/*",
+        "libs/util/i18n/**/*",
+        "libs/util/shared/**/*"
+      ]
+    }
+  ]
 }

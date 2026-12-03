@@ -1,18 +1,27 @@
 import { defineConfig } from 'cypress'
-import { nxE2EPreset } from '@nx/cypress/plugins/cypress-preset.js'
+import { nxE2EPreset } from '@nx/cypress/plugins/cypress-preset'
 import { cypressBrowserPermissionsPlugin } from 'cypress-browser-permissions'
 import { fileURLToPath } from 'url'
 import { configureCommonPlugins } from '../../tools/e2e/plugins.js'
 
+const preset = nxE2EPreset(fileURLToPath(import.meta.url), {
+  webServerCommands: {
+    default: 'nx run datahub:serve:development',
+    production: 'nx run datahub:serve:production',
+  },
+})
+
 export default defineConfig({
   e2e: {
-    ...nxE2EPreset(fileURLToPath(import.meta.url)),
+    ...preset,
+    baseUrl: 'http://localhost:4200',
     video: false,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
-    setupNodeEvents(on, config) {
+    async setupNodeEvents(on, config) {
       cypressBrowserPermissionsPlugin(on, config)
       configureCommonPlugins(on, config)
+      return preset.setupNodeEvents(on, config)
     },
     retries: process.env.CI
       ? {

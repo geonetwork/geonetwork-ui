@@ -20,5 +20,6 @@ export default defineConfig({
           runMode: true,
         }
       : undefined,
+    baseUrl: 'http://localhost:5173/',
   },
 })

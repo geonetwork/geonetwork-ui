@@ -4,13 +4,5 @@
   "sourceRoot": "libs/common/domain/src",
   "projectType": "library",
   "tags": ["type:util", "scope:shared"],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["libs/common/domain/**/*.ts"]
-      }
-    }
-  }
+  "targets": {}
 }

@@ -10,6 +10,7 @@
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/webcomponents",
         "index": "apps/webcomponents/src/index.html",
@@ -75,11 +76,12 @@
           "deleteOutputPath": true,
           "sourceMap": false
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
       "configurations": {
         "production": {
           "buildTarget": "webcomponents:build:production"
@@ -88,31 +90,14 @@
           "buildTarget": "webcomponents:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "continuous": true
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
         "buildTarget": "webcomponents:build"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/webcomponents/src/**/*.ts",
-          "apps/webcomponents/src/**/*.html"
-        ]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/webcomponents"],
-      "options": {
-        "jestConfig": "apps/webcomponents/jest.config.ts",
-        "tsConfig": "apps/webcomponents/tsconfig.spec.json"
       }
     },
     "build-artefacts": {
@@ -138,17 +123,14 @@
       }
     },
     "e2e": {
-      "executor": "@nx/cypress:cypress",
-      "options": {
-        "cypressConfig": "apps/webcomponents/cypress.config.ts",
-        "baseUrl": "http://localhost:5173/",
-        "testingType": "e2e",
-        "browser": "chrome"
-      },
       "env": {
         "browserPermissions": {
           "write": "allow"
         }
+      },
+      "options": {
+        "config-file": "./cypress.config.ts",
+        "browser": "chrome"
       }
     }
   }
