@@ -1,8 +1,9 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { AutofocusDirective } from './autofocus.directive'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<input type="text" [gnUiAutofocus]="focused" />`,
   imports: [AutofocusDirective],
   standalone: true,
