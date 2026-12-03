@@ -8,7 +8,7 @@ import {
   Output,
   TemplateRef,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import {
   propagateToDocumentOnly,

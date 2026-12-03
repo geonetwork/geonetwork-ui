@@ -6,7 +6,7 @@ import {
   OnChanges,
   SimpleChanges,
   Output,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import { KindBadgeComponent } from '@geonetwork-ui/ui/elements'
 import { Choice, InlineFilterComponent } from '@geonetwork-ui/ui/inputs'

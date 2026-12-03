@@ -1,4 +1,10 @@
-import { Component, ElementRef, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core'
+import {
+  Component,
+  ElementRef,
+  Input,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core'
 
 @Component({
   selector: 'gn-ui-record-output-xml',

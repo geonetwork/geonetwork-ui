@@ -4,7 +4,7 @@ import {
   Input,
   Output,
   ViewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { NgxDropzoneComponent, NgxDropzoneModule } from 'ngx-dropzone'

@@ -5,7 +5,7 @@ import {
   Input,
   Output,
   TemplateRef,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import { Choice } from './inline-filter.model'
 import { CommonModule } from '@angular/common'

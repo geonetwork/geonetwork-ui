@@ -4,7 +4,7 @@ import {
   Input,
   OnInit,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 
 import {

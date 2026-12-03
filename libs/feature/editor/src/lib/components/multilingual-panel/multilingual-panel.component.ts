@@ -9,7 +9,7 @@ import {
   ViewChildren,
   ViewContainerRef,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { ButtonComponent, CheckToggleComponent } from '@geonetwork-ui/ui/inputs'

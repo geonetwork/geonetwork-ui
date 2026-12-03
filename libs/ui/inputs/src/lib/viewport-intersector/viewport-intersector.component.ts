@@ -6,7 +6,7 @@ import {
   Output,
   ViewContainerRef,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import { filter, map } from 'rxjs/operators'
 import { Observable } from 'rxjs'

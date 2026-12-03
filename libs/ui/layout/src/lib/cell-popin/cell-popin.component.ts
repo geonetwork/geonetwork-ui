@@ -9,7 +9,7 @@ import {
   Injector,
   ChangeDetectorRef,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 
 import { provideIcons, NgIconComponent } from '@ng-icons/core'

@@ -1,4 +1,9 @@
-import { ChangeDetectorRef, Component, inject, ChangeDetectionStrategy } from '@angular/core'
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core'
 import { MapFacade } from '../+state/map.facade'
 import { MapContextLayerGeojson } from '@geospatial-sdk/core'
 import { firstValueFrom } from 'rxjs'

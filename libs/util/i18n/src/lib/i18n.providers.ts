@@ -20,7 +20,7 @@ import {
   HTTP_INTERCEPTORS,
   provideHttpClient,
   withInterceptorsFromDi,
-  withXhr
+  withXhr,
 } from '@angular/common/http'
 import { I18nInterceptor } from './i18n.interceptor'
 

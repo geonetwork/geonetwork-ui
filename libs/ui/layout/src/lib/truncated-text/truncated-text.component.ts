@@ -8,7 +8,7 @@ import {
   OnDestroy,
   ViewChild,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 
 import { NgIconComponent, provideIcons } from '@ng-icons/core'

@@ -1,4 +1,9 @@
-import { Component, inject, InjectionToken, ChangeDetectionStrategy } from '@angular/core'
+import {
+  Component,
+  inject,
+  InjectionToken,
+  ChangeDetectionStrategy,
+} from '@angular/core'
 import { LANGUAGE_STORAGE_KEY } from '@geonetwork-ui/util/i18n'
 import { TranslateService } from '@ngx-translate/core'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'

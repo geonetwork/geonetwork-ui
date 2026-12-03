@@ -6,7 +6,7 @@ import {
   Input,
   OnChanges,
   OnInit,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import {
   LinkClassifierService,

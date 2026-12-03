@@ -1,4 +1,11 @@
-import { Component, InjectionToken, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core'
+import {
+  Component,
+  InjectionToken,
+  Input,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { first, map, Observable } from 'rxjs'
 import { SearchFiltersSummaryItemComponent } from '../search-filters-summary-item/search-filters-summary-item.component'

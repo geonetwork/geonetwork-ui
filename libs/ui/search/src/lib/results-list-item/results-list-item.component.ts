@@ -43,9 +43,10 @@ export class ResultsListItemComponent implements OnChanges, AfterViewInit {
 
   loadComponent() {
     this.cardRef.clear()
-    const componentFactory = this.cardRef.createComponent<RecordPreviewComponent>(
-      this.layoutConfig.component
-    )
+    const componentFactory =
+      this.cardRef.createComponent<RecordPreviewComponent>(
+        this.layoutConfig.component
+      )
     componentFactory.instance.metadataQualityDisplay =
       this.metadataQualityDisplay
     componentFactory.instance.record = this.record

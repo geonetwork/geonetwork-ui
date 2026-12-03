@@ -7,7 +7,7 @@ import {
   Output,
   TemplateRef,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
 } from '@angular/core'
 import { NgClass, NgTemplateOutlet } from '@angular/common'
 import { fromEvent, Subscription } from 'rxjs'

@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Output, inject, ChangeDetectionStrategy } from '@angular/core'
+import {
+  Component,
+  EventEmitter,
+  Output,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { TranslateDirective } from '@ngx-translate/core'
 import { SelectionService } from '@geonetwork-ui/api/repository'
