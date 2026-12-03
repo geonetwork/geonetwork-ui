@@ -147,7 +147,7 @@
     "cypress-terminal-report": "^7.5.0",
     "dotenv": "10.0.0",
     "eslint": "10.9.1",
-    "eslint-plugin-cypress": "^6.4.4",
+    "eslint-plugin-cypress": "^7.2.0",
     "eslint-plugin-no-only-tests": "3.4.0",
     "eslint-plugin-storybook": "10.6.9",
     "gh-pages": "^5.0.0",
