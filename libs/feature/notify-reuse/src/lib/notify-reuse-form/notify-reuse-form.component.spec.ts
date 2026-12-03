@@ -1,5 +1,11 @@
+import { LocationStrategy } from '@angular/common'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { OverlayContainer } from '@angular/cdk/overlay'
+import {
+  Overlay,
+  OverlayContainer,
+  OverlayPositionBuilder,
+  ScrollStrategyOptions,
+} from '@angular/cdk/overlay'
 import { NotifyReuseFormComponent } from './notify-reuse-form.component'
 import {
   DatasetRecord,
@@ -78,7 +84,12 @@ describe('NotifyReuseFormComponent', () => {
   let overlayContainerElement: HTMLElement
 
   beforeEach(() =>
-    MockBuilder(NotifyReuseFormComponent).keep(TextInputComponent)
+    MockBuilder(NotifyReuseFormComponent)
+      .keep(TextInputComponent)
+      .keep(Overlay)
+      .keep(OverlayPositionBuilder)
+      .keep(ScrollStrategyOptions)
+      .keep(LocationStrategy)
   )
 
   beforeEach(async () => {

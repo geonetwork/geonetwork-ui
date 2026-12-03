@@ -13,7 +13,7 @@ describe('UserPreviewComponent', () => {
   let component: UserPreviewComponent
   let fixture: ComponentFixture<UserPreviewComponent>
 
-  beforeEach(() => MockBuilder(UserPreviewComponent))
+  beforeEach(() => MockBuilder(UserPreviewComponent).mock(MatTooltip))
 
   beforeEach(async () => {
     await TestBed.overrideComponent(UserPreviewComponent, {
