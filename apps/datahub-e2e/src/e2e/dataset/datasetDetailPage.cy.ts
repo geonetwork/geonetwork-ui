@@ -539,7 +539,7 @@ describe('Sections', () => {
     cy.get('@otherLinks').find('gn-ui-block-list').should('not.exist')
     //it should show pagination dots in carousel
     cy.get('@otherLinks')
-      .find('gn-ui-carousel gn-ui-pagination-dots')
+      .find('gn-ui-carousel gn-ui-pagination-dots > div')
       .should('be.visible')
 
     //it should maintain link functionality in both layoutss
