@@ -108,6 +108,14 @@ export default [
     },
   },
   {
+    // Added to `recommended` by @eslint/js 10. Attaching a `cause` needs the
+    // es2022 `ErrorOptions` types, while the workspace targets es2021.
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    rules: {
+      'preserve-caught-error': 'off',
+    },
+  },
+  {
     files: ['**/*.spec.ts', '**/*.cy.ts'],
     rules: {
       'no-only-tests/no-only-tests': 'error',
