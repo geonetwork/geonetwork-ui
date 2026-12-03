@@ -13,6 +13,7 @@
   "compilerOptions": {
     "module": "preserve",
     "moduleResolution": "bundler",
-    "lib": ["dom", "dom.iterable", "es2022"]
+    "lib": ["dom", "dom.iterable", "es2022"],
+    "ignoreDeprecations": "6.0"
   }
 }

@@ -22,7 +22,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "lib": ["dom", "dom.iterable", "es2022"],
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "ignoreDeprecations": "6.0"
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,
