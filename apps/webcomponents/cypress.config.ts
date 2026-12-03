@@ -6,6 +6,7 @@ export default defineConfig({
   e2e: {
     ...nxE2EPreset(__filename, { cypressDir: 'cypress' }),
     video: false,
+    keystrokeDelay: 10,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
     includeShadowDom: true,

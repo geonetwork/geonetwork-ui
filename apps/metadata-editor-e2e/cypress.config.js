@@ -16,6 +16,7 @@ export default defineConfig({
     ...preset,
     baseUrl: 'http://localhost:4200',
     video: false,
+    keystrokeDelay: 10,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
     async setupNodeEvents(on, config) {
