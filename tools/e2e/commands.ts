@@ -277,13 +277,9 @@ Cypress.Commands.add(
     const recordUuid = uuidToCopy ?? '011963da-afc0-494c-a2cc-5cbd59e122e4'
 
     // Clear any existing copy of the test record
-    cy.visit('/catalog/search')
-    cy.get('gn-ui-fuzzy-search input').type(
-      //`{selectall}{del}${recordTitle}{enter}`
-      `{selectall}{del}{enter}${recordTitle}{enter}` // FIXME: we should not need to press "enter" before typing something to search! there is a debounce problem here
-    )
+    cy.visit(`/catalog/search?q=${encodeURIComponent(recordTitle)}`)
     cy.get('[data-cy="table-row"]')
-      .should('have.length.lt', 10) // making sure the records were updated
+      .should('have.length.within', 1, 9) // original record found, results updated
       .then((rows$) => {
         if (rows$.length === 1) {
           return
