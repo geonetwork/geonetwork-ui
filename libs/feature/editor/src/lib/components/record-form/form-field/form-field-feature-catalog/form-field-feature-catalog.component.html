@@ -9,7 +9,10 @@
       <gn-ui-button
         form-field-interaction
         type="light"
-        extraClass="!py-1.5 !pl-2 !pr-3 gap-1 font-bold text-sm text-black"
+        [style.--gn-ui-button-height]="'32px'"
+        [style.--gn-ui-button-padding]="'0 12px 0 8px'"
+        [style.--gn-ui-button-color]="'black'"
+        extraClass="gap-1 font-bold"
         (buttonClick)="confirmDeleteFeatureCatalog()"
         data-test="feature-catalog-delete"
       >
@@ -32,7 +35,83 @@
         data-test="feature-catalog-description"
       ></gn-ui-text-area>
     </gn-ui-form-field-wrapper>
+    <div class="-mx-5 border-t border-gray-300"></div>
+    @if (featureType.attributes.length) {
+      <div class="flex flex-col gap-2">
+        <div
+          class="grid grid-cols-[1fr_1fr_1fr_0.6fr] gap-1 pl-12 pr-[50px] text-xs font-bold"
+        >
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.name' | translate
+          }}</span>
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.type' | translate
+          }}</span>
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.description'
+              | translate
+          }}</span>
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.values' | translate
+          }}</span>
+        </div>
+        <gn-ui-sortable-list
+          [items]="featureType.attributes"
+          [elementTemplate]="attributeTemplate"
+          (itemsOrderChange)="updateAttributes($event)"
+          data-test="feature-catalog-attributes"
+        ></gn-ui-sortable-list>
+      </div>
+    }
+    <gn-ui-button
+      type="gray"
+      [style.--gn-ui-button-height]="'32px'"
+      [style.--gn-ui-button-padding]="'0 12px 0 8px'"
+      extraClass="gap-1 font-bold"
+      (buttonClick)="addAttribute()"
+      data-test="feature-catalog-add-attribute"
+    >
+      <ng-icon name="iconoirPlus" size="16" class="text-primary"></ng-icon>
+      {{ 'editor.record.form.featureCatalog.attribute.add' | translate }}
+    </gn-ui-button>
   </div>
+  <ng-template #attributeTemplate let-attribute let-index="index">
+    <div class="grid grid-cols-[1fr_1fr_1fr_0.6fr] gap-1">
+      <gn-ui-text-input
+        [value]="attribute.name"
+        [placeholder]="
+          'editor.record.form.featureCatalog.attribute.name' | translate
+        "
+        (valueChange)="updateAttribute(index, { name: $event })"
+        data-test="feature-catalog-attribute-name"
+      ></gn-ui-text-input>
+      <gn-ui-text-input
+        [value]="attribute.type ?? ''"
+        [placeholder]="
+          'editor.record.form.featureCatalog.attribute.type' | translate
+        "
+        [suggestions]="attributeTypeSuggestions"
+        (valueChange)="updateAttribute(index, { type: $event })"
+        data-test="feature-catalog-attribute-type"
+      ></gn-ui-text-input>
+      <gn-ui-text-input
+        [value]="attribute.description ?? ''"
+        [placeholder]="
+          'editor.record.form.featureCatalog.attribute.description' | translate
+        "
+        (valueChange)="updateAttribute(index, { description: $event })"
+        data-test="feature-catalog-attribute-description"
+      ></gn-ui-text-input>
+      <gn-ui-text-input
+        [value]="valuesLabel(attribute)"
+        [placeholder]="
+          'editor.record.form.featureCatalog.attribute.values' | translate
+        "
+        [disabled]="true"
+        data-test="feature-catalog-attribute-values"
+      ></gn-ui-text-input>
+    </div>
+  </ng-template>
 } @else {
   <div
     class="group flex justify-center py-6 bg-white border border-gray-200 hover:border-gray-600 hover:bg-gray-50 rounded-lg"
