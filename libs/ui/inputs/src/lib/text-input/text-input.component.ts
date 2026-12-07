@@ -11,6 +11,8 @@ import {
 import { NgClass } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 
+let nextSuggestionsId = 0
+
 @Component({
   selector: 'gn-ui-text-input',
   templateUrl: './text-input.component.html',
@@ -35,6 +37,7 @@ export class TextInputComponent {
   placeholder = input('')
   required = input(false)
   disabled = input<boolean>()
+  suggestions = input<string[]>([])
   type = input('text', {
     transform: (type: string) => {
       // make sure the native element type is up to date
@@ -49,6 +52,7 @@ export class TextInputComponent {
   valueChange = output<string>()
 
   inputModel = signal('')
+  suggestionsId = `gn-ui-text-input-suggestions-${nextSuggestionsId++}`
   inputRef = viewChild<ElementRef<HTMLInputElement>>('input')
 
   isValid = computed<boolean>(() => {
