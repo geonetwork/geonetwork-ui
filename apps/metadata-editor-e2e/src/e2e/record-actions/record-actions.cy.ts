@@ -494,6 +494,20 @@ describe('record-actions', () => {
       'have.length',
       2
     )
+    cy.get(
+      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-preview] button'
+    )
+      .eq(0)
+      .click()
+    cy.get('[data-test=feature-catalog-attribute-description] textarea').type(
+      'Identifier{enter}of the bike rack'
+    )
+    cy.get(
+      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-tab] button'
+    ).click()
+    cy.get('[data-test=feature-catalog-attribute-description] textarea').should(
+      'not.exist'
+    )
 
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishIso3')
     cy.get('md-editor-publish-button').click()
@@ -502,6 +516,7 @@ describe('record-actions', () => {
     cy.get('@iso3Body').should('include', 'Bike racks of the MEL')
     cy.get('@iso3Body').should('not.include', 'First table')
     cy.get('@iso3Body').should('not.include', 'obsolete')
+    cy.get('@iso3Body').should('include', 'Identifier\nof the bike rack')
 
     // attributes are kept after reloading the record
     cy.reload()
@@ -516,6 +531,11 @@ describe('record-actions', () => {
         inputs.toArray().map((input) => (input as HTMLInputElement).value)
       ).to.deep.equal(['INTEGER', 'numeric(3)'])
     )
+    cy.get(
+      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-preview]'
+    )
+      .eq(0)
+      .should('contain.text', 'Identifier')
     cy.then(function () {
       cy.deleteRecord(this.iso191153RecordUuid)
     })
