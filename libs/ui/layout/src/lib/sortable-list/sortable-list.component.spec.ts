@@ -18,4 +18,28 @@ describe('SortableListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+
+  describe('controls alignment', () => {
+    const row = () => fixture.nativeElement.querySelector('.sortable-box')
+    const removeButton = () =>
+      fixture.nativeElement.querySelector('[data-test="remove-item"]')
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('items', ['a'])
+    })
+
+    it('centers the controls by default', () => {
+      fixture.detectChanges()
+      expect(row().classList).toContain('items-center')
+      expect(removeButton().classList).not.toContain('mt-3')
+    })
+
+    it('aligns the controls to the top with alignTop', () => {
+      fixture.componentRef.setInput('alignTop', true)
+      fixture.detectChanges()
+      expect(row().classList).toContain('items-start')
+      expect(row().classList).not.toContain('items-center')
+      expect(removeButton().classList).toContain('mt-3')
+    })
+  })
 })
