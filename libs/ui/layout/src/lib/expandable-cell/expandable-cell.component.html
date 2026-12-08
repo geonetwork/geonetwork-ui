@@ -10,9 +10,9 @@
     <ng-icon name="iconoirMinus" size="24" class="text-primary"></ng-icon>
   </gn-ui-button>
   <div
-    class="cell-panel grid grid-rows-[1fr] col-span-full row-start-2"
-    animate.enter="expand"
-    animate.leave="collapse"
+    class="grid grid-rows-[1fr] col-span-full row-start-2 motion-reduce:[animation-duration:1ms]"
+    animate.enter="animate-expand"
+    animate.leave="animate-collapse"
     data-test="expandable-cell-panel"
   >
     <div

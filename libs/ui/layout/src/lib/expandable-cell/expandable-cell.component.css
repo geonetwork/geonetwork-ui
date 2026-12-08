@@ -15,29 +15,3 @@
 :host(:last-child) .cell-panel-box {
   border-top-right-radius: 0;
 }
-
-.cell-panel.expand {
-  animation: open 200ms ease-out;
-}
-
-.cell-panel.collapse {
-  animation: open 200ms ease-in reverse;
-}
-
-@keyframes open {
-  from {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-  to {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cell-panel.expand,
-  .cell-panel.collapse {
-    animation-duration: 1ms;
-  }
-}
