@@ -63,7 +63,11 @@
         }"
       ></ng-container>
       @if (expandedBound === 'start') {
-        <div class="calendar" animate.enter="expand" animate.leave="collapse">
+        <div
+          class="calendar motion-reduce:[animation-duration:1ms]"
+          animate.enter="animate-expand"
+          animate.leave="animate-collapse"
+        >
           <mat-calendar
             data-test="start-date-calendar"
             [selected]="startDate"
@@ -84,7 +88,11 @@
         }"
       ></ng-container>
       @if (expandedBound === 'end') {
-        <div class="calendar" animate.enter="expand" animate.leave="collapse">
+        <div
+          class="calendar motion-reduce:[animation-duration:1ms]"
+          animate.enter="animate-expand"
+          animate.leave="animate-collapse"
+        >
           <mat-calendar
             data-test="end-date-calendar"
             [selected]="endDate"
