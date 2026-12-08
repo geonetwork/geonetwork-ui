@@ -97,14 +97,19 @@
         (valueChange)="updateAttribute(index, { type: $event })"
         data-test="feature-catalog-attribute-type"
       ></gn-ui-text-input>
-      <gn-ui-text-input
-        [value]="attribute.description ?? ''"
-        [placeholder]="
+      <gn-ui-expandable-cell
+        [label]="
           'editor.record.form.featureCatalog.attribute.description' | translate
         "
-        (valueChange)="updateAttribute(index, { description: $event })"
+        [preview]="attribute.description ?? ''"
         data-test="feature-catalog-attribute-description"
-      ></gn-ui-text-input>
+      >
+        <gn-ui-text-area
+          [value]="attribute.description ?? ''"
+          (valueChange)="updateAttribute(index, { description: $event })"
+          extraClass="border-0 min-h-[136px]"
+        ></gn-ui-text-area>
+      </gn-ui-expandable-cell>
       <gn-ui-text-input
         [value]="valuesLabel(attribute)"
         [placeholder]="
