@@ -18,6 +18,7 @@ import {
 } from '@geonetwork-ui/ui/inputs'
 import { ConfirmationDialogComponent } from '@geonetwork-ui/ui/elements'
 import {
+  ExpandableCellComponent,
   FormFieldWrapperComponent,
   SortableListComponent,
 } from '@geonetwork-ui/ui/layout'
@@ -44,6 +45,7 @@ const ATTRIBUTE_TYPE_SUGGESTIONS = [
   standalone: true,
   imports: [
     ButtonComponent,
+    ExpandableCellComponent,
     TextInputComponent,
     TextAreaComponent,
     FormFieldWrapperComponent,
