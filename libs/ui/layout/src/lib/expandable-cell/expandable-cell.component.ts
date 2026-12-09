@@ -17,4 +17,5 @@ export class ExpandableCellComponent {
   label = input('')
   preview = input('')
   expanded = model(false)
+  animated = input(true)
 }

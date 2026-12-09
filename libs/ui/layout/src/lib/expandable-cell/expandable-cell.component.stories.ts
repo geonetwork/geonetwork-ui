@@ -26,6 +26,7 @@ export const Primary: StoryObj<ExpandableCellComponent> = {
     preview:
       'Tells whether the section is part of the cycling network: yes, no, option or variant',
     expanded: false,
+    animated: true,
   },
   render: (args) => ({
     props: args,
