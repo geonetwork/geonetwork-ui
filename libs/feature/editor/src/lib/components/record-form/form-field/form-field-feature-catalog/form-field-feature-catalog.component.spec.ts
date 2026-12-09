@@ -328,6 +328,29 @@ describe('FormFieldFeatureCatalogComponent', () => {
       ])
     })
 
+    it('collapses all cells instantly when a drag handle is pressed', () => {
+      const animatedStates = () =>
+        queryAll('feature-catalog-attribute-values').map((el) =>
+          el.componentInstance.animated()
+        )
+      expandCell('feature-catalog-attribute-values', 0)
+      expandCell('feature-catalog-attribute-description', 1)
+      query('feature-catalog-attributes').triggerEventHandler('dragHandlePress')
+      fixture.detectChanges()
+      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
+        false,
+        false,
+      ])
+      expect(expandedStates('feature-catalog-attribute-description')).toEqual([
+        false,
+        false,
+      ])
+      expect(animatedStates()).toEqual([false, false])
+
+      expandCell('feature-catalog-attribute-values', 0)
+      expect(animatedStates()).toEqual([true, false])
+    })
+
     it('replaces the attributes when reordered or removed', () => {
       const reordered = createAttributes().reverse()
       query('feature-catalog-attributes').triggerEventHandler(
