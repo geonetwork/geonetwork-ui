@@ -18,4 +18,15 @@ describe('SortableListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+
+  it('emits when a drag handle is pressed', () => {
+    fixture.componentRef.setInput('items', ['a'])
+    fixture.detectChanges()
+    const pressed = jest.fn()
+    component.dragHandlePress.subscribe(pressed)
+    fixture.nativeElement
+      .querySelector('[data-test="drag-handle"]')
+      .dispatchEvent(new Event('pointerdown'))
+    expect(pressed).toHaveBeenCalled()
+  })
 })
