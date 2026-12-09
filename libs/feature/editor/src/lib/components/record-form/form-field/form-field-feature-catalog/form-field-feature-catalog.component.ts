@@ -5,10 +5,12 @@ import {
   inject,
   Input,
   Output,
+  signal,
 } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import {
   DatasetFeatureAttribute,
+  DatasetFeatureAttributeValue,
   DatasetFeatureType,
 } from '@geonetwork-ui/common/domain/model/record'
 import {
@@ -38,6 +40,8 @@ const ATTRIBUTE_TYPE_SUGGESTIONS = [
   'VARCHAR',
 ]
 
+type ExpandableAttributeCell = 'description' | 'values'
+
 @Component({
   selector: 'gn-ui-form-field-feature-catalog',
   templateUrl: './form-field-feature-catalog.component.html',
@@ -64,6 +68,10 @@ export class FormFieldFeatureCatalogComponent {
 
   attributeTypeSuggestions = ATTRIBUTE_TYPE_SUGGESTIONS
 
+  private expandedCells = signal<
+    Record<number, { cell: ExpandableAttributeCell; animated: boolean }>
+  >({})
+
   get featureType(): DatasetFeatureType | undefined {
     return this.value?.[0]
   }
@@ -89,6 +97,52 @@ export class FormFieldFeatureCatalogComponent {
     )
   }
 
+  addValue(attributeIndex: number) {
+    const values = this.featureType.attributes[attributeIndex].values ?? []
+    this.updateAttribute(attributeIndex, { values: [...values, { value: '' }] })
+  }
+
+  updateValue(
+    attributeIndex: number,
+    valueIndex: number,
+    change: Partial<DatasetFeatureAttributeValue>
+  ) {
+    this.updateAttribute(attributeIndex, {
+      values: this.featureType.attributes[attributeIndex].values.map(
+        (value, i) => (i === valueIndex ? { ...value, ...change } : value)
+      ),
+    })
+  }
+
+  isCellExpanded(
+    attributeIndex: number,
+    cell: ExpandableAttributeCell
+  ): boolean {
+    return this.expandedCells()[attributeIndex]?.cell === cell
+  }
+
+  // switching between the cells of a row is instant, a collapse then expand would be slow
+  isRowAnimated(attributeIndex: number): boolean {
+    return this.expandedCells()[attributeIndex]?.animated ?? true
+  }
+
+  setExpandedCell(
+    attributeIndex: number,
+    cell: ExpandableAttributeCell,
+    expanded: boolean
+  ) {
+    this.expandedCells.update((cells) => {
+      if (expanded)
+        return {
+          ...cells,
+          [attributeIndex]: { cell, animated: !cells[attributeIndex] },
+        }
+      const rest = { ...cells }
+      delete rest[attributeIndex]
+      return rest
+    })
+  }
+
   updateAttributes(attributes: DatasetFeatureAttribute[]) {
     this.updateFeatureType({ attributes })
   }
@@ -96,6 +150,7 @@ export class FormFieldFeatureCatalogComponent {
   valuesLabel(attribute: DatasetFeatureAttribute): string {
     return (attribute.values ?? [])
       .map((value) => value.label || value.value)
+      .filter(Boolean)
       .join(', ')
   }
 
