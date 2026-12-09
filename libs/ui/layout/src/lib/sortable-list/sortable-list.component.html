@@ -12,9 +12,11 @@
     >
       <ng-icon
         cdkDragHandle
+        (pointerdown)="dragHandlePress.emit()"
         name="matDragHandleOutline"
         size="20"
         class="mx-[10px] cursor-grab flex-none"
+        data-test="drag-handle"
         [class.mt-3]="alignTop"
       ></ng-icon>
       <div class="flex-1">

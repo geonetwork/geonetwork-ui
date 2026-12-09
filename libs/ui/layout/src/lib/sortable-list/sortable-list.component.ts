@@ -42,6 +42,7 @@ export class SortableListComponent {
   @Input() items: unknown[]
   @Input() alignTop = false
   @Output() itemsOrderChange = new EventEmitter<unknown[]>()
+  @Output() dragHandlePress = new EventEmitter<void>()
 
   drop(event: CdkDragDrop<string[]>) {
     moveItemInArray(this.items, event.previousIndex, event.currentIndex)
