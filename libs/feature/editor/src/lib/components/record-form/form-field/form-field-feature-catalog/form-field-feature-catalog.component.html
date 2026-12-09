@@ -63,6 +63,7 @@
             [style.--gn-ui-sortable-list-controls-margin-top]="'12px'"
             [elementTemplate]="attributeTemplate"
             (itemsOrderChange)="updateAttributes($event)"
+            (dragHandlePress)="collapseCells()"
             data-test="feature-catalog-attributes"
           ></gn-ui-sortable-list>
         </div>

@@ -69,7 +69,7 @@ export class FormFieldFeatureCatalogComponent {
   attributeTypeSuggestions = ATTRIBUTE_TYPE_SUGGESTIONS
 
   private expandedCells = signal<
-    Record<number, { cell: ExpandableAttributeCell; animated: boolean }>
+    Record<number, { cell: ExpandableAttributeCell | null; animated: boolean }>
   >({})
 
   get featureType(): DatasetFeatureType | undefined {
@@ -126,6 +126,17 @@ export class FormFieldFeatureCatalogComponent {
     return this.expandedCells()[attributeIndex]?.animated ?? true
   }
 
+  collapseCells() {
+    this.expandedCells.update((cells) =>
+      Object.fromEntries(
+        Object.keys(cells).map((index) => [
+          index,
+          { cell: null, animated: false },
+        ])
+      )
+    )
+  }
+
   setExpandedCell(
     attributeIndex: number,
     cell: ExpandableAttributeCell,
@@ -135,7 +146,7 @@ export class FormFieldFeatureCatalogComponent {
       if (expanded)
         return {
           ...cells,
-          [attributeIndex]: { cell, animated: !cells[attributeIndex] },
+          [attributeIndex]: { cell, animated: !cells[attributeIndex]?.cell },
         }
       const rest = { ...cells }
       delete rest[attributeIndex]
