@@ -7,6 +7,7 @@ import {
   OnInit,
 } from '@angular/core'
 import { Meta } from '@angular/platform-browser'
+import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import {
   MdViewFacade,
   RecordMetaComponent,
@@ -15,7 +16,8 @@ import {
   getMetadataQualityConfig,
   MetadataQualityConfig,
 } from '@geonetwork-ui/util/app-config'
-import { Subscription, tap } from 'rxjs'
+import { TranslateService } from '@ngx-translate/core'
+import { EMPTY, Subscription, switchMap, tap } from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
 import { RecordHeaderComponent } from '../record-header/record-header.component'
 import { RecordMetadataComponent } from '../record-metadata/record-metadata.component'
@@ -41,6 +43,7 @@ export class RecordPageComponent implements OnInit, OnDestroy {
   subscription: Subscription
   metadataQualityDisplay: boolean
   private meta = inject(Meta)
+  private translate = inject(TranslateService)
 
   constructor() {
     document.documentElement.classList.add('record-page-active')
@@ -60,13 +63,20 @@ export class RecordPageComponent implements OnInit, OnDestroy {
       )
       .subscribe()
     this.subscription.add(
-      this.mdViewFacade.error$.subscribe((error) => {
-        if (error?.notFound) {
-          this.meta.updateTag({ name: 'robots', content: 'noindex' })
-        } else {
-          this.meta.removeTag('name="robots"')
-        }
-      })
+      this.mdViewFacade.error$
+        .pipe(
+          switchMap((error) => {
+            if (error?.notFound) {
+              this.meta.updateTag({ name: 'robots', content: 'noindex' })
+              return this.translate.get(
+                marker('datahub.pageTitle.recordNotFound')
+              )
+            }
+            this.meta.removeTag('name="robots"')
+            return EMPTY
+          })
+        )
+        .subscribe((title) => this.titleService.setTitle(title))
     )
   }
 
