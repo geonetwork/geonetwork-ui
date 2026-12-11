@@ -3,6 +3,15 @@ import { BaseConverter } from './base.converter'
 import { Iso191153Converter } from './iso19115-3'
 import { DcatApConverter } from './dcat-ap'
 import type { ContentType } from 'rdflib/lib/types'
+import type { Individual } from '@geonetwork-ui/common/domain/model/record'
+import {
+  getRootElement,
+  parseXmlString,
+  stripNamespace,
+  XmlElement,
+} from './xml-utils'
+import { extractIndividual } from './iso19139/read-parts'
+import { extractIndividuals } from './iso19115-3/read-parts'
 
 export type MetadataStandard = 'iso19115-3' | 'iso19139' | 'dcat-ap'
 
@@ -61,4 +70,35 @@ export function findConverterForDocument(
 ${document.substring(0, 400)}...`)
   }
   return findConverterForStandard(standard, findDcatContentType(document))
+}
+
+const CONTACT_FRAGMENT_READERS: Record<string, (el: XmlElement) => Individual> =
+  {
+    'gmd:CI_ResponsibleParty': extractIndividual(),
+    'cit:CI_Responsibility': (el) => {
+      // Standalone individuals take precedence over organisation members:
+      // fragments holding several individuals are not supported yet.
+      const individual = extractIndividuals()(el)[0]
+      if (!individual) {
+        throw new Error('Contact fragment holds no party')
+      }
+      return individual
+    },
+  }
+
+export const CONTACT_FRAGMENT_ROOTS: readonly string[] = Object.keys(
+  CONTACT_FRAGMENT_READERS
+)
+
+export function readContactFragment(fragment: string): Individual {
+  const rootEl = getRootElement(parseXmlString(fragment))
+  const root = CONTACT_FRAGMENT_ROOTS.find(
+    (name) => stripNamespace(name) === stripNamespace(rootEl.name)
+  )
+  if (!root) {
+    throw new Error(
+      `Unsupported contact fragment: root element is ${rootEl.name}`
+    )
+  }
+  return CONTACT_FRAGMENT_READERS[root](rootEl)
 }
