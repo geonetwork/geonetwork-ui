@@ -673,6 +673,7 @@
   "search.filters.clear": "Zurücksetzen",
   "search.filters.contact": "Kontakte",
   "search.filters.documentStandard": "Dokumentenstandard",
+  "search.filters.flags": "",
   "search.filters.format": "Formate",
   "search.filters.inspireKeyword": "INSPIRE-Schlüsselwort",
   "search.filters.isSpatial": "Ist räumliche Daten",
