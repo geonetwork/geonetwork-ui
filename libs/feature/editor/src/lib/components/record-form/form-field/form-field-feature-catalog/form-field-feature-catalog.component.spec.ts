@@ -114,8 +114,10 @@ describe('FormFieldFeatureCatalogComponent', () => {
       expect(emitted).toEqual([])
     })
 
-    it('shows no attribute list', () => {
-      expect(query('feature-catalog-attributes')).toBeFalsy()
+    it('hides the attribute list', () => {
+      expect(
+        query('feature-catalog-attributes').nativeElement.closest('.hidden')
+      ).toBeTruthy()
     })
 
     it('adds an empty attribute', () => {
@@ -349,6 +351,32 @@ describe('FormFieldFeatureCatalogComponent', () => {
 
       expandCell('feature-catalog-attribute-values', 0)
       expect(animatedStates()).toEqual([true, false])
+    })
+
+    const renderEmittedValue = async () => {
+      component.value = emitted[emitted.length - 1]
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
+    const lastInput = (dataTest: string) =>
+      queryAll(dataTest).at(-1).nativeElement.querySelector('input')
+
+    it('focuses the name of an added attribute', async () => {
+      query('feature-catalog-add-attribute').triggerEventHandler('buttonClick')
+      await renderEmittedValue()
+      expect(queryAll('feature-catalog-attribute-name').length).toBe(3)
+      expect(document.activeElement).toBe(
+        lastInput('feature-catalog-attribute-name')
+      )
+    })
+
+    it('focuses the code of an added listed value', async () => {
+      expandCell('feature-catalog-attribute-values', 1)
+      query('feature-catalog-add-value').triggerEventHandler('buttonClick')
+      await renderEmittedValue()
+      expect(document.activeElement).toBe(
+        lastInput('feature-catalog-attribute-value-code')
+      )
     })
 
     it('replaces the attributes when reordered or removed', () => {
