@@ -19,6 +19,7 @@ import {
 import { METADATA_LANGUAGE } from '../../metadata-language.token'
 import {
   AggregationResult,
+  CONTACT_FRAGMENT_ROOTS,
   EsSearchParams,
   FiltersAggregationResult,
   HistogramAggregationResult,
@@ -623,6 +624,36 @@ export class ElasticsearchService {
         'resourceType',
         'cl_presentationForm',
       ],
+      from: 0,
+      size: 20,
+    }
+  }
+
+  buildContactSearchPayload(query: string): EsSearchParams {
+    const textQuery = query.trim()
+    return {
+      query: {
+        bool: {
+          must: [
+            this.queryFilterOnValues('isTemplate', ['s']),
+            this.queryFilterOnValues('root', CONTACT_FRAGMENT_ROOTS),
+            ...(textQuery
+              ? [
+                  {
+                    multi_match: {
+                      query: textQuery,
+                      type: 'bool_prefix',
+                      fields: ['resourceTitleObject.*'],
+                    },
+                  },
+                ]
+              : []),
+          ],
+        },
+      },
+      _source: ['uuid', 'resource*'],
+      sort: ['_score'],
+      track_total_hits: true,
       from: 0,
       size: 20,
     }

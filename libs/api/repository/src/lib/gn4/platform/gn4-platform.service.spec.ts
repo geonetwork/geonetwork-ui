@@ -3,6 +3,7 @@ import {
   MeApiService,
   RecordsApiService,
   RegistriesApiService,
+  SearchApiService,
   ToolsApiService,
   UserfeedbackApiService,
   UserFeedbackDTOApiModel,
@@ -30,6 +31,13 @@ import { HttpClient, HttpEventType } from '@angular/common/http'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { TranslateService } from '@ngx-translate/core'
 import { Gn4SettingsService } from '../settings/gn4-settings.service'
+import { ElasticsearchService } from '../elasticsearch'
+import { readContactFragment } from '@geonetwork-ui/api/metadata-converter'
+
+jest.mock('@geonetwork-ui/api/metadata-converter', () => ({
+  ...jest.requireActual('@geonetwork-ui/api/metadata-converter'),
+  readContactFragment: jest.fn(() => ({ email: 'bob@org.net' })),
+}))
 
 let geonetworkVersion: string
 
@@ -151,6 +159,7 @@ class RegistriesApiServiceMock {
   configuration = {
     basePath: 'https://demo.georchestra.org/geonetwork/srv/api',
   }
+  getEntry = jest.fn(() => of('<contact-fragment/>'))
   searchKeywords = jest.fn(() =>
     of([
       {
@@ -188,6 +197,47 @@ class RegistriesApiServiceMock {
       },
     ])
   )
+}
+
+class SearchApiServiceMock {
+  search = jest.fn(() =>
+    of({
+      hits: {
+        hits: [
+          {
+            _source: {
+              uuid: 'contact-1',
+              resourceTitleObject: {
+                default: 'Bob TheGreat - MyOrganization',
+                langfre: 'Bob LeGrand - MonOrganisation',
+              },
+            },
+          },
+          {
+            _source: {
+              uuid: 'contact-2',
+              resourceTitleObject: { default: 'Alice - OtherOrg' },
+            },
+          },
+          {
+            _source: {
+              uuid: 'contact-3',
+            },
+          },
+          {
+            _source: {
+              uuid: 'contact-4',
+              resourceTitleObject: { default: '' },
+            },
+          },
+        ],
+      },
+    })
+  )
+}
+
+class ElasticsearchServiceMock {
+  buildContactSearchPayload = jest.fn(() => ({ query: 'contacts' }))
 }
 
 class TranslateServiceMock {
@@ -294,6 +344,14 @@ describe('Gn4PlatformService', () => {
         {
           provide: GroupsApiService,
           useClass: GroupsApiServiceMock,
+        },
+        {
+          provide: SearchApiService,
+          useClass: SearchApiServiceMock,
+        },
+        {
+          provide: ElasticsearchService,
+          useClass: ElasticsearchServiceMock,
         },
       ],
       imports: [HttpClientTestingModule],
@@ -867,6 +925,64 @@ describe('Gn4PlatformService', () => {
             error: done,
           })
         })
+      })
+    })
+    describe('#searchContacts', () => {
+      it('sends the contact search payload', () => {
+        service.searchContacts('bob').subscribe()
+        expect(
+          TestBed.inject(ElasticsearchService).buildContactSearchPayload
+        ).toHaveBeenCalledWith('bob')
+        expect(TestBed.inject(SearchApiService).search).toHaveBeenCalledWith(
+          'bucket',
+          null,
+          JSON.stringify({ query: 'contacts' })
+        )
+      })
+      it('returns contact previews with translated titles', async () => {
+        const contacts = await firstValueFrom(service.searchContacts('bob'))
+        expect(contacts).toEqual([
+          { id: 'contact-1', title: 'Bob LeGrand - MonOrganisation' },
+          { id: 'contact-2', title: 'Alice - OtherOrg' },
+          { id: 'contact-3', title: 'contact-3' },
+          { id: 'contact-4', title: 'contact-4' },
+        ])
+      })
+      it('returns an empty list when nothing matches', async () => {
+        ;(
+          TestBed.inject(SearchApiService).search as jest.Mock
+        ).mockReturnValueOnce(of({ hits: { hits: [] } }))
+        const contacts = await firstValueFrom(service.searchContacts('zzz'))
+        expect(contacts).toEqual([])
+      })
+    })
+    describe('#getContact', () => {
+      beforeEach(() => (readContactFragment as jest.Mock).mockClear())
+      it('fetches the registry entry as text, without schema', () => {
+        service.getContact('contact-1').subscribe()
+        expect(registriesApiService.getEntry).toHaveBeenCalledWith(
+          'contact-1',
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          'body',
+          false,
+          { httpHeaderAccept: 'text/xml,application/xml' }
+        )
+      })
+      it('returns the contact read from the entry', async () => {
+        const contact = await firstValueFrom(service.getContact('contact-1'))
+        expect(readContactFragment).toHaveBeenCalledWith('<contact-fragment/>')
+        expect(contact).toEqual({ email: 'bob@org.net' })
+      })
+      it('propagates reading errors', async () => {
+        ;(readContactFragment as jest.Mock).mockImplementationOnce(() => {
+          throw new Error('Unsupported contact fragment')
+        })
+        await expect(
+          firstValueFrom(service.getContact('contact-1'))
+        ).rejects.toThrow('Unsupported contact fragment')
       })
     })
     describe('#searchKeywordsInThesaurus', () => {
