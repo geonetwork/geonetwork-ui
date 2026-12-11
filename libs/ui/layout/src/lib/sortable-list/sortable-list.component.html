@@ -5,6 +5,7 @@
 >
   @for (item of items; track trackByFn(index); let index = $index) {
     <div
+      #row
       class="sortable-box bg-white flex"
       [class.items-center]="!alignTop"
       [class.items-start]="alignTop"
