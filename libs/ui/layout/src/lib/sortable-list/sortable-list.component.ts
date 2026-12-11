@@ -44,7 +44,7 @@ export class SortableListComponent {
   @Input() elementTemplate: TemplateRef<unknown>
   @Input() items: unknown[]
   @Input() alignTop = false
-  @Input() focusAddedItem = false // never focuses on first render: hide an empty list instead of removing it
+  @Input() focusAddedItem = false // never focuses on first render: don't wrap the list in an @if
   @Output() itemsOrderChange = new EventEmitter<unknown[]>()
   @Output() dragHandlePress = new EventEmitter<void>()
 
