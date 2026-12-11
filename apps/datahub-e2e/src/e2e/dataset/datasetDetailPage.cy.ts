@@ -792,6 +792,7 @@ it('When the metadata does not exists', () => {
 
   // it should display an error message
   cy.get('gn-ui-error').should('exist')
+  cy.title().should('include', 'Record not found')
   cy.screenshot({ capture: 'viewport' })
 
   cy.get('meta[name="robots"]').should('have.attr', 'content', 'noindex')
