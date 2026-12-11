@@ -74,6 +74,16 @@ module.exports = {
       boxShadow: {
         'xl-hover': '0 20px 25px -5px rgb(0 0 0 / 0.2)',
       },
+      keyframes: {
+        expand: {
+          from: { gridTemplateRows: '0fr', opacity: '0' },
+          to: { gridTemplateRows: '1fr', opacity: '1' },
+        },
+      },
+      animation: {
+        expand: 'expand 200ms ease-out',
+        collapse: 'expand 200ms ease-in reverse',
+      },
     },
   },
 }
