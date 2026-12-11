@@ -17,7 +17,7 @@ import {
   MetadataQualityConfig,
 } from '@geonetwork-ui/util/app-config'
 import { TranslateService } from '@ngx-translate/core'
-import { EMPTY, Subscription, switchMap, tap } from 'rxjs'
+import { catchError, EMPTY, of, Subscription, switchMap, tap } from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
 import { RecordHeaderComponent } from '../record-header/record-header.component'
 import { RecordMetadataComponent } from '../record-metadata/record-metadata.component'
@@ -68,9 +68,9 @@ export class RecordPageComponent implements OnInit, OnDestroy {
           switchMap((error) => {
             if (error?.notFound) {
               this.meta.updateTag({ name: 'robots', content: 'noindex' })
-              return this.translate.get(
-                marker('datahub.pageTitle.recordNotFound')
-              )
+              return this.translate
+                .stream(marker('datahub.pageTitle.recordNotFound'))
+                .pipe(catchError(() => of('Record not found')))
             }
             this.meta.removeTag('name="robots"')
             return EMPTY

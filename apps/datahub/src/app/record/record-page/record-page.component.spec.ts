@@ -7,17 +7,26 @@ import { MdViewFacade } from '@geonetwork-ui/feature/record'
 import { RecordPageComponent } from './record-page.component'
 import { MockBuilder, MockProvider, NG_MOCKS_ROOT_PROVIDERS } from 'ng-mocks'
 import { SAMPLE_RECORD } from '@geonetwork-ui/common/fixtures'
-import { provideTranslateTestingService } from '@geonetwork-ui/util/i18n/test-translate-loader'
-import { TranslateService } from '@ngx-translate/core'
-import { BehaviorSubject, of } from 'rxjs'
+import {
+  provideTranslateService,
+  TranslateLoader,
+  TranslateService,
+  TranslationObject,
+} from '@ngx-translate/core'
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs'
 import { DatahubTemplatePageTitleStrategy } from '../../router/datahub-page-title-strategy.service'
 import { TitleService } from '../../router/datahub-title.service'
+
+const notFoundKey = 'datahub.pageTitle.recordNotFound'
+const english = { [notFoundKey]: 'Record not found' }
+const french = { [notFoundKey]: 'Ressource introuvable' }
 
 describe('RecordPageComponent', () => {
   let component: RecordPageComponent
   let harness: RouterTestingHarness
   let metadata$: BehaviorSubject<typeof SAMPLE_RECORD>
   let error$: BehaviorSubject<{ notFound?: boolean; otherError?: string }>
+  let loadTranslations: jest.Mock<Observable<TranslationObject>, [string]>
 
   beforeEach(() =>
     MockBuilder(RecordPageComponent).keep(NG_MOCKS_ROOT_PROVIDERS)
@@ -26,6 +35,7 @@ describe('RecordPageComponent', () => {
   beforeEach(async () => {
     metadata$ = new BehaviorSubject(SAMPLE_RECORD)
     error$ = new BehaviorSubject(null)
+    loadTranslations = jest.fn((lang) => of(lang === 'fr' ? french : english))
     await TestBed.configureTestingModule({
       providers: [
         MockProvider(MdViewFacade, {
@@ -43,9 +53,11 @@ describe('RecordPageComponent', () => {
           },
         ]),
         { provide: TitleStrategy, useClass: DatahubTemplatePageTitleStrategy },
-        provideTranslateTestingService({
-          en: { 'datahub.pageTitle.recordNotFound': 'Record not found' },
-          fr: { 'datahub.pageTitle.recordNotFound': 'Ressource introuvable' },
+        provideTranslateService({
+          loader: {
+            provide: TranslateLoader,
+            useValue: { getTranslation: loadTranslations },
+          },
         }),
       ],
     }).compileComponents()
@@ -84,6 +96,26 @@ describe('RecordPageComponent', () => {
     metadata$.next(SAMPLE_RECORD)
     expect(title.getTitle()).toBe(`${SAMPLE_RECORD.title} | Datahub`)
   })
+  it('updates the 404 title when the active dictionary arrives after the fallback', async () => {
+    const english$ = new Subject<TranslationObject>()
+    const french$ = new Subject<TranslationObject>()
+    loadTranslations.mockImplementation((lang) =>
+      lang === 'fr' ? french$ : english$
+    )
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
+    translate.use('fr')
+
+    await harness.navigateByUrl('/reuse/missing', RecordPageComponent)
+    metadata$.next({ ...SAMPLE_RECORD, title: '' })
+    english$.next(english)
+    error$.next({ notFound: true })
+
+    const title = TestBed.inject(Title)
+    expect(title.getTitle()).toBe('Record not found | Datahub')
+    french$.next(french)
+    expect(title.getTitle()).toBe('Ressource introuvable | Datahub')
+  })
   describe('robots meta tag', () => {
     let meta: Meta
     beforeEach(() => {
@@ -101,6 +133,29 @@ describe('RecordPageComponent', () => {
     it('removes the tag on destroy', () => {
       harness.fixture.destroy()
       expect(meta.removeTag).toHaveBeenCalledWith('name="robots"')
+    })
+    it('removes the tag on the next record after a failure to load the dictionary', async () => {
+      const french$ = new Subject<TranslationObject>()
+      loadTranslations.mockReturnValueOnce(french$)
+      TestBed.inject(TranslateService).use('fr')
+
+      await harness.navigateByUrl('/reuse/missing', RecordPageComponent)
+      metadata$.next({ ...SAMPLE_RECORD, title: '' })
+      error$.next({ notFound: true })
+      expect(meta.getTag('name="robots"')?.content).toBe('noindex')
+
+      french$.error(new Error('Failed to load the dictionary'))
+      expect(TestBed.inject(Title).getTitle()).toBe(
+        'Record not found | Datahub'
+      )
+
+      await harness.navigateByUrl('/reuse/existing', RecordPageComponent)
+      error$.next(null)
+      metadata$.next(SAMPLE_RECORD)
+      expect(meta.getTag('name="robots"')).toBeNull()
+      expect(TestBed.inject(Title).getTitle()).toBe(
+        `${SAMPLE_RECORD.title} | Datahub`
+      )
     })
   })
 })
