@@ -14,4 +14,12 @@
   [attr.aria-label]="placeholder()"
   [attr.required]="required() || null"
   [disabled]="disabled()"
+  [attr.list]="suggestions().length ? suggestionsId : null"
 />
+@if (suggestions().length) {
+  <datalist [id]="suggestionsId">
+    @for (suggestion of suggestions(); track suggestion) {
+      <option [value]="suggestion"></option>
+    }
+  </datalist>
+}

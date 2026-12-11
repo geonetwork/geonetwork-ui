@@ -471,6 +471,29 @@ describe('record-actions', () => {
     cy.get('[data-test=feature-catalog-description] textarea').type(
       'Bike racks of the MEL'
     )
+    cy.get('[data-test=feature-catalog-add-attribute] button').click()
+    cy.get('[data-test=feature-catalog-add-attribute] button').click()
+    cy.get('[data-test=feature-catalog-add-attribute] button').click()
+    cy.get('[data-test=feature-catalog-attribute-name] input').eq(0).type('id')
+    cy.get('[data-test=feature-catalog-attribute-type] input')
+      .eq(0)
+      .type('INTEGER')
+    cy.get('[data-test=feature-catalog-attribute-name] input')
+      .eq(1)
+      .type('obsolete')
+    cy.get('[data-test=feature-catalog-attribute-name] input')
+      .eq(2)
+      .type('capacity')
+    cy.get('[data-test=feature-catalog-attribute-type] input')
+      .eq(2)
+      .type('numeric(3)')
+    cy.get('[data-test=feature-catalog-attributes] [data-test=remove-item]')
+      .eq(1)
+      .click()
+    cy.get('[data-test=feature-catalog-attribute-name] input').should(
+      'have.length',
+      2
+    )
 
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishIso3')
     cy.get('md-editor-publish-button').click()
@@ -478,6 +501,21 @@ describe('record-actions', () => {
     cy.get('@iso3Body').should('include', '<mdb:MD_Metadata')
     cy.get('@iso3Body').should('include', 'Bike racks of the MEL')
     cy.get('@iso3Body').should('not.include', 'First table')
+    cy.get('@iso3Body').should('not.include', 'obsolete')
+
+    // attributes are kept after reloading the record
+    cy.reload()
+    cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
+    cy.get('[data-test=feature-catalog-attribute-name] input').then((inputs) =>
+      expect(
+        inputs.toArray().map((input) => (input as HTMLInputElement).value)
+      ).to.deep.equal(['id', 'capacity'])
+    )
+    cy.get('[data-test=feature-catalog-attribute-type] input').then((inputs) =>
+      expect(
+        inputs.toArray().map((input) => (input as HTMLInputElement).value)
+      ).to.deep.equal(['INTEGER', 'numeric(3)'])
+    )
     cy.then(function () {
       cy.deleteRecord(this.iso191153RecordUuid)
     })
