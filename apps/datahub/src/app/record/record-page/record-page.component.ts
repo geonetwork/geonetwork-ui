@@ -17,7 +17,7 @@ import {
   MetadataQualityConfig,
 } from '@geonetwork-ui/util/app-config'
 import { TranslateService } from '@ngx-translate/core'
-import { catchError, EMPTY, of, Subscription, switchMap, tap } from 'rxjs'
+import { catchError, map, of, Subscription, switchMap } from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
 import { RecordHeaderComponent } from '../record-header/record-header.component'
 import { RecordMetadataComponent } from '../record-metadata/record-metadata.component'
@@ -53,31 +53,20 @@ export class RecordPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.subscription = this.mdViewFacade.metadata$
+    this.subscription = this.mdViewFacade.error$
       .pipe(
-        tap((metadata) => {
-          if (metadata) {
-            this.titleService.setTitle(metadata.title)
+        switchMap((error) => {
+          if (error?.notFound) {
+            this.meta.updateTag({ name: 'robots', content: 'noindex' })
+            return this.translate
+              .stream(marker('datahub.pageTitle.recordNotFound'))
+              .pipe(catchError(() => of('Record not found')))
           }
+          this.meta.removeTag('name="robots"')
+          return this.mdViewFacade.metadata$.pipe(map(({ title }) => title))
         })
       )
-      .subscribe()
-    this.subscription.add(
-      this.mdViewFacade.error$
-        .pipe(
-          switchMap((error) => {
-            if (error?.notFound) {
-              this.meta.updateTag({ name: 'robots', content: 'noindex' })
-              return this.translate
-                .stream(marker('datahub.pageTitle.recordNotFound'))
-                .pipe(catchError(() => of('Record not found')))
-            }
-            this.meta.removeTag('name="robots"')
-            return EMPTY
-          })
-        )
-        .subscribe((title) => this.titleService.setTitle(title))
-    )
+      .subscribe((title) => this.titleService.setTitle(title))
   }
 
   ngOnDestroy() {
