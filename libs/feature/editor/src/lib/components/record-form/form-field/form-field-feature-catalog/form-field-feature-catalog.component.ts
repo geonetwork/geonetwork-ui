@@ -25,21 +25,16 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core'
 import { iconoirBin, iconoirNewTab, iconoirPlus } from '@ng-icons/iconoir'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 
-// same list as the GeoNetwork editor helper for gco:TypeName
+// list trimmed down from the GeoNetwork editor helper for gco:TypeName
 const ATTRIBUTE_TYPE_SUGGESTIONS = [
   'BOOLEAN',
-  'BYTE',
-  'CHARACTER',
   'DATE',
   'DATETIME',
   'DOUBLE',
   'FLOAT',
   'INTEGER',
   'NUMERIC',
-  'REAL',
-  'SERIAL',
   'VARCHAR',
-  'TEXT',
 ]
 
 @Component({
