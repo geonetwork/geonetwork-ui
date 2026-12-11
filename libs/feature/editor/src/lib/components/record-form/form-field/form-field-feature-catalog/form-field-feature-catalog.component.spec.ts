@@ -114,10 +114,10 @@ describe('FormFieldFeatureCatalogComponent', () => {
       expect(emitted).toEqual([])
     })
 
-    it('hides the attribute list', () => {
+    it('shows no attribute rows', () => {
       expect(
-        query('feature-catalog-attributes').nativeElement.closest('.hidden')
-      ).toBeTruthy()
+        query('feature-catalog-attributes').nativeElement.children.length
+      ).toBe(0)
     })
 
     it('adds an empty attribute', () => {

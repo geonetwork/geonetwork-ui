@@ -37,13 +37,10 @@
         ></gn-ui-text-area>
       </gn-ui-form-field-wrapper>
     </div>
-    <div class="flex flex-col gap-5 p-5 pb-8">
-      <div
-        class="flex flex-col gap-2"
-        [class.hidden]="!featureType.attributes.length"
-      >
+    <div class="flex flex-col p-5 pb-8">
+      @if (featureType.attributes.length) {
         <div
-          class="grid grid-cols-[1fr_1fr_1fr_0.6fr] gap-1 pl-12 pr-[50px] text-xs font-bold"
+          class="grid grid-cols-[1fr_1fr_1fr_0.6fr] gap-1 pl-12 pr-[50px] mb-2 text-xs font-bold"
         >
           <span>{{
             'editor.record.form.featureCatalog.attribute.name' | translate
@@ -59,16 +56,17 @@
             'editor.record.form.featureCatalog.attribute.values' | translate
           }}</span>
         </div>
-        <gn-ui-sortable-list
-          [items]="featureType.attributes"
-          [alignTop]="true"
-          [focusAddedItem]="true"
-          [elementTemplate]="attributeTemplate"
-          (itemsOrderChange)="updateAttributes($event)"
-          (dragHandlePress)="collapseCells()"
-          data-test="feature-catalog-attributes"
-        ></gn-ui-sortable-list>
-      </div>
+      }
+      <gn-ui-sortable-list
+        class="mb-5"
+        [items]="featureType.attributes"
+        [alignTop]="true"
+        [focusAddedItem]="true"
+        [elementTemplate]="attributeTemplate"
+        (itemsOrderChange)="updateAttributes($event)"
+        (dragHandlePress)="collapseCells()"
+        data-test="feature-catalog-attributes"
+      ></gn-ui-sortable-list>
       <gn-ui-button
         type="gray"
         [style.--gn-ui-button-height]="'32px'"
@@ -129,8 +127,7 @@
       >
         <div class="flex flex-col gap-2 p-3">
           <gn-ui-sortable-list
-            [class.hidden]="!attribute.values?.length"
-            [items]="attribute.values ?? []"
+            [items]="attribute.values"
             [focusAddedItem]="true"
             [elementTemplate]="valueTemplate"
             (itemsOrderChange)="updateAttribute(index, { values: $event })"
