@@ -18,6 +18,7 @@ import { FormFieldWrapperComponent } from '@geonetwork-ui/ui/layout'
 import { NgIconComponent, provideIcons } from '@ng-icons/core'
 import { iconoirNewTab, iconoirBin } from '@ng-icons/iconoir'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { FormFieldConfig } from '../../../../models'
 
 @Component({
   selector: 'gn-ui-form-field-feature-catalog',
@@ -39,6 +40,7 @@ export class FormFieldFeatureCatalogComponent {
   private translateService = inject(TranslateService)
 
   @Input() value: DatasetFeatureType[] = []
+  @Input() config: FormFieldConfig
   @Output() valueChange = new EventEmitter<DatasetFeatureType[]>()
 
   get featureType(): DatasetFeatureType | undefined {
@@ -46,7 +48,11 @@ export class FormFieldFeatureCatalogComponent {
   }
 
   createFeatureType() {
-    this.valueChange.emit([{ name: '', description: '', attributes: [] }])
+    this.valueChange.emit(
+      (this.config?.defaultValue as DatasetFeatureType[]) ?? [
+        { name: '', description: '', attributes: [] },
+      ]
+    )
   }
 
   updateFeatureType(change: Partial<DatasetFeatureType>) {

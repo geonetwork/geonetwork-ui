@@ -58,6 +58,15 @@ describe('FormFieldFeatureCatalogComponent', () => {
       query('feature-catalog-create').triggerEventHandler('buttonClick')
       expect(emitted).toEqual([[{ name: '', description: '', attributes: [] }]])
     })
+
+    it('creates the feature type given as default value', () => {
+      const defaultValue = [
+        { name: 'ws:roads', description: '', attributes: [] },
+      ]
+      component.config = { defaultValue }
+      query('feature-catalog-create').triggerEventHandler('buttonClick')
+      expect(emitted).toEqual([defaultValue])
+    })
   })
 
   describe('with feature types', () => {

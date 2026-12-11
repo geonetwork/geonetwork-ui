@@ -16,6 +16,7 @@ export interface FormFieldConfig {
   required?: boolean
   invalid?: boolean
   invalidHintKey?: string
+  defaultValue?: EditorFieldValue
 }
 
 export type FormFieldModel = CatalogRecordKeys | 'flags'
