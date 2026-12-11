@@ -55,7 +55,7 @@ export class SortableListComponent {
     afterRenderEffect(() => {
       const rows = this.rows()
       if (this.focusAddedItem && rows.length === this.renderedRowCount + 1) {
-        rows.at(-1).nativeElement.querySelector('input')?.focus()
+        rows[rows.length - 1].nativeElement.querySelector('input')?.focus()
       }
       this.renderedRowCount = rows.length
     })
