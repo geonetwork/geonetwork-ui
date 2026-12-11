@@ -1,43 +1,45 @@
-<div
-  cdkDropList
-  class="sortable-list flex flex-col gap-3 p-2"
-  (cdkDropListDropped)="drop($event)"
->
-  @for (item of items; track trackByFn(index); let index = $index) {
-    <div
-      #row
-      class="sortable-box bg-white flex items-center"
-      cdkDrag
-      cdkDragPreviewContainer="parent"
-    >
-      <ng-icon
-        cdkDragHandle
-        (pointerdown)="dragHandlePress.emit()"
-        name="matDragHandleOutline"
-        size="20"
-        class="sortable-control mx-[10px] cursor-grab flex-none"
-        data-test="drag-handle"
-      ></ng-icon>
-      <div class="flex-1">
-        <ng-container
-          *ngTemplateOutlet="
-            elementTemplate;
-            context: { $implicit: item, index }
+@if (items?.length) {
+  <div
+    cdkDropList
+    class="sortable-list flex flex-col gap-3 p-2"
+    (cdkDropListDropped)="drop($event)"
+  >
+    @for (item of items; track trackByFn(index); let index = $index) {
+      <div
+        #row
+        class="sortable-box bg-white flex items-center"
+        cdkDrag
+        cdkDragPreviewContainer="parent"
+      >
+        <ng-icon
+          cdkDragHandle
+          (pointerdown)="dragHandlePress.emit()"
+          name="matDragHandleOutline"
+          size="20"
+          class="sortable-control mx-[10px] cursor-grab flex-none"
+          data-test="drag-handle"
+        ></ng-icon>
+        <div class="flex-1">
+          <ng-container
+            *ngTemplateOutlet="
+              elementTemplate;
+              context: { $implicit: item, index }
+            "
+          ></ng-container>
+        </div>
+        <gn-ui-button
+          type="light"
+          style="
+            --gn-ui-button-padding: 0px;
+            --gn-ui-button-width: 24px;
+            --gn-ui-button-height: 24px;
           "
-        ></ng-container>
+          class="sortable-control ml-[8px] mr-[10px]"
+          (buttonClick)="removeItem(index)"
+          data-test="remove-item"
+          ><ng-icon name="matCloseOutline" size="20"></ng-icon
+        ></gn-ui-button>
       </div>
-      <gn-ui-button
-        type="light"
-        style="
-          --gn-ui-button-padding: 0px;
-          --gn-ui-button-width: 24px;
-          --gn-ui-button-height: 24px;
-        "
-        class="sortable-control ml-[8px] mr-[10px]"
-        (buttonClick)="removeItem(index)"
-        data-test="remove-item"
-        ><ng-icon name="matCloseOutline" size="20"></ng-icon
-      ></gn-ui-button>
-    </div>
-  }
-</div>
+    }
+  </div>
+}

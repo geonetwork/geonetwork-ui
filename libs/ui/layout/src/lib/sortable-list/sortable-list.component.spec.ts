@@ -37,6 +37,12 @@ describe('SortableListComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  it('renders nothing without items', () => {
+    fixture.componentRef.setInput('items', [])
+    fixture.detectChanges()
+    expect(fixture.nativeElement.children.length).toBe(0)
+  })
+
   describe('focus on added item', () => {
     let host: ComponentFixture<HostComponent>
     const inputs = () => host.nativeElement.querySelectorAll('input')
@@ -49,6 +55,12 @@ describe('SortableListComponent', () => {
     beforeEach(async () => {
       host = TestBed.createComponent(HostComponent)
       ;(document.activeElement as HTMLElement)?.blur()
+    })
+
+    it('focuses the first item added to an empty list', async () => {
+      await render([])
+      await render(['a'])
+      expect(document.activeElement).toBe(inputs()[0])
     })
 
     it('does not focus on the first render', async () => {
