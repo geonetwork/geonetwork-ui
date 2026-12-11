@@ -38,35 +38,37 @@
       </gn-ui-form-field-wrapper>
     </div>
     <div class="flex flex-col gap-5 p-5 pb-8">
-      @if (featureType.attributes.length) {
-        <div class="flex flex-col gap-2">
-          <div
-            class="grid grid-cols-[1fr_1fr_1fr_0.6fr] gap-1 pl-12 pr-[50px] text-xs font-bold"
-          >
-            <span>{{
-              'editor.record.form.featureCatalog.attribute.name' | translate
-            }}</span>
-            <span>{{
-              'editor.record.form.featureCatalog.attribute.type' | translate
-            }}</span>
-            <span>{{
-              'editor.record.form.featureCatalog.attribute.description'
-                | translate
-            }}</span>
-            <span>{{
-              'editor.record.form.featureCatalog.attribute.values' | translate
-            }}</span>
-          </div>
-          <gn-ui-sortable-list
-            [items]="featureType.attributes"
-            [alignTop]="true"
-            [elementTemplate]="attributeTemplate"
-            (itemsOrderChange)="updateAttributes($event)"
-            (dragHandlePress)="collapseCells()"
-            data-test="feature-catalog-attributes"
-          ></gn-ui-sortable-list>
+      <div
+        class="flex flex-col gap-2"
+        [class.hidden]="!featureType.attributes.length"
+      >
+        <div
+          class="grid grid-cols-[1fr_1fr_1fr_0.6fr] gap-1 pl-12 pr-[50px] text-xs font-bold"
+        >
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.name' | translate
+          }}</span>
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.type' | translate
+          }}</span>
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.description'
+              | translate
+          }}</span>
+          <span>{{
+            'editor.record.form.featureCatalog.attribute.values' | translate
+          }}</span>
         </div>
-      }
+        <gn-ui-sortable-list
+          [items]="featureType.attributes"
+          [alignTop]="true"
+          [focusAddedItem]="true"
+          [elementTemplate]="attributeTemplate"
+          (itemsOrderChange)="updateAttributes($event)"
+          (dragHandlePress)="collapseCells()"
+          data-test="feature-catalog-attributes"
+        ></gn-ui-sortable-list>
+      </div>
       <gn-ui-button
         type="gray"
         [style.--gn-ui-button-height]="'32px'"
@@ -126,14 +128,14 @@
         data-test="feature-catalog-attribute-values"
       >
         <div class="flex flex-col gap-2 p-3">
-          @if (attribute.values?.length) {
-            <gn-ui-sortable-list
-              [items]="attribute.values"
-              [elementTemplate]="valueTemplate"
-              (itemsOrderChange)="updateAttribute(index, { values: $event })"
-              data-test="feature-catalog-attribute-value-list"
-            ></gn-ui-sortable-list>
-          }
+          <gn-ui-sortable-list
+            [class.hidden]="!attribute.values?.length"
+            [items]="attribute.values ?? []"
+            [focusAddedItem]="true"
+            [elementTemplate]="valueTemplate"
+            (itemsOrderChange)="updateAttribute(index, { values: $event })"
+            data-test="feature-catalog-attribute-value-list"
+          ></gn-ui-sortable-list>
           <ng-template #valueTemplate let-value let-valueIndex="index">
             <div class="grid grid-cols-2 gap-1">
               <gn-ui-text-input
