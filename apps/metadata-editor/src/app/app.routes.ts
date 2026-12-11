@@ -5,7 +5,6 @@ import { EditRecordResolver } from './edit-record.resolver'
 import { LightEditPageComponent } from './light-edit/light-edit-page.component'
 import { MyDraftComponent } from './records/my-draft/my-draft.component'
 import { TemplatesComponent } from './records/templates/templates.component'
-import { MyOrgUsersComponent } from './my-org-users/my-org-users.component'
 import { NewRecordResolver } from './new-record.resolver'
 import { DuplicateRecordResolver } from './duplicate-record.resolver'
 import { AllRecordsComponent } from './records/all-records/all-records.component'
@@ -82,19 +81,6 @@ export const appRoutes: Route[] = [
             path: 'templates',
             title: 'Templates',
             component: TemplatesComponent,
-            pathMatch: 'prefix',
-          },
-        ],
-      },
-      {
-        path: 'users',
-        component: DashboardPageComponent,
-        outlet: 'primary',
-        title: 'Users',
-        children: [
-          {
-            path: 'my-org',
-            component: MyOrgUsersComponent,
             pathMatch: 'prefix',
           },
         ],
