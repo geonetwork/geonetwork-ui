@@ -11,7 +11,8 @@ import {
   Gn4Converter,
   Gn4SearchResults,
   Iso19139Converter,
-  RECORD_FLAG_CATEGORY_PREFIX,
+  categoryToFlag,
+  flagToCategory,
 } from '@geonetwork-ui/api/metadata-converter'
 import { PublicationVersionError } from '@geonetwork-ui/common/domain/model/error'
 import {
@@ -690,13 +691,8 @@ export class Gn4Repository implements RecordsRepositoryInterface {
       map((categories) =>
         categories.reduce(
           (acc, category) => {
-            if (category.name.startsWith(RECORD_FLAG_CATEGORY_PREFIX)) {
-              acc[
-                category.name.slice(
-                  RECORD_FLAG_CATEGORY_PREFIX.length
-                ) as RecordFlag
-              ] = category.id
-            }
+            const flag = categoryToFlag(category.name)
+            if (flag !== null) acc[flag as RecordFlag] = category.id
             return acc
           },
           {} as Record<RecordFlag, number>
@@ -713,7 +709,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
         const categoryId = categories[flagName]
         if (categoryId === undefined) {
           console.warn(
-            `The record flag ${flagName} is not created on GeoNetwork backend; please create a category with the name ${RECORD_FLAG_CATEGORY_PREFIX}${flagName} for this to work.`
+            `The record flag ${flagName} is not created on GeoNetwork backend; please create a category with the name ${flagToCategory(flagName)} for this to work.`
           )
           return null
         }

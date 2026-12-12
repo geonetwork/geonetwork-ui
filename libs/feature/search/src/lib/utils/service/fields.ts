@@ -26,9 +26,12 @@ import {
   isBoundingBox,
 } from '@geonetwork-ui/util/shared'
 import {
+  categoryToFlag,
+  flagToCategory,
   PossibleResourceTypes,
   PossibleResourceTypesDefinition,
 } from '@geonetwork-ui/api/metadata-converter'
+import { RECORD_FLAGS } from '@geonetwork-ui/common/domain/model/record'
 
 export type FieldType = 'values' | 'dateRange' | 'spatialExtent'
 
@@ -289,6 +292,55 @@ emit(result);`
     if (!filter) return of([])
     const keys = Object.keys(filter)
     return of(keys.length ? [keys[0]] : [])
+  }
+}
+
+marker('editor.record.form.field.flags.IS_REFERENCE_DATASET')
+
+export class RecordFlagsSearchField extends SimpleSearchField {
+  private translateService = this.injector.get(TranslateService)
+
+  constructor(injector: Injector) {
+    super('cat.keyword', injector, 'asc')
+    this.includeValues = RECORD_FLAGS.map(flagToCategory)
+  }
+
+  protected async getBucketLabel(bucket: TermBucket) {
+    return firstValueFrom(
+      this.translateService.get(
+        `editor.record.form.field.flags.${categoryToFlag(bucket.term.toString())}`
+      )
+    )
+  }
+
+  getAvailableValues(): Observable<FieldAvailableValue[]> {
+    return super
+      .getAvailableValues()
+      .pipe(
+        map((values) =>
+          values
+            .map((v) => ({ ...v, value: categoryToFlag(v.value.toString()) }))
+            .filter((v) => v.value !== null)
+        )
+      )
+  }
+
+  getFiltersForValues(values: FieldValue[]): Observable<FieldFilters | string> {
+    return super.getFiltersForValues(
+      values.filter((v) => v !== '').map((v) => flagToCategory(v.toString()))
+    )
+  }
+
+  getValuesForFilter(filters: FieldFilters): Observable<FieldValue[]> {
+    return super
+      .getValuesForFilter(filters)
+      .pipe(
+        map((values) =>
+          (values as string[])
+            .map(categoryToFlag)
+            .filter((flag) => flag !== null)
+        )
+      )
   }
 }
 

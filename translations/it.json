@@ -673,6 +673,7 @@
   "search.filters.clear": "Ripristina",
   "search.filters.contact": "Contatti",
   "search.filters.documentStandard": "",
+  "search.filters.flags": "",
   "search.filters.format": "Formati",
   "search.filters.inspireKeyword": "Parola chiave INSPIRE",
   "search.filters.isSpatial": "Dati spaziali",
