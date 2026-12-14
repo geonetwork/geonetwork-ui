@@ -7,6 +7,7 @@ import {
   OnInit,
 } from '@angular/core'
 import { Meta } from '@angular/platform-browser'
+import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import {
   MdViewFacade,
   RecordMetaComponent,
@@ -15,7 +16,16 @@ import {
   getMetadataQualityConfig,
   MetadataQualityConfig,
 } from '@geonetwork-ui/util/app-config'
-import { Subscription, tap } from 'rxjs'
+import { TranslateService } from '@ngx-translate/core'
+import {
+  catchError,
+  EMPTY,
+  of,
+  startWith,
+  Subscription,
+  switchMap,
+  tap,
+} from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
 import { RecordHeaderComponent } from '../record-header/record-header.component'
 import { RecordMetadataComponent } from '../record-metadata/record-metadata.component'
@@ -41,6 +51,7 @@ export class RecordPageComponent implements OnInit, OnDestroy {
   subscription: Subscription
   metadataQualityDisplay: boolean
   private meta = inject(Meta)
+  private translate = inject(TranslateService)
 
   constructor() {
     document.documentElement.classList.add('record-page-active')
@@ -59,14 +70,28 @@ export class RecordPageComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe()
+
+    const key = marker('datahub.pageTitle.recordNotFound')
     this.subscription.add(
-      this.mdViewFacade.error$.subscribe((error) => {
-        if (error?.notFound) {
-          this.meta.updateTag({ name: 'robots', content: 'noindex' })
-        } else {
-          this.meta.removeTag('name="robots"')
-        }
-      })
+      this.mdViewFacade.error$
+        .pipe(
+          switchMap((error) => {
+            if (!error?.notFound) {
+              this.meta.removeTag('name="robots"')
+              return EMPTY
+            }
+            this.meta.updateTag({ name: 'robots', content: 'noindex' })
+            return this.translate.onTranslationChange.pipe(
+              startWith(null),
+              switchMap(() =>
+                this.translate.get(key).pipe(catchError(() => of(key)))
+              )
+            )
+          })
+        )
+        .subscribe((title) =>
+          this.titleService.setTitle(title === key ? 'Record not found' : title)
+        )
     )
   }
 
