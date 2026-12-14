@@ -5,7 +5,7 @@ import {
   TestBed,
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { BehaviorSubject, of, Subject } from 'rxjs'
+import { BehaviorSubject, Subject } from 'rxjs'
 import { MdViewFacade } from '../state'
 import { DataViewComponent } from './data-view.component'
 import {
@@ -18,10 +18,9 @@ import {
   ChartViewComponent,
   TableViewComponent,
 } from '@geonetwork-ui/feature/dataviz'
-import { hot } from 'jasmine-marbles'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { getLinkId } from '@geonetwork-ui/util/shared'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
+import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
 import { MdViewService } from '../service/mdview.service'
 
 class MdViewFacadeMock {
@@ -33,7 +32,8 @@ class MdViewFacadeMock {
 }
 
 class MdViewServiceMock {
-  exceedsMaxFeatureCount$ = jest.fn(() => of(false))
+  exceeds$ = new BehaviorSubject(false)
+  exceedsMaxFeatureCount$ = jest.fn(() => this.exceeds$)
 }
 
 const chartConfigMock = {
@@ -46,7 +46,7 @@ const chartConfigMock = {
 describe('DataViewComponent', () => {
   let component: DataViewComponent
   let fixture: ComponentFixture<DataViewComponent>
-  let mdViewFacade
+  let facade
   let dropdownComponent: DropdownSelectorComponent
   let tableViewComponent: TableViewComponent
   let chartViewComponent: ChartViewComponent
@@ -61,17 +61,13 @@ describe('DataViewComponent', () => {
           useClass: MdViewFacadeMock,
         },
         {
-          provide: MdViewFacade,
-          useClass: MdViewFacadeMock,
-        },
-        {
           provide: MdViewService,
           useClass: MdViewServiceMock,
         },
         provideI18n(),
       ],
     }).compileComponents()
-    mdViewFacade = TestBed.inject(MdViewFacade)
+    facade = TestBed.inject(MdViewFacade)
   })
 
   beforeEach(() => {
@@ -87,8 +83,8 @@ describe('DataViewComponent', () => {
     beforeEach(fakeAsync(() => {
       component.mode = 'table'
       fixture.detectChanges()
-      mdViewFacade.dataLinks$.next(someDataLinksFixture())
-      mdViewFacade.geoDataLinks$.next(someGeoDatalinksFixture())
+      facade.dataLinks$.next(someDataLinksFixture())
+      facade.geoDataLinks$.next(someGeoDatalinksFixture())
       flushMicrotasks()
       fixture.detectChanges()
 
@@ -148,6 +144,14 @@ describe('DataViewComponent', () => {
           fixture.detectChanges()
           expect(component._chartConfig).toEqual(chartConfigMock)
         })
+        it('config for another view - keeps displaying the first link', () => {
+          component.datavizConfig = {
+            view: 'map',
+            source: someGeoDatalinksFixture()[0],
+          }
+          fixture.detectChanges()
+          expect(tableViewComponent.link).toEqual(someDataLinksFixture()[1])
+        })
         it('no config yet - keeps displaying the first link', () => {
           component.datavizConfig = null
           fixture.detectChanges()
@@ -192,85 +196,54 @@ describe('DataViewComponent', () => {
       ).toBeFalsy()
     })
     it('calls setChartConfig', () => {
-      expect(mdViewFacade.setChartConfig).toHaveBeenCalledWith(chartConfigMock)
+      expect(facade.setChartConfig).toHaveBeenCalledWith(chartConfigMock)
     })
   })
 
-  describe('get current dataviz config', () => {
-    let firstLink: DatasetOnlineResource
-
+  describe('getDatavizConfig', () => {
     beforeEach(fakeAsync(() => {
-      firstLink = {
-        url: new URL('http://example.com'),
-        type: 'link',
-        name: 'test',
-      } as DatasetOnlineResource
-      mdViewFacade.chartConfig$ = new BehaviorSubject(null)
-      component.dropdownChoices$.subscribe()
-      mdViewFacade.dataLinks$.next([firstLink])
-      mdViewFacade.geoDataLinks$.next([])
-      flushMicrotasks()
-      fixture.detectChanges()
-    }))
-
-    it('returns the dataviz config for the table view', fakeAsync(() => {
-      component.mode = 'table'
-
-      const config = component.getDatavizConfig()
-
-      expect(config).toEqual({
-        view: 'table',
-        source: firstLink,
-        chartConfig: null,
-      })
-    }))
-
-    it('returns the dataviz config for the chart view', fakeAsync(() => {
       component.mode = 'chart'
-      mdViewFacade.chartConfig$.next(chartConfigMock)
-
-      const config = component.getDatavizConfig()
-
-      expect(config).toEqual({
+      fixture.detectChanges()
+      facade.dataLinks$.next(someDataLinksFixture())
+      facade.geoDataLinks$.next([])
+      flushMicrotasks()
+    }))
+    it('returns the view, the selected link and the chart config', () => {
+      facade.chartConfig$.next(chartConfigMock)
+      expect(component.getDatavizConfig()).toEqual({
         view: 'chart',
-        source: firstLink,
+        source: someDataLinksFixture()[1],
         chartConfig: chartConfigMock,
       })
-    }))
+    })
   })
 
-  describe('When the WFS link has too many features', () => {
-    beforeEach(fakeAsync(() => {
-      const mdViewService = TestBed.inject(
+  describe('when the selected link has too many features', () => {
+    beforeEach(() => {
+      const service = TestBed.inject(
         MdViewService
       ) as unknown as MdViewServiceMock
-      mdViewService.exceedsMaxFeatureCount$.mockReturnValue(of(true))
-
-      fixture = TestBed.createComponent(DataViewComponent)
-      component = fixture.componentInstance
-
+      service.exceeds$.next(true)
+    })
+    it('replaces the chart with a warning in chart mode', () => {
       component.mode = 'chart'
       fixture.detectChanges()
-
-      mdViewFacade.dataLinks$.next(someDataLinksFixture())
-      mdViewFacade.geoDataLinks$.next(someGeoDatalinksFixture())
-      flushMicrotasks()
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeTruthy()
+      expect(
+        fixture.debugElement.query(By.directive(ChartViewComponent))
+      ).toBeFalsy()
+    })
+    it('still displays the table in table mode', () => {
+      component.mode = 'table'
       fixture.detectChanges()
-
-      dropdownComponent = fixture.debugElement.query(
-        By.directive(DropdownSelectorComponent)
-      ).componentInstance
-
-      dropdownComponent.selectValue.emit(
-        getLinkId(someGeoDatalinksFixture()[1])
-      )
-      flushMicrotasks()
-      fixture.detectChanges()
-    }))
-
-    it('should set hidePreview to true', () => {
-      const expected = hot('(a|)', { a: true })
-      expect(component.hidePreview$).toBeObservable(expected)
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeFalsy()
+      expect(
+        fixture.debugElement.query(By.directive(TableViewComponent))
+      ).toBeTruthy()
     })
   })
 })
