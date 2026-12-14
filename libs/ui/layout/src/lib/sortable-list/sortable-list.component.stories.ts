@@ -75,3 +75,27 @@ export const TemporalExtents: StoryObj<SortableListComponent> = {
     `,
   }),
 }
+
+export const TopAlignedControls: StoryObj<SortableListComponent> = {
+  args: {
+    items: [
+      'A short item',
+      'A longer item\nspanning\nseveral lines',
+      'Another item\non two lines',
+    ],
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+<gn-ui-sortable-list
+  [items]="items"
+  (itemsOrderChange)="itemsOrderChange($event)"
+  [elementTemplate]="template"
+  style="--gn-ui-sortable-list-controls-align: flex-start; --gn-ui-sortable-list-controls-margin-top: 12px"
+></gn-ui-sortable-list>
+<ng-template #template let-item>
+  <div class="border border-gray-300 rounded p-3 whitespace-pre-line">{{ item }}</div>
+</ng-template>
+    `,
+  }),
+}

@@ -59,7 +59,8 @@
           </div>
           <gn-ui-sortable-list
             [items]="featureType.attributes"
-            [alignTop]="true"
+            [style.--gn-ui-sortable-list-controls-align]="'flex-start'"
+            [style.--gn-ui-sortable-list-controls-margin-top]="'12px'"
             [elementTemplate]="attributeTemplate"
             (itemsOrderChange)="updateAttributes($event)"
             data-test="feature-catalog-attributes"

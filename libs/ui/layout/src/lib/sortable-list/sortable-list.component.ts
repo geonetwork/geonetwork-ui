@@ -40,7 +40,6 @@ import {
 export class SortableListComponent {
   @Input() elementTemplate: TemplateRef<unknown>
   @Input() items: unknown[]
-  @Input() alignTop = false
   @Output() itemsOrderChange = new EventEmitter<unknown[]>()
 
   drop(event: CdkDragDrop<string[]>) {
