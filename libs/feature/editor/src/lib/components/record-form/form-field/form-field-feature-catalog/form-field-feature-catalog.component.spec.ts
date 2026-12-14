@@ -62,13 +62,12 @@ describe('FormFieldFeatureCatalogComponent', () => {
       expect(emitted).toEqual([[{ name: '', description: '', attributes: [] }]])
     })
 
-    it('creates the feature type given as default value', () => {
-      const defaultValue = [
-        { name: 'ws:roads', description: '', attributes: [] },
-      ]
-      component.config = { defaultValue }
+    it('creates the feature type from the new element template', () => {
+      component.newElementTemplate = { name: 'ws:roads' }
       query('feature-catalog-create').triggerEventHandler('buttonClick')
-      expect(emitted).toEqual([defaultValue])
+      expect(emitted).toEqual([
+        [{ name: 'ws:roads', description: '', attributes: [] }],
+      ])
     })
   })
 

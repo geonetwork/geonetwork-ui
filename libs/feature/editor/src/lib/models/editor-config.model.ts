@@ -16,7 +16,6 @@ export interface FormFieldConfig {
   required?: boolean
   invalid?: boolean
   invalidHintKey?: string
-  defaultValue?: EditorFieldValue
 }
 
 export type FormFieldModel = CatalogRecordKeys | 'flags'
@@ -63,6 +62,12 @@ export interface EditorField extends EditorFieldIdentification {
 
   // the result of this expression will replace the field value on save
   onSaveProcess?: EditorFieldExpression
+
+  // for array fields only
+  // whenever a new element is added in the array, this template will be used
+  // not all fields need to be specified, only the specified ones will be actually used
+  // field values can be expressions as well
+  newElementTemplate?: Record<string, EditorFieldValue | EditorFieldExpression>
 }
 
 export interface EditorSection {
