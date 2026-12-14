@@ -1,9 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   Input,
-  Output,
   inject,
 } from '@angular/core'
 import {
@@ -59,32 +57,21 @@ export class DataViewComponent {
     source?: DatasetOnlineResource
     chartConfig?: DatavizChartConfigModel
   }) {
-    if (this.mode === value?.view) {
-      if (!value.source) {
-        this.linkSelected.emit(this.selectedLink$.value)
-      } else {
-        this._chartConfig = value.chartConfig
-        this._selectedChoice = getLinkId(value.source)
-        this.selectedLink$.next(value.source)
-      }
+    if (this.mode === value?.view && value.source) {
+      this._chartConfig = value.chartConfig
+      this._selectedChoice = getLinkId(value.source)
+      this.selectedLink$.next(value.source)
     }
   }
 
-  @Output() chartConfig$ = new BehaviorSubject<DatavizChartConfigModel>(null)
-  @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
-
   getDatavizConfig(): DatavizConfigModel {
-    let source: DatasetOnlineResource
     let chartConfig: DatavizChartConfigModel
-    this.selectedLink$.pipe(take(1)).subscribe((link) => {
-      source = link
-    })
     this.mdViewFacade.chartConfig$.pipe(take(1)).subscribe((config) => {
       chartConfig = config
     })
     return {
       view: this.mode,
-      source,
+      source: this.selectedLink$.value,
       chartConfig,
     }
   }
@@ -130,8 +117,6 @@ export class DataViewComponent {
   }
 
   selectLink(linkId: string) {
-    const link = this.linkMap.get(linkId)
-    this.linkSelected.emit(link)
-    this.selectedLink$.next(link)
+    this.selectedLink$.next(this.linkMap.get(linkId))
   }
 }

@@ -11,7 +11,6 @@ import {
 } from '@angular/core'
 import { MatTabsModule } from '@angular/material/tabs'
 import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { StacViewComponent } from '@geonetwork-ui/feature/record'
@@ -94,10 +93,8 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   private readonly VIEW_PRIORITY = ['map', 'table', 'stac'] as const
 
   subscription: Subscription
-  selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
   selectedView$ = new BehaviorSubject(null)
   selectedIndex$ = new BehaviorSubject(0)
-  selectedTMSStyle$ = new BehaviorSubject(0)
 
   displayMap$ = combineLatest([
     this.metadataViewFacade.mapApiLinks$,
@@ -243,15 +240,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     this.selectedView$.next(view)
     this.selectedIndex$.next(tabIndex)
 
-    if (config) {
-      this.selectedLink$.next(config.source)
-      this.datavizConfig = { ...config, view }
-    } else {
-      this.datavizConfig = {
-        source: this.selectedLink$.value,
-        view: view,
-      }
-    }
+    this.datavizConfig = { ...config, view }
   }
 
   saveDatavizConfig() {
@@ -294,11 +283,5 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   onTabIndexChange(index: number): void {
     const view = this.views[index - 1] ?? 'chart'
     this.selectedView$.next(view)
-  }
-  onSelectedLinkChange(link: DatasetOnlineResource) {
-    this.selectedLink$.next(link)
-  }
-  onSelectedTMSStyleChange(index: number) {
-    this.selectedTMSStyle$.next(index)
   }
 }

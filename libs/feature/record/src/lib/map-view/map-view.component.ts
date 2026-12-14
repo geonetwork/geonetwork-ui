@@ -3,9 +3,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  EventEmitter,
   Input,
-  Output,
   ViewChild,
   inject,
 } from '@angular/core'
@@ -139,23 +137,17 @@ export class MapViewComponent implements AfterViewInit {
     }
   }
   @Input() displaySource = true
-  @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
-  @Output() styleSelected = new EventEmitter<number>()
   @ViewChild('mapContainer') mapContainer: MapContainerComponent
 
   getDatavizConfig(): DatavizConfigModel {
     let source: DatasetOnlineResource
-    let styleTMSIndex: number
     this.selectedSourceLink$.pipe(take(1)).subscribe((link) => {
       source = link
-    })
-    this.selectedStyleId$.pipe(take(1)).subscribe((styleId) => {
-      styleTMSIndex = styleId
     })
     return {
       view: 'map',
       source,
-      styleTMSIndex,
+      styleTMSIndex: this.selectedStyleId$.value,
     }
   }
 
@@ -172,7 +164,6 @@ export class MapViewComponent implements AfterViewInit {
 
   selectStyleToDisplay(i: number) {
     this.selectedStyleId$.next(i)
-    this.styleSelected.emit(i)
   }
 
   toggleLegend() {
@@ -228,14 +219,11 @@ export class MapViewComponent implements AfterViewInit {
         )
       ) {
         this._selectedChoice = getLinkId(configLink)
-        this.linkSelected.emit(configLink)
         return configLink
       } else if (id) {
         this._selectedChoice = id
-        this.linkSelected.emit(this.linkMap.get(id))
         return this.linkMap.get(id)
       } else {
-        this.linkSelected.emit(compatibleLinks[0])
         return compatibleLinks[0]
       }
     }),

@@ -765,13 +765,6 @@ describe('MapViewComponent', () => {
           )
         })
       })
-      describe('Style change', () => {
-        it('should emit the new style for config saving', () => {
-          const emitSpy = jest.spyOn(component.styleSelected, 'emit')
-          component.selectStyleToDisplay(2)
-          expect(emitSpy).toHaveBeenCalledWith(2)
-        })
-      })
     })
 
     describe('with a link using ESRI:REST protocol', () => {
