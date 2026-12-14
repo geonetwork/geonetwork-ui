@@ -1,0 +1,17 @@
+.cell-preview,
+.cell-tab {
+  --gn-ui-button-justify: space-between;
+  --gn-ui-button-padding: 0 var(--gn-ui-text-input-padding, 0.6em);
+  --gn-ui-button-height: 100%;
+  --gn-ui-button-width: 100%;
+  --gn-ui-button-rounded: var(--gn-ui-text-input-rounded, 0.25em);
+  --gn-ui-button-border-width: var(--gn-ui-text-input-border-size, 2px);
+}
+
+:host(:first-child) .cell-panel-box {
+  border-top-left-radius: 0;
+}
+
+:host(:last-child) .cell-panel-box {
+  border-top-right-radius: 0;
+}

@@ -1,0 +1,37 @@
+@if (expanded()) {
+  <gn-ui-button
+    class="cell-tab min-w-0 relative z-10 -mb-1.5"
+    type="light"
+    extraClass="gap-2 font-medium border-black border-b-0 rounded-b-none"
+    (buttonClick)="expanded.set(false)"
+    data-test="expandable-cell-tab"
+  >
+    <span class="truncate">{{ label() }}</span>
+    <ng-icon name="iconoirMinus" size="24" class="text-primary"></ng-icon>
+  </gn-ui-button>
+  <div
+    class="grid grid-rows-[1fr] col-span-full row-start-2 motion-reduce:[animation-duration:1ms]"
+    animate.enter="animate-expand"
+    animate.leave="animate-collapse"
+    data-test="expandable-cell-panel"
+  >
+    <div
+      class="cell-panel-box min-h-0 border-2 border-black rounded-lg bg-white overflow-hidden"
+    >
+      <ng-content></ng-content>
+    </div>
+  </div>
+} @else {
+  <gn-ui-button
+    class="cell-preview min-w-0"
+    type="light"
+    extraClass="gap-2 font-medium border-gray-300 hover:border-main"
+    (buttonClick)="expanded.set(true)"
+    data-test="expandable-cell-preview"
+  >
+    <span class="truncate" [class.opacity-60]="!preview()">{{
+      preview() || label()
+    }}</span>
+    <ng-icon name="iconoirEnlarge" size="24" class="text-primary"></ng-icon>
+  </gn-ui-button>
+}

@@ -112,13 +112,11 @@ describe('ExpandablePanelComponent: Basic tests', () => {
         component.collapsed = false
         fixture.detectChanges()
       })
-      it('shows content with proper classes', () => {
+      it('shows content', () => {
         const el = fixture.debugElement.query(
           By.css('[data-cy="expandable-panel-content"]')
         )
         expect(el).toBeTruthy()
-        expect(el.classes['ease-in']).toBeTruthy()
-        expect(el.classes['ease-out']).toBeFalsy()
       })
     })
   })

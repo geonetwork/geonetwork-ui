@@ -137,6 +137,7 @@ describe('FormFieldFeatureCatalogComponent', () => {
     const createAttributes = (): DatasetFeatureAttribute[] => [
       {
         name: 'id',
+        description: 'Unique identifier',
         type: 'INTEGER',
         code: 'ID',
         values: [{ value: '1', label: 'One' }, { value: '2' }],
@@ -204,11 +205,21 @@ describe('FormFieldFeatureCatalogComponent', () => {
       ])
     })
 
-    it('updates the description of an attribute', () => {
-      queryAll('feature-catalog-attribute-description')[1].triggerEventHandler(
-        'valueChange',
-        'A label'
-      )
+    it('shows the descriptions as previews', () => {
+      expect(
+        queryAll('feature-catalog-attribute-description').map((el) =>
+          el.componentInstance.preview()
+        )
+      ).toEqual(['Unique identifier', ''])
+    })
+
+    it('updates the description of an attribute once expanded', () => {
+      const cell = queryAll('feature-catalog-attribute-description')[1]
+      cell.componentInstance.expanded.set(true)
+      fixture.detectChanges()
+      cell
+        .query(By.css('gn-ui-text-area'))
+        .triggerEventHandler('valueChange', 'A label')
       expect(emittedAttributes()).toEqual([
         createAttributes()[0],
         { ...createAttributes()[1], description: 'A label' },
