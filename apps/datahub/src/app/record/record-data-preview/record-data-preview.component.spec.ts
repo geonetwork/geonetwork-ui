@@ -13,7 +13,7 @@ import {
   MapViewComponent,
   MdViewFacade,
 } from '@geonetwork-ui/feature/record'
-import { MockComponent, MockProvider, ngMocks } from 'ng-mocks'
+import { MockBuilder, MockProvider, ngMocks } from 'ng-mocks'
 import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { StacViewComponent } from '@geonetwork-ui/feature/record'
@@ -35,15 +35,10 @@ describe('RecordDataPreviewComponent', () => {
     fixture.detectChanges()
   }
 
+  beforeEach(() => MockBuilder(RecordDataPreviewComponent))
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        RecordDataPreviewComponent,
-        MockComponent(MapViewComponent),
-        MockComponent(DataViewComponent),
-        MockComponent(DataViewShareComponent),
-        MockComponent(StacViewComponent),
-      ],
       providers: [
         provideI18n(),
         MockProvider(MdViewFacade, {
@@ -73,7 +68,7 @@ describe('RecordDataPreviewComponent', () => {
               sizeBytes: 123,
             })
           ),
-          getMe: jest.fn(),
+          getMe: jest.fn().mockReturnValue(of(null)),
           getRecordAttachments: jest.fn().mockReturnValue(of([])),
           getFileContent: jest.fn(),
         }),
@@ -320,16 +315,11 @@ describe('RecordDataPreviewComponent', () => {
       it('stac tab is selected', () => {
         expect(tabGroup.componentInstance.selectedIndex).toBe(4)
       })
-      it('renders the STAC view component', fakeAsync(() => {
-        // Wait for all async operations to complete (including lazy-loaded content)
-        fixture.whenStable().then(() => {
-          fixture.detectChanges()
-
-          expect(
-            fixture.debugElement.query(By.directive(StacViewComponent))
-          ).toBeTruthy()
-        })
-      }))
+      it('renders the STAC view component', () => {
+        expect(
+          fixture.debugElement.query(By.directive(StacViewComponent))
+        ).toBeTruthy()
+      })
       it('does NOT render the permalink component', () => {
         expect(
           fixture.debugElement.query(By.directive(DataViewShareComponent))
@@ -407,74 +397,36 @@ describe('RecordDataPreviewComponent', () => {
     })
   })
   describe('Config saving', () => {
-    it('should save the current map view as config', fakeAsync(() => {
-      facade.mapApiLinks$.next(['link'])
-      tick()
-      component.ngOnInit()
-      fixture.detectChanges()
+    const mockFile = new File(['{}'], 'config.json', {
+      type: 'application/json',
+    })
 
-      component.selectedView$.next('map')
+    beforeEach(() => {
+      facade.mapApiLinks$.next(['link'])
+      facade.dataLinks$.next(['link'])
       fixture.detectChanges()
       renderTabContents()
-
-      const mapViewInstance = fixture.debugElement.query(
-        By.directive(MapViewComponent)
-      ).componentInstance
-
-      jest.spyOn(mapViewInstance, 'getDatavizConfig').mockReturnValue({
-        view: 'map',
-        mock: true,
-      })
-
-      const mockFile = new File(['{}'], 'config.json', {
-        type: 'application/json',
-      })
       dataService.writeConfigAsJSON = jest.fn().mockReturnValue(mockFile)
+    })
+
+    it.each([
+      ['map', () => component.mapView()],
+      ['table', () => component.tableView()],
+      ['chart', () => component.chartView()],
+    ])('saves the config of the %s view', (view, getView) => {
+      const config = { view, source: null }
+      jest.spyOn(getView(), 'getDatavizConfig').mockReturnValue(config)
+      component.selectedView$.next(view)
 
       component.saveDatavizConfig()
 
-      expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith({
-        view: 'map',
-        mock: true,
-      })
+      expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith(config)
       expect(platformServiceInterface.attachFileToRecord).toHaveBeenCalledWith(
         component.recordUuid,
         mockFile,
         true
       )
-    }))
-
-    it('should save the current chart view as config', fakeAsync(() => {
-      facade.dataLinks$.next(['link'])
-      tick()
-      component.ngOnInit()
-      fixture.detectChanges()
-
-      component.selectedView$.next('chart')
-      fixture.detectChanges()
-      renderTabContents()
-
-      const chartViewInstance = fixture.debugElement.queryAll(
-        By.directive(DataViewComponent)
-      )[1].componentInstance
-
-      jest.spyOn(chartViewInstance, 'getDatavizConfig').mockReturnValue({
-        view: 'chart',
-        mock: true,
-      })
-
-      const mockFile = new File(['{}'], 'config.json', {
-        type: 'application/json',
-      })
-      dataService.writeConfigAsJSON = jest.fn().mockReturnValue(mockFile)
-
-      component.saveDatavizConfig()
-
-      expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith({
-        view: 'chart',
-        mock: true,
-      })
-    }))
+    })
   })
   describe('Read and apply dataviz config', () => {
     it('should read and apply dataviz config from attachment', fakeAsync(() => {
