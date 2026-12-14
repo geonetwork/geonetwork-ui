@@ -1,5 +1,5 @@
 import { inject, Injectable, InjectionToken } from '@angular/core'
-import { combineLatest, map, Observable, of, switchMap } from 'rxjs'
+import { catchError, combineLatest, map, Observable, of, switchMap } from 'rxjs'
 import { MdViewFacade } from '../state'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
@@ -34,7 +34,11 @@ export class MdViewService {
         return link && link.accessServiceProtocol === 'wfs'
           ? this.dataService
               .getWfsFeatureCount(link.url.toString(), link.name)
-              .pipe(map((count) => count > this.maxFeatureCount))
+              .pipe(
+                map((count) => count > this.maxFeatureCount),
+                // the count is only a safeguard: do not hide the data if it fails
+                catchError(() => of(false))
+              )
           : of(false)
       })
     )

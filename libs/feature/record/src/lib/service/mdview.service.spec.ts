@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { BehaviorSubject, firstValueFrom, of, Subject } from 'rxjs'
+import { BehaviorSubject, firstValueFrom, of, Subject, throwError } from 'rxjs'
 import { MAX_FEATURE_COUNT, MdViewService } from './mdview.service'
 import { MdViewFacade } from '../state'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
@@ -89,6 +89,20 @@ describe('MdViewService', () => {
       link$.next(createLink('big', 'wms'))
 
       expect(results).toEqual([false, true, false])
+    })
+
+    it('keeps emitting when counting the features fails', () => {
+      dataService.getWfsFeatureCount.mockReturnValueOnce(
+        throwError(() => new Error('wfs.featuretype.notfound'))
+      )
+      const link$ = new Subject<DatasetOnlineResource>()
+      const results: boolean[] = []
+      service.exceedsMaxFeatureCount$(link$).subscribe((r) => results.push(r))
+
+      link$.next(createLink('small'))
+      link$.next(createLink('big'))
+
+      expect(results).toEqual([false, true])
     })
   })
 
