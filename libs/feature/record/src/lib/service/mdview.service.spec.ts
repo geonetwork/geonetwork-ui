@@ -1,228 +1,92 @@
 import { TestBed } from '@angular/core/testing'
-import { BehaviorSubject, of, Subject } from 'rxjs'
-import { MockProvider } from 'ng-mocks'
+import { BehaviorSubject, firstValueFrom, of, Subject } from 'rxjs'
 import { MAX_FEATURE_COUNT, MdViewService } from './mdview.service'
 import { MdViewFacade } from '../state'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
 
+function createLink(
+  name: string,
+  accessServiceProtocol = 'wfs'
+): DatasetOnlineResource {
+  return {
+    type: 'service',
+    accessServiceProtocol,
+    url: new URL('http://example.com'),
+    name,
+  } as DatasetOnlineResource
+}
+
+class MdViewFacadeMock {
+  geoDataLinksWithGeometry$ = new BehaviorSubject<DatasetOnlineResource[]>([])
+}
+
+class DataServiceMock {
+  getWfsFeatureCount = jest.fn((_url: string, name: string) =>
+    of(name === 'big' ? 150 : 50)
+  )
+}
+
 describe('MdViewService', () => {
   let service: MdViewService
-  let facade: jest.Mocked<MdViewFacade>
-  let dataService: jest.Mocked<DataService>
-  let selectedLink$: Subject<DatasetOnlineResource>
+  let facade: MdViewFacadeMock
+  let dataService: DataServiceMock
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        MdViewService,
-        MockProvider(MdViewFacade, {
-          geoDataLinksWithGeometry$: new BehaviorSubject([]),
-        }),
-        MockProvider(DataService, {
-          getWfsFeatureCount: jest.fn().mockReturnValue(of(1)),
-        }),
-        {
-          provide: MAX_FEATURE_COUNT,
-          useValue: 100,
-        },
+        { provide: MdViewFacade, useClass: MdViewFacadeMock },
+        { provide: DataService, useClass: DataServiceMock },
+        { provide: MAX_FEATURE_COUNT, useValue: 100 },
       ],
     })
-
     service = TestBed.inject(MdViewService)
-    facade = TestBed.inject(MdViewFacade) as jest.Mocked<MdViewFacade>
-    dataService = TestBed.inject(DataService) as jest.Mocked<DataService>
-    selectedLink$ = new Subject<DatasetOnlineResource>()
-  })
-
-  it('should be created', () => {
-    expect(service).toBeTruthy()
+    facade = TestBed.inject(MdViewFacade) as unknown as MdViewFacadeMock
+    dataService = TestBed.inject(DataService) as unknown as DataServiceMock
   })
 
   describe('exceedsMaxFeatureCount$', () => {
-    it('should return false when no WFS link is present', (done) => {
-      facade.geoDataLinksWithGeometry$.next([])
-
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-
-      selectedLink$.next(null)
+    it.each([
+      ['a WFS link under the limit', createLink('small'), false],
+      ['a WFS link over the limit', createLink('big'), true],
+      ['a non-WFS link', createLink('big', 'wms'), false],
+      ['no link', null, false],
+    ])('emits the expected value for %s', async (_, link, expected) => {
+      const result = await firstValueFrom(
+        service.exceedsMaxFeatureCount$(of(link))
+      )
+      expect(result).toBe(expected)
     })
 
-    it('should use first link from facade when selectedLink is null', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'default link',
-      } as DatasetOnlineResource
-
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-
-      facade.geoDataLinksWithGeometry$.next([link])
-
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        expect(result).toBe(true)
-        expect(dataService.getWfsFeatureCount).toHaveBeenCalledWith(
-          'http://example.com/',
-          'default link'
-        )
-        done()
-      })
-
-      selectedLink$.next(null)
+    it('does not count the features of a non-WFS link', async () => {
+      await firstValueFrom(
+        service.exceedsMaxFeatureCount$(of(createLink('big', 'wms')))
+      )
+      expect(dataService.getWfsFeatureCount).not.toHaveBeenCalled()
     })
 
-    it('should return false when WFS link feature count is less than maxFeatureCount', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'test',
-      } as DatasetOnlineResource
-
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-
-      facade.geoDataLinksWithGeometry$.next([link])
-
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        expect(result).toBe(false)
-        expect(dataService.getWfsFeatureCount).toHaveBeenCalledWith(
-          'http://example.com/',
-          'test'
-        )
-        done()
-      })
-
-      selectedLink$.next(link)
+    it('uses the first geodata link of the record when no link is selected', async () => {
+      facade.geoDataLinksWithGeometry$.next([createLink('big')])
+      const result = await firstValueFrom(
+        service.exceedsMaxFeatureCount$(of(null))
+      )
+      expect(result).toBe(true)
+      expect(dataService.getWfsFeatureCount).toHaveBeenCalledWith(
+        'http://example.com/',
+        'big'
+      )
     })
 
-    it('should return true when WFS link feature count exceeds maxFeatureCount', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'test',
-      } as DatasetOnlineResource
+    it('emits a new value each time the selected link changes', () => {
+      const link$ = new Subject<DatasetOnlineResource>()
+      const results: boolean[] = []
+      service.exceedsMaxFeatureCount$(link$).subscribe((r) => results.push(r))
 
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
+      link$.next(createLink('small'))
+      link$.next(createLink('big'))
+      link$.next(createLink('big', 'wms'))
 
-      facade.geoDataLinksWithGeometry$.next([link])
-
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        expect(result).toBe(true)
-        done()
-      })
-
-      selectedLink$.next(link)
-    })
-
-    it('should return false for non-WFS links', (done) => {
-      const link = {
-        accessServiceProtocol: 'wms',
-        url: new URL('http://example.com'),
-        name: 'wms test',
-      } as DatasetOnlineResource
-
-      facade.geoDataLinksWithGeometry$.next([link])
-
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        expect(result).toBe(false)
-        expect(dataService.getWfsFeatureCount).not.toHaveBeenCalled()
-        done()
-      })
-
-      selectedLink$.next(link)
-    })
-
-    it('should return true when switching between non-exceeding and exceeding maxFeatureCount links', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'test',
-      } as DatasetOnlineResource
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'switch test',
-      } as DatasetOnlineResource
-
-      dataService.getWfsFeatureCount.mockImplementation((_, name) => {
-        return name === 'switch test' ? of(150) : of(50)
-      })
-
-      facade.geoDataLinksWithGeometry$.next([firstLink, secondLink])
-
-      let emittedCount = 0
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        emittedCount++
-        if (emittedCount === 2) {
-          expect(result).toBe(true)
-          done()
-        }
-      })
-
-      selectedLink$.next(firstLink)
-      selectedLink$.next(secondLink)
-    })
-
-    it('should return false when switching between exceeding and non-exceeding maxFeatureCount links', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'test',
-      } as DatasetOnlineResource
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'switch test',
-      } as DatasetOnlineResource
-
-      dataService.getWfsFeatureCount.mockImplementation((_, name) => {
-        return name === 'switch test' ? of(50) : of(150)
-      })
-
-      facade.geoDataLinksWithGeometry$.next([firstLink, secondLink])
-
-      let emittedCount = 0
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        emittedCount++
-        if (emittedCount === 2) {
-          expect(result).toBe(false)
-          done()
-        }
-      })
-
-      selectedLink$.next(firstLink)
-      selectedLink$.next(secondLink)
-    })
-
-    it('should return true when switching from a non-WFS link to a WFS link exceeding maxFeatureCount', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wms',
-        url: new URL('http://example.com'),
-        name: 'test',
-      } as DatasetOnlineResource
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: new URL('http://example.com'),
-        name: 'switch test',
-      } as DatasetOnlineResource
-
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-
-      facade.geoDataLinksWithGeometry$.next([firstLink, secondLink])
-
-      let emittedCount = 0
-      service.exceedsMaxFeatureCount$(selectedLink$).subscribe((result) => {
-        emittedCount++
-        if (emittedCount === 2) {
-          expect(result).toBe(true)
-          done()
-        }
-      })
-
-      selectedLink$.next(firstLink)
-      selectedLink$.next(secondLink)
+      expect(results).toEqual([false, true, false])
     })
   })
 })
