@@ -427,6 +427,17 @@ describe('RecordDataPreviewComponent', () => {
         true
       )
     })
+
+    it('saves the STAC view', () => {
+      component.selectedView$.next('stac')
+
+      component.saveDatavizConfig()
+
+      expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith({
+        view: 'stac',
+        source: null,
+      })
+    })
   })
   describe('Read and apply dataviz config', () => {
     it('should read and apply dataviz config from attachment', fakeAsync(() => {

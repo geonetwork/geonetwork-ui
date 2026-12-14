@@ -245,8 +245,9 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
 
   saveDatavizConfig() {
     this.savingStatus = 'saving'
+    const view = this.selectedView$.value
     const config = (() => {
-      switch (this.selectedView$.value) {
+      switch (view) {
         case 'map':
           return this.mapView().getDatavizConfig()
         case 'table':
@@ -254,7 +255,8 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
         case 'chart':
           return this.chartView().getDatavizConfig()
         default:
-          return null
+          // the STAC view has no settings: only the view itself is saved
+          return { view, source: null }
       }
     })()
     const fileConfig = this.dataService.writeConfigAsJSON(config)
