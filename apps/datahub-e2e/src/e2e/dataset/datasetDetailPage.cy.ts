@@ -215,6 +215,7 @@ describe('Sections', () => {
       .children('div')
       .eq(1)
       .children('div')
+      .children('div')
       .eq(1)
       .children('div')
       .as('aboutContent')
@@ -245,6 +246,7 @@ describe('Sections', () => {
       .first()
       .children('div')
       .eq(1)
+      .children('div')
       .children('div')
       .should('have.length', 1)
 
