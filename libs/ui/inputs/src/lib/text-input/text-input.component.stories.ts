@@ -36,6 +36,19 @@ export const EmailField: StoryObj<TextInputComponent> = {
   },
 }
 
+export const WithSuggestions: StoryObj<TextInputComponent> = {
+  args: {
+    value: '',
+    placeholder: 'Type or pick a value',
+    suggestions: ['BOOLEAN', 'DATE', 'INTEGER', 'TEXT'],
+  },
+  argTypes: {
+    valueChange: {
+      action: 'valueChange',
+    },
+  },
+}
+
 export const WithCustomStyle: StoryObj<TextInputComponent> = {
   args: {
     value: '',

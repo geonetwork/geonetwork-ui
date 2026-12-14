@@ -82,6 +82,34 @@ describe('TextInputComponent', () => {
     })
   })
 
+  describe('suggestions', () => {
+    it('renders no datalist by default', () => {
+      const inputEl = fixture.nativeElement.querySelector('input')
+      expect(fixture.nativeElement.querySelector('datalist')).toBeNull()
+      expect(inputEl.getAttribute('list')).toBeNull()
+    })
+
+    it('links the input to a datalist of the suggestions', () => {
+      fixture.componentRef.setInput('suggestions', ['BOOLEAN', 'TEXT'])
+      fixture.detectChanges()
+      const inputEl = fixture.nativeElement.querySelector('input')
+      const datalist = fixture.nativeElement.querySelector('datalist')
+      expect(inputEl.getAttribute('list')).toBe(datalist.id)
+      expect(
+        Array.from(datalist.querySelectorAll('option')).map(
+          (option: HTMLOptionElement) => option.value
+        )
+      ).toEqual(['BOOLEAN', 'TEXT'])
+    })
+
+    it('gives each instance its own datalist id', () => {
+      const otherFixture = TestBed.createComponent(TextInputComponent)
+      expect(otherFixture.componentInstance.suggestionsId).not.toBe(
+        component.suggestionsId
+      )
+    })
+  })
+
   describe('isValid', () => {
     let inputEl: HTMLInputElement
     beforeEach(() => {
