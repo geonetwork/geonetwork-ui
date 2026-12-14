@@ -353,6 +353,19 @@ describe('FormFieldFeatureCatalogComponent', () => {
       expect(animatedStates()).toEqual([true, false])
     })
 
+    it('collapses all cells when the attributes change order or one is removed', () => {
+      expandCell('feature-catalog-attribute-values', 1)
+      query('feature-catalog-attributes').triggerEventHandler(
+        'itemsOrderChange',
+        component.featureType.attributes.slice(1)
+      )
+      fixture.detectChanges()
+      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
+        false,
+        false,
+      ])
+    })
+
     const renderEmittedValue = async () => {
       component.value = emitted[emitted.length - 1]
       fixture.detectChanges()
