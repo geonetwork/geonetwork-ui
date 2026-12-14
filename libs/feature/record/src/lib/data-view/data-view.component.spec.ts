@@ -148,6 +148,11 @@ describe('DataViewComponent', () => {
           fixture.detectChanges()
           expect(component._chartConfig).toEqual(chartConfigMock)
         })
+        it('no config yet - keeps displaying the first link', () => {
+          component.datavizConfig = null
+          fixture.detectChanges()
+          expect(tableViewComponent.link).toEqual(someDataLinksFixture()[1])
+        })
       })
     })
 

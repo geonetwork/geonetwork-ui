@@ -59,7 +59,7 @@ export class DataViewComponent {
     source?: DatasetOnlineResource
     chartConfig?: DatavizChartConfigModel
   }) {
-    if (this.mode === value.view) {
+    if (this.mode === value?.view) {
       if (!value.source) {
         this.linkSelected.emit(this.selectedLink$.value)
       } else {
