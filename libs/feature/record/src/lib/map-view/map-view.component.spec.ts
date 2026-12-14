@@ -11,30 +11,30 @@ import {
   tick,
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
-import { pointFeatureCollectionFixture } from '@geonetwork-ui/common/fixtures'
-import { FetchError } from '@geonetwork-ui/data-fetcher'
-import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
+import { MdViewFacade } from '../state/mdview.facade'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
+import { MapViewComponent } from './map-view.component'
+import { TranslateService } from '@ngx-translate/core'
+import { delay } from 'rxjs/operators'
+import { pointFeatureCollectionFixture } from '@geonetwork-ui/common/fixtures'
+import { Collection } from 'ol'
+import { Interaction } from 'ol/interaction.js'
+import { DataService } from '@geonetwork-ui/feature/dataviz'
+import * as geoSdkCore from '@geospatial-sdk/core'
+import { MapContext, MapContextLayer } from '@geospatial-sdk/core'
 import {
   MapContainerComponent,
   MapLegendComponent,
   prioritizePageScroll,
 } from '@geonetwork-ui/ui/map'
-import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
-import * as geoSdkCore from '@geospatial-sdk/core'
-import { MapContext, MapContextLayer } from '@geospatial-sdk/core'
-import { TranslateService } from '@ngx-translate/core'
 import { MockBuilder, MockProvider } from 'ng-mocks'
-import { Collection } from 'ol'
-import { Interaction } from 'ol/interaction.js'
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
-import { delay } from 'rxjs/operators'
 import { ExternalViewerButtonComponent } from '../external-viewer-button/external-viewer-button.component'
+import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
+import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
 import { MdViewService } from '../service/mdview.service'
-import { MdViewFacade } from '../state/mdview.facade'
-import { MapViewComponent } from './map-view.component'
 
 let mockWmsStyles = []
 let mockDescribeLayerResult: Record<string, unknown> | null = null
@@ -238,26 +238,22 @@ describe('MapViewComponent', () => {
     expect(component).toBeTruthy()
   })
 
-  describe('get current dataviz config', () => {
-    it('returns the dataviz config for the map view', fakeAsync(() => {
-      const firstLink = {
+  describe('getDatavizConfig', () => {
+    it('returns the view, the selected link and the selected style', fakeAsync(() => {
+      const link = {
         url: new URL('http://example.com'),
         type: 'link',
         name: 'test',
       } as DatasetOnlineResource
-      mdViewFacade.mapApiLinks$.next([firstLink])
+      mdViewFacade.mapApiLinks$.next([link])
       mdViewFacade.geoDataLinksWithGeometry$.next([])
-
       tick()
       fixture.detectChanges()
-
       component.selectStyleToDisplay(3)
 
-      const config = component.getDatavizConfig()
-
-      expect(config).toEqual({
+      expect(component.getDatavizConfig()).toEqual({
         view: 'map',
-        source: firstLink,
+        source: link,
         styleTMSIndex: 3,
       })
     }))
@@ -492,14 +488,11 @@ describe('MapViewComponent', () => {
     })
 
     describe('exceedsMaxFeatureCount = true: with links compatible with MAP_API and GEODATA usage', () => {
-      let mdViewService: MdViewServiceMock
-
       beforeEach(fakeAsync(() => {
-        mdViewService = TestBed.inject(
+        const mdViewService = TestBed.inject(
           MdViewService
         ) as unknown as MdViewServiceMock
         mdViewService.exceeds$.next(true)
-
         mdViewFacade.mapApiLinks$.next([
           {
             url: new URL('http://abcd.com/'),
@@ -527,15 +520,9 @@ describe('MapViewComponent', () => {
             accessServiceProtocol: 'ogcFeatures',
           },
         ])
-        tick(200)
-        fixture.detectChanges()
       }))
-
-      afterEach(() => {
-        mdViewService.exceeds$.next(false)
-      })
-
       it('provides a list of links to the dropdown (including the WFS layer)', () => {
+        fixture.detectChanges()
         expect(dropdownComponent.choices).toEqual([
           {
             value: 'layer1 (WMS)-http://abcd.com/',
@@ -555,26 +542,19 @@ describe('MapViewComponent', () => {
           },
         ])
       })
-
       describe('when selecting the WFS layer (exceedsMaxFeatureCount)', () => {
-        let latestContext: MapContext
-
         beforeEach(fakeAsync(() => {
-          component.mapContext$.subscribe((ctx) => {
-            latestContext = ctx
-          })
-
-          component.selectLinkToDisplay('featuretype (WFS)-http://abcd.com/wfs')
-          tick(200)
+          dropdownComponent.selectValue.emit(
+            'featuretype (WFS)-http://abcd.com/wfs'
+          )
+          tick()
           fixture.detectChanges()
         }))
-
         it('set hidePreview to true', () => {
-          expect(component.hidePreview).toBe(true)
+          expect(component.hidePreview).toEqual(true)
         })
-
         it('emits a map context with no layer', () => {
-          expect(latestContext).toEqual({
+          expect(mapComponent.context).toEqual({
             layers: [],
             view: expect.any(Object),
           })
@@ -824,9 +804,8 @@ describe('MapViewComponent', () => {
     })
 
     describe('with a link using WFS which returns an error', () => {
-      beforeEach(fakeAsync(() => {
+      beforeEach(() => {
         jest.spyOn(component, 'handleError')
-        component.mapContext$.subscribe()
         mdViewFacade.mapApiLinks$.next([])
         mdViewFacade.geoDataLinksWithGeometry$.next([
           {
@@ -836,9 +815,7 @@ describe('MapViewComponent', () => {
             accessServiceProtocol: 'wfs',
           },
         ])
-        tick(200)
-        fixture.detectChanges()
-      }))
+      })
       it('shows an error', () => {
         expect(component.error).toEqual('data loading error')
       })
