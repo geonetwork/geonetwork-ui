@@ -13,8 +13,8 @@ import {
   MapViewComponent,
   MdViewFacade,
 } from '@geonetwork-ui/feature/record'
-import { MockComponent, MockProvider } from 'ng-mocks'
-import { MatTab, MatTabGroup } from '@angular/material/tabs'
+import { MockComponent, MockProvider, ngMocks } from 'ng-mocks'
+import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { StacViewComponent } from '@geonetwork-ui/feature/record'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
@@ -28,6 +28,12 @@ describe('RecordDataPreviewComponent', () => {
   let facade
   let dataService
   let platformServiceInterface
+
+  // tab contents are lazy: render them as the tab group would when they are selected
+  function renderTabContents() {
+    ngMocks.findInstances(MatTabContent).forEach((c) => ngMocks.render(c, c))
+    fixture.detectChanges()
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -109,6 +115,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         mapTab = fixture.debugElement.queryAll(By.directive(MatTab))[1]
         tabGroup = fixture.debugElement.queryAll(By.directive(MatTabGroup))[0]
@@ -132,6 +139,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         mapTab = fixture.debugElement.queryAll(By.directive(MatTab))[1]
       }))
@@ -152,6 +160,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         mapTab = fixture.debugElement.queryAll(By.directive(MatTab))[1]
       }))
@@ -178,6 +187,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         tableTab = fixture.debugElement.queryAll(By.directive(MatTab))[2]
         chartTab = fixture.debugElement.queryAll(By.directive(MatTab))[3]
@@ -210,6 +220,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         tableTab = fixture.debugElement.queryAll(By.directive(MatTab))[2]
         chartTab = fixture.debugElement.queryAll(By.directive(MatTab))[3]
@@ -252,6 +263,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         tableTab = fixture.debugElement.queryAll(By.directive(MatTab))[2]
         chartTab = fixture.debugElement.queryAll(By.directive(MatTab))[3]
@@ -282,6 +294,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         stacTab = fixture.debugElement.queryAll(By.directive(MatTab))[4]
       }))
@@ -296,6 +309,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         stacTab = fixture.debugElement.queryAll(By.directive(MatTab))[4]
         tabGroup = fixture.debugElement.queryAll(By.directive(MatTabGroup))[0]
@@ -401,6 +415,7 @@ describe('RecordDataPreviewComponent', () => {
 
       component.selectedView$.next('map')
       fixture.detectChanges()
+      renderTabContents()
 
       const mapViewInstance = fixture.debugElement.query(
         By.directive(MapViewComponent)
@@ -437,6 +452,7 @@ describe('RecordDataPreviewComponent', () => {
 
       component.selectedView$.next('chart')
       fixture.detectChanges()
+      renderTabContents()
 
       const chartViewInstance = fixture.debugElement.queryAll(
         By.directive(DataViewComponent)
