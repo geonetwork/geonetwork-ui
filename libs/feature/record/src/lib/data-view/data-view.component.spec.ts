@@ -201,21 +201,26 @@ describe('DataViewComponent', () => {
   })
 
   describe('getDatavizConfig', () => {
-    beforeEach(fakeAsync(() => {
-      component.mode = 'chart'
-      fixture.detectChanges()
-      facade.dataLinks$.next(someDataLinksFixture())
-      facade.geoDataLinks$.next([])
-      flushMicrotasks()
-    }))
-    it('returns the view, the selected link and the chart config', () => {
-      facade.chartConfig$.next(chartConfigMock)
-      expect(component.getDatavizConfig()).toEqual({
-        view: 'chart',
-        source: someDataLinksFixture()[1],
-        chartConfig: chartConfigMock,
+    it.each([
+      ['chart', chartConfigMock],
+      ['table', null],
+    ] as const)(
+      'returns the %s view, the selected link and its chart config',
+      fakeAsync((mode, expectedChartConfig) => {
+        component.mode = mode
+        fixture.detectChanges()
+        facade.dataLinks$.next(someDataLinksFixture())
+        facade.geoDataLinks$.next([])
+        facade.chartConfig$.next(chartConfigMock)
+        flushMicrotasks()
+
+        expect(component.getDatavizConfig()).toEqual({
+          view: mode,
+          source: someDataLinksFixture()[1],
+          chartConfig: expectedChartConfig,
+        })
       })
-    })
+    )
   })
 
   describe('when the selected link has too many features', () => {

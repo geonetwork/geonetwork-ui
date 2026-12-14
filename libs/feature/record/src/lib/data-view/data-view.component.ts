@@ -72,7 +72,7 @@ export class DataViewComponent {
     return {
       view: this.mode,
       source: this.selectedLink$.value,
-      chartConfig,
+      chartConfig: this.mode === 'chart' ? chartConfig : null,
     }
   }
 
