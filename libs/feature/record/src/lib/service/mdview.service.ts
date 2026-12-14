@@ -11,14 +11,18 @@ export const MAX_FEATURE_COUNT = new InjectionToken<string>('maxFeatureCount')
 })
 export class MdViewService {
   private metadataViewFacade = inject(MdViewFacade)
+  // the limit is optional: when it is not provided, nothing exceeds it
   private maxFeatureCount = Number(
-    inject(MAX_FEATURE_COUNT, { optional: true })
+    inject(MAX_FEATURE_COUNT, { optional: true }) ?? NaN
   )
   private dataService = inject(DataService)
 
   exceedsMaxFeatureCount$ = (
     selectedLink$: Observable<DatasetOnlineResource>
   ) => {
+    if (Number.isNaN(this.maxFeatureCount)) {
+      return of(false)
+    }
     return combineLatest([
       this.metadataViewFacade.geoDataLinksWithGeometry$,
       selectedLink$,

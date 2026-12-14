@@ -32,20 +32,22 @@ describe('MdViewService', () => {
   let facade: MdViewFacadeMock
   let dataService: DataServiceMock
 
-  beforeEach(() => {
+  function setup(maxFeatureCount: number | null | undefined) {
     TestBed.configureTestingModule({
       providers: [
         { provide: MdViewFacade, useClass: MdViewFacadeMock },
         { provide: DataService, useClass: DataServiceMock },
-        { provide: MAX_FEATURE_COUNT, useValue: 100 },
+        { provide: MAX_FEATURE_COUNT, useValue: maxFeatureCount },
       ],
     })
     service = TestBed.inject(MdViewService)
     facade = TestBed.inject(MdViewFacade) as unknown as MdViewFacadeMock
     dataService = TestBed.inject(DataService) as unknown as DataServiceMock
-  })
+  }
 
   describe('exceedsMaxFeatureCount$', () => {
+    beforeEach(() => setup(100))
+
     it.each([
       ['a WFS link under the limit', createLink('small'), false],
       ['a WFS link over the limit', createLink('big'), true],
@@ -88,5 +90,19 @@ describe('MdViewService', () => {
 
       expect(results).toEqual([false, true, false])
     })
+  })
+
+  describe('exceedsMaxFeatureCount$ without a max feature count', () => {
+    it.each([null, undefined])(
+      'never exceeds the limit when it is %s',
+      async (maxFeatureCount) => {
+        setup(maxFeatureCount)
+        const result = await firstValueFrom(
+          service.exceedsMaxFeatureCount$(of(createLink('big')))
+        )
+        expect(result).toBe(false)
+        expect(dataService.getWfsFeatureCount).not.toHaveBeenCalled()
+      }
+    )
   })
 })
