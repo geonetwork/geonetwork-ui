@@ -28,11 +28,14 @@
 </div>
 @if (!collapsed) {
   <div
-    class="content overflow-hidden transition-all duration-300"
-    [ngClass]="collapsed ? 'ease-out' : 'ease-in'"
+    class="content grid grid-rows-[1fr] motion-reduce:[animation-duration:1ms]"
+    animate.enter="animate-expand"
+    animate.leave="animate-collapse"
     #contentDiv
     data-cy="expandable-panel-content"
   >
-    <ng-content></ng-content>
+    <div class="min-h-0 overflow-hidden">
+      <ng-content></ng-content>
+    </div>
   </div>
 }
