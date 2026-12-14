@@ -11,6 +11,7 @@ import {
   DatePickerComponent,
   DateRangePickerComponent,
 } from '@geonetwork-ui/ui/inputs'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 export default {
   title: 'Layout/SortableListComponent',
@@ -20,8 +21,8 @@ export default {
       imports: [DateRangePickerComponent, DatePickerComponent],
     }),
     applicationConfig({
-      // FIXME: needed only for DateRangePickerComponent
-      providers: [importProvidersFrom(BrowserAnimationsModule)],
+      // FIXME: BrowserAnimationsModule needed only for DateRangePickerComponent
+      providers: [importProvidersFrom(BrowserAnimationsModule), provideI18n()],
     }),
   ],
   argTypes: {
@@ -57,18 +58,19 @@ export const TemporalExtents: StoryObj<SortableListComponent> = {
 <gn-ui-sortable-list [items]="items" (itemsOrderChange)="itemsOrderChange($event)" [elementTemplate]='template'>
 </gn-ui-sortable-list>
 <ng-template #template let-item>
+  @if (item.date) {
+  <gn-ui-date-picker
+    [date]="item.date"
+    (dateChange)="dateChange($event)">
+  </gn-ui-date-picker>
+  } @else {
   <gn-ui-date-range-picker
-    *ngIf="!item.date"
     [startDate]="item.startDate"
     [endDate]="item.endDate"
     (startDateChange)="startDateChange($event)"
     (endDateChange)="endDateChange($event)">
   </gn-ui-date-range-picker>
-  <gn-ui-date-picker
-    *ngIf="item.date"
-    [date]="item.date"
-    (dateChange)="dateChange($event)">
-  </gn-ui-date-picker>
+  }
 </ng-template>
     `,
   }),
