@@ -38,6 +38,24 @@ describe('FormFieldComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  describe('createNewElement', () => {
+    it('applies the field template with the given function', () => {
+      component.newElementTemplate = { name: 'ws:roads' }
+      component.createNewElementFn = (template, element) => ({
+        ...element,
+        ...template,
+      })
+      expect(component.createNewElement({ name: '', attributes: [] })).toEqual({
+        name: 'ws:roads',
+        attributes: [],
+      })
+    })
+
+    it('returns the element as is without function', () => {
+      expect(component.createNewElement({ name: '' })).toEqual({ name: '' })
+    })
+  })
+
   describe('abstract field', () => {
     let formField
     beforeEach(() => {

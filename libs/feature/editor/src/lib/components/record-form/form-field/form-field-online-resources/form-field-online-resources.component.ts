@@ -110,6 +110,7 @@ export class FormFieldOnlineResourcesComponent {
     this.selectedType = selectedType as 'download' | 'service'
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   handleFileChange(file: File) {
     this.uploadProgress = 0
     this.uploadSubscription = this.platformService
@@ -142,6 +143,7 @@ export class FormFieldOnlineResourcesComponent {
     }
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   handleDownloadUrlChange(url: string) {
     try {
       const name = url.split('/').pop()
@@ -156,6 +158,7 @@ export class FormFieldOnlineResourcesComponent {
     }
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   handleServiceChange(service: DatasetServiceDistribution) {
     this.valueChange.emit([...this.allResources, service])
   }

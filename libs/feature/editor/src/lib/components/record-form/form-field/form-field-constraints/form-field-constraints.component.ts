@@ -73,6 +73,7 @@ export class FormFieldConstraintsComponent implements OnInit {
     this.valueChange.emit(updatedConstraints)
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   addConstraintSectionToDisplay() {
     const updatedConstraints = [...this.value]
     updatedConstraints.push({ text: '' }) // url?

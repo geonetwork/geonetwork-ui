@@ -111,8 +111,17 @@ export class FormFieldComponent {
   @Input() config: FormFieldConfig
   @Input() value: unknown
   @Input() newElementTemplate: Record<string, EditorFieldValue>
+  @Input() createNewElementFn: <T extends object>(
+    template: Record<string, EditorFieldValue> | undefined,
+    element: T
+  ) => T
 
   @Output() valueChange: EventEmitter<unknown> = new EventEmitter()
+
+  createNewElement = <T extends object>(element: T): T =>
+    this.createNewElementFn
+      ? this.createNewElementFn(this.newElementTemplate, element)
+      : element
 
   @ViewChild('titleInput') titleInput: ElementRef
   isOpenData = false

@@ -68,6 +68,7 @@ export class FormFieldTemporalExtentsComponent {
     this.emitValue()
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   onAdd(eventName: string) {
     switch (eventName) {
       case 'date': {

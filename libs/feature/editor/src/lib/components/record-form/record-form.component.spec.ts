@@ -212,23 +212,22 @@ describe('RecordFormComponent', () => {
     })
   })
 
-  describe('template evaluation', () => {
-    it('evaluates the expressions of a template and keeps its literal values', () => {
-      const result = component.evaluateTemplate({
-        name: '${record.uniqueIdentifier}',
-        description: 'hello world',
-      })
-      expect(result()).toEqual({
+  describe('createNewElement', () => {
+    it('merges the evaluated template into the element', () => {
+      const result = component.createNewElement(
+        { name: '${record.uniqueIdentifier}', description: 'hello world' },
+        { name: '', description: '', attributes: [] }
+      )
+      expect(result).toEqual({
         name: datasetRecordsFixture()[0].uniqueIdentifier,
         description: 'hello world',
+        attributes: [],
       })
     })
 
-    it('returns the same signal for the same template', () => {
-      const template = { name: 'hello' }
-      expect(component.evaluateTemplate(template)).toBe(
-        component.evaluateTemplate(template)
-      )
+    it('returns the element as is without template', () => {
+      const element = { name: '' }
+      expect(component.createNewElement(undefined, element)).toEqual(element)
     })
   })
 

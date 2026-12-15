@@ -27,7 +27,6 @@ import {
 import { NgIconComponent, provideIcons } from '@ng-icons/core'
 import { iconoirBin, iconoirNewTab, iconoirPlus } from '@ng-icons/iconoir'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
-import { EditorFieldValue } from '../../../../models'
 
 // list trimmed down from the GeoNetwork editor helper for gco:TypeName
 const ATTRIBUTE_TYPE_SUGGESTIONS = [
@@ -64,7 +63,7 @@ export class FormFieldFeatureCatalogComponent {
   private translateService = inject(TranslateService)
 
   @Input() value: DatasetFeatureType[] = []
-  @Input() newElementTemplate: Record<string, EditorFieldValue>
+  @Input() createNewElementFn = <T extends object>(element: T): T => element
   @Output() valueChange = new EventEmitter<DatasetFeatureType[]>()
 
   attributeTypeSuggestions = ATTRIBUTE_TYPE_SUGGESTIONS
@@ -75,7 +74,7 @@ export class FormFieldFeatureCatalogComponent {
 
   createFeatureType() {
     this.valueChange.emit([
-      { name: '', description: '', attributes: [], ...this.newElementTemplate },
+      this.createNewElementFn({ name: '', description: '', attributes: [] }),
     ])
   }
 

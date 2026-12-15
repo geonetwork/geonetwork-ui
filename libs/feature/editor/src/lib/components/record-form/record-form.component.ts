@@ -133,10 +133,6 @@ export class RecordFormComponent implements OnInit, OnDestroy {
     )
   )
   private expressionCache = new Map<string, Signal<EditorFieldValue>>()
-  private templateCache = new WeakMap<
-    Record<string, EditorFieldValue>,
-    Signal<Record<string, EditorFieldValue>>
-  >()
 
   // only compiles the expression into an evaluator the first time;
   // then we store a computed() signal in the cache so that the evaluator is
@@ -181,21 +177,16 @@ ${errors.map((err) => `> ${err}`).join('\n')}`)
     return this.expressionCache.get(expression)
   }
 
-  evaluateTemplate(
-    template: Record<string, EditorFieldValue> | undefined
-  ): Signal<Record<string, EditorFieldValue> | undefined> {
-    if (!template) return signal(undefined)
-    if (!this.templateCache.has(template)) {
-      const evaluated = Object.entries(template).map(
-        ([key, value]) => [key, this.evaluateExpression(value)] as const
-      )
-      this.templateCache.set(
-        template,
-        computed(() =>
-          Object.fromEntries(evaluated.map(([key, value]) => [key, value()]))
-        )
-      )
-    }
-    return this.templateCache.get(template)
-  }
+  createNewElement = <T extends object>(
+    template: Record<string, EditorFieldValue> | undefined,
+    element: T
+  ): T => ({
+    ...element,
+    ...Object.fromEntries(
+      Object.entries(template ?? {}).map(([key, value]) => [
+        key,
+        this.evaluateExpression(value)(),
+      ])
+    ),
+  })
 }
