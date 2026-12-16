@@ -161,7 +161,9 @@ export class FormFieldFeatureCatalogComponent {
       })
       .afterClosed()
       .subscribe((confirmed) => {
-        if (confirmed) this.valueChange.emit([])
+        if (!confirmed) return
+        this.collapseCells()
+        this.valueChange.emit([])
       })
   }
 }

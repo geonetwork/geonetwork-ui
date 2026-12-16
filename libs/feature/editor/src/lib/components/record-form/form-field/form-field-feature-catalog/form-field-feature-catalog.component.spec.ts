@@ -335,6 +335,12 @@ describe('FormFieldFeatureCatalogComponent', () => {
       expect(expandedStates('values')).toEqual([false, false])
     })
 
+    it('collapses all cells when the feature catalog is deleted', () => {
+      expandCell('description', 0)
+      query('feature-catalog-delete').triggerEventHandler('buttonClick')
+      expect(component.expandedCell(0)).toBeNull()
+    })
+
     const renderEmittedValue = async () => {
       component.value = emitted[emitted.length - 1]
       fixture.detectChanges()
