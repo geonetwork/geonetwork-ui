@@ -5,7 +5,6 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnDestroy,
   Output,
   SimpleChanges,
   inject,
@@ -24,7 +23,7 @@ import {
   TranslatePipe,
   TranslateService,
 } from '@ngx-translate/core'
-import { firstValueFrom, Subscription } from 'rxjs'
+import { firstValueFrom } from 'rxjs'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
@@ -48,7 +47,7 @@ import { FormFieldModelSpecifier } from '../../../../models/editor-config.model'
     SortableListComponent,
   ],
 })
-export class FormFieldContactsComponent implements OnDestroy, OnChanges {
+export class FormFieldContactsComponent implements OnChanges {
   private platformServiceInterface = inject(PlatformServiceInterface)
   private organizationsServiceInterface = inject(OrganizationsServiceInterface)
   private changeDetectorRef = inject(ChangeDetectorRef)
@@ -60,8 +59,6 @@ export class FormFieldContactsComponent implements OnDestroy, OnChanges {
   @Output() valueChange: EventEmitter<Individual[]> = new EventEmitter()
 
   contacts: Individual[] = []
-
-  subscription: Subscription = new Subscription()
 
   allOrganizations: Map<string, Organization> = new Map()
 
@@ -161,9 +158,5 @@ export class FormFieldContactsComponent implements OnDestroy, OnChanges {
           error
         ),
     })
-  }
-
-  ngOnDestroy(): void {
-    this.subscription.unsubscribe()
   }
 }
