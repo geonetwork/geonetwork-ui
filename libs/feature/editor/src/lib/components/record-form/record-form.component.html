@@ -46,8 +46,9 @@
                 [model]="field.config.model!"
                 [modelSpecifier]="field.config.modelSpecifier!"
                 [config]="field.config.formFieldConfig"
-                [newElementTemplate]="field.config.newElementTemplate"
-                [createNewElementFn]="createNewElement"
+                [createNewElementFn]="
+                  newEvaluator(field.config.newElementTemplate)
+                "
                 [value]="field.value"
                 [componentName]="field.config.componentName"
                 (valueChange)="

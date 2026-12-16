@@ -212,22 +212,47 @@ describe('RecordFormComponent', () => {
     })
   })
 
-  describe('createNewElement', () => {
-    it('merges the evaluated template into the element', () => {
-      const result = component.createNewElement(
-        { name: '${record.uniqueIdentifier}', description: 'hello world' },
-        { name: '', description: '', attributes: [] }
-      )
+  describe('evaluateObjectTemplate', () => {
+    it('evaluates each template value', () => {
+      const result = component.evaluateObjectTemplate({
+        name: '${record.uniqueIdentifier}',
+        description: 'hello world',
+      })
       expect(result).toEqual({
         name: datasetRecordsFixture()[0].uniqueIdentifier,
         description: 'hello world',
-        attributes: [],
       })
     })
 
-    it('returns the element as is without template', () => {
-      const element = { name: '' }
-      expect(component.createNewElement(undefined, element)).toEqual(element)
+    it('returns undefined without template', () => {
+      expect(component.evaluateObjectTemplate(undefined)).toBeUndefined()
+    })
+  })
+
+  describe('createNewElementFn', () => {
+    it('gives each form field a function evaluating its newElementTemplate', () => {
+      facade.currentSections$.next([
+        {
+          hidden: false,
+          fieldsWithValues: [
+            {
+              config: {
+                model: 'featureTypeDescriptions',
+                formFieldConfig: { labelKey: 'feature catalog' },
+                newElementTemplate: { name: '${record.uniqueIdentifier}' },
+              },
+              value: [],
+            },
+          ],
+        },
+      ])
+      fixture.detectChanges()
+      const field = component
+        .formFields()
+        .find((f) => f.model === 'featureTypeDescriptions')
+      expect(field.createNewElementFn()).toEqual({
+        name: datasetRecordsFixture()[0].uniqueIdentifier,
+      })
     })
   })
 

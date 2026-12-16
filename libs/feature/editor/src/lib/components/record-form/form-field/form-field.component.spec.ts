@@ -11,6 +11,7 @@ import { FormFieldUpdateFrequencyComponent } from './form-field-update-frequency
 import { FormFieldAssociatedRecordsComponent } from './form-field-associated-records/form-field-associated-records.component'
 import { FormFieldComponent } from './form-field.component'
 import { FormFieldOnlineLinkResourcesComponent } from './form-field-online-link-resources/form-field-online-link-resources.component'
+import { FormFieldFeatureCatalogComponent } from './form-field-feature-catalog/form-field-feature-catalog.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('FormFieldComponent', () => {
@@ -36,24 +37,6 @@ describe('FormFieldComponent', () => {
   it('should create', () => {
     fixture.detectChanges()
     expect(component).toBeTruthy()
-  })
-
-  describe('createNewElement', () => {
-    it('applies the field template with the given function', () => {
-      component.newElementTemplate = { name: 'ws:roads' }
-      component.createNewElementFn = (template, element) => ({
-        ...element,
-        ...template,
-      })
-      expect(component.createNewElement({ name: '', attributes: [] })).toEqual({
-        name: 'ws:roads',
-        attributes: [],
-      })
-    })
-
-    it('returns the element as is without function', () => {
-      expect(component.createNewElement({ name: '' })).toEqual({ name: '' })
-    })
   })
 
   describe('abstract field', () => {
@@ -185,6 +168,21 @@ describe('FormFieldComponent', () => {
     })
     it('creates an attached resources field', () => {
       expect(formField).toBeTruthy()
+    })
+  })
+  describe('feature catalog field', () => {
+    let formField
+    const createNewElementFn = () => ({ name: 'ws:roads' })
+    beforeEach(() => {
+      component.model = 'featureTypeDescriptions'
+      component.createNewElementFn = createNewElementFn
+      fixture.detectChanges()
+      formField = fixture.debugElement.query(
+        By.directive(FormFieldFeatureCatalogComponent)
+      ).componentInstance
+    })
+    it('passes the new element function to the feature catalog field', () => {
+      expect(formField.createNewElementFn).toBe(createNewElementFn)
     })
   })
 })

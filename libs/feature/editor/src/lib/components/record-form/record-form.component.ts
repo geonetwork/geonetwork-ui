@@ -177,16 +177,18 @@ ${errors.map((err) => `> ${err}`).join('\n')}`)
     return this.expressionCache.get(expression)
   }
 
-  createNewElement = <T extends object>(
-    template: Record<string, EditorFieldValue> | undefined,
-    element: T
-  ): T => ({
-    ...element,
-    ...Object.fromEntries(
-      Object.entries(template ?? {}).map(([key, value]) => [
+  newEvaluator(template: Record<string, EditorFieldValue> | undefined) {
+    return () => this.evaluateObjectTemplate(template)
+  }
+
+  evaluateObjectTemplate = (
+    template: Record<string, EditorFieldValue> | undefined
+  ): Record<string, EditorFieldValue> | undefined =>
+    template &&
+    Object.fromEntries(
+      Object.entries(template).map(([key, value]) => [
         key,
         this.evaluateExpression(value)(),
       ])
-    ),
-  })
+    )
 }
