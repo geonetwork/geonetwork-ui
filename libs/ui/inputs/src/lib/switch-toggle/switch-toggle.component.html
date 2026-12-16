@@ -1,12 +1,14 @@
 <mat-button-toggle-group
   #group="matButtonToggleGroup"
   multiple="false"
+  hideSingleSelectionIndicator
   class="flex w-full"
+  [attr.aria-label]="ariaLabel || null"
   [disabled]="disabled"
 >
   @for (option of options; track option) {
     <mat-button-toggle
-      [aria-label]="option.label"
+      [aria-label]="option.label | translate"
       [checked]="option.checked"
       (change)="onChange(option)"
       [class]="extraClasses"

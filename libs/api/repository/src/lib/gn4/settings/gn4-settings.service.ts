@@ -20,6 +20,10 @@ export class Gn4SettingsService {
     'system/userFeedback/enable'
   )
 
+  public xlinkEnabled$: Observable<boolean> = this.getSettingsSetValueByKey(
+    'system/xlinkResolver/enable'
+  )
+
   public apiVersion$: Observable<string> = this.getSettingsSetValueByKey(
     'system/platform/version'
   )

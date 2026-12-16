@@ -30,9 +30,9 @@ export class SwitchToggleComponent {
   @Output() selectedValue = new EventEmitter<SwitchToggleOption>()
 
   onChange(selectedOption: SwitchToggleOption) {
-    this.options.find(
-      (option) => option.label === selectedOption.label
-    ).checked = true
+    this.options.forEach(
+      (option) => (option.checked = option.label === selectedOption.label)
+    )
 
     this.selectedValue.emit(selectedOption)
   }

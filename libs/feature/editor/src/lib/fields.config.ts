@@ -1,6 +1,7 @@
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { EditorConfig } from './models/editor-config.model'
 import { Keyword } from '@geonetwork-ui/common/domain/model/record'
+import { SwitchToggleOption } from '@geonetwork-ui/ui/inputs'
 
 export interface ISOTopic {
   value: string
@@ -479,3 +480,31 @@ export const ISO_TOPICS: ISOTopic[] = [
     label: marker('editor.record.form.topics.iso.utilitiesCommunication'),
   },
 ]
+
+// Each toggle needs its own options, as the toggle marks the selected one as checked.
+export function createContactModeOptions(): SwitchToggleOption[] {
+  return [
+    {
+      label: marker('editor.record.form.field.contacts.link'),
+      value: 'link',
+      checked: true,
+    },
+    {
+      label: marker('editor.record.form.field.contacts.insert'),
+      value: 'insert',
+      checked: false,
+    },
+  ]
+}
+
+export type ContactMode = 'link' | 'insert'
+
+export function selectedContactMode(
+  options: SwitchToggleOption[],
+  linkedContactsSupported: boolean
+): ContactMode {
+  return linkedContactsSupported &&
+    options.find((option) => option.checked)?.value === 'link'
+    ? 'link'
+    : 'insert'
+}
