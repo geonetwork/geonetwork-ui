@@ -224,6 +224,34 @@ describe('editor form', () => {
   })
 
   describe('form fields', () => {
+    before(() => {
+      // Contacts are picked from the GeoNetwork directory, which is empty in the test catalog.
+      cy.login('admin', 'admin', false)
+      cy.getCookie('XSRF-TOKEN')
+        .its('value')
+        .then((token) => {
+          cy.request({
+            url: '/geonetwork/srv/api/records?metadataType=SUB_TEMPLATE&uuidProcessing=OVERWRITE&publishToAll=true&group=2',
+            method: 'PUT',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/xml',
+              'X-XSRF-TOKEN': token,
+            },
+            body: `<gmd:CI_ResponsibleParty uuid="e2e-contact-barbara-roberts"
+    xmlns:gmd="http://www.isotc211.org/2005/gmd"
+    xmlns:gco="http://www.isotc211.org/2005/gco">
+    <gmd:individualName><gco:CharacterString>Barbara Roberts</gco:CharacterString></gmd:individualName>
+    <gmd:organisationName><gco:CharacterString>Barbie Inc.</gco:CharacterString></gmd:organisationName>
+    <gmd:contactInfo><gmd:CI_Contact><gmd:address><gmd:CI_Address>
+      <gmd:electronicMailAddress><gco:CharacterString>barbie@email.org</gco:CharacterString></gmd:electronicMailAddress>
+    </gmd:CI_Address></gmd:address></gmd:CI_Contact></gmd:contactInfo>
+    <gmd:role><gmd:CI_RoleCode codeList="http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#CI_RoleCode" codeListValue="pointOfContact"/></gmd:role>
+  </gmd:CI_ResponsibleParty>`,
+          })
+        })
+    })
+
     it('about section', () => {
       // TITLE
       // it shows the title
@@ -870,9 +898,7 @@ describe('editor form', () => {
         .first()
         .type('bar')
 
-      cy.get('mat-option')
-        .should('have.text', ' Barbara Roberts (Barbie Inc.) ')
-        .click()
+      cy.contains('mat-option', 'Barbie Inc. (Barbara Roberts)').click()
       cy.editor_publishAndReload(recordUuid)
       cy.get('@accessContactPageBtn').click()
       cy.get('@saveStatus').should('eq', 'record_up_to_date')
@@ -880,6 +906,9 @@ describe('editor form', () => {
         .children()
         .find('gn-ui-contact-card')
         .should('have.length', 2)
+      cy.get('[data-test=displayedRoles]')
+        .should('contain', 'Barbara Roberts')
+        .and('contain', 'barbie@email.org')
     })
 
     it('attachments', () => {

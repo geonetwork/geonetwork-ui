@@ -390,6 +390,19 @@ describe('AutocompleteComponent', () => {
     it('emits an empty suggestions list', () => {
       expect(suggestions).toEqual([])
     })
+    it('searches again on the next input', () => {
+      component.action = jest.fn(() => of(['dd']))
+      component.inputRef.nativeElement.value = 'blabla'
+      component.inputRef.nativeElement.dispatchEvent(new InputEvent('input'))
+      jest.runOnlyPendingTimers()
+      fixture.detectChanges()
+
+      expect(component.action).toHaveBeenCalledWith('blabla')
+      expect(suggestions).toEqual(['dd'])
+      expect(
+        fixture.debugElement.query(By.css('gn-ui-popup-alert'))
+      ).toBeFalsy()
+    })
   })
 
   describe('when tracking is activated', () => {
