@@ -4,13 +4,14 @@ import {
   Organization,
   Role,
 } from '@geonetwork-ui/common/domain/model/record'
-import { UserModel } from '@geonetwork-ui/common/domain/model/user'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { MockBuilder, MockProviders } from 'ng-mocks'
-import { BehaviorSubject } from 'rxjs'
+import { BehaviorSubject, of, throwError } from 'rxjs'
 import { FormFieldContactsForResourceComponent } from './form-field-contacts-for-resource.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { NotificationsService } from '@geonetwork-ui/feature/notifications'
+import { someIndividualsFixture } from '@geonetwork-ui/common/fixtures'
 
 const organizationBarbie: Organization = {
   name: 'Barbie Inc.',
@@ -25,6 +26,7 @@ describe('FormFieldContactsForResourceComponent', () => {
   let fixture: ComponentFixture<FormFieldContactsForResourceComponent>
   let platformServiceInterface: PlatformServiceInterface
   let organizationsServiceInterface: OrganizationsServiceInterface
+  let notificationsService: NotificationsService
 
   beforeEach(() => {
     return MockBuilder(FormFieldContactsForResourceComponent)
@@ -34,12 +36,22 @@ describe('FormFieldContactsForResourceComponent', () => {
     await TestBed.configureTestingModule({
       providers: [
         provideI18n(),
-        MockProviders(PlatformServiceInterface, OrganizationsServiceInterface),
+        MockProviders(
+          PlatformServiceInterface,
+          OrganizationsServiceInterface,
+          NotificationsService
+        ),
       ],
     }).compileComponents()
 
     platformServiceInterface = TestBed.inject(PlatformServiceInterface)
-    platformServiceInterface.getUsers = jest.fn(() => new BehaviorSubject([]))
+    platformServiceInterface.searchContacts = jest.fn(() =>
+      of([{ id: 'contact-1', title: 'Bob TheGreat - MyOrganization' }])
+    )
+    platformServiceInterface.getContact = jest.fn(() =>
+      of(someIndividualsFixture()[0])
+    )
+    notificationsService = TestBed.inject(NotificationsService)
     organizationsServiceInterface = TestBed.inject(
       OrganizationsServiceInterface
     )
@@ -166,31 +178,67 @@ describe('FormFieldContactsForResourceComponent', () => {
     })
   })
 
-  describe('addContact', () => {
-    it('should add the contact, and emit new contacts', () => {
-      const spy = jest.spyOn(component.valueChange, 'emit')
-      const mockUser: UserModel = {
-        username: 'user1',
-        name: 'John',
-        surname: 'Doe',
-        organisation: 'Org1',
-      } as UserModel
-      component.allOrganizations.set('Org1', { name: 'Org1' } as Organization)
+  describe('autoCompleteAction', () => {
+    it('should search contacts in the directory', () => {
+      let results
+      component.autoCompleteAction('bob').subscribe((r) => (results = r))
 
-      component.addContact(mockUser, 'owner')
-
-      expect(spy).toHaveBeenCalledWith([
-        {
-          address: '',
-          email: '',
-          firstName: 'John',
-          lastName: 'Doe',
-          organization: { name: 'Org1' } as Organization,
-          phone: '',
-          position: '',
-          role: 'owner',
-        },
+      expect(platformServiceInterface.searchContacts).toHaveBeenCalledWith(
+        'bob'
+      )
+      expect(results).toEqual([
+        { id: 'contact-1', title: 'Bob TheGreat - MyOrganization' },
       ])
+    })
+  })
+
+  describe('displayWithFn', () => {
+    it('should display the contact title', () => {
+      expect(
+        component.displayWithFn({ id: 'contact-1', title: 'Bob TheGreat' })
+      ).toBe('Bob TheGreat')
+    })
+  })
+
+  describe('addContact', () => {
+    it('should add the directory contact with the role of the section', () => {
+      const spy = jest.spyOn(component.valueChange, 'emit')
+      component.value = [someIndividualsFixture()[1]]
+
+      component.addContact(
+        { id: 'contact-1', title: 'Bob TheGreat' },
+        'custodian'
+      )
+
+      expect(platformServiceInterface.getContact).toHaveBeenCalledWith(
+        'contact-1'
+      )
+      expect(spy).toHaveBeenCalledWith([
+        someIndividualsFixture()[1],
+        { ...someIndividualsFixture()[0], role: 'custodian' },
+      ])
+    })
+
+    it('should notify an error when the contact cannot be loaded', () => {
+      const spy = jest.spyOn(component.valueChange, 'emit')
+      const error = new Error('Unsupported contact fragment')
+      platformServiceInterface.getContact = jest.fn(() =>
+        throwError(() => error)
+      )
+
+      component.addContact({ id: 'contact-1', title: 'Bob TheGreat' }, 'owner')
+
+      expect(spy).not.toHaveBeenCalled()
+      expect(notificationsService.showNotification).toHaveBeenCalledWith(
+        {
+          type: 'error',
+          title: 'editor.record.contactError.title',
+          text: 'editor.record.contactError.body Unsupported contact fragment',
+          closeMessage: 'editor.record.contactError.closeMessage',
+        },
+        undefined,
+        error
+      )
     })
   })
 })
