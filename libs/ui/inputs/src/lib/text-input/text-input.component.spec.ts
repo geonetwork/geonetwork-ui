@@ -32,6 +32,23 @@ describe('TextInputComponent', () => {
     ).toBe('')
   })
 
+  it('focuses its input when rendered with autofocus', async () => {
+    const focusedFixture = TestBed.createComponent(TextInputComponent)
+    focusedFixture.componentRef.setInput('autofocus', true)
+    focusedFixture.detectChanges()
+    await focusedFixture.whenStable()
+    expect(document.activeElement).toBe(
+      focusedFixture.nativeElement.querySelector('input')
+    )
+  })
+
+  it('does not take the focus by default', async () => {
+    await fixture.whenStable()
+    expect(document.activeElement).not.toBe(
+      fixture.nativeElement.querySelector('input')
+    )
+  })
+
   describe('text input', () => {
     let inputEl
     beforeEach(() => {

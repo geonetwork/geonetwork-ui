@@ -10,6 +10,7 @@ import {
 } from '@angular/core'
 import { NgClass } from '@angular/common'
 import { FormsModule } from '@angular/forms'
+import { AutofocusDirective } from '@geonetwork-ui/util/shared'
 
 let nextSuggestionsId = 0
 
@@ -19,7 +20,7 @@ let nextSuggestionsId = 0
   styleUrls: ['./text-input.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, FormsModule],
+  imports: [NgClass, FormsModule, AutofocusDirective],
 })
 export class TextInputComponent {
   value = input<string, string>('', {
@@ -38,6 +39,7 @@ export class TextInputComponent {
   required = input(false)
   disabled = input<boolean>()
   suggestions = input<string[]>([])
+  autofocus = input(false)
   type = input('text', {
     transform: (type: string) => {
       // make sure the native element type is up to date
