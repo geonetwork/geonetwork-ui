@@ -436,6 +436,12 @@ describe('record-actions', () => {
   })
 
   it('new record metadata standard should follow configuration', () => {
+    const attributeCell = (row: number, column: number) =>
+      cy
+        .get('[data-test=feature-catalog-attribute-cells]')
+        .eq(row)
+        .find('[data-test=expandable-cell]')
+        .eq(column)
     // with no editor config (defaults to iso19139; body contains gmd root element)
     cy.get('[data-cy="create-record"]').click()
     cy.editor_readFormUniqueIdentifier().as('defaultStandardRecordUuid')
@@ -497,31 +503,17 @@ describe('record-actions', () => {
       'have.length',
       2
     )
-    cy.get(
-      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-preview] button'
-    )
-      .eq(0)
-      .click()
-    cy.get('[data-test=feature-catalog-attribute-description] textarea').type(
+    attributeCell(0, 0).find('button').click()
+    cy.get('[data-test=feature-catalog-attribute-cells] textarea').type(
       'Identifier{enter}of the bike rack'
     )
-    cy.get(
-      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-tab] button'
-    ).click()
-    cy.get('[data-test=feature-catalog-attribute-description] textarea').should(
+    attributeCell(0, 0).find('button').click()
+    cy.get('[data-test=feature-catalog-attribute-cells] textarea').should(
       'not.exist'
     )
-    cy.get(
-      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-preview] button'
-    )
-      .eq(1)
-      .click()
-    cy.get(
-      '[data-test=feature-catalog-attribute-values] [data-test=expandable-cell-preview] button'
-    )
-      .eq(1)
-      .click()
-    cy.get('[data-test=feature-catalog-attribute-description] textarea').should(
+    attributeCell(1, 0).find('button').click()
+    attributeCell(1, 1).find('button').click()
+    cy.get('[data-test=feature-catalog-attribute-cells] textarea').should(
       'not.exist'
     )
     cy.get('[data-test=feature-catalog-add-value] button').click()
@@ -550,9 +542,9 @@ describe('record-actions', () => {
     )
       .eq(1)
       .click()
-    cy.get(
-      '[data-test=feature-catalog-attribute-values] [data-test=expandable-cell-tab]'
-    ).should('contain.text', 'Values')
+    attributeCell(1, 1)
+      .should('have.attr', 'aria-expanded', 'true')
+      .and('contain.text', 'Values')
 
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishIso3')
     cy.get('md-editor-publish-button').click()
@@ -579,16 +571,8 @@ describe('record-actions', () => {
         inputs.toArray().map((input) => (input as HTMLInputElement).value)
       ).to.deep.equal(['INTEGER', 'numeric(3)'])
     )
-    cy.get(
-      '[data-test=feature-catalog-attribute-description] [data-test=expandable-cell-preview]'
-    )
-      .eq(0)
-      .should('contain.text', 'Identifier')
-    cy.get(
-      '[data-test=feature-catalog-attribute-values] [data-test=expandable-cell-preview]'
-    )
-      .eq(1)
-      .should('contain.text', 'Small rack, Large rack')
+    attributeCell(0, 0).should('contain.text', 'Identifier')
+    attributeCell(1, 1).should('contain.text', 'Small rack, Large rack')
     cy.then(function () {
       cy.deleteRecord(this.iso191153RecordUuid)
     })
