@@ -3,7 +3,7 @@ import { FormFieldContactsComponent } from './form-field-contacts.component'
 import { ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
-import { BehaviorSubject, of } from 'rxjs'
+import { BehaviorSubject, of, throwError } from 'rxjs'
 import {
   Individual,
   Organization,
@@ -11,12 +11,11 @@ import {
 import { MockBuilder, MockInstance, MockProvider } from 'ng-mocks'
 import {
   barbieIncOrganizationFixture,
-  barbieUserFixture,
   someIndividualsFixture,
   someOrganizationsFixture,
-  someUsersFixture,
 } from '@geonetwork-ui/common/fixtures'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 
 describe('FormFieldContactsComponent', () => {
   MockInstance.scope()
@@ -26,12 +25,11 @@ describe('FormFieldContactsComponent', () => {
   let platformServiceInterface: PlatformServiceInterface
   let organizationsServiceInterface: OrganizationsServiceInterface
   let changeDetectorRef: ChangeDetectorRef
+  let notificationsService: NotificationsService
 
   beforeEach(() => {
     return MockBuilder(FormFieldContactsComponent)
   })
-
-  const mockUsers = someUsersFixture()
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -39,8 +37,12 @@ describe('FormFieldContactsComponent', () => {
         provideI18n(),
         MockProvider(OrganizationsServiceInterface),
         MockProvider(PlatformServiceInterface, {
-          getUsers: jest.fn().mockReturnValue(of(mockUsers)),
+          searchContacts: jest.fn(() =>
+            of([{ id: 'contact-1', title: 'Bob TheGreat - MyOrganization' }])
+          ),
+          getContact: jest.fn(() => of(someIndividualsFixture()[0])),
         }),
+        MockProvider(NotificationsService),
         MockProvider(ChangeDetectorRef, {
           markForCheck: jest.fn().mockReturnValue({}),
         }),
@@ -56,6 +58,7 @@ describe('FormFieldContactsComponent', () => {
 
     changeDetectorRef = TestBed.inject(ChangeDetectorRef)
     platformServiceInterface = TestBed.inject(PlatformServiceInterface)
+    notificationsService = TestBed.inject(NotificationsService)
     organizationsServiceInterface = TestBed.inject(
       OrganizationsServiceInterface
     )
@@ -158,26 +161,64 @@ describe('FormFieldContactsComponent', () => {
     })
   })
 
-  describe('addContact', () => {
-    it('should add the contact and emit new contacts', () => {
-      const spy = jest.spyOn(component.valueChange, 'emit')
-      const mockUser = barbieUserFixture()
-      component.allOrganizations.set('Org1', { name: 'Org1' } as Organization)
+  describe('autoCompleteAction', () => {
+    it('should search contacts in the directory', () => {
+      let results
+      component.autoCompleteAction('bob').subscribe((r) => (results = r))
 
-      component.addContact(mockUser)
-
-      expect(spy).toHaveBeenCalledWith([
-        {
-          address: '',
-          email: 'barbie@email.org',
-          firstName: 'Barbara',
-          lastName: 'Roberts',
-          organization: { name: 'Barbie Inc.' } as Organization,
-          phone: '',
-          position: '',
-          role: 'point_of_contact',
-        },
+      expect(platformServiceInterface.searchContacts).toHaveBeenCalledWith(
+        'bob'
+      )
+      expect(results).toEqual([
+        { id: 'contact-1', title: 'Bob TheGreat - MyOrganization' },
       ])
+    })
+  })
+
+  describe('displayWithFn', () => {
+    it('should display the contact title', () => {
+      expect(
+        component.displayWithFn({ id: 'contact-1', title: 'Bob TheGreat' })
+      ).toBe('Bob TheGreat')
+    })
+  })
+
+  describe('addContact', () => {
+    it('should add the directory contact as point of contact', () => {
+      const spy = jest.spyOn(component.valueChange, 'emit')
+      component.value = [someIndividualsFixture()[1]]
+
+      component.addContact({ id: 'contact-1', title: 'Bob TheGreat' })
+
+      expect(platformServiceInterface.getContact).toHaveBeenCalledWith(
+        'contact-1'
+      )
+      expect(spy).toHaveBeenCalledWith([
+        someIndividualsFixture()[1],
+        { ...someIndividualsFixture()[0], role: 'point_of_contact' },
+      ])
+    })
+
+    it('should notify an error when the contact cannot be loaded', () => {
+      const spy = jest.spyOn(component.valueChange, 'emit')
+      const error = new Error('Unsupported contact fragment')
+      platformServiceInterface.getContact = jest.fn(() =>
+        throwError(() => error)
+      )
+
+      component.addContact({ id: 'contact-1', title: 'Bob TheGreat' })
+
+      expect(spy).not.toHaveBeenCalled()
+      expect(notificationsService.showNotification).toHaveBeenCalledWith(
+        {
+          type: 'error',
+          title: 'editor.record.contactError.title',
+          text: 'editor.record.contactError.body Unsupported contact fragment',
+          closeMessage: 'editor.record.contactError.closeMessage',
+        },
+        undefined,
+        error
+      )
     })
   })
 

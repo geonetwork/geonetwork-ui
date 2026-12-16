@@ -9,33 +9,28 @@ import {
   inject,
 } from '@angular/core'
 import {
+  ContactPreview,
   Individual,
   Organization,
   Role,
   RoleLabels,
   RoleValues,
 } from '@geonetwork-ui/common/domain/model/record'
-import { UserModel } from '@geonetwork-ui/common/domain/model/user'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { SortableListComponent } from '@geonetwork-ui/ui/layout'
 import {
   AutocompleteComponent,
+  AutocompleteItem,
   ButtonComponent,
 } from '@geonetwork-ui/ui/inputs'
 import {
-  createFuzzyFilter,
-  getIndividualDisplayName,
-  toIndividual,
-} from '@geonetwork-ui/util/shared'
-import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
-import {
-  debounceTime,
-  distinctUntilChanged,
-  firstValueFrom,
-  switchMap,
-} from 'rxjs'
-import { map } from 'rxjs/operators'
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from '@ngx-translate/core'
+import { firstValueFrom } from 'rxjs'
+import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { ContactCardComponent } from '../../../contact-card/contact-card.component'
 import {
   NgIconComponent,
@@ -71,6 +66,8 @@ export class FormFieldContactsForResourceComponent
 {
   private platformServiceInterface = inject(PlatformServiceInterface)
   private organizationsServiceInterface = inject(OrganizationsServiceInterface)
+  private notificationsService = inject(NotificationsService)
+  private translateService = inject(TranslateService)
 
   @Input() value: Individual[]
   @Output() valueChange: EventEmitter<Individual[]> = new EventEmitter()
@@ -172,45 +169,40 @@ export class FormFieldContactsForResourceComponent
   /**
    * gn-ui-autocomplete
    */
-  displayWithFn: (user: UserModel) => string = (user) =>
-    getIndividualDisplayName(toIndividual(user))
+  displayWithFn = (item: AutocompleteItem) => (item as ContactPreview).title
 
   /**
    * gn-ui-autocomplete
    */
-  autoCompleteAction = (query: string) => {
-    const fuzzyFilter = createFuzzyFilter(query)
-    return this.platformServiceInterface.getUsers().pipe(
-      switchMap((users) => [
-        users.filter((user) => fuzzyFilter(user.username)),
-      ]),
-      map((results) => results.slice(0, 10)),
-      debounceTime(300),
-      distinctUntilChanged()
-    )
-  }
+  autoCompleteAction = (query: string) =>
+    this.platformServiceInterface.searchContacts(query)
 
   /**
    * gn-ui-autocomplete
    */
   // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
-  addContact(contact: unknown, role: string) {
-    const newContact = contact as UserModel
-    const newContactsForRessource = {
-      firstName: newContact.name ?? '',
-      lastName: newContact.surname ?? '',
-      organization:
-        this.allOrganizations.get(newContact.organisation) ??
-        ({ name: newContact.organisation } as Organization),
-      email: newContact.email ?? '',
-      role,
-      address: '',
-      phone: '',
-      position: '',
-    } as Individual
-
-    const newControlValue = [...this.value, newContactsForRessource]
-
-    this.valueChange.emit(newControlValue)
+  addContact(item: AutocompleteItem, role: Role) {
+    const preview = item as ContactPreview
+    this.platformServiceInterface.getContact(preview.id).subscribe({
+      next: (contact) =>
+        this.valueChange.emit([...this.value, { ...contact, role }]),
+      error: (error: Error) =>
+        this.notificationsService.showNotification(
+          {
+            type: 'error',
+            title: this.translateService.instant(
+              'editor.record.contactError.title'
+            ),
+            text: `${this.translateService.instant(
+              'editor.record.contactError.body'
+            )} ${error.message}`,
+            closeMessage: this.translateService.instant(
+              'editor.record.contactError.closeMessage'
+            ),
+          },
+          undefined,
+          error
+        ),
+    })
   }
 }
