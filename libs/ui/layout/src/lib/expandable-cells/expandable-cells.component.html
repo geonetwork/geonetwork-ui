@@ -30,8 +30,8 @@
 @if (activeCell(); as cell) {
   <div
     class="grid grid-rows-[1fr] col-span-full row-start-2 motion-reduce:[animation-duration:1ms]"
-    [animate.enter]="animated() ? 'animate-expand' : ''"
-    [animate.leave]="animated() ? 'animate-collapse' : ''"
+    animate.enter="animate-expand"
+    animate.leave="animate-collapse"
     data-test="expandable-cell-panel"
   >
     <div

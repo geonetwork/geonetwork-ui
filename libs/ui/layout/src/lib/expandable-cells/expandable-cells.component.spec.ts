@@ -37,9 +37,6 @@ describe('ExpandableCellsComponent', () => {
     cell(index).triggerEventHandler('buttonClick')
     fixture.detectChanges()
   }
-  const group = () =>
-    fixture.debugElement.query(By.directive(ExpandableCellsComponent))
-      .componentInstance as ExpandableCellsComponent
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -111,27 +108,6 @@ describe('ExpandableCellsComponent', () => {
       click(1)
       expect(box()).toContain('last-cell-active')
       expect(box()).not.toContain('first-cell-active')
-    })
-  })
-
-  describe('animation', () => {
-    it('animates the changes made by clicking the cells', () => {
-      click(0)
-      expect(group().animated()).toBe(true)
-      click(0)
-      expect(group().animated()).toBe(true)
-    })
-
-    it('does not animate the changes made from outside', () => {
-      click(0)
-      host.expanded = null
-      fixture.detectChanges()
-      expect(group().animated()).toBe(false)
-      host.expanded = 1
-      fixture.detectChanges()
-      expect(group().animated()).toBe(false)
-      click(1)
-      expect(group().animated()).toBe(true)
     })
   })
 })

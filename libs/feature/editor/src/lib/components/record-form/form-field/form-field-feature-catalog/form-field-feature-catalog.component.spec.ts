@@ -307,38 +307,14 @@ describe('FormFieldFeatureCatalogComponent', () => {
       expect(panels[0].query(By.css('gn-ui-text-area'))).toBeFalsy()
     })
 
-    it('collapses all cells instantly when a drag handle is pressed', () => {
-      const animatedStates = () =>
-        queryAll('feature-catalog-attribute-cells').map((el) =>
-          el.componentInstance.animated()
-        )
-      expandCell('values', 0)
-      expandCell('description', 1)
-      expect(animatedStates()).toEqual([true, true])
-      query('feature-catalog-attributes').triggerEventHandler('dragHandlePress')
-      fixture.detectChanges()
-      expect(expandedStates('values')).toEqual([false, false])
-      expect(expandedStates('description')).toEqual([false, false])
-      expect(animatedStates()).toEqual([false, false])
-
-      expandCell('values', 0)
-      expect(animatedStates()).toEqual([true, false])
-    })
-
-    it('collapses all cells when the attributes change order or one is removed', () => {
+    it('keeps an expanded cell on its attribute when the attributes are reordered', async () => {
       expandCell('values', 1)
-      query('feature-catalog-attributes').triggerEventHandler(
-        'itemsOrderChange',
-        component.featureType.attributes.slice(1)
-      )
-      fixture.detectChanges()
-      expect(expandedStates('values')).toEqual([false, false])
-    })
-
-    it('collapses all cells when the feature catalog is deleted', () => {
-      expandCell('description', 0)
-      query('feature-catalog-delete').triggerEventHandler('buttonClick')
-      expect(component.expandedCell(0)).toBeNull()
+      query('feature-catalog-attributes').componentInstance.drop({
+        previousIndex: 1,
+        currentIndex: 0,
+      })
+      await renderEmittedValue()
+      expect(expandedStates('values')).toEqual([true, false])
     })
 
     const renderEmittedValue = async () => {

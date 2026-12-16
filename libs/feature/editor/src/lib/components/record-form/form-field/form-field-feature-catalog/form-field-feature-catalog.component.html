@@ -63,8 +63,7 @@
         [style.--gn-ui-sortable-list-controls-align]="'flex-start'"
         [style.--gn-ui-sortable-list-controls-margin-top]="'12px'"
         [elementTemplate]="attributeTemplate"
-        (itemsOrderChange)="updateAttributes($event); collapseCells()"
-        (dragHandlePress)="collapseCells()"
+        (itemsOrderChange)="updateAttributes($event)"
         data-test="feature-catalog-attributes"
       ></gn-ui-sortable-list>
       <gn-ui-button
@@ -105,11 +104,7 @@
         (valueChange)="updateAttribute(index, { type: $event })"
         data-test="feature-catalog-attribute-type"
       ></gn-ui-text-input>
-      <gn-ui-expandable-cells
-        [expanded]="expandedCell(index)"
-        (expandedChange)="setExpandedCell(index, $event)"
-        data-test="feature-catalog-attribute-cells"
-      >
+      <gn-ui-expandable-cells data-test="feature-catalog-attribute-cells">
         <ng-template
           gnUiExpandableCell
           [label]="

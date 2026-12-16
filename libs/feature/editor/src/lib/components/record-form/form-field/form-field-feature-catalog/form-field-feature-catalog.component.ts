@@ -5,7 +5,6 @@ import {
   inject,
   Input,
   Output,
-  signal,
 } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import {
@@ -68,8 +67,6 @@ export class FormFieldFeatureCatalogComponent {
 
   attributeTypeSuggestions = ATTRIBUTE_TYPE_SUGGESTIONS
 
-  private expandedCells = signal<Record<number, number>>({})
-
   get featureType(): DatasetFeatureType | undefined {
     return this.value?.[0]
   }
@@ -112,22 +109,6 @@ export class FormFieldFeatureCatalogComponent {
     })
   }
 
-  expandedCell(attributeIndex: number): number | null {
-    return this.expandedCells()[attributeIndex] ?? null
-  }
-
-  setExpandedCell(attributeIndex: number, cell: number | null) {
-    this.expandedCells.update((cells) => {
-      const rest = { ...cells }
-      delete rest[attributeIndex]
-      return cell === null ? rest : { ...rest, [attributeIndex]: cell }
-    })
-  }
-
-  collapseCells() {
-    this.expandedCells.set({})
-  }
-
   updateAttributes(attributes: DatasetFeatureAttribute[]) {
     this.updateFeatureType({ attributes })
   }
@@ -161,9 +142,7 @@ export class FormFieldFeatureCatalogComponent {
       })
       .afterClosed()
       .subscribe((confirmed) => {
-        if (!confirmed) return
-        this.collapseCells()
-        this.valueChange.emit([])
+        if (confirmed) this.valueChange.emit([])
       })
   }
 }
