@@ -6,25 +6,21 @@ import {
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { BehaviorSubject, of, throwError } from 'rxjs'
-import {
-  MAX_FEATURE_COUNT,
-  RecordDataPreviewComponent,
-} from './record-data-preview.component'
+import { RecordDataPreviewComponent } from './record-data-preview.component'
 import {
   DataViewComponent,
   DataViewShareComponent,
   MapViewComponent,
   MdViewFacade,
 } from '@geonetwork-ui/feature/record'
-import { MockBuilder, MockProvider } from 'ng-mocks'
-import { MatTab, MatTabGroup } from '@angular/material/tabs'
+import { MockBuilder, MockProvider, ngMocks } from 'ng-mocks'
+import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { StacViewComponent } from '@geonetwork-ui/feature/record'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { SAMPLE_RECORD } from '@geonetwork-ui/common/fixtures'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 
 describe('RecordDataPreviewComponent', () => {
   let component: RecordDataPreviewComponent
@@ -32,6 +28,12 @@ describe('RecordDataPreviewComponent', () => {
   let facade
   let dataService
   let platformServiceInterface
+
+  // tab contents are lazy: render them as the tab group would when they are selected
+  function renderTabContents() {
+    ngMocks.findInstances(MatTabContent).forEach((c) => ngMocks.render(c, c))
+    fixture.detectChanges()
+  }
 
   beforeEach(() => MockBuilder(RecordDataPreviewComponent))
 
@@ -66,14 +68,10 @@ describe('RecordDataPreviewComponent', () => {
               sizeBytes: 123,
             })
           ),
-          getMe: jest.fn(),
+          getMe: jest.fn().mockReturnValue(of(null)),
           getRecordAttachments: jest.fn().mockReturnValue(of([])),
           getFileContent: jest.fn(),
         }),
-        {
-          provide: MAX_FEATURE_COUNT,
-          useValue: 100,
-        },
       ],
     }).compileComponents()
     facade = TestBed.inject(MdViewFacade)
@@ -112,6 +110,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         mapTab = fixture.debugElement.queryAll(By.directive(MatTab))[1]
         tabGroup = fixture.debugElement.queryAll(By.directive(MatTabGroup))[0]
@@ -135,6 +134,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         mapTab = fixture.debugElement.queryAll(By.directive(MatTab))[1]
       }))
@@ -155,6 +155,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         mapTab = fixture.debugElement.queryAll(By.directive(MatTab))[1]
       }))
@@ -181,6 +182,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         tableTab = fixture.debugElement.queryAll(By.directive(MatTab))[2]
         chartTab = fixture.debugElement.queryAll(By.directive(MatTab))[3]
@@ -213,6 +215,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         tableTab = fixture.debugElement.queryAll(By.directive(MatTab))[2]
         chartTab = fixture.debugElement.queryAll(By.directive(MatTab))[3]
@@ -223,10 +226,10 @@ describe('RecordDataPreviewComponent', () => {
       it('renders preview, chart tab is enabled', () => {
         expect(chartTab.componentInstance.disabled).toBe(false)
       })
-      it('renders the table component only (the first tab)', () => {
+      it('renders two data view components (for table and chart tabs)', () => {
         expect(
           fixture.debugElement.queryAll(By.directive(DataViewComponent)).length
-        ).toEqual(1)
+        ).toEqual(2)
       })
       it('does render the permalink component', () => {
         expect(
@@ -255,6 +258,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         tableTab = fixture.debugElement.queryAll(By.directive(MatTab))[2]
         chartTab = fixture.debugElement.queryAll(By.directive(MatTab))[3]
@@ -265,10 +269,10 @@ describe('RecordDataPreviewComponent', () => {
       it('renders preview, chart tab is enabled', () => {
         expect(chartTab.componentInstance.disabled).toBe(false)
       })
-      it('renders the table component only (the first tab)', () => {
+      it('renders two data view components (for table and chart tabs)', () => {
         expect(
           fixture.debugElement.queryAll(By.directive(DataViewComponent)).length
-        ).toEqual(1)
+        ).toEqual(2)
       })
     })
   })
@@ -285,6 +289,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         stacTab = fixture.debugElement.queryAll(By.directive(MatTab))[4]
       }))
@@ -299,6 +304,7 @@ describe('RecordDataPreviewComponent', () => {
         tick()
         component.ngOnInit()
         fixture.detectChanges()
+        renderTabContents()
 
         stacTab = fixture.debugElement.queryAll(By.directive(MatTab))[4]
         tabGroup = fixture.debugElement.queryAll(By.directive(MatTabGroup))[0]
@@ -309,120 +315,15 @@ describe('RecordDataPreviewComponent', () => {
       it('stac tab is selected', () => {
         expect(tabGroup.componentInstance.selectedIndex).toBe(4)
       })
-      it('renders the STAC view component', fakeAsync(() => {
-        // Wait for all async operations to complete (including lazy-loaded content)
-        fixture.whenStable().then(() => {
-          fixture.detectChanges()
-
-          expect(
-            fixture.debugElement.query(By.directive(StacViewComponent))
-          ).toBeTruthy()
-        })
-      }))
+      it('renders the STAC view component', () => {
+        expect(
+          fixture.debugElement.query(By.directive(StacViewComponent))
+        ).toBeTruthy()
+      })
       it('does NOT render the permalink component', () => {
         expect(
           fixture.debugElement.query(By.directive(DataViewShareComponent))
         ).toBeFalsy()
-      })
-    })
-  })
-  describe('exceedsMaxFeatureCount$', () => {
-    it('should return false when no WFS link is present', (done) => {
-      facade.geoDataLinksWithGeometry$.next([])
-
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-
-    it('should return false when WFS link feature count is less than maxFeatureCount', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      facade.geoDataLinksWithGeometry$.next([link])
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-
-    it('should return true when WFS link feature count exceeds maxFeatureCount', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      facade.geoDataLinksWithGeometry$.next([link])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(true)
-        done()
-      })
-    })
-    it('should return true when switching between non-exceeding and exceeding maxFeatureCount links', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'switch test',
-      }
-      facade.geoDataLinksWithGeometry$.next([firstLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-
-      facade.geoDataLinksWithGeometry$.next([secondLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(true)
-        done()
-      })
-    })
-    it('should return false when switching between exceeding and non-exceeding maxFeatureCount links', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'switch test',
-      }
-      facade.geoDataLinksWithGeometry$.next([firstLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-
-      facade.geoDataLinksWithGeometry$.next([secondLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-    it('should return true when switching between non-WFS link to WFS link exceeding maxFeatureCount', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wms',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'switch test',
-      }
-      facade.geoDataLinksWithGeometry$.next([firstLink])
-
-      facade.geoDataLinksWithGeometry$.next([secondLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(true)
-        done()
       })
     })
   })
@@ -496,54 +397,45 @@ describe('RecordDataPreviewComponent', () => {
     })
   })
   describe('Config saving', () => {
-    const chartConf = {
-      xProperty: 'something',
-      yProperty: 'something else',
-      aggregation: 'sum',
-      chartType: 'bar',
-    }
-    it('should save the current map view as config', () => {
-      const firstLink = {
-        url: new URL('http://example.com'),
-        type: 'link',
-        name: 'test',
-      } as DatasetOnlineResource
-      component.selectedView$.next('map')
-      component.selectedLink$.next(firstLink)
-      facade.chartConfig$.next(chartConf)
-      component.selectedTMSStyle$.next(3)
-      const mockFile = new File(['{}'], 'config.json', {
-        type: 'application/json',
-      })
+    const mockFile = new File(['{}'], 'config.json', {
+      type: 'application/json',
+    })
+
+    beforeEach(() => {
+      facade.mapApiLinks$.next(['link'])
+      facade.dataLinks$.next(['link'])
+      fixture.detectChanges()
+      renderTabContents()
       dataService.writeConfigAsJSON = jest.fn().mockReturnValue(mockFile)
+    })
+
+    it.each([
+      ['map', () => component.mapView()],
+      ['table', () => component.tableView()],
+      ['chart', () => component.chartView()],
+    ])('saves the config of the %s view', (view, getView) => {
+      const config = { view, source: null }
+      jest.spyOn(getView(), 'getDatavizConfig').mockReturnValue(config)
+      component.selectedView$.next(view)
+
       component.saveDatavizConfig()
-      expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith({
-        view: 'map',
-        source: firstLink,
-        chartConfig: null,
-        styleTMSIndex: 3,
-      })
+
+      expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith(config)
       expect(platformServiceInterface.attachFileToRecord).toHaveBeenCalledWith(
         component.recordUuid,
         mockFile,
         true
       )
     })
-    it('should save the current chart view as config', () => {
-      const secondLink = {
-        url: new URL('http://example2.com'),
-        type: 'link',
-        name: 'second test',
-      } as DatasetOnlineResource
-      component.selectedView$.next('chart')
-      component.selectedLink$.next(secondLink)
-      facade.chartConfig$.next(chartConf)
+
+    it('saves the STAC view', () => {
+      component.selectedView$.next('stac')
+
       component.saveDatavizConfig()
+
       expect(dataService.writeConfigAsJSON).toHaveBeenCalledWith({
-        view: 'chart',
-        source: secondLink,
-        chartConfig: chartConf,
-        styleTMSIndex: null,
+        view: 'stac',
+        source: null,
       })
     })
   })

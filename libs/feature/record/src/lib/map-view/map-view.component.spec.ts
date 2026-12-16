@@ -14,7 +14,7 @@ import { By } from '@angular/platform-browser'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { MdViewFacade } from '../state/mdview.facade'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
-import { of, Subject, throwError } from 'rxjs'
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
 import { MapViewComponent } from './map-view.component'
 import { TranslateService } from '@ngx-translate/core'
 import { delay } from 'rxjs/operators'
@@ -33,6 +33,8 @@ import { MockBuilder, MockProvider } from 'ng-mocks'
 import { ExternalViewerButtonComponent } from '../external-viewer-button/external-viewer-button.component'
 import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
+import { MdViewService } from '../service/mdview.service'
 
 let mockWmsStyles = []
 let mockDescribeLayerResult: Record<string, unknown> | null = null
@@ -138,6 +140,11 @@ class DataServiceMock {
   })
 }
 
+class MdViewServiceMock {
+  exceeds$ = new BehaviorSubject(false)
+  exceedsMaxFeatureCount$ = jest.fn(() => this.exceeds$.asObservable())
+}
+
 class OpenLayersMapMock {
   _size = undefined
   updateSize() {
@@ -202,6 +209,10 @@ describe('MapViewComponent', () => {
         MockProvider(TranslateService, {
           instant: jest.fn((key: string) => key),
         }),
+        {
+          provide: MdViewService,
+          useClass: MdViewServiceMock,
+        },
       ],
     })
       .overrideComponent(MapViewComponent, {
@@ -221,11 +232,31 @@ describe('MapViewComponent', () => {
     mapComponent = fixture.debugElement.query(
       By.directive(MockMapContainerComponent)
     ).componentInstance
-    component.selectedView$.next('map')
   })
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('getDatavizConfig', () => {
+    it('returns the view, the selected link and the selected style', fakeAsync(() => {
+      const link = {
+        url: new URL('http://example.com'),
+        type: 'link',
+        name: 'test',
+      } as DatasetOnlineResource
+      mdViewFacade.mapApiLinks$.next([link])
+      mdViewFacade.geoDataLinksWithGeometry$.next([])
+      tick()
+      fixture.detectChanges()
+      component.selectStyleToDisplay(3)
+
+      expect(component.getDatavizConfig()).toEqual({
+        view: 'map',
+        source: link,
+        styleTMSIndex: 3,
+      })
+    }))
   })
 
   describe('record spatial extent overlay', () => {
@@ -392,17 +423,6 @@ describe('MapViewComponent', () => {
           })
         })
       })
-      describe('selectedView is NOT map', () => {
-        it('doesnt set a mapContext if selectedView is not map', fakeAsync(() => {
-          component.selectedView = 'table'
-          tick()
-          fixture.detectChanges()
-          expect(mapComponent.context).toEqual({
-            layers: [],
-            view: expect.any(Object),
-          })
-        }))
-      })
     })
 
     describe('with links compatible with MAP_API and GEODATA usage', () => {
@@ -467,9 +487,12 @@ describe('MapViewComponent', () => {
       })
     })
 
-    describe('excludeWfs = true: with links compatible with MAP_API and GEODATA usage', () => {
+    describe('exceedsMaxFeatureCount = true: with links compatible with MAP_API and GEODATA usage', () => {
       beforeEach(fakeAsync(() => {
-        component.excludeWfs$.next(true)
+        const mdViewService = TestBed.inject(
+          MdViewService
+        ) as unknown as MdViewServiceMock
+        mdViewService.exceeds$.next(true)
         mdViewFacade.mapApiLinks$.next([
           {
             url: new URL('http://abcd.com/'),
@@ -519,9 +542,8 @@ describe('MapViewComponent', () => {
           },
         ])
       })
-      describe('when selecting the WFS layer (excludeWfs)', () => {
+      describe('when selecting the WFS layer (exceedsMaxFeatureCount)', () => {
         beforeEach(fakeAsync(() => {
-          component.excludeWfs$.next(true)
           dropdownComponent.selectValue.emit(
             'featuretype (WFS)-http://abcd.com/wfs'
           )
@@ -721,13 +743,6 @@ describe('MapViewComponent', () => {
           expect(dropdownComponent.selected).toEqual(
             'orthophoto (TMS)-http://abcd.com/tms'
           )
-        })
-      })
-      describe('Style change', () => {
-        it('should emit the new style for config saving', () => {
-          const emitSpy = jest.spyOn(component.styleSelected, 'emit')
-          component.selectStyleToDisplay(2)
-          expect(emitSpy).toHaveBeenCalledWith(2)
         })
       })
     })

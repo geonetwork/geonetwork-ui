@@ -1,9 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   Input,
-  Output,
   inject,
 } from '@angular/core'
 import {
@@ -12,9 +10,12 @@ import {
   getLinkPriority,
 } from '@geonetwork-ui/util/shared'
 import { BehaviorSubject, combineLatest } from 'rxjs'
-import { map, tap } from 'rxjs/operators'
+import { map, take, tap } from 'rxjs/operators'
 import { MdViewFacade } from '../state'
-import { DatavizChartConfigModel } from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
+import {
+  DatavizChartConfigModel,
+  DatavizConfigModel,
+} from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
 import {
@@ -24,6 +25,7 @@ import {
 import { CommonModule } from '@angular/common'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
+import { MdViewService } from '../service/mdview.service'
 
 @Component({
   selector: 'gn-ui-data-view',
@@ -43,46 +45,40 @@ import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
 })
 export class DataViewComponent {
   private mdViewFacade = inject(MdViewFacade)
+  private mdViewService = inject(MdViewService)
 
   @Input() mode: 'table' | 'chart'
   @Input() displaySource = true
-  @Input() set exceedsLimit(value: boolean) {
-    this.excludeWfs$.next(value)
-  }
   linkMap: Map<string, DatasetOnlineResource> = new Map()
-  _selectedView = ''
   _chartConfig = null
   _selectedChoice = null
-  @Input() set selectedView(value: string) {
-    this._selectedView = value
-    if (this.mode === value) {
-      this.linkSelected.emit(this.selectedLink$.value)
-    }
-  }
   @Input() set datavizConfig(value: {
     view?: string
     source?: DatasetOnlineResource
     chartConfig?: DatavizChartConfigModel
   }) {
-    if ((value && value.view === 'table') || value.view === 'chart') {
-      this._selectedView = value.view
-    }
-    if (this.mode === value.view) {
-      if (!value.source) {
-        this.linkSelected.emit(this.selectedLink$.value)
-      } else {
-        this._chartConfig = value.chartConfig
-        this._selectedChoice = getLinkId(value.source)
-        this.selectedLink$.next(value.source)
-      }
+    if (this.mode === value?.view && value.source) {
+      this._chartConfig = value.chartConfig
+      this._selectedChoice = getLinkId(value.source)
+      this.selectedLink$.next(value.source)
     }
   }
-  @Output() chartConfig$ = new BehaviorSubject<DatavizChartConfigModel>(null)
-  @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
+
+  getDatavizConfig(): DatavizConfigModel {
+    let chartConfig: DatavizChartConfigModel
+    this.mdViewFacade.chartConfig$.pipe(take(1)).subscribe((config) => {
+      chartConfig = config
+    })
+    return {
+      view: this.mode,
+      source: this.selectedLink$.value,
+      chartConfig: this.mode === 'chart' ? chartConfig : null,
+    }
+  }
+
   cacheActive$ = this.mdViewFacade.isHighUpdateFrequency$.pipe(
     map((highF) => !highF)
   )
-  excludeWfs$ = new BehaviorSubject(false)
   compatibleDataLinks$ = combineLatest([
     this.mdViewFacade.dataLinks$,
     this.mdViewFacade.geoDataLinks$,
@@ -112,19 +108,15 @@ export class DataViewComponent {
   )
   selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
 
-  hidePreview$ = this.excludeWfs$.pipe(
-    map((excludeWfs) => this.mode === 'chart' && excludeWfs)
-  )
+  hidePreview$ = this.mdViewService
+    .exceedsMaxFeatureCount$(this.selectedLink$)
+    .pipe(map((excludeWfs) => this.mode === 'chart' && excludeWfs))
 
   setChartConfig(event: DatavizChartConfigModel) {
     this.mdViewFacade.setChartConfig(event)
   }
 
   selectLink(linkId: string) {
-    const link = this.linkMap.get(linkId)
-    if (this._selectedView && this._selectedView === this.mode) {
-      this.linkSelected.emit(link)
-    }
-    this.selectedLink$.next(link)
+    this.selectedLink$.next(this.linkMap.get(linkId))
   }
 }

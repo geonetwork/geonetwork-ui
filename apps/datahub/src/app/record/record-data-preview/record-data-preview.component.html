@@ -19,6 +19,7 @@
             mat-stretch-tabs="false"
             mat-align-tabs="start"
             disableRipple
+            preserveContent
           >
             <mat-tab [disabled]="(displayDatavizConfig$ | async) === false">
               <ng-template mat-tab-label>
@@ -41,35 +42,32 @@
               <ng-template mat-tab-label>
                 <span class="tab-header-label" translate>record.tab.map</span>
               </ng-template>
-              @if ((displayMap$ | async) && (selectedView$ | async) === 'map') {
-                <div class="block" style="height: 639px">
-                  <gn-ui-map-view
-                    [exceedsLimit]="exceedsMaxFeatureCount$ | async"
-                    (linkSelected)="onSelectedLinkChange($event)"
-                    (styleSelected)="onSelectedTMSStyleChange($event)"
-                    [datavizConfig]="datavizConfig"
-                    [selectedView]="selectedView$ | async"
-                  ></gn-ui-map-view>
-                </div>
-              }
+              <ng-template matTabContent>
+                @if (displayMap$ | async) {
+                  <div class="block" style="height: 639px">
+                    <gn-ui-map-view
+                      #mapView
+                      [datavizConfig]="datavizConfig"
+                    ></gn-ui-map-view>
+                  </div>
+                }
+              </ng-template>
             </mat-tab>
             <mat-tab [disabled]="(displayData$ | async) === false">
               <ng-template mat-tab-label>
                 <span class="tab-header-label" translate>record.tab.data</span>
               </ng-template>
-              @if (
-                (displayData$ | async) && (selectedView$ | async) === 'table'
-              ) {
-                <div class="block">
-                  <gn-ui-data-view
-                    [exceedsLimit]="exceedsMaxFeatureCount$ | async"
-                    (linkSelected)="onSelectedLinkChange($event)"
-                    [datavizConfig]="datavizConfig"
-                    [selectedView]="selectedView$ | async"
-                    mode="table"
-                  ></gn-ui-data-view>
-                </div>
-              }
+              <ng-template matTabContent>
+                @if (displayData$ | async) {
+                  <div class="block">
+                    <gn-ui-data-view
+                      #tableView
+                      [datavizConfig]="datavizConfig"
+                      mode="table"
+                    ></gn-ui-data-view>
+                  </div>
+                }
+              </ng-template>
             </mat-tab>
             <mat-tab
               [disabled]="
@@ -79,19 +77,17 @@
               <ng-template mat-tab-label>
                 <span class="tab-header-label" translate>record.tab.chart</span>
               </ng-template>
-              @if (
-                (displayData$ | async) && (selectedView$ | async) === 'chart'
-              ) {
-                <div class="block">
-                  <gn-ui-data-view
-                    [exceedsLimit]="exceedsMaxFeatureCount$ | async"
-                    (linkSelected)="onSelectedLinkChange($event)"
-                    [datavizConfig]="datavizConfig"
-                    [selectedView]="selectedView$ | async"
-                    mode="chart"
-                  ></gn-ui-data-view>
-                </div>
-              }
+              <ng-template matTabContent>
+                @if ((displayData$ | async) && (isMobile$ | async) === false) {
+                  <div class="block" style="height: 573px">
+                    <gn-ui-data-view
+                      #chartView
+                      [datavizConfig]="datavizConfig"
+                      mode="chart"
+                    ></gn-ui-data-view>
+                  </div>
+                }
+              </ng-template>
             </mat-tab>
             @if ((displayStac$ | async) === true) {
               <mat-tab>
@@ -111,7 +107,10 @@
     </div>
   </div>
 }
-@if ((displayViewShare$ | async) && (selectedView$ | async) !== 'stac') {
+@if (
+  ((displayMap$ | async) || (displayData$ | async)) &&
+  (selectedView$ | async) !== 'stac'
+) {
   <div class="container-lg lg:mx-auto mb-10 px-4">
     <gn-ui-data-view-share
       [viewType]="selectedView$ | async"
