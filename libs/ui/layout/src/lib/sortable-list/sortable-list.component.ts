@@ -23,6 +23,8 @@ import {
   matDragHandleOutline,
 } from '@ng-icons/material-icons/outline'
 
+let nextKey = 0
+
 @Component({
   selector: 'gn-ui-sortable-list',
   templateUrl: 'sortable-list.component.html',
@@ -45,10 +47,16 @@ export class SortableListComponent implements OnChanges {
   @Output() itemsOrderChange = new EventEmitter<unknown[]>()
   @Output() dragHandlePress = new EventEmitter<void>()
 
+  rows: { key: number; item: unknown }[] = []
   addedIndex: number | null = null // never set on the first render: don't wrap the list in an @if
 
   ngOnChanges({ items }: SimpleChanges) {
     if (!items) return
+    this.rows =
+      this.items?.map((item, i) => ({
+        key: this.rows[i]?.key ?? nextKey++,
+        item,
+      })) ?? []
     const previousLength = items.previousValue?.length ?? 0
     this.addedIndex =
       !items.firstChange && items.currentValue?.length === previousLength + 1
@@ -57,16 +65,12 @@ export class SortableListComponent implements OnChanges {
   }
 
   drop(event: CdkDragDrop<string[]>) {
-    moveItemInArray(this.items, event.previousIndex, event.currentIndex)
-    this.itemsOrderChange.emit([...this.items])
+    moveItemInArray(this.rows, event.previousIndex, event.currentIndex)
+    this.itemsOrderChange.emit(this.rows.map((row) => row.item))
   }
 
   removeItem(index: number) {
-    this.items = this.items.filter((_, i) => i !== index)
-    this.itemsOrderChange.emit(this.items)
-  }
-
-  trackByFn(index: number) {
-    return index
+    this.rows = this.rows.filter((_, i) => i !== index)
+    this.itemsOrderChange.emit(this.rows.map((row) => row.item))
   }
 }

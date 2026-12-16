@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { CdkDragDrop } from '@angular/cdk/drag-drop'
 import { SortableListComponent } from './sortable-list.component'
 
 describe('SortableListComponent', () => {
@@ -82,6 +83,63 @@ describe('SortableListComponent', () => {
       render(['a', 'b', 'c'])
       render(['a', 'b', 'd'])
       expect(addedFlags()).toEqual(['false', 'false', 'false'])
+    })
+  })
+
+  describe('row identity', () => {
+    @Component({
+      standalone: true,
+      imports: [SortableListComponent],
+      template: `<gn-ui-sortable-list
+          [items]="items"
+          [elementTemplate]="item"
+          (itemsOrderChange)="items = $event"
+        ></gn-ui-sortable-list>
+        <ng-template #item let-item
+          ><span>{{ item.name }}</span></ng-template
+        >`,
+    })
+    class RowsHostComponent {
+      items = [{ name: 'a' }, { name: 'b' }, { name: 'c' }]
+    }
+
+    let host: ComponentFixture<RowsHostComponent>
+    let list: SortableListComponent
+    const rows = (): HTMLElement[] => [
+      ...host.nativeElement.querySelectorAll('span'),
+    ]
+    let initialRows: HTMLElement[]
+    const initialRowIndexes = () =>
+      rows().map((row) => initialRows.indexOf(row))
+
+    beforeEach(() => {
+      host = TestBed.createComponent(RowsHostComponent)
+      host.detectChanges()
+      list = host.debugElement.children[0].componentInstance
+      initialRows = rows()
+    })
+
+    it('moves the rows with their items when dropped', () => {
+      list.drop({ previousIndex: 0, currentIndex: 2 } as CdkDragDrop<string[]>)
+      host.detectChanges()
+      expect(initialRowIndexes()).toEqual([1, 2, 0])
+      expect(rows().map((row) => row.textContent)).toEqual(['b', 'c', 'a'])
+    })
+
+    it('keeps the rows of the remaining items when one is removed', () => {
+      list.removeItem(1)
+      host.detectChanges()
+      expect(initialRowIndexes()).toEqual([0, 2])
+    })
+
+    it('keeps the row of an edited item', () => {
+      host.componentInstance.items = [
+        { name: 'z' },
+        ...host.componentInstance.items.slice(1),
+      ]
+      host.detectChanges()
+      expect(initialRowIndexes()).toEqual([0, 1, 2])
+      expect(rows()[0].textContent).toBe('z')
     })
   })
 

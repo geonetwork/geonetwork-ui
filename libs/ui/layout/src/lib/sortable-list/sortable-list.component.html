@@ -1,10 +1,10 @@
-@if (items?.length) {
+@if (rows.length) {
   <div
     cdkDropList
     class="sortable-list flex flex-col gap-3 p-2"
     (cdkDropListDropped)="drop($event)"
   >
-    @for (item of items; track trackByFn(index); let index = $index) {
+    @for (row of rows; track row.key; let index = $index) {
       <div
         class="sortable-box bg-white flex items-center"
         cdkDrag
@@ -22,7 +22,11 @@
           <ng-container
             *ngTemplateOutlet="
               elementTemplate;
-              context: { $implicit: item, index, added: index === addedIndex }
+              context: {
+                $implicit: row.item,
+                index,
+                added: index === addedIndex,
+              }
             "
           ></ng-container>
         </div>
