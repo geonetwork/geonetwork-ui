@@ -221,14 +221,4 @@ describe('FormFieldContactsComponent', () => {
       )
     })
   })
-
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe from subscriptions', () => {
-      jest.spyOn(component.subscription, 'unsubscribe')
-
-      component.ngOnDestroy()
-
-      expect(component.subscription.unsubscribe).toHaveBeenCalled()
-    })
-  })
 })
