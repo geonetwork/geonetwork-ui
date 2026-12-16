@@ -13,7 +13,9 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  OnChanges,
   Output,
+  SimpleChanges,
   TemplateRef,
   viewChildren,
 } from '@angular/core'
@@ -40,12 +42,14 @@ import {
   ],
   providers: [provideIcons({ matDragHandleOutline, matCloseOutline })],
 })
-export class SortableListComponent {
+export class SortableListComponent implements OnChanges {
   @Input() elementTemplate: TemplateRef<unknown>
   @Input() items: unknown[]
   @Input() focusAddedItem = false // never focuses on first render: don't wrap the list in an @if
   @Output() itemsOrderChange = new EventEmitter<unknown[]>()
   @Output() dragHandlePress = new EventEmitter<void>()
+
+  addedIndex: number | null = null
 
   private rows = viewChildren<ElementRef<HTMLElement>>('row')
   private renderedRowCount: number
@@ -58,6 +62,15 @@ export class SortableListComponent {
       }
       this.renderedRowCount = rows.length
     })
+  }
+
+  ngOnChanges({ items }: SimpleChanges) {
+    if (!items) return
+    const previousLength = items.previousValue?.length ?? 0
+    this.addedIndex =
+      !items.firstChange && items.currentValue?.length === previousLength + 1
+        ? previousLength
+        : null
   }
 
   drop(event: CdkDragDrop<string[]>) {

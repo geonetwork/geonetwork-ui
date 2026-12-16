@@ -23,7 +23,7 @@
           <ng-container
             *ngTemplateOutlet="
               elementTemplate;
-              context: { $implicit: item, index }
+              context: { $implicit: item, index, added: index === addedIndex }
             "
           ></ng-container>
         </div>
