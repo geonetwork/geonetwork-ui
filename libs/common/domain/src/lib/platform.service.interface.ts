@@ -51,6 +51,7 @@ export abstract class PlatformServiceInterface {
 
   abstract searchContacts(query: string): Observable<ContactPreview[]>
   abstract getContact(id: string): Observable<Individual>
+  abstract supportsLinkedContacts(): Observable<boolean>
 
   abstract getFeedbacksAllowed(): Observable<boolean>
   abstract getUserFeedbacks(recordUuid: string): Observable<UserFeedback[]>

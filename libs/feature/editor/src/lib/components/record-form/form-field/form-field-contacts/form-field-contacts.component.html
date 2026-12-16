@@ -1,13 +1,26 @@
 <div class="flex flex-col gap-3">
-  <gn-ui-autocomplete
-    [placeholder]="'editor.record.form.field.contacts.placeholder' | translate"
-    [action]="autoCompleteAction"
-    (itemSelected)="addContact($event)"
-    [displayWithFn]="displayWithFn"
-    [minCharacterCount]="1"
-    [clearOnSelection]="true"
-  >
-  </gn-ui-autocomplete>
+  <div class="flex flex-row gap-2">
+    <gn-ui-autocomplete
+      class="grow"
+      [placeholder]="
+        'editor.record.form.field.contacts.placeholder' | translate
+      "
+      [action]="autoCompleteAction"
+      (itemSelected)="addContact($event)"
+      [displayWithFn]="displayWithFn"
+      [minCharacterCount]="1"
+      [clearOnSelection]="true"
+    >
+    </gn-ui-autocomplete>
+    @if (linkedContactsSupported()) {
+      <gn-ui-switch-toggle
+        class="w-52 shrink-0"
+        [ariaLabel]="'editor.record.form.field.contacts.mode' | translate"
+        [options]="contactModeOptions"
+        extraClasses="flex-1 text-sm"
+      ></gn-ui-switch-toggle>
+    }
+  </div>
 
   @if (contacts.length > 0) {
     <gn-ui-sortable-list

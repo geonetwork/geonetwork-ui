@@ -8,7 +8,8 @@ import {
   Individual,
   Organization,
 } from '@geonetwork-ui/common/domain/model/record'
-import { MockBuilder, MockInstance, MockProvider } from 'ng-mocks'
+import { MockBuilder, MockInstance, MockProvider, ngMocks } from 'ng-mocks'
+import { SwitchToggleComponent } from '@geonetwork-ui/ui/inputs'
 import {
   barbieIncOrganizationFixture,
   someIndividualsFixture,
@@ -26,12 +27,14 @@ describe('FormFieldContactsComponent', () => {
   let organizationsServiceInterface: OrganizationsServiceInterface
   let changeDetectorRef: ChangeDetectorRef
   let notificationsService: NotificationsService
+  let linkedContactsSupported: BehaviorSubject<boolean>
 
   beforeEach(() => {
     return MockBuilder(FormFieldContactsComponent)
   })
 
   beforeEach(() => {
+    linkedContactsSupported = new BehaviorSubject(true)
     TestBed.configureTestingModule({
       providers: [
         provideI18n(),
@@ -41,6 +44,7 @@ describe('FormFieldContactsComponent', () => {
             of([{ id: 'contact-1', title: 'Bob TheGreat - MyOrganization' }])
           ),
           getContact: jest.fn(() => of(someIndividualsFixture()[0])),
+          supportsLinkedContacts: jest.fn(() => linkedContactsSupported),
         }),
         MockProvider(NotificationsService),
         MockProvider(ChangeDetectorRef, {
@@ -74,6 +78,32 @@ describe('FormFieldContactsComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('contact mode toggle', () => {
+    it('is shown with link selected when the platform supports linked contacts', () => {
+      const toggle = ngMocks.findInstance(SwitchToggleComponent)
+      expect(toggle.options).toBe(component.contactModeOptions)
+      expect(toggle.options.find((option) => option.checked).value).toBe('link')
+      expect(component.contactMode()).toBe('link')
+    })
+    it('is hidden when the platform does not support linked contacts', () => {
+      linkedContactsSupported.next(false)
+      fixture.detectChanges()
+      expect(ngMocks.findInstances(SwitchToggleComponent)).toEqual([])
+    })
+    it('inserts contacts when the platform does not support linked contacts', () => {
+      linkedContactsSupported.next(false)
+      expect(component.contactMode()).toBe('insert')
+    })
+    it('follows the selected option', () => {
+      ngMocks
+        .findInstance(SwitchToggleComponent)
+        .options.forEach(
+          (option) => (option.checked = option.value === 'insert')
+        )
+      expect(component.contactMode()).toBe('insert')
+    })
   })
 
   describe('ngOnChanges', () => {

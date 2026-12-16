@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ChangeDetectorRef } from '@angular/core'
 import {
   Individual,
   Organization,
@@ -6,7 +7,8 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
-import { MockBuilder, MockProviders } from 'ng-mocks'
+import { MockBuilder, MockProviders, ngMocks } from 'ng-mocks'
+import { SwitchToggleComponent } from '@geonetwork-ui/ui/inputs'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 import { FormFieldContactsForResourceComponent } from './form-field-contacts-for-resource.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
@@ -27,6 +29,7 @@ describe('FormFieldContactsForResourceComponent', () => {
   let platformServiceInterface: PlatformServiceInterface
   let organizationsServiceInterface: OrganizationsServiceInterface
   let notificationsService: NotificationsService
+  let linkedContactsSupported: BehaviorSubject<boolean>
 
   beforeEach(() => {
     return MockBuilder(FormFieldContactsForResourceComponent)
@@ -51,6 +54,10 @@ describe('FormFieldContactsForResourceComponent', () => {
     platformServiceInterface.getContact = jest.fn(() =>
       of(someIndividualsFixture()[0])
     )
+    linkedContactsSupported = new BehaviorSubject(true)
+    platformServiceInterface.supportsLinkedContacts = jest.fn(
+      () => linkedContactsSupported
+    )
     notificationsService = TestBed.inject(NotificationsService)
     organizationsServiceInterface = TestBed.inject(
       OrganizationsServiceInterface
@@ -68,6 +75,45 @@ describe('FormFieldContactsForResourceComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('contact mode toggle', () => {
+    const getToggles = () => ngMocks.findInstances(SwitchToggleComponent)
+    const render = () => {
+      fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck()
+      fixture.detectChanges()
+    }
+
+    beforeEach(() => {
+      component.addRoleToDisplay('owner')
+      component.addRoleToDisplay('author')
+    })
+
+    it('gives each role section its own options, link selected by default', () => {
+      render()
+      const [ownerToggle, authorToggle] = getToggles()
+      expect(getToggles().length).toBe(2)
+      expect(ownerToggle.options).toBe(component.contactModeOptions('owner'))
+      expect(authorToggle.options).toBe(component.contactModeOptions('author'))
+      expect(ownerToggle.options).not.toBe(authorToggle.options)
+      expect(ownerToggle.options.find((option) => option.checked).value).toBe(
+        'link'
+      )
+      expect(component.contactMode('owner')).toBe('link')
+    })
+    it('is hidden when the platform does not support linked contacts', () => {
+      linkedContactsSupported.next(false)
+      render()
+      expect(getToggles().length).toBe(0)
+      expect(component.contactMode('owner')).toBe('insert')
+    })
+    it('follows the option selected in each role section', () => {
+      component
+        .contactModeOptions('owner')
+        .forEach((option) => (option.checked = option.value === 'insert'))
+      expect(component.contactMode('owner')).toBe('insert')
+      expect(component.contactMode('author')).toBe('link')
+    })
   })
 
   describe('ngOnInit', () => {
