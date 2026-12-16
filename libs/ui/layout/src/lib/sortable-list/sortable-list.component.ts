@@ -45,7 +45,6 @@ export class SortableListComponent implements OnChanges {
   @Input() elementTemplate: TemplateRef<unknown>
   @Input() items: unknown[]
   @Output() itemsOrderChange = new EventEmitter<unknown[]>()
-  @Output() dragHandlePress = new EventEmitter<void>()
 
   rows: { key: number; item: unknown }[] = []
   addedIndex: number | null = null // never set on the first render: don't wrap the list in an @if
