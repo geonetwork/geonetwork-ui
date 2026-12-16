@@ -178,21 +178,29 @@ describe('FormFieldFeatureCatalogComponent', () => {
       ).toContain('VARCHAR')
     })
 
-    const expandCell = (dataTest: string, index: number) => {
-      queryAll(dataTest)
-        [index].query(By.css('[data-test="expandable-cell-preview"]'))
-        .triggerEventHandler('buttonClick')
+    const columns = { description: 0, values: 1 }
+    const cellButton = (column: keyof typeof columns, row: number) =>
+      queryAll('feature-catalog-attribute-cells')[row].queryAll(
+        By.css('[data-test="expandable-cell"]')
+      )[columns[column]]
+    const expandCell = (column: keyof typeof columns, row: number) => {
+      cellButton(column, row).triggerEventHandler('buttonClick')
       fixture.detectChanges()
     }
-    const expandedStates = (dataTest: string) =>
-      queryAll(dataTest).map((el) => el.componentInstance.expanded())
+    const expandedStates = (column: keyof typeof columns) =>
+      queryAll('feature-catalog-attribute-cells').map(
+        (_, row) =>
+          cellButton(column, row).nativeElement.getAttribute(
+            'aria-expanded'
+          ) === 'true'
+      )
+    const previews = (column: keyof typeof columns) =>
+      queryAll('feature-catalog-attribute-cells').map((el) =>
+        el.componentInstance.cells()[columns[column]].preview()
+      )
 
     it('shows the listed values as previews', () => {
-      expect(
-        queryAll('feature-catalog-attribute-values').map((el) =>
-          el.componentInstance.preview()
-        )
-      ).toEqual(['One, 2', ''])
+      expect(previews('values')).toEqual(['One, 2', ''])
     })
 
     it('updates the name of an attribute and keeps its other properties', () => {
@@ -219,16 +227,12 @@ describe('FormFieldFeatureCatalogComponent', () => {
     })
 
     it('shows the descriptions as previews', () => {
-      expect(
-        queryAll('feature-catalog-attribute-description').map((el) =>
-          el.componentInstance.preview()
-        )
-      ).toEqual(['Unique identifier', ''])
+      expect(previews('description')).toEqual(['Unique identifier', ''])
     })
 
     it('updates the description of an attribute once expanded', () => {
-      expandCell('feature-catalog-attribute-description', 1)
-      queryAll('feature-catalog-attribute-description')[1]
+      expandCell('description', 1)
+      queryAll('feature-catalog-attribute-cells')[1]
         .query(By.css('gn-ui-text-area'))
         .triggerEventHandler('valueChange', 'A label')
       expect(emittedAttributes()).toEqual([
@@ -238,7 +242,7 @@ describe('FormFieldFeatureCatalogComponent', () => {
     })
 
     it('updates the code and label of a listed value once expanded', () => {
-      expandCell('feature-catalog-attribute-values', 0)
+      expandCell('values', 0)
       queryAll('feature-catalog-attribute-value-code')[1].triggerEventHandler(
         'valueChange',
         'two'
@@ -260,7 +264,7 @@ describe('FormFieldFeatureCatalogComponent', () => {
     })
 
     it('appends an empty listed value', () => {
-      expandCell('feature-catalog-attribute-values', 1)
+      expandCell('values', 1)
       query('feature-catalog-add-value').triggerEventHandler('buttonClick')
       expect(emittedAttributes()).toEqual([
         createAttributes()[0],
@@ -269,7 +273,7 @@ describe('FormFieldFeatureCatalogComponent', () => {
     })
 
     it('replaces the listed values when reordered or removed', () => {
-      expandCell('feature-catalog-attribute-values', 0)
+      expandCell('values', 0)
       query('feature-catalog-attribute-value-list').triggerEventHandler(
         'itemsOrderChange',
         [{ value: '2' }]
@@ -281,89 +285,54 @@ describe('FormFieldFeatureCatalogComponent', () => {
     })
 
     it('expands either the description or the values of a row', () => {
-      expandCell('feature-catalog-attribute-description', 0)
-      expandCell('feature-catalog-attribute-description', 1)
-      expandCell('feature-catalog-attribute-values', 0)
-      expect(expandedStates('feature-catalog-attribute-description')).toEqual([
-        false,
-        true,
-      ])
-      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
-        true,
-        false,
-      ])
+      expandCell('description', 0)
+      expandCell('description', 1)
+      expandCell('values', 0)
+      expect(expandedStates('description')).toEqual([false, true])
+      expect(expandedStates('values')).toEqual([true, false])
 
-      expandCell('feature-catalog-attribute-description', 0)
-      expect(expandedStates('feature-catalog-attribute-description')).toEqual([
-        true,
-        true,
-      ])
-      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
-        false,
-        false,
-      ])
+      expandCell('description', 0)
+      expect(expandedStates('description')).toEqual([true, true])
+      expect(expandedStates('values')).toEqual([false, false])
     })
 
-    it('switches instantly between the description and the values of a row', () => {
-      const animatedStates = () => [
-        ...queryAll('feature-catalog-attribute-description').map((el) =>
-          el.componentInstance.animated()
-        ),
-        ...queryAll('feature-catalog-attribute-values').map((el) =>
-          el.componentInstance.animated()
-        ),
-      ]
-      expandCell('feature-catalog-attribute-description', 0)
-      expect(animatedStates()).toEqual([true, true, true, true])
-
-      expandCell('feature-catalog-attribute-values', 0)
-      expect(animatedStates()).toEqual([false, true, false, true])
-
-      queryAll('feature-catalog-attribute-values')[0]
-        .query(By.css('[data-test="expandable-cell-tab"]'))
-        .triggerEventHandler('buttonClick')
-      fixture.detectChanges()
-      expect(animatedStates()).toEqual([true, true, true, true])
-      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
-        false,
-        false,
-      ])
+    it('shows a single panel per row when switching between its cells', () => {
+      expandCell('description', 0)
+      expandCell('values', 0)
+      const panels = queryAll('expandable-cell-panel')
+      expect(panels.length).toBe(1)
+      expect(
+        panels[0].query(By.css('[data-test="feature-catalog-add-value"]'))
+      ).toBeTruthy()
+      expect(panels[0].query(By.css('gn-ui-text-area'))).toBeFalsy()
     })
 
     it('collapses all cells instantly when a drag handle is pressed', () => {
       const animatedStates = () =>
-        queryAll('feature-catalog-attribute-values').map((el) =>
+        queryAll('feature-catalog-attribute-cells').map((el) =>
           el.componentInstance.animated()
         )
-      expandCell('feature-catalog-attribute-values', 0)
-      expandCell('feature-catalog-attribute-description', 1)
+      expandCell('values', 0)
+      expandCell('description', 1)
+      expect(animatedStates()).toEqual([true, true])
       query('feature-catalog-attributes').triggerEventHandler('dragHandlePress')
       fixture.detectChanges()
-      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
-        false,
-        false,
-      ])
-      expect(expandedStates('feature-catalog-attribute-description')).toEqual([
-        false,
-        false,
-      ])
+      expect(expandedStates('values')).toEqual([false, false])
+      expect(expandedStates('description')).toEqual([false, false])
       expect(animatedStates()).toEqual([false, false])
 
-      expandCell('feature-catalog-attribute-values', 0)
+      expandCell('values', 0)
       expect(animatedStates()).toEqual([true, false])
     })
 
     it('collapses all cells when the attributes change order or one is removed', () => {
-      expandCell('feature-catalog-attribute-values', 1)
+      expandCell('values', 1)
       query('feature-catalog-attributes').triggerEventHandler(
         'itemsOrderChange',
         component.featureType.attributes.slice(1)
       )
       fixture.detectChanges()
-      expect(expandedStates('feature-catalog-attribute-values')).toEqual([
-        false,
-        false,
-      ])
+      expect(expandedStates('values')).toEqual([false, false])
     })
 
     const renderEmittedValue = async () => {
@@ -384,7 +353,7 @@ describe('FormFieldFeatureCatalogComponent', () => {
     })
 
     it('focuses the code of an added listed value', async () => {
-      expandCell('feature-catalog-attribute-values', 1)
+      expandCell('values', 1)
       query('feature-catalog-add-value').triggerEventHandler('buttonClick')
       await renderEmittedValue()
       expect(document.activeElement).toBe(

@@ -1,0 +1,45 @@
+@for (cell of cells(); track $index) {
+  @if (expanded() === $index) {
+    <gn-ui-button
+      class="cell-tab min-w-0 relative z-10 -mb-1.5"
+      type="light"
+      extraClass="gap-2 font-medium border-black border-b-0 rounded-b-none"
+      (buttonClick)="toggle($index)"
+      aria-expanded="true"
+      data-test="expandable-cell"
+    >
+      <span class="truncate">{{ cell.label() }}</span>
+      <ng-icon name="iconoirMinus" size="24" class="text-primary"></ng-icon>
+    </gn-ui-button>
+  } @else {
+    <gn-ui-button
+      class="cell-preview min-w-0"
+      type="light"
+      extraClass="gap-2 font-medium border-gray-300 hover:border-main"
+      (buttonClick)="toggle($index)"
+      aria-expanded="false"
+      data-test="expandable-cell"
+    >
+      <span class="truncate" [class.opacity-60]="!cell.preview()">{{
+        cell.preview() || cell.label()
+      }}</span>
+      <ng-icon name="iconoirEnlarge" size="24" class="text-primary"></ng-icon>
+    </gn-ui-button>
+  }
+}
+@if (activeCell(); as cell) {
+  <div
+    class="grid grid-rows-[1fr] col-span-full row-start-2 motion-reduce:[animation-duration:1ms]"
+    [animate.enter]="animated() ? 'animate-expand' : ''"
+    [animate.leave]="animated() ? 'animate-collapse' : ''"
+    data-test="expandable-cell-panel"
+  >
+    <div
+      class="cell-panel-box min-h-0 border-2 border-black rounded-lg bg-white overflow-hidden"
+      [class.first-cell-active]="expanded() === 0"
+      [class.last-cell-active]="expanded() === cells().length - 1"
+    >
+      <ng-container *ngTemplateOutlet="cell.template"></ng-container>
+    </div>
+  </div>
+}

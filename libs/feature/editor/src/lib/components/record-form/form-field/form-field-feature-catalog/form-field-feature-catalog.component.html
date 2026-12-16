@@ -105,91 +105,92 @@
         (valueChange)="updateAttribute(index, { type: $event })"
         data-test="feature-catalog-attribute-type"
       ></gn-ui-text-input>
-      <gn-ui-expandable-cell
-        [label]="
-          'editor.record.form.featureCatalog.attribute.description' | translate
-        "
-        [preview]="attribute.description ?? ''"
-        [expanded]="isCellExpanded(index, 'description')"
-        (expandedChange)="setExpandedCell(index, 'description', $event)"
-        [animated]="isRowAnimated(index)"
-        data-test="feature-catalog-attribute-description"
+      <gn-ui-expandable-cells
+        [expanded]="expandedCell(index)"
+        (expandedChange)="setExpandedCell(index, $event)"
+        data-test="feature-catalog-attribute-cells"
       >
-        <gn-ui-text-area
-          [value]="attribute.description ?? ''"
-          (valueChange)="updateAttribute(index, { description: $event })"
-          extraClass="border-0 min-h-[136px]"
-        ></gn-ui-text-area>
-      </gn-ui-expandable-cell>
-      <gn-ui-expandable-cell
-        [label]="
-          'editor.record.form.featureCatalog.attribute.values' | translate
-        "
-        [preview]="valuesLabel(attribute)"
-        [expanded]="isCellExpanded(index, 'values')"
-        (expandedChange)="setExpandedCell(index, 'values', $event)"
-        [animated]="isRowAnimated(index)"
-        data-test="feature-catalog-attribute-values"
-      >
-        <div class="flex flex-col gap-2 p-3">
-          <gn-ui-sortable-list
-            [items]="attribute.values"
-            [elementTemplate]="valueTemplate"
-            (itemsOrderChange)="updateAttribute(index, { values: $event })"
-            data-test="feature-catalog-attribute-value-list"
-          ></gn-ui-sortable-list>
-          <ng-template
-            #valueTemplate
-            let-value
-            let-valueIndex="index"
-            let-added="added"
-          >
-            <div class="grid grid-cols-2 gap-1">
-              <gn-ui-text-input
-                [value]="value.value"
-                [placeholder]="
-                  'editor.record.form.featureCatalog.attribute.value.code'
-                    | translate
-                "
-                [autofocus]="added"
-                (valueChange)="
-                  updateValue(index, valueIndex, { value: $event })
-                "
-                data-test="feature-catalog-attribute-value-code"
-              ></gn-ui-text-input>
-              <gn-ui-text-input
-                [value]="value.label ?? ''"
-                [placeholder]="
-                  'editor.record.form.featureCatalog.attribute.value.label'
-                    | translate
-                "
-                (valueChange)="
-                  updateValue(index, valueIndex, { label: $event })
-                "
-                data-test="feature-catalog-attribute-value-label"
-              ></gn-ui-text-input>
-            </div>
-          </ng-template>
-          <gn-ui-button
-            type="gray"
-            [style.--gn-ui-button-height]="'32px'"
-            [style.--gn-ui-button-padding]="'0 12px 0 8px'"
-            extraClass="gap-1 font-bold"
-            (buttonClick)="addValue(index)"
-            data-test="feature-catalog-add-value"
-          >
-            <ng-icon
-              name="iconoirPlus"
-              size="16"
-              class="text-primary"
-            ></ng-icon>
-            {{
-              'editor.record.form.featureCatalog.attribute.value.add'
-                | translate
-            }}
-          </gn-ui-button>
-        </div>
-      </gn-ui-expandable-cell>
+        <ng-template
+          gnUiExpandableCell
+          [label]="
+            'editor.record.form.featureCatalog.attribute.description'
+              | translate
+          "
+          [preview]="attribute.description ?? ''"
+        >
+          <gn-ui-text-area
+            [value]="attribute.description ?? ''"
+            (valueChange)="updateAttribute(index, { description: $event })"
+            extraClass="border-0 min-h-[136px]"
+          ></gn-ui-text-area>
+        </ng-template>
+        <ng-template
+          gnUiExpandableCell
+          [label]="
+            'editor.record.form.featureCatalog.attribute.values' | translate
+          "
+          [preview]="valuesLabel(attribute)"
+        >
+          <div class="flex flex-col gap-2 p-3">
+            <gn-ui-sortable-list
+              [items]="attribute.values"
+              [elementTemplate]="valueTemplate"
+              (itemsOrderChange)="updateAttribute(index, { values: $event })"
+              data-test="feature-catalog-attribute-value-list"
+            ></gn-ui-sortable-list>
+            <ng-template
+              #valueTemplate
+              let-value
+              let-valueIndex="index"
+              let-added="added"
+            >
+              <div class="grid grid-cols-2 gap-1">
+                <gn-ui-text-input
+                  [value]="value.value"
+                  [placeholder]="
+                    'editor.record.form.featureCatalog.attribute.value.code'
+                      | translate
+                  "
+                  [autofocus]="added"
+                  (valueChange)="
+                    updateValue(index, valueIndex, { value: $event })
+                  "
+                  data-test="feature-catalog-attribute-value-code"
+                ></gn-ui-text-input>
+                <gn-ui-text-input
+                  [value]="value.label ?? ''"
+                  [placeholder]="
+                    'editor.record.form.featureCatalog.attribute.value.label'
+                      | translate
+                  "
+                  (valueChange)="
+                    updateValue(index, valueIndex, { label: $event })
+                  "
+                  data-test="feature-catalog-attribute-value-label"
+                ></gn-ui-text-input>
+              </div>
+            </ng-template>
+            <gn-ui-button
+              type="gray"
+              [style.--gn-ui-button-height]="'32px'"
+              [style.--gn-ui-button-padding]="'0 12px 0 8px'"
+              extraClass="gap-1 font-bold"
+              (buttonClick)="addValue(index)"
+              data-test="feature-catalog-add-value"
+            >
+              <ng-icon
+                name="iconoirPlus"
+                size="16"
+                class="text-primary"
+              ></ng-icon>
+              {{
+                'editor.record.form.featureCatalog.attribute.value.add'
+                  | translate
+              }}
+            </gn-ui-button>
+          </div>
+        </ng-template>
+      </gn-ui-expandable-cells>
     </div>
   </ng-template>
 } @else {

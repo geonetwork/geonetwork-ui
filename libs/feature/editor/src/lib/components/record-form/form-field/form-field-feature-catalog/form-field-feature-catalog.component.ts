@@ -20,7 +20,8 @@ import {
 } from '@geonetwork-ui/ui/inputs'
 import { ConfirmationDialogComponent } from '@geonetwork-ui/ui/elements'
 import {
-  ExpandableCellComponent,
+  ExpandableCellDirective,
+  ExpandableCellsComponent,
   FormFieldWrapperComponent,
   SortableListComponent,
 } from '@geonetwork-ui/ui/layout'
@@ -40,8 +41,6 @@ const ATTRIBUTE_TYPE_SUGGESTIONS = [
   'VARCHAR',
 ]
 
-type ExpandableAttributeCell = 'description' | 'values'
-
 @Component({
   selector: 'gn-ui-form-field-feature-catalog',
   templateUrl: './form-field-feature-catalog.component.html',
@@ -49,7 +48,8 @@ type ExpandableAttributeCell = 'description' | 'values'
   standalone: true,
   imports: [
     ButtonComponent,
-    ExpandableCellComponent,
+    ExpandableCellDirective,
+    ExpandableCellsComponent,
     TextInputComponent,
     TextAreaComponent,
     FormFieldWrapperComponent,
@@ -68,9 +68,7 @@ export class FormFieldFeatureCatalogComponent {
 
   attributeTypeSuggestions = ATTRIBUTE_TYPE_SUGGESTIONS
 
-  private expandedCells = signal<
-    Record<number, { cell: ExpandableAttributeCell | null; animated: boolean }>
-  >({})
+  private expandedCells = signal<Record<number, number>>({})
 
   get featureType(): DatasetFeatureType | undefined {
     return this.value?.[0]
@@ -114,44 +112,20 @@ export class FormFieldFeatureCatalogComponent {
     })
   }
 
-  isCellExpanded(
-    attributeIndex: number,
-    cell: ExpandableAttributeCell
-  ): boolean {
-    return this.expandedCells()[attributeIndex]?.cell === cell
+  expandedCell(attributeIndex: number): number | null {
+    return this.expandedCells()[attributeIndex] ?? null
   }
 
-  // switching between the cells of a row is instant, a collapse then expand would be slow
-  isRowAnimated(attributeIndex: number): boolean {
-    return this.expandedCells()[attributeIndex]?.animated ?? true
+  setExpandedCell(attributeIndex: number, cell: number | null) {
+    this.expandedCells.update((cells) => {
+      const rest = { ...cells }
+      delete rest[attributeIndex]
+      return cell === null ? rest : { ...rest, [attributeIndex]: cell }
+    })
   }
 
   collapseCells() {
-    this.expandedCells.update((cells) =>
-      Object.fromEntries(
-        Object.keys(cells).map((index) => [
-          index,
-          { cell: null, animated: false },
-        ])
-      )
-    )
-  }
-
-  setExpandedCell(
-    attributeIndex: number,
-    cell: ExpandableAttributeCell,
-    expanded: boolean
-  ) {
-    this.expandedCells.update((cells) => {
-      if (expanded)
-        return {
-          ...cells,
-          [attributeIndex]: { cell, animated: !cells[attributeIndex]?.cell },
-        }
-      const rest = { ...cells }
-      delete rest[attributeIndex]
-      return rest
-    })
+    this.expandedCells.set({})
   }
 
   updateAttributes(attributes: DatasetFeatureAttribute[]) {
