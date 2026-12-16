@@ -5,6 +5,7 @@ import { RecordPageComponent } from './record-page.component'
 import { MockBuilder, MockProvider } from 'ng-mocks'
 import { SAMPLE_RECORD } from '@geonetwork-ui/common/fixtures'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
+import { INITIAL_TRANSLATIONS_READY } from '@geonetwork-ui/util/i18n'
 import { provideTranslateTestingService } from '@geonetwork-ui/util/i18n/test-translate-loader'
 import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject } from 'rxjs'
@@ -21,14 +22,20 @@ describe('RecordPageComponent', () => {
   let component: RecordPageComponent
   let fixture: ComponentFixture<RecordPageComponent>
   let facade: MdViewFacadeMock
+  let translationsReady: Promise<void>
+  let finishLoadingTranslations: () => void
 
   beforeEach(() => MockBuilder(RecordPageComponent))
 
   beforeEach(async () => {
+    translationsReady = new Promise((resolve) => {
+      finishLoadingTranslations = () => resolve()
+    })
     await TestBed.configureTestingModule({
       providers: [
         MockProvider(MdViewFacade, MdViewFacadeMock, 'useClass'),
         MockProvider(TitleService),
+        { provide: INITIAL_TRANSLATIONS_READY, useValue: translationsReady },
         provideTranslateTestingService({
           en: { 'datahub.pageTitle.recordNotFound': 'Record not found' },
           fr: {},
@@ -58,18 +65,20 @@ describe('RecordPageComponent', () => {
 
     expect(titleService.setTitle).toHaveBeenCalledWith(SAMPLE_RECORD.title)
   })
-  it('updates the 404 title when the selected translation loads', () => {
+  it('waits for the initial dictionaries before setting the 404 title', async () => {
     const titleService = TestBed.inject(TitleService)
     const translate = TestBed.inject(TranslateService)
     jest.spyOn(titleService, 'setTitle')
     translate.use('fr')
 
     facade.error$.next({ notFound: true })
-    expect(titleService.setTitle).toHaveBeenLastCalledWith('Record not found')
+    expect(titleService.setTitle).not.toHaveBeenCalled()
 
     translate.setTranslation('fr', {
       'datahub.pageTitle.recordNotFound': 'Ressource introuvable',
     })
+    finishLoadingTranslations()
+    await translationsReady
     expect(titleService.setTitle).toHaveBeenLastCalledWith(
       'Ressource introuvable'
     )

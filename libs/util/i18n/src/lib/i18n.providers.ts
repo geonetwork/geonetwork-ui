@@ -1,6 +1,7 @@
 import {
   EnvironmentProviders,
   inject,
+  InjectionToken,
   makeEnvironmentProviders,
   provideAppInitializer,
   Provider,
@@ -22,17 +23,26 @@ import {
   withInterceptorsFromDi,
 } from '@angular/common/http'
 import { I18nInterceptor } from './i18n.interceptor'
+import { firstValueFrom } from 'rxjs'
 
-function i18nInitializerFromLocalStorageFactory() {
+export const INITIAL_TRANSLATIONS_READY = new InjectionToken<Promise<void>>(
+  'Initial translations ready',
+  { factory: () => Promise.resolve() }
+)
+
+async function loadInitialTranslations() {
   const translate = inject(TranslateService)
-  translate.setFallbackLang(DEFAULT_LANG)
+  const fallback = firstValueFrom(translate.setFallbackLang(DEFAULT_LANG))
   let storageLang = null
   try {
     storageLang = localStorage.getItem(LANGUAGE_STORAGE_KEY)
   } catch (error) {
     console.warn(error)
   }
-  translate.use(storageLang || translate.getBrowserLang() || DEFAULT_LANG)
+  const selected = firstValueFrom(
+    translate.use(storageLang || translate.getBrowserLang() || DEFAULT_LANG)
+  )
+  await Promise.allSettled([fallback, selected])
 }
 
 export function provideI18n(
@@ -57,7 +67,14 @@ export function provideI18n(
   ]
   if (useLocalStorage) {
     providers.push(
-      provideAppInitializer(i18nInitializerFromLocalStorageFactory)
+      {
+        provide: INITIAL_TRANSLATIONS_READY,
+        useFactory: loadInitialTranslations,
+      },
+      provideAppInitializer(() => {
+        // Start loading the dictionaries without delaying application bootstrap.
+        void inject(INITIAL_TRANSLATIONS_READY)
+      })
     )
   }
 
