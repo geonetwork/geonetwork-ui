@@ -193,6 +193,7 @@ export class FormFieldContactsForResourceComponent
   /**
    * gn-ui-autocomplete
    */
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   addContact(contact: unknown, role: string) {
     const newContact = contact as UserModel
     const newContactsForRessource = {

@@ -153,6 +153,7 @@ export class FormFieldContactsComponent implements OnDestroy, OnChanges {
   /**
    * gn-ui-autocomplete
    */
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   addContact(contact: UserModel) {
     const newContact = {
       firstName: contact.name ?? '',

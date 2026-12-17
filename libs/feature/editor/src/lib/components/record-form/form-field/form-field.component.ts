@@ -37,6 +37,7 @@ import {
   FormFieldTemporalExtentsComponent,
 } from '.'
 import {
+  EditorFieldValue,
   FormFieldComponentName,
   FormFieldConfig,
   FormFieldModel,
@@ -109,6 +110,9 @@ export class FormFieldComponent {
 
   @Input() config: FormFieldConfig
   @Input() value: unknown
+  @Input() createNewElementFn: () =>
+    | Record<string, EditorFieldValue>
+    | undefined
 
   @Output() valueChange: EventEmitter<unknown> = new EventEmitter()
 

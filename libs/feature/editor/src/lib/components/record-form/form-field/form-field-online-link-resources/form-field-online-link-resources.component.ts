@@ -73,6 +73,7 @@ export class FormFieldOnlineLinkResourcesComponent {
 
   protected MAX_UPLOAD_SIZE_MB = MAX_UPLOAD_SIZE_MB
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   handleFileChange(file: File) {
     this.uploadProgress = 0
     this.uploadSubscription = this.platformService
@@ -104,6 +105,7 @@ export class FormFieldOnlineLinkResourcesComponent {
     }
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   handleUrlChange(url: string) {
     try {
       const name = url.split('/').pop()

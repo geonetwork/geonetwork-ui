@@ -114,3 +114,21 @@ This is done on this url: `/geonetwork/srv/eng/admin.console#/classification/cat
 ## Configuring the edition interface
 
 > Still under development
+
+### New element template
+
+An array field can define a `newElementTemplate`, applied whenever a new element is added to the field. Only the
+properties specified in the template are set, the others keep their default value. Values can be plain values or
+expressions, evaluated when the element is created:
+
+```ts
+{
+  model: 'featureTypeDescriptions',
+  formFieldConfig: {},
+  newElementTemplate: { name: '${record.title}' },
+}
+```
+
+Expressions can access `record`, `user` (with `user.isAdmin`) and `context.recordStandard`, and call `dateNow()`.
+
+For now, only the feature catalog field uses the template.

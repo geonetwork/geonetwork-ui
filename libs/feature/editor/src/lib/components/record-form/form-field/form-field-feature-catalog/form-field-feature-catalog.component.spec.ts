@@ -61,6 +61,14 @@ describe('FormFieldFeatureCatalogComponent', () => {
       query('feature-catalog-create').triggerEventHandler('buttonClick')
       expect(emitted).toEqual([[{ name: '', description: '', attributes: [] }]])
     })
+
+    it('creates the feature type with the new element function', () => {
+      component.createNewElementFn = () => ({ name: 'ws:roads' })
+      query('feature-catalog-create').triggerEventHandler('buttonClick')
+      expect(emitted).toEqual([
+        [{ name: 'ws:roads', description: '', attributes: [] }],
+      ])
+    })
   })
 
   describe('with feature types', () => {

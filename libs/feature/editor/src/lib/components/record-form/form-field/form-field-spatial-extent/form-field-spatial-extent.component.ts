@@ -122,6 +122,7 @@ export class FormFieldSpatialExtentComponent {
     return this.emitChanges(newKeywords, newExtents)
   }
 
+  // FIXME: create the new element with createNewElementFn to apply the field newElementTemplate
   async handleKeywordAdd(keyword: Keyword) {
     const spatialExtents = await firstValueFrom(this.spatialExtents$)
     const shownKeywords = await firstValueFrom(this.shownKeywords$)

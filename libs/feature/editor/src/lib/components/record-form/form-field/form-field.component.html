@@ -113,6 +113,7 @@
     @case ('featureTypeDescriptions') {
       <gn-ui-form-field-feature-catalog
         [value]="valueAsFeatureTypes"
+        [createNewElementFn]="createNewElementFn"
         (valueChange)="valueChange.emit($event)"
       ></gn-ui-form-field-feature-catalog>
     }
