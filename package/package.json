@@ -69,7 +69,7 @@
     "ol": "~10.8.0",
     "proj4": "~2.20.4",
     "rdflib": "~2.3.5",
-    "semver": "~7.7.4",
+    "semver": "~7.8.6",
     "tippy.js": "6.3.7",
     "tslib": "^2.3.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
