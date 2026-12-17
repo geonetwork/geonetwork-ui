@@ -64,3 +64,8 @@ export interface Individual {
   address?: string
   phone?: string
 }
+
+export interface ContactPreview {
+  id: string
+  title: string
+}

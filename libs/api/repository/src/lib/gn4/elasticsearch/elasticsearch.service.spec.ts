@@ -1197,6 +1197,52 @@ describe('ElasticsearchService', () => {
     })
   })
 
+  describe('#buildContactSearchPayload', () => {
+    it('searches directory contacts by title', () => {
+      expect(service.buildContactSearchPayload(' bob ')).toEqual({
+        query: {
+          bool: {
+            must: [
+              { terms: { isTemplate: ['s'] } },
+              {
+                terms: {
+                  root: ['gmd:CI_ResponsibleParty', 'cit:CI_Responsibility'],
+                },
+              },
+              {
+                multi_match: {
+                  query: 'bob',
+                  type: 'bool_prefix',
+                  fields: ['resourceTitleObject.*'],
+                },
+              },
+            ],
+          },
+        },
+        _source: ['uuid', 'resource*'],
+        sort: ['_score'],
+        track_total_hits: true,
+        from: 0,
+        size: 20,
+      })
+    })
+    it('lists directory contacts when the query is empty', () => {
+      const payload = service.buildContactSearchPayload('')
+      expect(payload.query).toEqual({
+        bool: {
+          must: [
+            { terms: { isTemplate: ['s'] } },
+            {
+              terms: {
+                root: ['gmd:CI_ResponsibleParty', 'cit:CI_Responsibility'],
+              },
+            },
+          ],
+        },
+      })
+    })
+  })
+
   describe('#getMetadataByIdsPayload', () => {
     let uuid, payload
     beforeEach(() => {

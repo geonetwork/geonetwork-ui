@@ -1,13 +1,17 @@
 import { HttpClient, HttpEventType } from '@angular/common/http'
 import { inject, Injectable, InjectionToken } from '@angular/core'
 import {
+  Gn4SearchResults,
   KeywordApiResponse,
+  readContactFragment,
+  selectTranslatedField,
   ThesaurusApiResponse,
 } from '@geonetwork-ui/api/metadata-converter'
 import {
   CatalogRecord,
+  ContactPreview,
+  Individual,
   Keyword,
-  Organization,
   UserFeedback,
 } from '@geonetwork-ui/common/domain/model/record'
 import { KeywordType } from '@geonetwork-ui/common/domain/model/thesaurus'
@@ -22,6 +26,7 @@ import {
   MeApiService,
   RecordsApiService,
   RegistriesApiService,
+  SearchApiService,
   ToolsApiService,
   UserfeedbackApiService,
   UsersApiService,
@@ -46,6 +51,7 @@ import {
   tap,
 } from 'rxjs/operators'
 import { ltr } from 'semver'
+import { ElasticsearchService } from '../elasticsearch'
 import { Gn4SettingsService } from '../settings/gn4-settings.service'
 import { Gn4PlatformMapper } from './gn4-platform.mapper'
 
@@ -68,6 +74,8 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   private httpClient = inject(HttpClient)
   private recordsApiService = inject(RecordsApiService)
   private settingsService = inject(Gn4SettingsService)
+  private searchApiService = inject(SearchApiService)
+  private elasticsearchService = inject(ElasticsearchService)
   private disableAuth = inject(DISABLE_AUTH, { optional: true })
 
   private readonly type = 'GeoNetwork'
@@ -155,14 +163,6 @@ export class Gn4PlatformService implements PlatformServiceInterface {
 
   isAdministrator(): Observable<boolean> {
     return this.isAdmin$
-  }
-
-  getOrganizations(): Observable<Organization[]> {
-    return undefined
-  }
-
-  getUsersByOrganization(organisation: Organization): Observable<UserModel[]> {
-    return undefined
   }
 
   getUsers(): Observable<UserModel[]> {
@@ -317,6 +317,46 @@ export class Gn4PlatformService implements PlatformServiceInterface {
           )
       })
     )
+  }
+
+  searchContacts(query: string): Observable<ContactPreview[]> {
+    return this.searchApiService
+      .search(
+        'bucket',
+        null,
+        JSON.stringify(
+          this.elasticsearchService.buildContactSearchPayload(query)
+        )
+      )
+      .pipe(
+        map((response: Gn4SearchResults) =>
+          response.hits.hits.map((hit) => ({
+            id: hit._source.uuid,
+            title:
+              selectTranslatedField<string>(
+                hit._source,
+                'resourceTitleObject',
+                `lang${this.lang3}`
+              ) || hit._source.uuid,
+          }))
+        )
+      )
+  }
+
+  getContact(id: string): Observable<Individual> {
+    return this.registriesApiService
+      .getEntry(
+        id,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        'body',
+        false,
+        // An Accept header starting with "text" makes the client parse the XML response as text.
+        { httpHeaderAccept: 'text/xml,application/xml' as 'application/json' }
+      )
+      .pipe(map((fragment: string) => readContactFragment(fragment)))
   }
 
   getUserFeedbacks(uuid: string): Observable<UserFeedback[]> {
