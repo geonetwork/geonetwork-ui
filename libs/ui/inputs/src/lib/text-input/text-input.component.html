@@ -15,6 +15,7 @@
   [attr.required]="required() || null"
   [disabled]="disabled()"
   [attr.list]="suggestions().length ? suggestionsId : null"
+  [gnUiAutofocus]="autofocus()"
 />
 @if (suggestions().length) {
   <datalist [id]="suggestionsId">

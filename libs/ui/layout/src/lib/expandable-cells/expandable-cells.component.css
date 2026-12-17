@@ -8,10 +8,10 @@
   --gn-ui-button-border-width: var(--gn-ui-text-input-border-size, 2px);
 }
 
-:host(:first-child) .cell-panel-box {
+:host(:first-child) .first-cell-active {
   border-top-left-radius: 0;
 }
 
-:host(:last-child) .cell-panel-box {
+:host(:last-child) .last-cell-active {
   border-top-right-radius: 0;
 }

@@ -9,6 +9,7 @@ import {
 import { MatDialog } from '@angular/material/dialog'
 import {
   DatasetFeatureAttribute,
+  DatasetFeatureAttributeValue,
   DatasetFeatureType,
 } from '@geonetwork-ui/common/domain/model/record'
 import {
@@ -18,7 +19,8 @@ import {
 } from '@geonetwork-ui/ui/inputs'
 import { ConfirmationDialogComponent } from '@geonetwork-ui/ui/elements'
 import {
-  ExpandableCellComponent,
+  ExpandableCellDirective,
+  ExpandableCellsComponent,
   FormFieldWrapperComponent,
   SortableListComponent,
 } from '@geonetwork-ui/ui/layout'
@@ -45,7 +47,8 @@ const ATTRIBUTE_TYPE_SUGGESTIONS = [
   standalone: true,
   imports: [
     ButtonComponent,
-    ExpandableCellComponent,
+    ExpandableCellDirective,
+    ExpandableCellsComponent,
     TextInputComponent,
     TextAreaComponent,
     FormFieldWrapperComponent,
@@ -89,6 +92,23 @@ export class FormFieldFeatureCatalogComponent {
     )
   }
 
+  addValue(attributeIndex: number) {
+    const values = this.featureType.attributes[attributeIndex].values ?? []
+    this.updateAttribute(attributeIndex, { values: [...values, { value: '' }] })
+  }
+
+  updateValue(
+    attributeIndex: number,
+    valueIndex: number,
+    change: Partial<DatasetFeatureAttributeValue>
+  ) {
+    this.updateAttribute(attributeIndex, {
+      values: this.featureType.attributes[attributeIndex].values.map(
+        (value, i) => (i === valueIndex ? { ...value, ...change } : value)
+      ),
+    })
+  }
+
   updateAttributes(attributes: DatasetFeatureAttribute[]) {
     this.updateFeatureType({ attributes })
   }
@@ -96,6 +116,7 @@ export class FormFieldFeatureCatalogComponent {
   valuesLabel(attribute: DatasetFeatureAttribute): string {
     return (attribute.values ?? [])
       .map((value) => value.label || value.value)
+      .filter(Boolean)
       .join(', ')
   }
 
