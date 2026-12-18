@@ -341,7 +341,7 @@ export function writeContacts(record: CatalogRecord, rootEl: XmlElement) {
     appendChildren(
       ...record.contacts.map((contact) =>
         pipe(
-          createElement('gmd:contact'),
+          createElement('mdb:contact'),
           appendResponsibleParty(contact, record.defaultLanguage)
         )
       )

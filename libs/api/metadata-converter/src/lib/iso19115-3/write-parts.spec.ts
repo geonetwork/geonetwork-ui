@@ -491,7 +491,7 @@ describe('write parts', () => {
       writeContacts(modified, rootEl)
       writeContactsForResource(modified, rootEl)
       expect(rootAsString()).toEqual(`<root>
-    <gmd:contact>
+    <mdb:contact>
         <cit:CI_Responsibility>
             <cit:role>
                 <cit:CI_RoleCode codeList="https://standards.iso.org/iso/19115/resources/Codelists/cat/codelists.xml#CI_RoleCode" codeListValue="pointOfContact">pointOfContact</cit:CI_RoleCode>
@@ -519,8 +519,8 @@ describe('write parts', () => {
                 </cit:CI_Organisation>
             </cit:party>
         </cit:CI_Responsibility>
-    </gmd:contact>
-    <gmd:contact>
+    </mdb:contact>
+    <mdb:contact>
         <cit:CI_Responsibility>
             <cit:role>
                 <cit:CI_RoleCode codeList="https://standards.iso.org/iso/19115/resources/Codelists/cat/codelists.xml#CI_RoleCode" codeListValue="contributor">contributor</cit:CI_RoleCode>
@@ -551,7 +551,7 @@ describe('write parts', () => {
                 </cit:CI_Organisation>
             </cit:party>
         </cit:CI_Responsibility>
-    </gmd:contact>
+    </mdb:contact>
     <gmd:identificationInfo>
         <gmd:MD_DataIdentification>
             <mri:pointOfContact>
