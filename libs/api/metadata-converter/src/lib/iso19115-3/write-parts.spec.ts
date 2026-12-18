@@ -1,5 +1,6 @@
 import { GENERIC_DATASET_RECORD } from '../fixtures/generic.records'
 import { GEO2FRANCE_REUSE_ROILAYE_RECORD } from '../fixtures/geo2france.records.reuse+roilaye'
+import LINKED_CONTACTS from '../fixtures/linked-contacts.iso19115-3.xml'
 import {
   writeAssociatedRecords,
   writeContacts,
@@ -17,10 +18,14 @@ import {
 } from './write-parts'
 import {
   createElement,
+  findChildrenElement,
+  findNestedElements,
   getRootElement,
   parseXmlString,
+  readAttribute,
   xmlToString,
 } from '../xml-utils'
+import { readContacts, readContactsForResource } from './read-parts'
 import { XmlElement } from '@rgrove/parse-xml'
 import {
   DatasetRecord,
@@ -1287,6 +1292,108 @@ ${writtenFeatureType('rivers', '                    ')}
     </mdb:contentInfo>
 </root>`)
       })
+    })
+  })
+
+  describe('linked contacts', () => {
+    const readHrefs = (els: XmlElement[]) =>
+      els.map(readAttribute('xlink:href'))
+    const findPointsOfContact = findNestedElements(
+      'mdb:identificationInfo',
+      'mri:MD_DataIdentification',
+      'mri:pointOfContact'
+    )
+
+    it('writes new links with the ISO 19115-3 role path, and existing links unchanged', () => {
+      const existingLink =
+        'local://srv/api/registries/entries/entry-6?lang=fre&process=cit:role/cit:CI_RoleCode/@codeListValue~pointOfContact&schema=iso19115-3.2018'
+      const record: DatasetRecord = {
+        ...datasetRecord,
+        contacts: [
+          {
+            email: 'existing@org.net',
+            role: 'point_of_contact',
+            linkTo: existingLink,
+          },
+        ],
+        contactsForResource: [
+          {
+            email: 'owner@org.net',
+            role: 'owner',
+            linkTo: 'local://srv/api/registries/entries/entry-owner',
+          },
+          {
+            email: 'distributor@org.net',
+            role: 'distributor',
+            linkTo: 'local://srv/api/registries/entries/entry-distributor',
+          },
+        ],
+      }
+      writeContacts(record, rootEl)
+      writeContactsForResource(record, rootEl)
+      expect(readHrefs(findChildrenElement('mdb:contact')(rootEl))).toEqual([
+        existingLink,
+      ])
+      expect(readHrefs(findPointsOfContact(rootEl))).toEqual([
+        'local://srv/api/registries/entries/entry-owner?process=cit:role/cit:CI_RoleCode/@codeListValue~owner&lang=eng,fre,ger&schema=iso19115-3.2018',
+      ])
+      expect(
+        readHrefs(
+          findNestedElements(
+            'mdb:distributionInfo',
+            'mrd:MD_Distribution',
+            'mrd:distributor',
+            'mrd:MD_Distributor',
+            'mrd:distributorContact'
+          )(rootEl)
+        )
+      ).toEqual([
+        'local://srv/api/registries/entries/entry-distributor?process=cit:role/cit:CI_RoleCode/@codeListValue~distributor&lang=eng,fre,ger&schema=iso19115-3.2018',
+      ])
+    })
+
+    it('reads back the linked contacts it writes, as in a draft', () => {
+      rootEl = getRootElement(parseXmlString(LINKED_CONTACTS))
+      const contacts = [
+        ...readContacts(rootEl),
+        {
+          email: 'new@org.net',
+          firstName: 'Nina',
+          lastName: 'Nouvelle',
+          role: 'author' as const,
+          linkTo: 'local://srv/api/registries/entries/entry-new',
+        },
+      ]
+      writeContacts({ ...datasetRecord, contacts }, rootEl)
+      const readBack = readContacts(rootEl)
+      expect(readBack.slice(0, 3)).toEqual(contacts.slice(0, 3))
+      expect(readBack[3]).toMatchObject({
+        email: 'new@org.net',
+        firstName: 'Nina',
+        role: 'author',
+        linkTo: expect.stringMatching(
+          /^local:\/\/srv\/api\/registries\/entries\/entry-new\?process=cit:/
+        ),
+      })
+    })
+
+    it('keeps the links of a record whose contacts are reordered', () => {
+      rootEl = getRootElement(parseXmlString(LINKED_CONTACTS))
+      const contactHrefs = readHrefs(findChildrenElement('mdb:contact')(rootEl))
+      const pointOfContactHrefs = readHrefs(findPointsOfContact(rootEl))
+      const record: DatasetRecord = {
+        ...datasetRecord,
+        contacts: readContacts(rootEl).reverse(),
+        contactsForResource: readContactsForResource(rootEl),
+      }
+      writeContacts(record, rootEl)
+      writeContactsForResource(record, rootEl)
+      expect(readHrefs(findChildrenElement('mdb:contact')(rootEl))).toEqual(
+        [...contactHrefs].reverse()
+      )
+      expect(readHrefs(findPointsOfContact(rootEl))).toEqual(
+        pointOfContactHrefs
+      )
     })
   })
 })

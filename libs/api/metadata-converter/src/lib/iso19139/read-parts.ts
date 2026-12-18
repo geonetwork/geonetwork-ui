@@ -55,7 +55,10 @@ import { getAssociationTypeFromCode } from './utils/association-type.mapper'
 import { readGeometry } from './utils/geometry'
 import { fullNameToParts } from './utils/individual-name'
 import { getKeywordTypeFromKeywordTypeCode } from './utils/keyword.mapper'
-import { getRoleFromRoleCode } from './utils/role.mapper'
+import {
+  getRoleFromContactLink,
+  getRoleFromRoleCode,
+} from './utils/role.mapper'
 import { getStatusFromStatusCode } from './utils/status.mapper'
 import { getUpdateFrequencyFromFrequencyCode } from './utils/update-frequency.mapper'
 import { toLang2 } from '@geonetwork-ui/util/i18n/language-codes'
@@ -716,11 +719,32 @@ export function readAbstract(
   )(rootEl)
 }
 
+// from gmd:contact, gmd:pointOfContact
+function extractContact(): ChainableFunction<XmlElement, Individual> {
+  return pipe(
+    combine(
+      pipe(
+        findChildElement('gmd:CI_ResponsibleParty', false),
+        extractIndividual()
+      ),
+      readAttribute('xlink:href')
+    ),
+    // An unresolved link has no party: its role is read from the link.
+    map(([individual, linkTo]) => {
+      if (!linkTo) return individual
+      const role =
+        individual.role === 'unspecified'
+          ? getRoleFromContactLink(linkTo)
+          : individual.role
+      return { ...individual, role, linkTo }
+    })
+  )
+}
+
 export function readContacts(rootEl: XmlElement): Individual[] {
   return pipe(
     findChildrenElement('gmd:contact', false),
-    mapArray(findChildElement('gmd:CI_ResponsibleParty', false)),
-    mapArray(extractIndividual())
+    mapArray(extractContact())
   )(rootEl)
 }
 
@@ -732,8 +756,7 @@ export function readContactsForResource(rootEl: XmlElement): Individual[] {
       findChildrenElement('gmd:pointOfContact', false)
     ),
     flattenArray(),
-    mapArray(findChildElement('gmd:CI_ResponsibleParty', false)),
-    mapArray(extractIndividual())
+    mapArray(extractContact())
   )(rootEl)
 }
 

@@ -32,6 +32,7 @@ import {
   extractUrl,
   findIdentification,
 } from '../iso19139/read-parts'
+import { getRoleFromContactLink } from '../iso19139/utils/role.mapper'
 import {
   AssociatedRecord,
   DatasetFeatureAttribute,
@@ -243,13 +244,39 @@ export function readOwnerOrganization(rootEl: XmlElement): Organization {
   const pointOfContact = contacts.filter(
     (c) => c.role === 'point_of_contact'
   )[0]
-  return (pointOfContact || contacts[0] || contactsForResource[0]).organization
+  return (pointOfContact || contacts[0] || contactsForResource[0])?.organization
+}
+
+// from mdb:contact, mri:pointOfContact, cit:citedResponsibleParty, mrd:distributorContact
+function extractContacts(): ChainableFunction<XmlElement, Array<Individual>> {
+  return pipe(
+    combine(
+      pipe(
+        findChildElement('cit:CI_Responsibility', false),
+        extractIndividuals()
+      ),
+      readAttribute('xlink:href')
+    ),
+    // A linked contact is written back as a single link, so only its first party is kept. An unresolved link has
+    // no party, and is kept as an empty contact with the role of its link so that it is written back.
+    map(([individuals, linkTo]): Individual[] => {
+      if (!linkTo) return individuals
+      const [
+        individual = {
+          email: 'missing@missing.com',
+          role: getRoleFromContactLink(linkTo),
+          organization: { name: null, translations: {} },
+        },
+      ] = individuals
+      return [{ ...individual, linkTo }]
+    })
+  )
 }
 
 export function readContacts(rootEl: XmlElement): Individual[] {
   return pipe(
-    findNestedElements('mdb:contact', 'cit:CI_Responsibility'),
-    mapArray(extractIndividuals()),
+    findChildrenElement('mdb:contact', false),
+    mapArray(extractContacts()),
     flattenArray()
   )(rootEl)
 }
@@ -272,8 +299,7 @@ export function readContactsForResource(rootEl: XmlElement): Individual[] {
       pipe(findDistribution(), findChildrenElement('mrd:distributorContact'))
     ),
     flattenArray(),
-    mapArray(findChildElement('cit:CI_Responsibility', false)),
-    mapArray(extractIndividuals()),
+    mapArray(extractContacts()),
     flattenArray()
   )(rootEl)
 }

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { Iso191153Converter } from './iso19115-3.converter'
+import LINKED_CONTACTS from '../fixtures/linked-contacts.iso19115-3.xml'
 import { parseXmlString, xmlToString } from '../xml-utils'
 // @ts-ignore
 import GENERIC_DATASET from '../fixtures/generic-dataset.iso19115-3.xml'
@@ -225,6 +226,39 @@ describe('ISO19115-3 converter', () => {
           })
         })
       })
+    })
+  })
+
+  describe('linked contacts', () => {
+    it('reads back the linked contacts it writes, as in a draft', async () => {
+      const record = await converter.readRecord(LINKED_CONTACTS)
+      const newLink = {
+        ...record.contacts[1],
+        role: 'author' as const,
+        linkTo: 'local://srv/api/registries/entries/entry-new',
+      }
+      const modified = {
+        ...record,
+        contacts: [...record.contacts].reverse(),
+        contactsForResource: [newLink, ...record.contactsForResource],
+      }
+      const xml = await converter.writeRecord(modified, LINKED_CONTACTS)
+      const readBack = await converter.readRecord(xml)
+      expect(readBack.contacts).toEqual(modified.contacts)
+      expect(readBack.contactsForResource).toEqual([
+        {
+          ...newLink,
+          linkTo:
+            'local://srv/api/registries/entries/entry-new?process=cit:role/cit:CI_RoleCode/@codeListValue~author&schema=iso19115-3.2018',
+        },
+        ...record.contactsForResource,
+      ])
+    })
+    it('reads a record without contacts', async () => {
+      const record = await converter.readRecord(
+        `<mdb:MD_Metadata xmlns:mdb="http://standards.iso.org/iso/19115/-3/mdb/2.0"></mdb:MD_Metadata>`
+      )
+      expect(record.contacts).toEqual([])
     })
   })
 })

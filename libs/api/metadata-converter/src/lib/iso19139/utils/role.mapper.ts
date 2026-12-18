@@ -46,3 +46,9 @@ export function getRoleFromRoleCode(roleCode: string): Role {
       return 'other'
   }
 }
+
+// Directory links carry the role as process=<role xpath>~<role code>.
+export function getRoleFromContactLink(link: string): Role {
+  const process = new URLSearchParams(link.split('?')[1]).get('process')
+  return getRoleFromRoleCode(process?.split('~')[1])
+}

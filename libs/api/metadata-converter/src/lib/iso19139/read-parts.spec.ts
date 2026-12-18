@@ -5,6 +5,7 @@ import GEOCAT_CH_DATASET from '../fixtures/geocat-ch.iso19139.dataset.xml'
 import { XmlElement } from '@rgrove/parse-xml'
 // @ts-ignore
 import GEOCAT_CH_SERVICE from '../fixtures/geocat-ch.iso19139.service.xml'
+import LINKED_CONTACTS from '../fixtures/linked-contacts.iso19139.xml'
 import { pipe } from '../function-utils'
 import {
   appendChildren,
@@ -18,6 +19,7 @@ import {
   getUpdateFrequencyFromCustomPeriod,
   readAssociatedRecords,
   readContacts,
+  readContactsForResource,
   readDefaultLanguage,
   readSourceRecords,
   readOnlineResources,
@@ -53,6 +55,8 @@ describe('read parts', () => {
           {
             address: 'Ittigen, 3063, CH',
             email: 'rolf.giezendanner@are.admin.ch',
+            linkTo:
+              'local://srv/api/registries/entries/b407586c-c3b4-4620-8df1-5518ac7d656f?lang=ger,fre,ita,eng,roh&process=gmd:role/gmd:CI_RoleCode/@codeListValue~pointOfContact',
             organization: {
               name: 'Bundesamt für Raumentwicklung',
               translations: {
@@ -1112,6 +1116,35 @@ describe('read parts', () => {
           ])
         })
       })
+    })
+  })
+
+  describe('linked contacts', () => {
+    beforeEach(() => {
+      recordRootEl = getRootElement(parseXmlString(LINKED_CONTACTS))
+    })
+    it('reads the XLink of linked contacts along with their resolved content', () => {
+      const [linked, inserted, unresolved] = readContacts(recordRootEl)
+      expect(linked).toMatchObject({
+        email: 'marie.dupont@eau.example.org',
+        role: 'point_of_contact',
+        linkTo:
+          'local://srv/api/registries/entries/entry-1?lang=fre&process=gmd:role/gmd:CI_RoleCode/@codeListValue~pointOfContact&schema=iso19139',
+      })
+      expect(inserted.email).toBe('jean.martin@eau.example.org')
+      expect(inserted).not.toHaveProperty('linkTo')
+      expect(unresolved.role).toBe('owner')
+      expect(unresolved.linkTo).toBe(
+        'local://srv/api/registries/entries/does-not-exist?lang=fre&process=gmd:role/gmd:CI_RoleCode/@codeListValue~owner&schema=iso19139'
+      )
+      expect(readContactsForResource(recordRootEl)).toEqual([
+        expect.objectContaining({
+          email: 'contact@igr.example.org',
+          role: 'custodian',
+          linkTo:
+            'local://srv/api/registries/entries/entry-3?lang=fre&process=gmd:role/gmd:CI_RoleCode/@codeListValue~custodian&schema=iso19139',
+        }),
+      ])
     })
   })
 })
