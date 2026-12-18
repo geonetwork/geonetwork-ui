@@ -54,6 +54,9 @@ describe('FormFieldContactsForResourceComponent', () => {
     platformServiceInterface.getContact = jest.fn(() =>
       of(someIndividualsFixture()[0])
     )
+    platformServiceInterface.generateLinkToContact = jest.fn(
+      (id) => `local://srv/api/registries/entries/${id}`
+    )
     linkedContactsSupported = new BehaviorSubject(true)
     platformServiceInterface.supportsLinkedContacts = jest.fn(
       () => linkedContactsSupported
@@ -247,7 +250,7 @@ describe('FormFieldContactsForResourceComponent', () => {
   })
 
   describe('addContact', () => {
-    it('should add the directory contact with the role of the section', () => {
+    it('should link the directory contact with the role of the section', () => {
       const spy = jest.spyOn(component.valueChange, 'emit')
       component.value = [someIndividualsFixture()[1]]
 
@@ -261,8 +264,27 @@ describe('FormFieldContactsForResourceComponent', () => {
       )
       expect(spy).toHaveBeenCalledWith([
         someIndividualsFixture()[1],
-        { ...someIndividualsFixture()[0], role: 'custodian' },
+        {
+          ...someIndividualsFixture()[0],
+          role: 'custodian',
+          linkTo: 'local://srv/api/registries/entries/contact-1',
+        },
       ])
+    })
+
+    it('should insert a copy of the directory contact when its section is in insert mode', () => {
+      const spy = jest.spyOn(component.valueChange, 'emit')
+      component.value = []
+      component
+        .contactModeOptions('custodian')
+        .forEach((option) => (option.checked = option.value === 'insert'))
+
+      component.addContact(
+        { id: 'contact-1', title: 'Bob TheGreat' },
+        'custodian'
+      )
+
+      expect(spy.mock.calls[0][0][0]).not.toHaveProperty('linkTo')
     })
 
     it('should notify an error when the contact cannot be loaded', () => {

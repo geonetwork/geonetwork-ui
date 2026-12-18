@@ -1,6 +1,10 @@
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { EditorConfig } from './models/editor-config.model'
-import { Keyword } from '@geonetwork-ui/common/domain/model/record'
+import {
+  Individual,
+  Keyword,
+  Role,
+} from '@geonetwork-ui/common/domain/model/record'
 import { SwitchToggleOption } from '@geonetwork-ui/ui/inputs'
 
 export interface ISOTopic {
@@ -507,4 +511,13 @@ export function selectedContactMode(
     options.find((option) => option.checked)?.value === 'link'
     ? 'link'
     : 'insert'
+}
+
+export function contactFromDirectory(
+  contact: Individual,
+  role: Role,
+  mode: ContactMode,
+  linkTo: string
+): Individual {
+  return { ...contact, role, ...(mode === 'link' && { linkTo }) }
 }

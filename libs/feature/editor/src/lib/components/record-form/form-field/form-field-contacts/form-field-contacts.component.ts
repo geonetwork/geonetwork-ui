@@ -29,6 +29,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import {
   ContactMode,
   createContactModeOptions,
+  contactFromDirectory,
   selectedContactMode,
 } from '../../../../fields.config'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
@@ -159,7 +160,12 @@ export class FormFieldContactsComponent implements OnChanges {
       next: (contact) =>
         this.valueChange.emit([
           ...this.value,
-          { ...contact, role: 'point_of_contact' },
+          contactFromDirectory(
+            contact,
+            'point_of_contact',
+            this.contactMode(),
+            this.platformServiceInterface.generateLinkToContact(preview.id)
+          ),
         ]),
       error: (error: Error) =>
         this.notificationsService.showNotification(

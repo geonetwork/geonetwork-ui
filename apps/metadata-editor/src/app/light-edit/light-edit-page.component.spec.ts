@@ -5,14 +5,17 @@ import { simpleReuseRecordFixture } from '@geonetwork-ui/common/fixtures'
 import { BehaviorSubject, Subject } from 'rxjs'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import {
+  ContactCardComponent,
+  ContactDetailsFormComponent,
   DEFAULT_CONFIGURATION,
   EditorFacade,
   RecordFormComponent,
   REUSE_LIGHT_CONFIGURATION,
 } from '@geonetwork-ui/feature/editor'
-import { MockBuilder } from 'ng-mocks'
+import { MockBuilder, ngMocks } from 'ng-mocks'
 import { Component } from '@angular/core'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 
 jest.mock('@geonetwork-ui/util/app-config', () => ({
   getThemeConfig: () => ({
@@ -40,6 +43,11 @@ class EditorFacadeMock {
   saving$ = new BehaviorSubject(false)
   saveRecord = jest.fn()
   setConfiguration = jest.fn()
+}
+
+class PlatformServiceMock {
+  linkedContactsSupported$ = new BehaviorSubject(true)
+  supportsLinkedContacts = () => this.linkedContactsSupported$
 }
 
 class NotificationsServiceMock {
@@ -83,6 +91,10 @@ describe('LightEditPageComponent', () => {
         {
           provide: NotificationsService,
           useClass: NotificationsServiceMock,
+        },
+        {
+          provide: PlatformServiceInterface,
+          useClass: PlatformServiceMock,
         },
       ],
     }).compileComponents()
@@ -204,6 +216,50 @@ describe('LightEditPageComponent', () => {
         'contactsForResource',
         [updatedContact, initialContacts[1]]
       )
+    })
+  })
+
+  describe('linked point of contact', () => {
+    it('shows a linked contact read-only, since only its link is saved', () => {
+      ;(facade.record$ as BehaviorSubject<any>).next({
+        ...simpleReuseRecordFixture(),
+        contactsForResource: [
+          {
+            email: 'linked@example.com',
+            role: 'point_of_contact',
+            linkTo: 'local://srv/api/registries/entries/contact-1',
+          },
+        ],
+      })
+      fixture.detectChanges()
+
+      expect(ngMocks.findInstance(ContactCardComponent).contact.email).toBe(
+        'linked@example.com'
+      )
+      expect(ngMocks.findInstances(ContactDetailsFormComponent)).toEqual([])
+    })
+
+    it('keeps a contact with a link editable when linked contacts are not supported', () => {
+      const platformService = TestBed.inject(
+        PlatformServiceInterface
+      ) as unknown as PlatformServiceMock
+      platformService.linkedContactsSupported$.next(false)
+      ;(facade.record$ as BehaviorSubject<any>).next({
+        ...simpleReuseRecordFixture(),
+        contactsForResource: [
+          {
+            email: 'linked@example.com',
+            role: 'point_of_contact',
+            linkTo: 'local://srv/api/registries/entries/contact-1',
+          },
+        ],
+      })
+      fixture.detectChanges()
+
+      expect(
+        ngMocks.findInstance(ContactDetailsFormComponent).contact.email
+      ).toBe('linked@example.com')
+      expect(ngMocks.findInstances(ContactCardComponent)).toEqual([])
     })
   })
 

@@ -36,6 +36,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import {
   ContactMode,
   createContactModeOptions,
+  contactFromDirectory,
   selectedContactMode,
 } from '../../../../fields.config'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
@@ -214,7 +215,15 @@ export class FormFieldContactsForResourceComponent
     const preview = item as ContactPreview
     this.platformServiceInterface.getContact(preview.id).subscribe({
       next: (contact) =>
-        this.valueChange.emit([...this.value, { ...contact, role }]),
+        this.valueChange.emit([
+          ...this.value,
+          contactFromDirectory(
+            contact,
+            role,
+            this.contactMode(role),
+            this.platformServiceInterface.generateLinkToContact(preview.id)
+          ),
+        ]),
       error: (error: Error) =>
         this.notificationsService.showNotification(
           {

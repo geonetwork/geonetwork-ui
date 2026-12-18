@@ -65,7 +65,10 @@
               [elementTemplate]="contactTemplate"
             ></gn-ui-sortable-list>
             <ng-template #contactTemplate let-contact>
-              <gn-ui-contact-card [contact]="contact"></gn-ui-contact-card>
+              <gn-ui-contact-card
+                [contact]="contact"
+                [linkedContactsSupported]="linkedContactsSupported()"
+              ></gn-ui-contact-card>
             </ng-template>
           }
           @if (!isLast) {

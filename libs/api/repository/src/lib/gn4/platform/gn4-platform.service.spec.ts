@@ -1004,6 +1004,13 @@ describe('Gn4PlatformService', () => {
         ).rejects.toThrow('Unsupported contact fragment')
       })
     })
+    describe('#generateLinkToContact', () => {
+      it('returns the local link to the directory entry', () => {
+        expect(service.generateLinkToContact('contact-1')).toBe(
+          'local://srv/api/registries/entries/contact-1'
+        )
+      })
+    })
     describe('#searchKeywordsInThesaurus', () => {
       it('calls api service and strips thesaurus id of the geonetwork prefix', async () => {
         await firstValueFrom(

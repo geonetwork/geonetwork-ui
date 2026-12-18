@@ -10,6 +10,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { importProvidersFrom } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 export default {
   title: 'Elements/ContactCardComponent',
@@ -19,7 +20,7 @@ export default {
       imports: [CommonModule, ButtonComponent, ContactCardComponent],
     }),
     applicationConfig({
-      providers: [importProvidersFrom(BrowserAnimationsModule)],
+      providers: [provideI18n(), importProvidersFrom(BrowserAnimationsModule)],
     }),
     componentWrapperDecorator(
       (story) =>
@@ -41,6 +42,15 @@ export const Primary: StoryObj<ContactCardComponent> = {
       address: '123 Main St',
       phone: '123-456-7890',
       position: 'Senior Developer',
+    },
+  },
+}
+
+export const Linked: StoryObj<ContactCardComponent> = {
+  args: {
+    contact: {
+      ...Primary.args.contact,
+      linkTo: 'local://srv/api/registries/entries/contact-1',
     },
   },
 }

@@ -29,13 +29,19 @@
       [elementTemplate]="contactTemplate"
     ></gn-ui-sortable-list>
     <ng-template #contactTemplate let-contact let-index="index">
-      @if (modelSpecifier === 'contact:editableDetails') {
+      @if (
+        modelSpecifier === 'contact:editableDetails' &&
+        !(contact.linkTo && linkedContactsSupported())
+      ) {
         <gn-ui-contact-details-form
           [contact]="contact"
           (contactChange)="handleContactChanged($event, index)"
         ></gn-ui-contact-details-form>
       } @else {
-        <gn-ui-contact-card [contact]="contact"></gn-ui-contact-card>
+        <gn-ui-contact-card
+          [contact]="contact"
+          [linkedContactsSupported]="linkedContactsSupported()"
+        ></gn-ui-contact-card>
       }
     </ng-template>
   } @else {

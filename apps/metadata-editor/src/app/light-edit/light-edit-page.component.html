@@ -31,10 +31,14 @@
                 </div>
               </div>
               @if (firstContactForResource$ | async; as contact) {
-                <gn-ui-contact-details-form
-                  [contact]="contact"
-                  (contactChange)="handleContactChange($event)"
-                ></gn-ui-contact-details-form>
+                @if (contact.linkTo && linkedContactsSupported()) {
+                  <gn-ui-contact-card [contact]="contact"></gn-ui-contact-card>
+                } @else {
+                  <gn-ui-contact-details-form
+                    [contact]="contact"
+                    (contactChange)="handleContactChange($event)"
+                  ></gn-ui-contact-details-form>
+                }
               }
             </div>
           </div>
