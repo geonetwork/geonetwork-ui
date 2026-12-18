@@ -766,7 +766,7 @@ describe('Gn4Repository', () => {
           repository.openRecordForEdition('1234-5678')
         )
       })
-      it('calls the API to get the record as XML', () => {
+      it('calls the API to get the record as XML, keeping its XLinks', () => {
         expect(gn4RecordsApi.getRecordAs).toHaveBeenCalledWith(
           '1234-5678',
           undefined,
@@ -774,6 +774,7 @@ describe('Gn4Repository', () => {
           undefined,
           undefined,
           undefined,
+          true,
           expect.anything(),
           expect.anything(),
           undefined,
@@ -830,7 +831,7 @@ describe('Gn4Repository', () => {
         repository.openRecordForDuplication('1234-5678')
       )
     })
-    it('calls the API to get the record as XML', () => {
+    it('calls the API to get the record as XML, keeping its XLinks', () => {
       expect(gn4RecordsApi.getRecordAs).toHaveBeenCalledWith(
         '1234-5678',
         undefined,
@@ -838,6 +839,7 @@ describe('Gn4Repository', () => {
         undefined,
         undefined,
         undefined,
+        true,
         expect.anything(),
         expect.anything(),
         undefined,
