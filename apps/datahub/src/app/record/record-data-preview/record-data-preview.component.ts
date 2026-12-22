@@ -22,6 +22,7 @@ import {
   MdViewFacade,
 } from '@geonetwork-ui/feature/record'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
+import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
 import { getIsMobile } from '@geonetwork-ui/util/shared'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
@@ -59,6 +60,7 @@ export const MAX_FEATURE_COUNT = new InjectionToken<string>('maxFeatureCount')
     MapViewComponent,
     StacViewComponent,
     ButtonComponent,
+    LoadingMaskComponent,
     TranslatePipe,
   ],
 })

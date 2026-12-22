@@ -113,12 +113,19 @@ describe('RecordDataPreviewComponent', () => {
       component = fixture.componentInstance
       fixture.detectChanges()
     })
-    it('does not select another view first', () => {
+    it('does not select another view first, and keeps the room of the preview', () => {
       expect(component.selectedView$.value).toBeNull()
+      expect(
+        fixture.debugElement.query(By.css('[data-test="preview-loading"]'))
+      ).toBeTruthy()
     })
     it('selects the map once the links are known', () => {
       geoDataLinksWithGeometry$.next(['link'])
+      fixture.detectChanges()
       expect(component.selectedView$.value).toBe('map')
+      expect(
+        fixture.debugElement.query(By.css('[data-test="preview-loading"]'))
+      ).toBeFalsy()
     })
   })
   describe('Map view', () => {

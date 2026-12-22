@@ -36,6 +36,18 @@
                   </gn-ui-button>
                 }
               </ng-template>
+              @if ((selectedView$ | async) === null) {
+                <div
+                  class="relative"
+                  style="height: 639px"
+                  data-test="preview-loading"
+                >
+                  <gn-ui-loading-mask
+                    class="absolute inset-0"
+                    [message]="'map.loading.data' | translate"
+                  ></gn-ui-loading-mask>
+                </div>
+              }
             </mat-tab>
             <mat-tab [disabled]="(displayMap$ | async) === false">
               <ng-template mat-tab-label>
