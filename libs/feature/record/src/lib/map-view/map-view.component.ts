@@ -14,6 +14,7 @@ import { WmsEndpoint, LayerStyle } from '@camptocamp/ogc-client'
 import {
   BehaviorSubject,
   combineLatest,
+  EMPTY,
   from,
   Observable,
   of,
@@ -364,22 +365,29 @@ export class MapViewComponent implements AfterViewInit {
     shareReplay(1)
   )
 
-  exceedsLimit$ = this.mdViewService
-    .exceedsMaxFeatureCount$(this.selectedLink$)
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }))
+  private checkedLink$ = this.mdViewService.checkMaxFeatureCount$(
+    this.selectedLink$
+  )
 
   currentLayers$ = combineLatest([
-    this.selectedLink$,
-    this.exceedsLimit$,
+    this.checkedLink$,
     this.selectedWmsStyleName$,
     this.wmsMimeType$,
   ]).pipe(
-    switchMap(([link, excludeWfs, wmsStyleName, wmsMimeType]) => {
+    switchMap(([checked, wmsStyleName, wmsMimeType]) => {
+      if (!checked) {
+        this.hidePreview = false
+        this.loading = true
+        return EMPTY
+      }
+      const { link, exceedsLimit } = checked
       if (!link) {
+        this.loading = false
         return of([])
       }
-      if (excludeWfs && link.accessServiceProtocol === 'wfs') {
+      if (exceedsLimit) {
         this.hidePreview = true
+        this.loading = false
         return of([])
       }
       this.hidePreview = false

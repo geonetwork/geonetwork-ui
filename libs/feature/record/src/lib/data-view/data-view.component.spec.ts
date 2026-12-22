@@ -5,7 +5,14 @@ import {
   TestBed,
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { BehaviorSubject, Subject } from 'rxjs'
+import {
+  BehaviorSubject,
+  map,
+  Observable,
+  startWith,
+  Subject,
+  switchMap,
+} from 'rxjs'
 import { MdViewFacade } from '../state'
 import { DataViewComponent } from './data-view.component'
 import {
@@ -33,7 +40,17 @@ class MdViewFacadeMock {
 
 class MdViewServiceMock {
   exceeds$ = new BehaviorSubject(false)
-  exceedsMaxFeatureCount$ = jest.fn(() => this.exceeds$)
+  count$: Observable<boolean> = null
+  checkMaxFeatureCount$ = jest.fn((link$: Observable<unknown>) =>
+    link$.pipe(
+      switchMap((link) => {
+        const result$ = (this.count$ ?? this.exceeds$).pipe(
+          map((exceedsLimit) => ({ link, exceedsLimit }))
+        )
+        return this.count$ ? result$.pipe(startWith(null)) : result$
+      })
+    )
+  )
 }
 
 const chartConfigMock = {
@@ -221,6 +238,56 @@ describe('DataViewComponent', () => {
         })
       })
     )
+  })
+
+  describe('while the features of the selected link are counted', () => {
+    let count$: Subject<boolean>
+    beforeEach(() => {
+      const service = TestBed.inject(
+        MdViewService
+      ) as unknown as MdViewServiceMock
+      count$ = new Subject()
+      service.count$ = count$
+      component.mode = 'chart'
+      component.selectedLink$.next(someDataLinksFixture()[0])
+      fixture.detectChanges()
+      chartViewComponent = fixture.debugElement.query(
+        By.directive(ChartViewComponent)
+      ).componentInstance
+    })
+    function countingMask() {
+      return fixture.debugElement.query(
+        By.css('[data-test="counting-features"]')
+      )
+    }
+    it('does not give the link to the chart before the count, and shows it is loading', () => {
+      expect(chartViewComponent.link).toBeNull()
+      expect(countingMask()).toBeTruthy()
+    })
+    it('gives the link to the chart when it is under the limit', () => {
+      count$.next(false)
+      fixture.detectChanges()
+      expect(chartViewComponent.link).toEqual(someDataLinksFixture()[0])
+      expect(countingMask()).toBeFalsy()
+    })
+    it('keeps the previous link of the chart while counting the next one', () => {
+      count$.next(false)
+      fixture.detectChanges()
+      component.selectedLink$.next(someDataLinksFixture()[1])
+      fixture.detectChanges()
+      expect(chartViewComponent.link).toEqual(someDataLinksFixture()[0])
+      expect(countingMask()).toBeTruthy()
+    })
+    it('replaces the chart with a warning when it is over the limit', () => {
+      count$.next(true)
+      fixture.detectChanges()
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeTruthy()
+      expect(
+        fixture.debugElement.query(By.directive(ChartViewComponent))
+      ).toBeFalsy()
+    })
   })
 
   describe('when the selected link has too many features', () => {

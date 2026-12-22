@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   Input,
+  Type,
 } from '@angular/core'
 import {
   ComponentFixture,
@@ -14,7 +15,16 @@ import { By } from '@angular/platform-browser'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { MdViewFacade } from '../state/mdview.facade'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
+import {
+  BehaviorSubject,
+  map,
+  Observable,
+  of,
+  startWith,
+  Subject,
+  switchMap,
+  throwError,
+} from 'rxjs'
 import { MapViewComponent } from './map-view.component'
 import { TranslateService } from '@ngx-translate/core'
 import { delay } from 'rxjs/operators'
@@ -31,7 +41,10 @@ import {
 } from '@geonetwork-ui/ui/map'
 import { MockBuilder, MockProvider } from 'ng-mocks'
 import { ExternalViewerButtonComponent } from '../external-viewer-button/external-viewer-button.component'
-import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
+import {
+  LoadingMaskComponent,
+  PopupAlertComponent,
+} from '@geonetwork-ui/ui/widgets'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
 import { MdViewService } from '../service/mdview.service'
@@ -142,7 +155,17 @@ class DataServiceMock {
 
 class MdViewServiceMock {
   exceeds$ = new BehaviorSubject(false)
-  exceedsMaxFeatureCount$ = jest.fn(() => this.exceeds$.asObservable())
+  count$: Observable<boolean> = null
+  checkMaxFeatureCount$ = jest.fn((link$: Observable<unknown>) =>
+    link$.pipe(
+      switchMap((link) => {
+        const result$ = (this.count$ ?? this.exceeds$).pipe(
+          map((exceedsLimit) => ({ link, exceedsLimit }))
+        )
+        return this.count$ ? result$.pipe(startWith(null)) : result$
+      })
+    )
+  )
 }
 
 class OpenLayersMapMock {
@@ -175,6 +198,7 @@ describe('MapViewComponent', () => {
   let fixture: ComponentFixture<MapViewComponent>
   let mdViewFacade
   let mapComponent: MockMapContainerComponent
+  let keepOnPush = false
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -192,7 +216,7 @@ describe('MapViewComponent', () => {
   )
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       providers: [
         {
           provide: MdViewFacade,
@@ -215,12 +239,14 @@ describe('MapViewComponent', () => {
         },
       ],
     })
-      .overrideComponent(MapViewComponent, {
+    if (!keepOnPush) {
+      TestBed.overrideComponent(MapViewComponent, {
         set: {
           changeDetection: ChangeDetectionStrategy.Default,
         },
       })
-      .compileComponents()
+    }
+    await TestBed.compileComponents()
     mdViewFacade = TestBed.inject(MdViewFacade)
   })
 
@@ -560,6 +586,49 @@ describe('MapViewComponent', () => {
           })
         })
       })
+    })
+
+    describe('while the features of a WFS link are counted', () => {
+      let count$: Subject<boolean>
+      let dataService: DataServiceMock
+      beforeEach(fakeAsync(() => {
+        const mdViewService = TestBed.inject(
+          MdViewService
+        ) as unknown as MdViewServiceMock
+        count$ = new Subject()
+        mdViewService.count$ = count$
+        dataService = TestBed.inject(DataService) as unknown as DataServiceMock
+        mdViewFacade.mapApiLinks$.next([])
+        mdViewFacade.geoDataLinksWithGeometry$.next([
+          {
+            url: new URL('http://abcd.com/wfs'),
+            name: 'featuretype',
+            type: 'service',
+            accessServiceProtocol: 'wfs',
+          },
+        ])
+        tick(200)
+        fixture.detectChanges()
+      }))
+      it('waits for the count before loading the data', () => {
+        expect(dataService.readAsGeoJson).not.toHaveBeenCalled()
+        expect(component.loading).toBe(true)
+      })
+      it('does not load the data when it is over the limit', fakeAsync(() => {
+        count$.next(true)
+        tick(200)
+        fixture.detectChanges()
+        expect(dataService.readAsGeoJson).not.toHaveBeenCalled()
+        expect(component.hidePreview).toBe(true)
+        expect(component.loading).toBe(false)
+      }))
+      it('loads the data when it is under the limit', fakeAsync(() => {
+        count$.next(false)
+        tick(200)
+        fixture.detectChanges()
+        expect(dataService.readAsGeoJson).toHaveBeenCalled()
+        expect(component.hidePreview).toBe(false)
+      }))
     })
 
     describe('with a link using WFS protocol', () => {
@@ -1087,6 +1156,78 @@ describe('MapViewComponent', () => {
         })
       })
     })
+  })
+
+  describe('with the OnPush change detection', () => {
+    let count$: Subject<boolean>
+    let dropdownComponent: DropdownSelectorComponent
+    beforeAll(() => (keepOnPush = true))
+    afterAll(() => (keepOnPush = false))
+    beforeEach(fakeAsync(() => {
+      const mdViewService = TestBed.inject(
+        MdViewService
+      ) as unknown as MdViewServiceMock
+      count$ = new Subject()
+      mdViewService.count$ = count$
+      mdViewFacade.mapApiLinks$.next([
+        {
+          url: new URL('http://abcd.com/'),
+          name: 'layer1',
+          type: 'service',
+          accessServiceProtocol: 'wms',
+        },
+      ])
+      mdViewFacade.geoDataLinksWithGeometry$.next([
+        {
+          url: new URL('http://abcd.com/big'),
+          name: 'big',
+          type: 'service',
+          accessServiceProtocol: 'wfs',
+        },
+        {
+          url: new URL('http://abcd.com/small'),
+          name: 'small',
+          type: 'service',
+          accessServiceProtocol: 'wfs',
+        },
+      ])
+      tick(200)
+      count$.next(false)
+      tick(200)
+      fixture.detectChanges()
+      dropdownComponent = fixture.debugElement.query(
+        By.directive(DropdownSelectorComponent)
+      ).componentInstance
+    }))
+    function selectLink(id: string, exceedsLimit?: boolean) {
+      dropdownComponent.selectValue.emit(id)
+      fixture.detectChanges()
+      if (exceedsLimit !== undefined) {
+        count$.next(exceedsLimit)
+        tick(200)
+        fixture.detectChanges()
+      }
+    }
+    function query(directive: Type<unknown>) {
+      return fixture.debugElement.query(By.directive(directive))
+    }
+
+    it('shows the map again when a WFS link under the limit follows one over it', fakeAsync(() => {
+      selectLink('big (WFS)-http://abcd.com/big', true)
+      expect(query(PopupAlertComponent)).toBeTruthy()
+      expect(query(MockMapContainerComponent)).toBeFalsy()
+
+      selectLink('small (WFS)-http://abcd.com/small', false)
+      expect(query(PopupAlertComponent)).toBeFalsy()
+      expect(query(MockMapContainerComponent)).toBeTruthy()
+    }))
+    it('shows the map loading while counting the features of a WFS link selected after a WMS one', fakeAsync(() => {
+      expect(query(LoadingMaskComponent)).toBeFalsy()
+      selectLink('small (WFS)-http://abcd.com/small')
+      expect(query(LoadingMaskComponent)).toBeTruthy()
+      count$.next(false)
+      tick(200)
+    }))
   })
 
   describe('prioritizePageScroll', () => {

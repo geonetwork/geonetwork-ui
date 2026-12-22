@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing'
-import { BehaviorSubject, firstValueFrom, of, Subject, throwError } from 'rxjs'
-import { MAX_FEATURE_COUNT, MdViewService } from './mdview.service'
-import { MdViewFacade } from '../state'
+import { firstValueFrom, lastValueFrom, of, Subject, throwError } from 'rxjs'
+import {
+  LinkWithFeatureLimit,
+  MAX_FEATURE_COUNT,
+  MdViewService,
+} from './mdview.service'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
 
@@ -17,10 +20,6 @@ function createLink(
   } as DatasetOnlineResource
 }
 
-class MdViewFacadeMock {
-  geoDataLinksWithGeometry$ = new BehaviorSubject<DatasetOnlineResource[]>([])
-}
-
 class DataServiceMock {
   getWfsFeatureCount = jest.fn((_url: string, name: string) =>
     of(name === 'big' ? 150 : 50)
@@ -29,23 +28,20 @@ class DataServiceMock {
 
 describe('MdViewService', () => {
   let service: MdViewService
-  let facade: MdViewFacadeMock
   let dataService: DataServiceMock
 
   function setup(maxFeatureCount: number | null | undefined) {
     TestBed.configureTestingModule({
       providers: [
-        { provide: MdViewFacade, useClass: MdViewFacadeMock },
         { provide: DataService, useClass: DataServiceMock },
         { provide: MAX_FEATURE_COUNT, useValue: maxFeatureCount },
       ],
     })
     service = TestBed.inject(MdViewService)
-    facade = TestBed.inject(MdViewFacade) as unknown as MdViewFacadeMock
     dataService = TestBed.inject(DataService) as unknown as DataServiceMock
   }
 
-  describe('exceedsMaxFeatureCount$', () => {
+  describe('checkMaxFeatureCount$', () => {
     beforeEach(() => setup(100))
 
     it.each([
@@ -53,68 +49,94 @@ describe('MdViewService', () => {
       ['a WFS link over the limit', createLink('big'), true],
       ['a non-WFS link', createLink('big', 'wms'), false],
       ['no link', null, false],
-    ])('emits the expected value for %s', async (_, link, expected) => {
-      const result = await firstValueFrom(
-        service.exceedsMaxFeatureCount$(of(link))
+    ])('gives %s with its limit state', async (_, link, exceedsLimit) => {
+      const result = await lastValueFrom(
+        service.checkMaxFeatureCount$(of(link))
       )
-      expect(result).toBe(expected)
+      expect(result).toEqual({ link, exceedsLimit })
     })
 
     it('does not count the features of a non-WFS link', async () => {
       await firstValueFrom(
-        service.exceedsMaxFeatureCount$(of(createLink('big', 'wms')))
+        service.checkMaxFeatureCount$(of(createLink('big', 'wms')))
       )
       expect(dataService.getWfsFeatureCount).not.toHaveBeenCalled()
     })
 
-    it('uses the first geodata link of the record when no link is selected', async () => {
-      facade.geoDataLinksWithGeometry$.next([createLink('big')])
-      const result = await firstValueFrom(
-        service.exceedsMaxFeatureCount$(of(null))
-      )
-      expect(result).toBe(true)
-      expect(dataService.getWfsFeatureCount).toHaveBeenCalledWith(
-        'http://example.com/',
-        'big'
-      )
+    it('gives null while the features of a WFS link are counted', () => {
+      const count$ = new Subject<number>()
+      dataService.getWfsFeatureCount.mockReturnValueOnce(count$)
+      const results: LinkWithFeatureLimit[] = []
+      service
+        .checkMaxFeatureCount$(of(createLink('big')))
+        .subscribe((r) => results.push(r))
+
+      expect(results).toEqual([null])
+      count$.next(150)
+      expect(results).toEqual([
+        null,
+        { link: createLink('big'), exceedsLimit: true },
+      ])
     })
 
-    it('emits a new value each time the selected link changes', () => {
+    it('does not give null for a link without a count', () => {
+      const results: LinkWithFeatureLimit[] = []
+      service
+        .checkMaxFeatureCount$(of(createLink('big', 'wms')))
+        .subscribe((r) => results.push(r))
+
+      expect(results).toEqual([
+        { link: createLink('big', 'wms'), exceedsLimit: false },
+      ])
+    })
+
+    it('drops a pending count when another link is selected', () => {
+      const count$ = new Subject<number>()
+      dataService.getWfsFeatureCount.mockReturnValueOnce(count$)
       const link$ = new Subject<DatasetOnlineResource>()
-      const results: boolean[] = []
-      service.exceedsMaxFeatureCount$(link$).subscribe((r) => results.push(r))
+      const results: LinkWithFeatureLimit[] = []
+      service.checkMaxFeatureCount$(link$).subscribe((r) => results.push(r))
 
-      link$.next(createLink('small'))
-      link$.next(createLink('big'))
+      link$.next(createLink('first'))
       link$.next(createLink('big', 'wms'))
+      count$.next(150)
 
-      expect(results).toEqual([false, true, false])
+      expect(results).toEqual([
+        null,
+        { link: createLink('big', 'wms'), exceedsLimit: false },
+      ])
     })
 
-    it('keeps emitting when counting the features fails', () => {
+    it('gives the link as under the limit when counting its features fails', () => {
       dataService.getWfsFeatureCount.mockReturnValueOnce(
         throwError(() => new Error('wfs.featuretype.notfound'))
       )
       const link$ = new Subject<DatasetOnlineResource>()
-      const results: boolean[] = []
-      service.exceedsMaxFeatureCount$(link$).subscribe((r) => results.push(r))
+      const results: LinkWithFeatureLimit[] = []
+      service.checkMaxFeatureCount$(link$).subscribe((r) => results.push(r))
 
       link$.next(createLink('small'))
       link$.next(createLink('big'))
 
-      expect(results).toEqual([false, true])
+      expect(results).toEqual([
+        null,
+        { link: createLink('small'), exceedsLimit: false },
+        null,
+        { link: createLink('big'), exceedsLimit: true },
+      ])
     })
   })
 
-  describe('exceedsMaxFeatureCount$ without a max feature count', () => {
+  describe('checkMaxFeatureCount$ without a max feature count', () => {
     it.each([null, undefined])(
       'never exceeds the limit when it is %s',
       async (maxFeatureCount) => {
         setup(maxFeatureCount)
+        const link = createLink('big')
         const result = await firstValueFrom(
-          service.exceedsMaxFeatureCount$(of(createLink('big')))
+          service.checkMaxFeatureCount$(of(link))
         )
-        expect(result).toBe(false)
+        expect(result).toEqual({ link, exceedsLimit: false })
         expect(dataService.getWfsFeatureCount).not.toHaveBeenCalled()
       }
     )

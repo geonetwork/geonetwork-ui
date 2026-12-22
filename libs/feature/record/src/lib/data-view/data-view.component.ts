@@ -11,7 +11,7 @@ import {
 } from '@geonetwork-ui/util/shared'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { BehaviorSubject, combineLatest } from 'rxjs'
-import { map, tap } from 'rxjs/operators'
+import { filter, map, shareReplay, tap } from 'rxjs/operators'
 import { MdViewFacade } from '../state'
 import {
   DatavizChartConfigModel,
@@ -25,7 +25,10 @@ import {
 } from '@geonetwork-ui/feature/dataviz'
 import { CommonModule } from '@angular/common'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
-import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
+import {
+  LoadingMaskComponent,
+  PopupAlertComponent,
+} from '@geonetwork-ui/ui/widgets'
 import { MdViewService } from '../service/mdview.service'
 
 @Component({
@@ -42,6 +45,7 @@ import { MdViewService } from '../service/mdview.service'
     TranslatePipe,
     ChartViewComponent,
     PopupAlertComponent,
+    LoadingMaskComponent,
   ],
 })
 export class DataViewComponent {
@@ -106,9 +110,20 @@ export class DataViewComponent {
   )
   selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
 
-  hidePreview$ = this.mdViewService
-    .exceedsMaxFeatureCount$(this.selectedLink$)
-    .pipe(map((excludeWfs) => this.mode === 'chart' && excludeWfs))
+  private checkedLink$ = this.mdViewService
+    .checkMaxFeatureCount$(this.selectedLink$)
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }))
+
+  countingFeatures$ = this.checkedLink$.pipe(map((checked) => checked === null))
+
+  hidePreview$ = this.checkedLink$.pipe(
+    map((checked) => this.mode === 'chart' && !!checked?.exceedsLimit)
+  )
+
+  chartLink$ = this.checkedLink$.pipe(
+    filter((checked) => checked !== null),
+    map(({ link, exceedsLimit }) => (exceedsLimit ? null : link))
+  )
 
   setChartConfig(event: DatavizChartConfigModel) {
     this.mdViewFacade.setChartConfig(event)

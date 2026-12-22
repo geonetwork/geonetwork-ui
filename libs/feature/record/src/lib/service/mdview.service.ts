@@ -1,43 +1,55 @@
 import { inject, Injectable, InjectionToken } from '@angular/core'
-import { catchError, combineLatest, map, Observable, of, switchMap } from 'rxjs'
-import { MdViewFacade } from '../state'
+import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
+import {
+  DatasetOnlineResource,
+  DatasetServiceDistribution,
+} from '@geonetwork-ui/common/domain/model'
 
 export const MAX_FEATURE_COUNT = new InjectionToken<number>('maxFeatureCount')
+
+export interface LinkWithFeatureLimit {
+  link: DatasetOnlineResource
+  exceedsLimit: boolean
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class MdViewService {
-  private metadataViewFacade = inject(MdViewFacade)
   private maxFeatureCount =
     inject(MAX_FEATURE_COUNT, { optional: true }) ?? Infinity
   private dataService = inject(DataService)
 
-  exceedsMaxFeatureCount$ = (
-    selectedLink$: Observable<DatasetOnlineResource>
-  ) => {
-    if (this.maxFeatureCount === Infinity) {
-      return of(false)
-    }
-    return combineLatest([
-      this.metadataViewFacade.geoDataLinksWithGeometry$,
-      selectedLink$,
-    ]).pipe(
-      map(([links, selectedLink]) =>
-        selectedLink != null ? selectedLink : links[0]
-      ),
+  checkMaxFeatureCount$(
+    link$: Observable<DatasetOnlineResource>
+  ): Observable<LinkWithFeatureLimit | null> {
+    return link$.pipe(
       switchMap((link) => {
-        return link && link.accessServiceProtocol === 'wfs'
-          ? this.dataService
-              .getWfsFeatureCount(link.url.toString(), link.name)
-              .pipe(
-                map((count) => count > this.maxFeatureCount),
-                catchError(() => of(false))
-              )
-          : of(false)
+        if (!this.needsCount(link)) {
+          return of({ link, exceedsLimit: false })
+        }
+        return this.dataService
+          .getWfsFeatureCount(link.url.toString(), link.name)
+          .pipe(
+            map((count) => ({
+              link,
+              exceedsLimit: count > this.maxFeatureCount,
+            })),
+            catchError(() => of({ link, exceedsLimit: false })),
+            startWith(null)
+          )
       })
+    )
+  }
+
+  private needsCount(
+    link: DatasetOnlineResource
+  ): link is DatasetServiceDistribution {
+    return (
+      this.maxFeatureCount !== Infinity &&
+      link?.type === 'service' &&
+      link.accessServiceProtocol === 'wfs'
     )
   }
 }
