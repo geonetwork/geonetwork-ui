@@ -125,7 +125,10 @@
     </div>
   </div>
 }
-@if ((displayViewShare$ | async) && (selectedView$ | async) !== 'stac') {
+@if (
+  ((displayMap$ | async) || (displayData$ | async)) &&
+  (selectedView$ | async) !== 'stac'
+) {
   <div class="container-lg lg:mx-auto mb-10 px-4">
     <gn-ui-data-view-share
       [viewType]="selectedView$ | async"
