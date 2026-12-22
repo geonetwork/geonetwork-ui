@@ -3,9 +3,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  EventEmitter,
   Input,
-  Output,
   ViewChild,
   inject,
 } from '@angular/core'
@@ -76,6 +74,7 @@ import {
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
 import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model'
+import { MdViewService } from '../service/mdview.service'
 
 marker('map.dropdown.placeholder')
 marker('wfs.feature.limit')
@@ -116,10 +115,8 @@ export class MapViewComponent implements AfterViewInit {
   private dataService = inject(DataService)
   private changeRef = inject(ChangeDetectorRef)
   private translateService = inject(TranslateService)
+  private mdViewService = inject(MdViewService)
 
-  @Input() set exceedsLimit(value: boolean) {
-    this.excludeWfs$.next(value)
-  }
   linkFromConfig$ = new BehaviorSubject(null)
   _selectedChoice = null
   _styleFromConfig = null
@@ -140,7 +137,6 @@ export class MapViewComponent implements AfterViewInit {
     }
   }
   @Input() displaySource = true
-  @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
   @ViewChild('mapContainer') mapContainer: MapContainerComponent
 
   getDatavizConfig(): DatavizConfigModel {
@@ -151,7 +147,6 @@ export class MapViewComponent implements AfterViewInit {
     }
   }
 
-  excludeWfs$ = new BehaviorSubject(false)
   hidePreview = false
   selection: Feature
   showLegend = true
@@ -220,14 +215,11 @@ export class MapViewComponent implements AfterViewInit {
         )
       ) {
         this._selectedChoice = getLinkId(configLink)
-        this.linkSelected.emit(configLink)
         return configLink
       } else if (id) {
         this._selectedChoice = id
-        this.linkSelected.emit(this.linkMap.get(id))
         return this.linkMap.get(id)
       } else {
-        this.linkSelected.emit(compatibleLinks[0])
         return compatibleLinks[0]
       }
     }),
@@ -372,9 +364,13 @@ export class MapViewComponent implements AfterViewInit {
     shareReplay(1)
   )
 
+  exceedsLimit$ = this.mdViewService
+    .exceedsMaxFeatureCount$(this.selectedLink$)
+    .pipe(shareReplay({ bufferSize: 1, refCount: true }))
+
   currentLayers$ = combineLatest([
     this.selectedLink$,
-    this.excludeWfs$,
+    this.exceedsLimit$,
     this.selectedWmsStyleName$,
     this.wmsMimeType$,
   ]).pipe(

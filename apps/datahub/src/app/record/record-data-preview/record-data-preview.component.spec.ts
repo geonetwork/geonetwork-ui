@@ -6,10 +6,7 @@ import {
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
-import {
-  MAX_FEATURE_COUNT,
-  RecordDataPreviewComponent,
-} from './record-data-preview.component'
+import { RecordDataPreviewComponent } from './record-data-preview.component'
 import {
   DataViewComponent,
   DataViewShareComponent,
@@ -74,10 +71,6 @@ describe('RecordDataPreviewComponent', () => {
           getRecordAttachments: jest.fn().mockReturnValue(of([])),
           getFileContent: jest.fn(),
         }),
-        {
-          provide: MAX_FEATURE_COUNT,
-          useValue: 100,
-        },
       ],
     }).compileComponents()
     facade = TestBed.inject(MdViewFacade)
@@ -439,123 +432,6 @@ describe('RecordDataPreviewComponent', () => {
       })
     })
   })
-  describe('exceedsMaxFeatureCount$', () => {
-    it('should return false when no WFS link is present', (done) => {
-      facade.geoDataLinksWithGeometry$.next([])
-
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-
-    it('should return false when WFS link feature count is less than maxFeatureCount', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      facade.geoDataLinksWithGeometry$.next([link])
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-
-    it('should return true when WFS link feature count exceeds maxFeatureCount', (done) => {
-      const link = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      facade.geoDataLinksWithGeometry$.next([link])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(true)
-        done()
-      })
-    })
-    it('should return true when switching between non-exceeding and exceeding maxFeatureCount links', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'switch test',
-      }
-      facade.geoDataLinksWithGeometry$.next([firstLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-
-      facade.geoDataLinksWithGeometry$.next([secondLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(true)
-        done()
-      })
-    })
-    it('should return false when switching between exceeding and non-exceeding maxFeatureCount links', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'switch test',
-      }
-      facade.geoDataLinksWithGeometry$.next([firstLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-
-      facade.geoDataLinksWithGeometry$.next([secondLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(50))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-    it('should return true when switching between non-WFS link to WFS link exceeding maxFeatureCount', (done) => {
-      const firstLink = {
-        accessServiceProtocol: 'wms',
-        url: 'http://example.com',
-        name: 'test',
-      }
-      const secondLink = {
-        accessServiceProtocol: 'wfs',
-        url: 'http://example.com',
-        name: 'switch test',
-      }
-      facade.geoDataLinksWithGeometry$.next([firstLink])
-
-      facade.geoDataLinksWithGeometry$.next([secondLink])
-      dataService.getWfsFeatureCount.mockReturnValue(of(150))
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(true)
-        done()
-      })
-    })
-
-    it('should return false when the WFS feature count fails', (done) => {
-      facade.geoDataLinksWithGeometry$.next([
-        {
-          accessServiceProtocol: 'wfs',
-          url: 'http://example.com',
-          name: 'test',
-        },
-      ])
-      dataService.getWfsFeatureCount.mockReturnValue(
-        throwError(() => new Error('count failed'))
-      )
-      component.exceedsMaxFeatureCount$.subscribe((result) => {
-        expect(result).toBe(false)
-        done()
-      })
-    })
-  })
   describe('displayDatavizConfig$', () => {
     it('should emit true if user is Administrator', (done) => {
       ;(platformServiceInterface.getMe as jest.Mock).mockReturnValue(
@@ -730,7 +606,7 @@ describe('RecordDataPreviewComponent', () => {
       tick()
       fixture.detectChanges()
 
-      expect(component.datavizConfig.view).toBe('map')
+      expect(component.selectedView$.value).toBe('map')
     }))
     it('should fallback to default behavior if an error occurs while reading the attachments', fakeAsync(() => {
       platformServiceInterface.getRecordAttachments = jest
@@ -749,7 +625,7 @@ describe('RecordDataPreviewComponent', () => {
       tick()
       fixture.detectChanges()
 
-      expect(component.datavizConfig.view).toBe('map')
+      expect(component.selectedView$.value).toBe('map')
     }))
     it('should fallback to default behavior if an error occurs while reading the config', fakeAsync(() => {
       platformServiceInterface.getRecordAttachments = jest.fn().mockReturnValue(
@@ -776,7 +652,7 @@ describe('RecordDataPreviewComponent', () => {
       tick()
       fixture.detectChanges()
 
-      expect(component.datavizConfig.view).toBe('map')
+      expect(component.selectedView$.value).toBe('map')
     }))
     describe('displayMap is false but config view is map', () => {
       it('should ignore the conf view and display table view', fakeAsync(() => {

@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  InjectionToken,
   Input,
   OnDestroy,
   OnInit,
@@ -12,7 +11,6 @@ import {
 } from '@angular/core'
 import { MatTabsModule } from '@angular/material/tabs'
 import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { StacViewComponent } from '@geonetwork-ui/feature/record'
@@ -43,8 +41,6 @@ marker('record.metadata.preview.config.saving')
 marker('record.metadata.preview.config.saved')
 marker('record.metadata.preview.config.error')
 
-export const MAX_FEATURE_COUNT = new InjectionToken<string>('maxFeatureCount')
-
 @Component({
   selector: 'datahub-record-data-preview',
   templateUrl: './record-data-preview.component.html',
@@ -67,9 +63,6 @@ export const MAX_FEATURE_COUNT = new InjectionToken<string>('maxFeatureCount')
 export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   metadataViewFacade = inject(MdViewFacade)
   private dataService = inject(DataService)
-  private maxFeatureCount = Number(
-    inject(MAX_FEATURE_COUNT, { optional: true })
-  )
   private platformServiceInterface = inject(PlatformServiceInterface)
   private cdr = inject(ChangeDetectorRef)
 
@@ -103,7 +96,6 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   private readonly VIEW_PRIORITY = ['map', 'table', 'stac'] as const
 
   subscription: Subscription
-  selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
   selectedView$ = new BehaviorSubject(null)
   selectedIndex$ = new BehaviorSubject(0)
   private userSelectedView: string = null
@@ -135,25 +127,6 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   )
 
   isMobile$ = getIsMobile()
-
-  exceedsMaxFeatureCount$ = combineLatest([
-    this.metadataViewFacade.geoDataLinksWithGeometry$,
-    this.selectedLink$,
-  ]).pipe(
-    map(([links, selectedLink]) =>
-      selectedLink != null ? selectedLink : links[0]
-    ),
-    switchMap((link) => {
-      return link && link.accessServiceProtocol === 'wfs'
-        ? this.dataService
-            .getWfsFeatureCount(link.url.toString(), link.name)
-            .pipe(
-              map((count) => count > this.maxFeatureCount),
-              catchError(() => of(false))
-            )
-        : of(false)
-    })
-  )
 
   config$ = this.recordUuid$.pipe(
     switchMap((uuid) => {
@@ -274,15 +247,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     this.selectedView$.next(view)
     this.selectedIndex$.next(tabIndex)
 
-    if (config) {
-      this.selectedLink$.next(config.source)
-      this.datavizConfig = config
-    } else {
-      this.datavizConfig = {
-        source: this.selectedLink$.value,
-        view: view,
-      }
-    }
+    this.datavizConfig = config
   }
 
   saveDatavizConfig() {
@@ -329,8 +294,5 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     this.userSelectedView = view
     this.selectedIndex$.next(index)
     this.selectedView$.next(view)
-  }
-  onSelectedLinkChange(link: DatasetOnlineResource) {
-    this.selectedLink$.next(link)
   }
 }

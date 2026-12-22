@@ -59,8 +59,6 @@
                   <div class="block" style="height: 639px">
                     <gn-ui-map-view
                       #mapView
-                      [exceedsLimit]="exceedsMaxFeatureCount$ | async"
-                      (linkSelected)="onSelectedLinkChange($event)"
                       [datavizConfig]="datavizConfig"
                     ></gn-ui-map-view>
                   </div>
@@ -76,8 +74,6 @@
                   <div class="block">
                     <gn-ui-data-view
                       #tableView
-                      [exceedsLimit]="exceedsMaxFeatureCount$ | async"
-                      (linkSelected)="onSelectedLinkChange($event)"
                       [datavizConfig]="datavizConfig"
                       mode="table"
                     ></gn-ui-data-view>
@@ -98,8 +94,6 @@
                   <div class="block">
                     <gn-ui-data-view
                       #chartView
-                      [exceedsLimit]="exceedsMaxFeatureCount$ | async"
-                      (linkSelected)="onSelectedLinkChange($event)"
                       [datavizConfig]="datavizConfig"
                       mode="chart"
                     ></gn-ui-data-view>

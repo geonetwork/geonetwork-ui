@@ -21,6 +21,7 @@ import {
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { getLinkId } from '@geonetwork-ui/util/shared'
 import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
+import { MdViewService } from '../service/mdview.service'
 
 class MdViewFacadeMock {
   isHighUpdateFrequency$ = new Subject()
@@ -28,6 +29,11 @@ class MdViewFacadeMock {
   geoDataLinks$ = new Subject()
   chartConfig$ = new BehaviorSubject(null)
   setChartConfig = jest.fn()
+}
+
+class MdViewServiceMock {
+  exceeds$ = new BehaviorSubject(false)
+  exceedsMaxFeatureCount$ = jest.fn(() => this.exceeds$)
 }
 
 const chartConfigMock = {
@@ -53,6 +59,10 @@ describe('DataViewComponent', () => {
         {
           provide: MdViewFacade,
           useClass: MdViewFacadeMock,
+        },
+        {
+          provide: MdViewService,
+          useClass: MdViewServiceMock,
         },
         provideI18n(),
       ],
@@ -215,7 +225,10 @@ describe('DataViewComponent', () => {
 
   describe('when the selected link has too many features', () => {
     beforeEach(() => {
-      component.exceedsLimit = true
+      const service = TestBed.inject(
+        MdViewService
+      ) as unknown as MdViewServiceMock
+      service.exceeds$.next(true)
     })
     it('replaces the chart with a warning in chart mode', () => {
       component.mode = 'chart'
