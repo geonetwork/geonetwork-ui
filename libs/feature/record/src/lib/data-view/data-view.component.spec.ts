@@ -5,7 +5,7 @@ import {
   TestBed,
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { Subject } from 'rxjs'
+import { BehaviorSubject, Subject } from 'rxjs'
 import { MdViewFacade } from '../state'
 import { DataViewComponent } from './data-view.component'
 import {
@@ -18,14 +18,15 @@ import {
   ChartViewComponent,
   TableViewComponent,
 } from '@geonetwork-ui/feature/dataviz'
-import { hot } from 'jasmine-marbles'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { getLinkId } from '@geonetwork-ui/util/shared'
+import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
 
 class MdViewFacadeMock {
   isHighUpdateFrequency$ = new Subject()
   dataLinks$ = new Subject()
   geoDataLinks$ = new Subject()
+  chartConfig$ = new BehaviorSubject(null)
   setChartConfig = jest.fn()
 }
 
@@ -84,6 +85,7 @@ describe('DataViewComponent', () => {
         By.directive(TableViewComponent)
       ).componentInstance
     }))
+
     describe('when component is rendered', () => {
       describe('Selected view is table or chart', () => {
         it('shows the dropdown with the same number of entries', () => {
@@ -132,26 +134,18 @@ describe('DataViewComponent', () => {
           fixture.detectChanges()
           expect(component._chartConfig).toEqual(chartConfigMock)
         })
-      })
-      describe('Selected view is map', () => {
-        beforeEach(() => {
-          component.selectedView = 'map'
-          fixture.detectChanges()
-        })
-        it('config - should not take the config into account', () => {
+        it('config for another view - keeps displaying the first link', () => {
           component.datavizConfig = {
             view: 'map',
             source: someGeoDatalinksFixture()[0],
           }
           fixture.detectChanges()
-          const emitSpy = jest.spyOn(component.linkSelected, 'emit')
-          expect(emitSpy).toHaveBeenCalledTimes(0)
-          expect(component._chartConfig).toBe(null)
-          expect(component._selectedChoice).toBe(null)
+          expect(tableViewComponent.link).toEqual(someDataLinksFixture()[1])
         })
-        it('no config - should not emit the first link', () => {
-          const emitSpy = jest.spyOn(component.linkSelected, 'emit')
-          expect(emitSpy).toHaveBeenCalledTimes(0)
+        it('no config yet - keeps displaying the first link', () => {
+          component.datavizConfig = null
+          fixture.detectChanges()
+          expect(tableViewComponent.link).toEqual(someDataLinksFixture()[1])
         })
       })
     })
@@ -171,6 +165,7 @@ describe('DataViewComponent', () => {
       })
     })
   })
+
   describe('use chart view component in chart mode', () => {
     beforeEach(fakeAsync(() => {
       component.mode = 'chart'
@@ -194,28 +189,53 @@ describe('DataViewComponent', () => {
       expect(facade.setChartConfig).toHaveBeenCalledWith(chartConfigMock)
     })
   })
-  describe('When the WFS link has too many features', () => {
-    beforeEach(fakeAsync(() => {
+
+  describe('getDatavizConfig', () => {
+    it.each([
+      ['chart', chartConfigMock],
+      ['table', null],
+    ] as const)(
+      'returns the %s view, the selected link and its chart config',
+      fakeAsync((mode, expectedChartConfig) => {
+        component.mode = mode
+        fixture.detectChanges()
+        facade.dataLinks$.next(someDataLinksFixture())
+        facade.geoDataLinks$.next([])
+        facade.chartConfig$.next(chartConfigMock)
+        flushMicrotasks()
+
+        expect(component.getDatavizConfig()).toEqual({
+          view: mode,
+          source: someDataLinksFixture()[1],
+          chartConfig: expectedChartConfig,
+        })
+      })
+    )
+  })
+
+  describe('when the selected link has too many features', () => {
+    beforeEach(() => {
+      component.exceedsLimit = true
+    })
+    it('replaces the chart with a warning in chart mode', () => {
       component.mode = 'chart'
       fixture.detectChanges()
-      facade.dataLinks$.next(someDataLinksFixture())
-      facade.geoDataLinks$.next(someGeoDatalinksFixture())
-      flushMicrotasks()
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeTruthy()
+      expect(
+        fixture.debugElement.query(By.directive(ChartViewComponent))
+      ).toBeFalsy()
+    })
+    it('still displays the table in table mode', () => {
+      component.mode = 'table'
       fixture.detectChanges()
-
-      dropdownComponent = fixture.debugElement.query(
-        By.directive(DropdownSelectorComponent)
-      ).componentInstance
-      dropdownComponent.selectValue.emit(
-        JSON.stringify(someGeoDatalinksFixture()[1])
-      )
-      component.excludeWfs$.next(true)
-      flushMicrotasks()
-      fixture.detectChanges()
-    }))
-    it('should set hidePreview to true', () => {
-      const expected = hot('a', { a: true })
-      expect(component.hidePreview$).toBeObservable(expected)
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeFalsy()
+      expect(
+        fixture.debugElement.query(By.directive(TableViewComponent))
+      ).toBeTruthy()
     })
   })
 })

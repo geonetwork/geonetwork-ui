@@ -33,6 +33,7 @@ import { MockBuilder, MockProvider } from 'ng-mocks'
 import { ExternalViewerButtonComponent } from '../external-viewer-button/external-viewer-button.component'
 import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model'
 
 let mockWmsStyles = []
 let mockDescribeLayerResult: Record<string, unknown> | null = null
@@ -221,11 +222,31 @@ describe('MapViewComponent', () => {
     mapComponent = fixture.debugElement.query(
       By.directive(MockMapContainerComponent)
     ).componentInstance
-    component.selectedView$.next('map')
   })
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('getDatavizConfig', () => {
+    it('returns the view, the selected link and the selected style', fakeAsync(() => {
+      const link = {
+        url: new URL('http://example.com'),
+        type: 'link',
+        name: 'test',
+      } as DatasetOnlineResource
+      mdViewFacade.mapApiLinks$.next([link])
+      mdViewFacade.geoDataLinksWithGeometry$.next([])
+      tick()
+      fixture.detectChanges()
+      component.selectStyleToDisplay(3)
+
+      expect(component.getDatavizConfig()).toEqual({
+        view: 'map',
+        source: link,
+        styleTMSIndex: 3,
+      })
+    }))
   })
 
   describe('record spatial extent overlay', () => {
@@ -391,17 +412,6 @@ describe('MapViewComponent', () => {
             accessServiceProtocol: 'wms',
           })
         })
-      })
-      describe('selectedView is NOT map', () => {
-        it('doesnt set a mapContext if selectedView is not map', fakeAsync(() => {
-          component.selectedView = 'table'
-          tick()
-          fixture.detectChanges()
-          expect(mapComponent.context).toEqual({
-            layers: [],
-            view: expect.any(Object),
-          })
-        }))
       })
     })
 
@@ -721,13 +731,6 @@ describe('MapViewComponent', () => {
           expect(dropdownComponent.selected).toEqual(
             'orthophoto (TMS)-http://abcd.com/tms'
           )
-        })
-      })
-      describe('Style change', () => {
-        it('should emit the new style for config saving', () => {
-          const emitSpy = jest.spyOn(component.styleSelected, 'emit')
-          component.selectStyleToDisplay(2)
-          expect(emitSpy).toHaveBeenCalledWith(2)
         })
       })
     })

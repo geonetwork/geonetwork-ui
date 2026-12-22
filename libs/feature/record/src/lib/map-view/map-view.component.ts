@@ -9,6 +9,7 @@ import {
   ViewChild,
   inject,
 } from '@angular/core'
+import { toSignal } from '@angular/core/rxjs-interop'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { getLinkId, getLinkLabel } from '@geonetwork-ui/util/shared'
 import { WmsEndpoint, LayerStyle } from '@camptocamp/ogc-client'
@@ -74,6 +75,7 @@ import {
 } from '@geonetwork-ui/ui/widgets'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model'
 
 marker('map.dropdown.placeholder')
 marker('wfs.feature.limit')
@@ -123,17 +125,12 @@ export class MapViewComponent implements AfterViewInit {
   _styleFromConfig = null
 
   linkMap: Map<string, DatasetOnlineResource> = new Map()
-  // FIXME the map view component should not need a selectedView
-  @Input() set selectedView(value: string) {
-    this.selectedView$.next(value)
-  }
   @Input() set datavizConfig(value: {
     view?: string
     styleTMSIndex?: number
     source?: DatasetOnlineResource
   }) {
     if (value && value.view === 'map') {
-      this.selectedView$.next(value.view)
       if (value.styleTMSIndex) {
         this._styleFromConfig = value.styleTMSIndex
       }
@@ -144,8 +141,15 @@ export class MapViewComponent implements AfterViewInit {
   }
   @Input() displaySource = true
   @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
-  @Output() styleSelected = new EventEmitter<number>()
   @ViewChild('mapContainer') mapContainer: MapContainerComponent
+
+  getDatavizConfig(): DatavizConfigModel {
+    return {
+      view: 'map',
+      source: this.selectedSourceLink(),
+      styleTMSIndex: this.selectedStyleId$.value,
+    }
+  }
 
   excludeWfs$ = new BehaviorSubject(false)
   hidePreview = false
@@ -161,7 +165,6 @@ export class MapViewComponent implements AfterViewInit {
 
   selectStyleToDisplay(i: number) {
     this.selectedStyleId$.next(i)
-    this.styleSelected.emit(i)
   }
 
   toggleLegend() {
@@ -197,7 +200,6 @@ export class MapViewComponent implements AfterViewInit {
     })
   )
 
-  selectedView$ = new BehaviorSubject(null)
   selectedLinkId$ = new BehaviorSubject(null)
   selectedStyleId$ = new BehaviorSubject(null)
 
@@ -205,35 +207,33 @@ export class MapViewComponent implements AfterViewInit {
     this.compatibleMapLinks$,
     this.linkFromConfig$,
     this.selectedLinkId$.pipe(distinctUntilChanged()),
-    this.selectedView$,
   ]).pipe(
     tap(() => {
       this.error = null
     }),
-    map(([compatibleLinks, configLink, id, view]) => {
-      if (view === 'map') {
-        if (
-          configLink &&
-          !id &&
-          compatibleLinks.some(
-            (link) => getLinkId(link) === getLinkId(configLink)
-          )
-        ) {
-          this._selectedChoice = getLinkId(configLink)
-          this.linkSelected.emit(configLink)
-          return configLink
-        } else if (id) {
-          this._selectedChoice = id
-          this.linkSelected.emit(this.linkMap.get(id))
-          return this.linkMap.get(id)
-        } else {
-          this.linkSelected.emit(compatibleLinks[0])
-          return compatibleLinks[0]
-        }
+    map(([compatibleLinks, configLink, id]) => {
+      if (
+        configLink &&
+        !id &&
+        compatibleLinks.some(
+          (link) => getLinkId(link) === getLinkId(configLink)
+        )
+      ) {
+        this._selectedChoice = getLinkId(configLink)
+        this.linkSelected.emit(configLink)
+        return configLink
+      } else if (id) {
+        this._selectedChoice = id
+        this.linkSelected.emit(this.linkMap.get(id))
+        return this.linkMap.get(id)
+      } else {
+        this.linkSelected.emit(compatibleLinks[0])
+        return compatibleLinks[0]
       }
     }),
     shareReplay(1)
   )
+  private selectedSourceLink = toSignal(this.selectedSourceLink$)
 
   isWmsStyleMode$ = this.selectedSourceLink$.pipe(
     map(

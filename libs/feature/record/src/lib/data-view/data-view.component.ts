@@ -11,10 +11,14 @@ import {
   getLinkLabel,
   getLinkPriority,
 } from '@geonetwork-ui/util/shared'
+import { toSignal } from '@angular/core/rxjs-interop'
 import { BehaviorSubject, combineLatest } from 'rxjs'
 import { map, tap } from 'rxjs/operators'
 import { MdViewFacade } from '../state'
-import { DatavizChartConfigModel } from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
+import {
+  DatavizChartConfigModel,
+  DatavizConfigModel,
+} from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
 import {
@@ -43,6 +47,7 @@ import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
 })
 export class DataViewComponent {
   private mdViewFacade = inject(MdViewFacade)
+  private chartConfig = toSignal(this.mdViewFacade.chartConfig$)
 
   @Input() mode: 'table' | 'chart'
   @Input() displaySource = true
@@ -50,24 +55,14 @@ export class DataViewComponent {
     this.excludeWfs$.next(value)
   }
   linkMap: Map<string, DatasetOnlineResource> = new Map()
-  _selectedView = ''
   _chartConfig = null
   _selectedChoice = null
-  @Input() set selectedView(value: string) {
-    this._selectedView = value
-    if (this.mode === value) {
-      this.linkSelected.emit(this.selectedLink$.value)
-    }
-  }
   @Input() set datavizConfig(value: {
     view?: string
     source?: DatasetOnlineResource
     chartConfig?: DatavizChartConfigModel
   }) {
-    if ((value && value.view === 'table') || value.view === 'chart') {
-      this._selectedView = value.view
-    }
-    if (this.mode === value.view) {
+    if (this.mode === value?.view) {
       if (!value.source) {
         this.linkSelected.emit(this.selectedLink$.value)
       } else {
@@ -77,8 +72,16 @@ export class DataViewComponent {
       }
     }
   }
-  @Output() chartConfig$ = new BehaviorSubject<DatavizChartConfigModel>(null)
   @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
+
+  getDatavizConfig(): DatavizConfigModel {
+    return {
+      view: this.mode,
+      source: this.selectedLink$.value,
+      chartConfig: this.mode === 'chart' ? this.chartConfig() : null,
+    }
+  }
+
   cacheActive$ = this.mdViewFacade.isHighUpdateFrequency$.pipe(
     map((highF) => !highF)
   )
@@ -122,9 +125,7 @@ export class DataViewComponent {
 
   selectLink(linkId: string) {
     const link = this.linkMap.get(linkId)
-    if (this._selectedView && this._selectedView === this.mode) {
-      this.linkSelected.emit(link)
-    }
+    this.linkSelected.emit(link)
     this.selectedLink$.next(link)
   }
 }
