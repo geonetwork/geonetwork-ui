@@ -140,7 +140,10 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
       return link && link.accessServiceProtocol === 'wfs'
         ? this.dataService
             .getWfsFeatureCount(link.url.toString(), link.name)
-            .pipe(map((count) => count > this.maxFeatureCount))
+            .pipe(
+              map((count) => count > this.maxFeatureCount),
+              catchError(() => of(false))
+            )
         : of(false)
     })
   )

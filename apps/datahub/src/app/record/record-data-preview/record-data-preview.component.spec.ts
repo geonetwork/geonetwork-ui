@@ -444,6 +444,23 @@ describe('RecordDataPreviewComponent', () => {
         done()
       })
     })
+
+    it('should return false when the WFS feature count fails', (done) => {
+      facade.geoDataLinksWithGeometry$.next([
+        {
+          accessServiceProtocol: 'wfs',
+          url: 'http://example.com',
+          name: 'test',
+        },
+      ])
+      dataService.getWfsFeatureCount.mockReturnValue(
+        throwError(() => new Error('count failed'))
+      )
+      component.exceedsMaxFeatureCount$.subscribe((result) => {
+        expect(result).toBe(false)
+        done()
+      })
+    })
   })
   describe('displayDatavizConfig$', () => {
     it('should emit true if user is Administrator', (done) => {
