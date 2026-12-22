@@ -5,7 +5,7 @@ import {
   tick,
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { BehaviorSubject, of, throwError } from 'rxjs'
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
 import {
   MAX_FEATURE_COUNT,
   RecordDataPreviewComponent,
@@ -100,6 +100,25 @@ describe('RecordDataPreviewComponent', () => {
       it('does not render preview content', () => {
         expect(fixture.debugElement.query(By.css('#preview'))).toBeFalsy()
       })
+    })
+  })
+  describe('while the geodata links are being checked', () => {
+    let geoDataLinksWithGeometry$: Subject<unknown[]>
+    beforeEach(() => {
+      geoDataLinksWithGeometry$ = new Subject()
+      facade.geoDataLinksWithGeometry$ = geoDataLinksWithGeometry$
+      facade.dataLinks$.next(['link'])
+      facade.geoDataLinks$.next(['link'])
+      fixture = TestBed.createComponent(RecordDataPreviewComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+    })
+    it('does not select another view first', () => {
+      expect(component.selectedView$.value).toBeNull()
+    })
+    it('selects the map once the links are known', () => {
+      geoDataLinksWithGeometry$.next(['link'])
+      expect(component.selectedView$.value).toBe('map')
     })
   })
   describe('Map view', () => {

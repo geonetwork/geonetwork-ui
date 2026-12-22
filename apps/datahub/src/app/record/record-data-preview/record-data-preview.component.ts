@@ -101,16 +101,17 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   selectedIndex$ = new BehaviorSubject(0)
   selectedTMSStyle$ = new BehaviorSubject(0)
 
-  displayMap$ = combineLatest([
+  private mapAvailable$ = combineLatest([
     this.metadataViewFacade.mapApiLinks$,
     this.metadataViewFacade.geoDataLinksWithGeometry$,
   ]).pipe(
     map(
       ([mapApiLinks, geoDataLinksWithGeometry]) =>
         mapApiLinks?.length > 0 || geoDataLinksWithGeometry?.length > 0
-    ),
-    startWith(false)
+    )
   )
+
+  displayMap$ = this.mapAvailable$.pipe(startWith(false))
 
   displayData$ = combineLatest([
     this.metadataViewFacade.dataLinks$,
@@ -200,7 +201,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscription = combineLatest([
-      this.displayMap$,
+      this.mapAvailable$,
       this.displayData$,
       this.displayStac$,
       this.config$,
