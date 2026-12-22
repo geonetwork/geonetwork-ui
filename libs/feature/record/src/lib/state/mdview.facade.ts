@@ -20,7 +20,7 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { AvatarServiceInterface } from '@geonetwork-ui/api/repository'
 import { OgcApiRecord } from '@camptocamp/ogc-client'
-import { from, of } from 'rxjs'
+import { combineLatest, from, of } from 'rxjs'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 
 @Injectable()
@@ -152,7 +152,7 @@ export class MdViewFacade {
     )
   )
 
-  geoDataLinksWithGeometry$ = this.allLinks$.pipe(
+  private geoDataLinksCheck$ = this.allLinks$.pipe(
     switchMap((links) =>
       from(links).pipe(
         mergeMap((link) => {
@@ -185,9 +185,21 @@ export class MdViewFacade {
           }
         }),
         toArray(),
-        map((links) => links.filter((link) => link !== null))
+        map((checkedLinks) => ({
+          links,
+          linksWithGeometry: checkedLinks.filter((link) => link !== null),
+        }))
       )
-    )
+    ),
+    shareReplay(1)
+  )
+
+  geoDataLinksWithGeometry$ = combineLatest([
+    this.allLinks$,
+    this.geoDataLinksCheck$,
+  ]).pipe(
+    filter(([links, check]) => check.links === links),
+    map(([, check]) => check.linksWithGeometry)
   )
 
   landingPageLinks$ = this.metadata$.pipe(
