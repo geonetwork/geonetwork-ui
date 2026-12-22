@@ -189,22 +189,37 @@ describe('InternalLinkCardComponent', () => {
   })
 
   describe('event handlers', () => {
-    let openSpy: jest.SpyInstance
-
     beforeEach(() => {
-      openSpy = jest.spyOn(window, 'open').mockImplementation(() => null)
       fixture.detectChanges()
     })
 
-    afterEach(() => {
-      openSpy.mockRestore()
+    it('emits mdSelect when the link is activated without modifiers', () => {
+      const mdSelectSpy = jest.spyOn(component.mdSelect, 'emit')
+      const link = fixture.debugElement.query(By.css('a')).nativeElement
+      link.click()
+
+      expect(mdSelectSpy).toHaveBeenCalledTimes(1)
+      expect(mdSelectSpy).toHaveBeenCalledWith(mockRecord)
     })
 
-    it('should emit mdSelect when card is clicked', () => {
+    it.each<MouseEventInit>([
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { altKey: true },
+      { button: 1 },
+    ])('leaves native link activation alone for %j', (options) => {
       const mdSelectSpy = jest.spyOn(component.mdSelect, 'emit')
-      const cardElement = fixture.debugElement.nativeElement
-      cardElement.click()
-      expect(mdSelectSpy).toHaveBeenCalledWith(mockRecord)
+      const link = fixture.debugElement.query(By.css('a')).nativeElement
+      const click = new MouseEvent('click', {
+        ...options,
+        bubbles: true,
+        cancelable: true,
+      })
+      link.dispatchEvent(click)
+
+      expect(mdSelectSpy).not.toHaveBeenCalled()
+      expect(click.defaultPrevented).toBe(false)
     })
   })
 })

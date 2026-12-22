@@ -18,8 +18,29 @@ describe('RecordResultsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
-  it('emits event on click', () => {
-    component['elementRef'].nativeElement.click()
-    expect(event.emit).toHaveBeenCalled()
+  it('emits and handles an ordinary click', () => {
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    fixture.nativeElement.dispatchEvent(click)
+
+    expect(event.emit).toHaveBeenCalledTimes(1)
+    expect(click.defaultPrevented).toBe(true)
+  })
+
+  it.each<MouseEventInit>([
+    { ctrlKey: true },
+    { metaKey: true },
+    { shiftKey: true },
+    { altKey: true },
+    { button: 1 },
+  ])('does not intercept click options %j', (options) => {
+    const click = new MouseEvent('click', {
+      ...options,
+      bubbles: true,
+      cancelable: true,
+    })
+    fixture.nativeElement.dispatchEvent(click)
+
+    expect(event.emit).not.toHaveBeenCalled()
+    expect(click.defaultPrevented).toBe(false)
   })
 })
