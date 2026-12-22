@@ -128,6 +128,86 @@ describe('RecordDataPreviewComponent', () => {
       ).toBeFalsy()
     })
   })
+  describe('view chosen by the user', () => {
+    let isMobile$: BehaviorSubject<boolean>
+    beforeEach(() => {
+      facade.mapApiLinks$.next(['link'])
+      facade.dataLinks$.next(['link'])
+      fixture = TestBed.createComponent(RecordDataPreviewComponent)
+      component = fixture.componentInstance
+      component.recordUuid = 'test-uuid-1234'
+      isMobile$ = new BehaviorSubject(false)
+      component.isMobile$ = isMobile$
+      fixture.detectChanges()
+      component.onTabIndexChange(3)
+    })
+    it('selects the view and its tab', () => {
+      expect(component.selectedView$.value).toBe('chart')
+      expect(component.selectedIndex$.value).toBe(3)
+    })
+    it('keeps the view when the available views are computed again', () => {
+      isMobile$.next(false)
+      expect(component.selectedView$.value).toBe('chart')
+      expect(component.selectedIndex$.value).toBe(3)
+    })
+    it('falls back to the default view while the chosen one is not available', () => {
+      isMobile$.next(true)
+      expect(component.selectedView$.value).toBe('map')
+      expect(component.selectedIndex$.value).toBe(1)
+      isMobile$.next(false)
+      expect(component.selectedView$.value).toBe('chart')
+      expect(component.selectedIndex$.value).toBe(3)
+    })
+    it('forgets the chosen view on another record', () => {
+      component.recordUuid = 'other-uuid'
+      expect(component.selectedView$.value).toBe('map')
+      expect(component.selectedIndex$.value).toBe(1)
+    })
+    it('ignores the index set by the component itself', () => {
+      component.onTabIndexChange(3)
+      isMobile$.next(true)
+      expect(component.selectedView$.value).toBe('map')
+      component.onTabIndexChange(1)
+      isMobile$.next(false)
+      expect(component.selectedView$.value).toBe('chart')
+    })
+  })
+  describe('saved config and view chosen by the user', () => {
+    it('gives the saved config unchanged to the views', () => {
+      const configContent$ = new Subject()
+      platformServiceInterface.getRecordAttachments = jest.fn().mockReturnValue(
+        of([
+          {
+            fileName: 'datavizConfig.json',
+            url: new URL('http://example.com/attachment/datavizConfig.json'),
+          },
+        ])
+      )
+      platformServiceInterface.getFileContent = jest
+        .fn()
+        .mockReturnValue(configContent$)
+      facade.mapApiLinks$.next(['link'])
+      facade.dataLinks$.next(['link'])
+      fixture = TestBed.createComponent(RecordDataPreviewComponent)
+      component = fixture.componentInstance
+      component.recordUuid = 'test-uuid-1234'
+      fixture.detectChanges()
+
+      component.onTabIndexChange(2)
+      configContent$.next({
+        view: 'map',
+        source: {
+          url: 'http://example.com/wms',
+          type: 'service',
+          accessServiceProtocol: 'wms',
+          name: 'layer',
+        },
+      })
+
+      expect(component.selectedView$.value).toBe('table')
+      expect(component.datavizConfig.view).toBe('map')
+    })
+  })
   describe('Map view', () => {
     let mapTab
     let tabGroup

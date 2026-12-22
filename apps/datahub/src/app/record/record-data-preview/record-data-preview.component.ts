@@ -75,6 +75,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
 
   @Input()
   set recordUuid(value: string) {
+    if (value !== this.recordUuid$.value) this.userSelectedView = null
     this.recordUuid$.next(value)
   }
   get recordUuid(): string {
@@ -101,6 +102,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
   selectedView$ = new BehaviorSubject(null)
   selectedIndex$ = new BehaviorSubject(0)
+  private userSelectedView: string = null
   selectedTMSStyle$ = new BehaviorSubject(0)
 
   private mapAvailable$ = combineLatest([
@@ -255,7 +257,9 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     config: DatavizConfigModel | null,
     availableViews: Set<string>
   ): string | null {
-    if (config && availableViews.has(config.view)) {
+    if (availableViews.has(this.userSelectedView)) {
+      return this.userSelectedView
+    } else if (config && availableViews.has(config.view)) {
       return config.view
     } else {
       return this.getDefaultView(availableViews)
@@ -282,7 +286,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
 
     if (config) {
       this.selectedLink$.next(config.source)
-      this.datavizConfig = { ...config, view }
+      this.datavizConfig = config
     } else {
       this.datavizConfig = {
         source: this.selectedLink$.value,
@@ -338,7 +342,10 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   }
 
   onTabIndexChange(index: number): void {
+    if (index === this.selectedIndex$.value) return
     const view = this.views[index - 1] ?? 'chart'
+    this.userSelectedView = view
+    this.selectedIndex$.next(index)
     this.selectedView$.next(view)
   }
   onSelectedLinkChange(link: DatasetOnlineResource) {

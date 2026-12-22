@@ -41,4 +41,16 @@ describe('getIsMobile', () => {
     const values = await promise
     expect(values).toEqual([false, true])
   })
+
+  it('should not emit again when the width stays on the same side of the threshold', () => {
+    resizeWindow(1024)
+    const values = []
+    const sub = getIsMobile().subscribe((v) => values.push(v))
+    resizeWindow(900)
+    resizeWindow(800)
+    resizeWindow(600)
+    resizeWindow(500)
+    sub.unsubscribe()
+    expect(values).toEqual([false, true])
+  })
 })
