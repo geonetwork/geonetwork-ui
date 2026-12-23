@@ -29,12 +29,7 @@ export class PopoverComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('popoverContent', { static: false }) popoverContent: ElementRef
   @Input() content: string | TemplateRef<any>
   @Input() theme:
-    | 'light'
-    | 'light-border'
-    | 'translucent'
-    | 'material'
-    | 'dark'
-    | ''
+    'light' | 'light-border' | 'translucent' | 'material' | 'dark' | ''
 
   private tippyInstance: Instance
   private view: EmbeddedViewRef<any>

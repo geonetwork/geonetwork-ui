@@ -1360,10 +1360,7 @@ export class RecordsApiService {
     sourceUuid: string,
     group: string,
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     targetUuid?: string,
     allowEditGroupMembers?: boolean,
     category?: Array<string>,
@@ -1381,10 +1378,7 @@ export class RecordsApiService {
     sourceUuid: string,
     group: string,
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     targetUuid?: string,
     allowEditGroupMembers?: boolean,
     category?: Array<string>,
@@ -1402,10 +1396,7 @@ export class RecordsApiService {
     sourceUuid: string,
     group: string,
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     targetUuid?: string,
     allowEditGroupMembers?: boolean,
     category?: Array<string>,
@@ -1423,10 +1414,7 @@ export class RecordsApiService {
     sourceUuid: string,
     group: string,
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     targetUuid?: string,
     allowEditGroupMembers?: boolean,
     category?: Array<string>,
@@ -6993,20 +6981,14 @@ export class RecordsApiService {
    */
   public insert(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     url?: Array<string>,
     serverFolder?: string,
     recursiveSearch?: boolean,
     publishToAll?: boolean,
     assignToCatalog?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7021,20 +7003,14 @@ export class RecordsApiService {
   ): Observable<SimpleMetadataProcessingReportApiModel>
   public insert(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     url?: Array<string>,
     serverFolder?: string,
     recursiveSearch?: boolean,
     publishToAll?: boolean,
     assignToCatalog?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7049,20 +7025,14 @@ export class RecordsApiService {
   ): Observable<HttpResponse<SimpleMetadataProcessingReportApiModel>>
   public insert(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     url?: Array<string>,
     serverFolder?: string,
     recursiveSearch?: boolean,
     publishToAll?: boolean,
     assignToCatalog?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7077,20 +7047,14 @@ export class RecordsApiService {
   ): Observable<HttpEvent<SimpleMetadataProcessingReportApiModel>>
   public insert(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     url?: Array<string>,
     serverFolder?: string,
     recursiveSearch?: boolean,
     publishToAll?: boolean,
     assignToCatalog?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7271,16 +7235,10 @@ export class RecordsApiService {
    */
   public insertFile(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     file?: Array<Blob>,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7296,16 +7254,10 @@ export class RecordsApiService {
   ): Observable<SimpleMetadataProcessingReportApiModel>
   public insertFile(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     file?: Array<Blob>,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7321,16 +7273,10 @@ export class RecordsApiService {
   ): Observable<HttpResponse<SimpleMetadataProcessingReportApiModel>>
   public insertFile(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     file?: Array<Blob>,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7346,16 +7292,10 @@ export class RecordsApiService {
   ): Observable<HttpEvent<SimpleMetadataProcessingReportApiModel>>
   public insertFile(
     metadataType?:
-      | 'METADATA'
-      | 'TEMPLATE'
-      | 'SUB_TEMPLATE'
-      | 'TEMPLATE_OF_SUB_TEMPLATE',
+      'METADATA' | 'TEMPLATE' | 'SUB_TEMPLATE' | 'TEMPLATE_OF_SUB_TEMPLATE',
     file?: Array<Blob>,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     category?: Array<string>,
     rejectIfInvalid?: boolean,
@@ -7525,10 +7465,7 @@ export class RecordsApiService {
     topic?: string,
     publishToAll?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     observe?: 'body',
     reportProgress?: boolean,
@@ -7546,10 +7483,7 @@ export class RecordsApiService {
     topic?: string,
     publishToAll?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     observe?: 'response',
     reportProgress?: boolean,
@@ -7567,10 +7501,7 @@ export class RecordsApiService {
     topic?: string,
     publishToAll?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     observe?: 'events',
     reportProgress?: boolean,
@@ -7588,10 +7519,7 @@ export class RecordsApiService {
     topic?: string,
     publishToAll?: boolean,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: string,
     observe: any = 'body',
     reportProgress: boolean = false,

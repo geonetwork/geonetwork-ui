@@ -20,9 +20,7 @@ import { getAsUrl, MetadataObject } from '@geonetwork-ui/api/metadata-converter'
 const IMAGE_URL = '/geonetwork/images/harvesting/'
 
 @Injectable()
-export class OrganizationsFromGroupsService
-  implements OrganizationsServiceInterface
-{
+export class OrganizationsFromGroupsService implements OrganizationsServiceInterface {
   private groups$: Observable<GroupApiModel[]> = this.groupsApiService
     .getGroups()
     .pipe(shareReplay())

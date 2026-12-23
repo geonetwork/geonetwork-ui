@@ -1474,9 +1474,10 @@ describe('Gn4Repository', () => {
         .setRecordFlag('my-dataset-001', 'IS_REFERENCE_DATASET', false)
         .subscribe()
 
-      expect(gn4RecordsApi.deleteTags).toHaveBeenCalledWith('my-dataset-001', [
-        100,
-      ])
+      expect(gn4RecordsApi.deleteTags).toHaveBeenCalledWith(
+        'my-dataset-001',
+        [100]
+      )
     })
   })
 

@@ -18,11 +18,7 @@ export interface StatusApiModel {
 }
 export namespace StatusApiModel {
   export type StateEnum =
-    | 'RED'
-    | 'UNINITIALIZED'
-    | 'YELLOW'
-    | 'GREEN'
-    | 'DISABLED'
+    'RED' | 'UNINITIALIZED' | 'YELLOW' | 'GREEN' | 'DISABLED'
   export const StateEnum = {
     Red: 'RED' as StateEnum,
     Uninitialized: 'UNINITIALIZED' as StateEnum,

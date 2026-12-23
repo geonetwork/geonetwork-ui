@@ -91,11 +91,7 @@ export type Constraint = {
 }
 
 export type SpatialRepresentationType =
-  | 'grid'
-  | 'vector'
-  | 'tin'
-  | 'table'
-  | 'point'
+  'grid' | 'vector' | 'tin' | 'table' | 'point'
 
 export interface Keyword {
   key?: string
@@ -223,9 +219,7 @@ export interface OnlineLinkResource {
 }
 
 export type DatasetOnlineResource = (
-  | DatasetServiceDistribution
-  | DatasetDownloadDistribution
-  | OnlineLinkResource
+  DatasetServiceDistribution | DatasetDownloadDistribution | OnlineLinkResource
 ) & {
   type: OnlineResourceType
 }
@@ -378,6 +372,4 @@ export type OnlineResource = DatasetOnlineResource | ServiceOnlineResource
 export type CatalogRecord = DatasetRecord | ReuseRecord | ServiceRecord
 
 export type CatalogRecordKeys =
-  | keyof DatasetRecord
-  | keyof ReuseRecord
-  | keyof ServiceRecord
+  keyof DatasetRecord | keyof ReuseRecord | keyof ServiceRecord
