@@ -2,10 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../../dist/out-tsc",
-    "module": "commonjs",
     "types": ["jest", "node"],
     "target": "es2016",
-    "moduleResolution": "bundler",
     "isolatedModules": true
   },
   "files": ["src/test-setup.ts"],
