@@ -96,6 +96,8 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
       "configurations": {
         "production": {
           "buildTarget": "datahub:build:production"
@@ -105,25 +107,8 @@
           "buildTarget": "datahub:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "continuous": true
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/datahub/src/**/*.ts",
-          "apps/datahub/src/**/*.html"
-        ]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/datahub"],
-      "options": {
-        "jestConfig": "apps/datahub/jest.config.ts",
-        "tsConfig": "apps/datahub/tsconfig.spec.json"
+      "readyWhen": {
+        "signal": true
       }
     },
     "docker-build": {

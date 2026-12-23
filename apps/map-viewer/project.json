@@ -67,6 +67,8 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
       "configurations": {
         "production": {
           "buildTarget": "map-viewer:build:production"
@@ -76,24 +78,8 @@
           "buildTarget": "map-viewer:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "continuous": true
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/map-viewer/src/**/*.ts",
-          "apps/map-viewer/src/**/*.html"
-        ]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/map-viewer"],
-      "options": {
-        "jestConfig": "apps/map-viewer/jest.config.ts",
-        "tsConfig": "apps/map-viewer/tsconfig.spec.json"
+      "readyWhen": {
+        "signal": true
       }
     }
   }
