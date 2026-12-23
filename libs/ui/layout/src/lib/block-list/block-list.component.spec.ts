@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { BlockListComponent } from './block-list.component'
-import { Component, Input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
 import { By } from '@angular/platform-browser'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<gn-ui-block-list>
     @for (block of blocks; track block) {
       <div class="block" #block style="width: 50px; height: 20px"></div>
