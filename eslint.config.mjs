@@ -108,6 +108,13 @@ export default [
     },
   },
   {
+    // Added to `recommended` by @eslint/js 10, not enabled yet
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    rules: {
+      'preserve-caught-error': 'off',
+    },
+  },
+  {
     files: ['**/*.spec.ts', '**/*.cy.ts'],
     rules: {
       'no-only-tests/no-only-tests': 'error',

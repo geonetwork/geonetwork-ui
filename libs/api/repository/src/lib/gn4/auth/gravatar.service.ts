@@ -29,7 +29,7 @@ export class GravatarService implements AvatarServiceInterface {
   }
 
   async getProfileIconUrl(userId: string) {
-    let iconUrl = ''
+    let iconUrl: string
     try {
       iconUrl = await firstValueFrom(this.getProfileIcon(userId))
     } catch (error) {

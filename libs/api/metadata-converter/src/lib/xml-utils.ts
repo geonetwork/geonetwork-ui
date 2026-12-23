@@ -23,7 +23,7 @@ export class XmlParseError extends Error {
  * Parses a XML document as string, return a document object
  */
 export function parseXmlString(xmlString: string): XmlDocument {
-  let doc = null
+  let doc: XmlDocument
   try {
     doc = parseXml(xmlString)
   } catch (e) {
