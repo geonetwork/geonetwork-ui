@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
 import { cold, hot } from 'jasmine-marbles'
 import { MockBuilder, MockProviders } from 'ng-mocks'
@@ -13,6 +13,8 @@ describe('DashboardMenuComponent', () => {
 
   beforeEach(() => {
     return MockBuilder(DashboardMenuComponent)
+      .mock(RouterLink)
+      .mock(RouterLinkActive)
   })
 
   beforeEach(async () => {
