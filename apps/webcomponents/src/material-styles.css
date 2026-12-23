@@ -150,25 +150,25 @@
   --mat-button-outlined-keep-touch-target: false;
   --mat-button-outlined-outline-width: 1px;
   --mat-button-outlined-touch-target-size: 48px;
-  --mat-button-protected-container-elevation-shadow: 0px 3px 1px -2px
-      rgba(0, 0, 0, 0.2),
-    0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
+  --mat-button-protected-container-elevation-shadow:
+    0px 3px 1px -2px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14),
+    0px 1px 5px 0px rgba(0, 0, 0, 0.12);
   --mat-button-protected-container-shape: 4px;
-  --mat-button-protected-disabled-container-elevation-shadow: 0px 0px 0px 0px
-      rgba(0, 0, 0, 0.2),
-    0px 0px 0px 0px rgba(0, 0, 0, 0.14), 0px 0px 0px 0px rgba(0, 0, 0, 0.12);
-  --mat-button-protected-focus-container-elevation-shadow: 0px 2px 4px -1px
-      rgba(0, 0, 0, 0.2),
-    0px 4px 5px 0px rgba(0, 0, 0, 0.14), 0px 1px 10px 0px rgba(0, 0, 0, 0.12);
+  --mat-button-protected-disabled-container-elevation-shadow:
+    0px 0px 0px 0px rgba(0, 0, 0, 0.2), 0px 0px 0px 0px rgba(0, 0, 0, 0.14),
+    0px 0px 0px 0px rgba(0, 0, 0, 0.12);
+  --mat-button-protected-focus-container-elevation-shadow:
+    0px 2px 4px -1px rgba(0, 0, 0, 0.2), 0px 4px 5px 0px rgba(0, 0, 0, 0.14),
+    0px 1px 10px 0px rgba(0, 0, 0, 0.12);
   --mat-button-protected-horizontal-padding: 16px;
-  --mat-button-protected-hover-container-elevation-shadow: 0px 2px 4px -1px
-      rgba(0, 0, 0, 0.2),
-    0px 4px 5px 0px rgba(0, 0, 0, 0.14), 0px 1px 10px 0px rgba(0, 0, 0, 0.12);
+  --mat-button-protected-hover-container-elevation-shadow:
+    0px 2px 4px -1px rgba(0, 0, 0, 0.2), 0px 4px 5px 0px rgba(0, 0, 0, 0.14),
+    0px 1px 10px 0px rgba(0, 0, 0, 0.12);
   --mat-button-protected-icon-offset: -4px;
   --mat-button-protected-icon-spacing: 8px;
-  --mat-button-protected-pressed-container-elevation-shadow: 0px 5px 5px -3px
-      rgba(0, 0, 0, 0.2),
-    0px 8px 10px 1px rgba(0, 0, 0, 0.14), 0px 3px 14px 2px rgba(0, 0, 0, 0.12);
+  --mat-button-protected-pressed-container-elevation-shadow:
+    0px 5px 5px -3px rgba(0, 0, 0, 0.2), 0px 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0px 3px 14px 2px rgba(0, 0, 0, 0.12);
   --mat-button-protected-touch-target-size: 48px;
   --mat-button-text-container-shape: 4px;
   --mat-button-text-horizontal-padding: 8px;
@@ -337,7 +337,8 @@
     transparent
   );
   --mat-dialog-container-shape: 4px;
-  --mat-dialog-container-elevation-shadow: 0px 11px 15px -7px rgba(0, 0, 0, 0.2),
+  --mat-dialog-container-elevation-shadow:
+    0px 11px 15px -7px rgba(0, 0, 0, 0.2),
     0px 24px 38px 3px rgba(0, 0, 0, 0.14), 0px 9px 46px 8px rgba(0, 0, 0, 0.12);
   --mat-dialog-container-max-width: 80vw;
   --mat-dialog-container-small-max-width: 80vw;
@@ -394,17 +395,17 @@
   --mat-paginator-container-text-weight: 400;
   --mat-paginator-select-trigger-text-size: 12px;
   --mat-autocomplete-container-shape: 4px;
-  --mat-autocomplete-container-elevation-shadow: 0px 5px 5px -3px
-      rgba(0, 0, 0, 0.2),
-    0px 8px 10px 1px rgba(0, 0, 0, 0.14), 0px 3px 14px 2px rgba(0, 0, 0, 0.12);
+  --mat-autocomplete-container-elevation-shadow:
+    0px 5px 5px -3px rgba(0, 0, 0, 0.2), 0px 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0px 3px 14px 2px rgba(0, 0, 0, 0.12);
   --mat-autocomplete-background-color: white;
   --mat-datepicker-calendar-container-shape: 4px;
   --mat-datepicker-calendar-container-touch-shape: 4px;
-  --mat-datepicker-calendar-container-elevation-shadow: 0px 2px 4px -1px
-      rgba(0, 0, 0, 0.2),
-    0px 4px 5px 0px rgba(0, 0, 0, 0.14), 0px 1px 10px 0px rgba(0, 0, 0, 0.12);
-  --mat-datepicker-calendar-container-touch-elevation-shadow: 0px 11px 15px -7px
-      rgba(0, 0, 0, 0.2),
+  --mat-datepicker-calendar-container-elevation-shadow:
+    0px 2px 4px -1px rgba(0, 0, 0, 0.2), 0px 4px 5px 0px rgba(0, 0, 0, 0.14),
+    0px 1px 10px 0px rgba(0, 0, 0, 0.12);
+  --mat-datepicker-calendar-container-touch-elevation-shadow:
+    0px 11px 15px -7px rgba(0, 0, 0, 0.2),
     0px 24px 38px 3px rgba(0, 0, 0, 0.14), 0px 9px 46px 8px rgba(0, 0, 0, 0.12);
   --mat-datepicker-calendar-date-in-range-state-background-color: color-mix(
     in srgb,

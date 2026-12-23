@@ -65,8 +65,7 @@ export class FormFieldFeatureCatalogComponent {
 
   @Input() value: DatasetFeatureType[] = []
   @Input() createNewElementFn: () =>
-    | Record<string, EditorFieldValue>
-    | undefined
+    Record<string, EditorFieldValue> | undefined
   @Output() valueChange = new EventEmitter<DatasetFeatureType[]>()
 
   attributeTypeSuggestions = ATTRIBUTE_TYPE_SUGGESTIONS

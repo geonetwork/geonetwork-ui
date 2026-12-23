@@ -39,7 +39,7 @@ The package _does not_ contain:
 ## What is the NPM package compatible with?
 
 The NPM package is compiled as a single Angular Library with the so-called [partial-Ivy mode](https://angular.io/guide/angular-compiler-options#compilationmode), which means that
-it is theoretically compatible with a wide range of Angular versions.
+it is not tied to one exact Angular version. **The current version of the package requires Angular 21.**
 
 The [package.json](https://github.com/geonetwork/geonetwork-ui/tree/main/package/package.json) file of the NPM package lists Angular libraries as peer dependencies, along with a range of versions that indicate what can be
 expected in terms of compatibility with Angular.
@@ -62,7 +62,40 @@ GeoNetwork-UI as an NPM package is **not compatible with Server-Side Rendering!*
 If using a **standalone app**, all the providers usually defined in the app module of a non-standalone app should be instead provided in the `ApplicationConfig` given to `bootstrapApplication`.
 :::
 
-### Step 2: Adjust the Typescript configuration
+### Step 2: Enable Zone.js
+
+Since version 21, Angular creates _zoneless_ applications by default. GeoNetwork-UI still relies on [Zone.js](https://angular.dev/guide/zoneless) for change detection:
+without it, some components will not refresh when their data changes.
+
+Install it:
+
+```shell
+npm install --save zone.js
+```
+
+Load it in the `build` options of the `angular.json` file:
+
+```json
+"options": {
+  // ...
+  "polyfills": ["zone.js"]
+}
+```
+
+Then provide it when starting the application:
+
+```ts
+import { provideZoneChangeDetection } from '@angular/core'
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideZoneChangeDetection(),
+    // ...
+  ],
+})
+```
+
+### Step 3: Adjust the Typescript configuration
 
 Some dependencies of GeoNetwork-UI will trigger an error by the Angular compiler. To suppress these errors, add
 the following settings to the `tsconfig.json` file at the root of your project:
@@ -76,7 +109,7 @@ the following settings to the `tsconfig.json` file at the root of your project:
 }
 ```
 
-### Step 3: Adjust the Angular configuration (for GeoNetwork-UI dev, optional)
+### Step 4: Adjust the Angular configuration (for GeoNetwork-UI dev, optional)
 
 Add the following settings to the `angular.json` file at the root of your project:
 
@@ -102,7 +135,7 @@ Add the following settings to the `angular.json` file at the root of your projec
 The `preserveSymlinks` setting is important if you're working in dev mode and use a symbolic link to point
 to a dev build of GeoNetwork-UI.
 
-### Step 4: Install Tailwind 3
+### Step 5: Install Tailwind 3
 
 [Tailwind CSS](https://v3.tailwindcss.com/) is used for styling across the whole of GeoNetwork-UI, and is a mandatory dependency.
 
@@ -129,7 +162,7 @@ export default {
 
 Here we are inheriting from the GeoNetwork-UI base Tailwind config, which provides many essential things like theme colors etc.
 
-### Step 5: Install other mandatory dependencies
+### Step 6: Install other mandatory dependencies
 
 [Angular Material](https://material.angular.io/) and [ngx-translate](https://github.com/ngx-translate/core) are other dependencies essential for many GeoNetwork-UI components. To install them:
 
@@ -148,7 +181,7 @@ npm install --save \
   @ngx-translate/http-loader
 ```
 
-### Step 6: Install the `geonetwork-ui` package
+### Step 7: Install the `geonetwork-ui` package
 
 Run:
 
@@ -156,7 +189,7 @@ Run:
 npm install --save geonetwork-ui
 ```
 
-### Step 7: Include the GeoNetwork-UI stylesheet
+### Step 8: Include the GeoNetwork-UI stylesheet
 
 GeoNetwork-UI comes with its own stylesheet, which you should include at the top of your application `style.css` file like so:
 
@@ -164,7 +197,7 @@ GeoNetwork-UI comes with its own stylesheet, which you should include at the top
 @import 'geonetwork-ui/style.css';
 ```
 
-### Step 8: Initialize the color theme
+### Step 9: Initialize the color theme
 
 GeoNetwork-UI lets users define their own theme based on primary and secondary colors for instance. By default, no theme is specified
 so UI components might not render properly. To define a theme, call the following function on the application module (or standalone component) constructor:

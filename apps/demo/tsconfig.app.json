@@ -4,10 +4,9 @@
     "outDir": "../../dist/out-tsc",
     "types": [],
     "target": "es2022",
-    "useDefineForClassFields": false,
-    "moduleResolution": "bundler"
+    "useDefineForClassFields": false
   },
-  "files": ["src/main.ts", "src/polyfills.ts"],
+  "files": ["src/main.ts"],
   "include": ["src/**/*.d.ts"],
   "exclude": ["**/*.stories.ts", "**/*.stories.js", "jest.config.ts"]
 }

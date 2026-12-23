@@ -1,9 +1,11 @@
 import { StandaloneSearchModule } from './app/standalone-search.module'
-import { enableProdMode } from '@angular/core'
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
+import { enableProdMode, provideZoneChangeDetection } from '@angular/core'
+import { platformBrowser } from '@angular/platform-browser'
 
 enableProdMode()
 
-platformBrowserDynamic()
-  .bootstrapModule(StandaloneSearchModule)
+platformBrowser()
+  .bootstrapModule(StandaloneSearchModule, {
+    applicationProviders: [provideZoneChangeDetection()],
+  })
   .catch((err) => console.error(err))

@@ -24,12 +24,7 @@ export namespace PublicationOptionApiModel {
     Guest: 'guest' as PublicationGroupEnum,
   }
   export type PublicationOperationsEnum =
-    | 'view'
-    | 'download'
-    | 'editing'
-    | 'notify'
-    | 'dynamic'
-    | 'featured'
+    'view' | 'download' | 'editing' | 'notify' | 'dynamic' | 'featured'
   export const PublicationOperationsEnum = {
     View: 'view' as PublicationOperationsEnum,
     Download: 'download' as PublicationOperationsEnum,
@@ -39,12 +34,7 @@ export namespace PublicationOptionApiModel {
     Featured: 'featured' as PublicationOperationsEnum,
   }
   export type AdditionalPublicationsEnum =
-    | 'view'
-    | 'download'
-    | 'editing'
-    | 'notify'
-    | 'dynamic'
-    | 'featured'
+    'view' | 'download' | 'editing' | 'notify' | 'dynamic' | 'featured'
   export const AdditionalPublicationsEnum = {
     View: 'view' as AdditionalPublicationsEnum,
     Download: 'download' as AdditionalPublicationsEnum,

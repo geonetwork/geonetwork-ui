@@ -38,9 +38,7 @@ import { OnlineResourceCardComponent } from '../../../online-resource-card/onlin
 import { OnlineServiceResourceInputComponent } from '../../../online-service-resource-input/online-service-resource-input.component'
 
 type OnlineNotLinkResource =
-  | DatasetDownloadDistribution
-  | DatasetServiceDistribution
-  | ServiceEndpoint
+  DatasetDownloadDistribution | DatasetServiceDistribution | ServiceEndpoint
 
 @Component({
   selector: 'gn-ui-form-field-online-resources',

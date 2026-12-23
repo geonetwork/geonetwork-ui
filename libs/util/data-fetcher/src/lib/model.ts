@@ -113,19 +113,13 @@ type MinOperation = ['min', FieldName]
 type MaxOperation = ['max', FieldName]
 type CountOperation = ['count']
 export type FieldAggregation =
-  | SumOperation
-  | AverageOperation
-  | MinOperation
-  | MaxOperation
-  | CountOperation
+  SumOperation | AverageOperation | MinOperation | MaxOperation | CountOperation
 
 type AllOperation = ['all']
 type DistinctOperation = ['distinct', FieldName]
 type RangeBucketsOperation = ['rangeBuckets', FieldName, number] // 3rd value is the bucket count; NOT IMPLEMENTED
 export type FieldGroupBy =
-  | AllOperation
-  | DistinctOperation
-  | RangeBucketsOperation
+  AllOperation | DistinctOperation | RangeBucketsOperation
 
 export type FieldSort = ['desc' | 'asc', FieldName]
 

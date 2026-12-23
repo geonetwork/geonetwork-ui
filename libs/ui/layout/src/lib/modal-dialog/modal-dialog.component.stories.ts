@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common'
 import { Component, inject, Input, TemplateRef } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
@@ -9,11 +8,15 @@ import { ModalDialogComponent } from './modal-dialog.component'
   selector: 'gn-ui-launcher',
   template: `
     <gn-ui-button (buttonClick)="launch()">Open</gn-ui-button>
-    <span *ngIf="confirmed === undefined">Waiting for a result</span>
-    <span *ngIf="confirmed">Confirmed</span>
-    <span *ngIf="confirmed === false">Canceled</span>
+    @if (confirmed === undefined) {
+      <span>Waiting for a result</span>
+    } @else if (confirmed) {
+      <span>Confirmed</span>
+    } @else {
+      <span>Canceled</span>
+    }
   `,
-  imports: [CommonModule, ButtonComponent],
+  imports: [ButtonComponent],
 })
 class LaunchDialogComponent {
   private _dialog = inject(MatDialog)
