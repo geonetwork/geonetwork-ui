@@ -8,7 +8,11 @@ import {
   Individual,
   Organization,
 } from '@geonetwork-ui/common/domain/model/record'
-import { MockBuilder, MockInstance, MockProvider } from 'ng-mocks'
+import { MockBuilder, MockInstance, MockProvider, ngMocks } from 'ng-mocks'
+import { SwitchToggleComponent } from '@geonetwork-ui/ui/inputs'
+import { SortableListComponent } from '@geonetwork-ui/ui/layout'
+import { ContactCardComponent } from '../../../contact-card/contact-card.component'
+import { ContactDetailsFormComponent } from '../../../contact-details/contact-details-form.component'
 import {
   barbieIncOrganizationFixture,
   someIndividualsFixture,
@@ -26,12 +30,14 @@ describe('FormFieldContactsComponent', () => {
   let organizationsServiceInterface: OrganizationsServiceInterface
   let changeDetectorRef: ChangeDetectorRef
   let notificationsService: NotificationsService
+  let linkedContactsSupported: BehaviorSubject<boolean>
 
   beforeEach(() => {
-    return MockBuilder(FormFieldContactsComponent)
+    return MockBuilder(FormFieldContactsComponent).keep(SortableListComponent)
   })
 
   beforeEach(() => {
+    linkedContactsSupported = new BehaviorSubject(true)
     TestBed.configureTestingModule({
       providers: [
         provideI18n(),
@@ -41,6 +47,10 @@ describe('FormFieldContactsComponent', () => {
             of([{ id: 'contact-1', title: 'Bob TheGreat - MyOrganization' }])
           ),
           getContact: jest.fn(() => of(someIndividualsFixture()[0])),
+          generateLinkToContact: jest.fn(
+            (id) => `local://srv/api/registries/entries/${id}`
+          ),
+          supportsLinkedContacts: jest.fn(() => linkedContactsSupported),
         }),
         MockProvider(NotificationsService),
         MockProvider(ChangeDetectorRef, {
@@ -74,6 +84,32 @@ describe('FormFieldContactsComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('contact mode toggle', () => {
+    it('is shown with link selected when the platform supports linked contacts', () => {
+      const toggle = ngMocks.findInstance(SwitchToggleComponent)
+      expect(toggle.options).toBe(component.contactModeOptions)
+      expect(toggle.options.find((option) => option.checked).value).toBe('link')
+      expect(component.contactMode()).toBe('link')
+    })
+    it('is hidden when the platform does not support linked contacts', () => {
+      linkedContactsSupported.next(false)
+      fixture.detectChanges()
+      expect(ngMocks.findInstances(SwitchToggleComponent)).toEqual([])
+    })
+    it('inserts contacts when the platform does not support linked contacts', () => {
+      linkedContactsSupported.next(false)
+      expect(component.contactMode()).toBe('insert')
+    })
+    it('follows the selected option', () => {
+      ngMocks
+        .findInstance(SwitchToggleComponent)
+        .options.forEach(
+          (option) => (option.checked = option.value === 'insert')
+        )
+      expect(component.contactMode()).toBe('insert')
+    })
   })
 
   describe('ngOnChanges', () => {
@@ -110,6 +146,40 @@ describe('FormFieldContactsComponent', () => {
       })
 
       expect(component.updateContacts).toHaveBeenCalled()
+    })
+  })
+
+  describe('editable details', () => {
+    it('shows the details of inserted contacts, and linked contacts read-only', () => {
+      const [inserted, linked] = someIndividualsFixture()
+      component.modelSpecifier = 'contact:editableDetails'
+      component.contacts = [
+        inserted,
+        { ...linked, linkTo: 'local://srv/api/registries/entries/contact-2' },
+      ]
+      fixture.detectChanges()
+
+      expect(
+        ngMocks.findInstances(ContactDetailsFormComponent).map((c) => c.contact)
+      ).toEqual([inserted])
+      expect(
+        ngMocks.findInstances(ContactCardComponent).map((c) => c.contact.email)
+      ).toEqual([linked.email])
+    })
+
+    it('keeps a contact with a link editable when linked contacts are not supported', () => {
+      const contact = {
+        ...someIndividualsFixture()[0],
+        linkTo: 'local://srv/api/registries/entries/contact-1',
+      }
+      linkedContactsSupported.next(false)
+      component.modelSpecifier = 'contact:editableDetails'
+      component.contacts = [contact]
+      fixture.detectChanges()
+
+      expect(
+        ngMocks.findInstances(ContactDetailsFormComponent).map((c) => c.contact)
+      ).toEqual([contact])
     })
   })
 
@@ -184,7 +254,7 @@ describe('FormFieldContactsComponent', () => {
   })
 
   describe('addContact', () => {
-    it('should add the directory contact as point of contact', () => {
+    it('should link the directory contact as point of contact', () => {
       const spy = jest.spyOn(component.valueChange, 'emit')
       component.value = [someIndividualsFixture()[1]]
 
@@ -195,8 +265,24 @@ describe('FormFieldContactsComponent', () => {
       )
       expect(spy).toHaveBeenCalledWith([
         someIndividualsFixture()[1],
-        { ...someIndividualsFixture()[0], role: 'point_of_contact' },
+        {
+          ...someIndividualsFixture()[0],
+          role: 'point_of_contact',
+          linkTo: 'local://srv/api/registries/entries/contact-1',
+        },
       ])
+    })
+
+    it('should insert a copy of the directory contact in insert mode', () => {
+      const spy = jest.spyOn(component.valueChange, 'emit')
+      component.value = []
+      component.contactModeOptions.forEach(
+        (option) => (option.checked = option.value === 'insert')
+      )
+
+      component.addContact({ id: 'contact-1', title: 'Bob TheGreat' })
+
+      expect(spy.mock.calls[0][0][0]).not.toHaveProperty('linkTo')
     })
 
     it('should notify an error when the contact cannot be loaded', () => {

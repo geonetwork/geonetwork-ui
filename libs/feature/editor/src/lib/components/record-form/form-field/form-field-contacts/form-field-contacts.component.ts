@@ -12,6 +12,7 @@ import {
 import {
   AutocompleteComponent,
   AutocompleteItem,
+  SwitchToggleComponent,
 } from '@geonetwork-ui/ui/inputs'
 import {
   ContactPreview,
@@ -24,6 +25,13 @@ import {
   TranslateService,
 } from '@ngx-translate/core'
 import { firstValueFrom } from 'rxjs'
+import { toSignal } from '@angular/core/rxjs-interop'
+import {
+  ContactMode,
+  createContactModeOptions,
+  contactFromDirectory,
+  selectedContactMode,
+} from '../../../../fields.config'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
@@ -45,6 +53,7 @@ import { FormFieldModelSpecifier } from '../../../../models/editor-config.model'
     ContactCardComponent,
     ContactDetailsFormComponent,
     SortableListComponent,
+    SwitchToggleComponent,
   ],
 })
 export class FormFieldContactsComponent implements OnChanges {
@@ -61,6 +70,19 @@ export class FormFieldContactsComponent implements OnChanges {
   contacts: Individual[] = []
 
   allOrganizations: Map<string, Organization> = new Map()
+
+  linkedContactsSupported = toSignal(
+    this.platformServiceInterface.supportsLinkedContacts(),
+    { initialValue: false }
+  )
+  contactModeOptions = createContactModeOptions()
+
+  contactMode(): ContactMode {
+    return selectedContactMode(
+      this.contactModeOptions,
+      this.linkedContactsSupported()
+    )
+  }
 
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
     const contactsChanges = changes['value']
@@ -138,7 +160,12 @@ export class FormFieldContactsComponent implements OnChanges {
       next: (contact) =>
         this.valueChange.emit([
           ...this.value,
-          { ...contact, role: 'point_of_contact' },
+          contactFromDirectory(
+            contact,
+            'point_of_contact',
+            this.contactMode(),
+            this.platformServiceInterface.generateLinkToContact(preview.id)
+          ),
         ]),
       error: (error: Error) =>
         this.notificationsService.showNotification(

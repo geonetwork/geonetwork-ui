@@ -48,6 +48,7 @@ import {
   getProgressCode,
   getRoleCode,
   removeKeywords,
+  writeContactLink,
   writeCharacterString,
   writeDateTime,
   writeLinkage,
@@ -335,15 +336,26 @@ export function appendResponsibleParty(
   )
 }
 
+function appendContact(contact: Individual, record: CatalogRecord) {
+  return pipe(
+    contact.linkTo
+      ? writeContactLink(
+          contact,
+          record,
+          'cit:role/cit:CI_RoleCode/@codeListValue',
+          'iso19115-3.2018'
+        )
+      : noop,
+    appendResponsibleParty(contact, record.defaultLanguage)
+  )
+}
+
 export function writeContacts(record: CatalogRecord, rootEl: XmlElement) {
   pipe(
     removeChildrenByName('mdb:contact'),
     appendChildren(
       ...record.contacts.map((contact) =>
-        pipe(
-          createElement('gmd:contact'),
-          appendResponsibleParty(contact, record.defaultLanguage)
-        )
+        pipe(createElement('mdb:contact'), appendContact(contact, record))
       )
     )
   )(rootEl)
@@ -366,7 +378,7 @@ export function writeContactsForResource(
       ...withoutDistributors.map((contact) =>
         pipe(
           createElement('mri:pointOfContact'),
-          appendResponsibleParty(contact, record.defaultLanguage)
+          appendContact(contact, record)
         )
       )
     )
@@ -381,7 +393,7 @@ export function writeContactsForResource(
       ...distributors.map((contact) =>
         pipe(
           createElement('mrd:distributorContact'),
-          appendResponsibleParty(contact, record.defaultLanguage)
+          appendContact(contact, record)
         )
       )
     )

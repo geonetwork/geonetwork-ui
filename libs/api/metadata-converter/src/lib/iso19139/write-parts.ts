@@ -45,6 +45,7 @@ import {
   findNestedElements,
   readAttribute,
   removeAllChildren,
+  removeAttribute,
   removeChildren,
   removeChildrenByName,
   setTextContent,
@@ -909,19 +910,47 @@ export function writeStatus(record: DatasetRecord, rootEl: XmlElement) {
   )(rootEl)
 }
 
+// A new link to a directory entry is completed as the GeoNetwork editor does; other links are written unchanged.
+export function writeContactLink(
+  contact: Individual,
+  record: CatalogRecord,
+  rolePath: string,
+  schema: string
+) {
+  const lang = [
+    ...new Set(
+      [record.defaultLanguage, ...record.otherLanguages]
+        .filter(Boolean)
+        .map((language) => toLang3(language))
+    ),
+  ].join(',')
+  const href = /\/registries\/entries\/[^/?]+$/.test(contact.linkTo)
+    ? `${contact.linkTo}?process=${rolePath}~${getRoleCode(contact.role)}${lang ? `&lang=${lang}` : ''}&schema=${schema}`
+    : contact.linkTo
+  return writeAttribute('xlink:href', href)
+}
+
+// The content is written along with the link so that a draft reads back; GeoNetwork keeps only the link on save.
+function appendContact(contact: Individual, record: CatalogRecord) {
+  return pipe(
+    contact.linkTo
+      ? writeContactLink(
+          contact,
+          record,
+          'gmd:role/gmd:CI_RoleCode/@codeListValue',
+          'iso19139'
+        )
+      : noop,
+    appendResponsibleParty(contact, record.translations, record.defaultLanguage)
+  )
+}
+
 export function writeContacts(record: CatalogRecord, rootEl: XmlElement) {
   pipe(
     removeChildrenByName('gmd:contact'),
     appendChildren(
       ...record.contacts.map((contact) =>
-        pipe(
-          createElement('gmd:contact'),
-          appendResponsibleParty(
-            contact,
-            record.translations,
-            record.defaultLanguage
-          )
-        )
+        pipe(createElement('gmd:contact'), appendContact(contact, record))
       )
     )
   )(rootEl)
@@ -939,11 +968,7 @@ export function writeContactsForResource(
       ...record.contactsForResource.map((contact) =>
         pipe(
           createElement('gmd:pointOfContact'),
-          appendResponsibleParty(
-            contact,
-            record.translations,
-            record.defaultLanguage
-          )
+          appendContact(contact, record)
         )
       )
     )
@@ -1417,13 +1442,22 @@ export function writeOnlineResources(
   appendServiceOnlineResources(record, rootEl)
 }
 
+// GeoNetwork only keeps the href of a linked element, so a modified extent has to become a copy.
+function findOrCreateUnlinkedExtent() {
+  return pipe(
+    findChildOrCreate('gmd:extent'),
+    removeAttribute('xlink:href'),
+    findChildOrCreate('gmd:EX_Extent')
+  )
+}
+
 export function writeTemporalExtents(
   record: DatasetRecord,
   rootEl: XmlElement
 ) {
   pipe(
     findOrCreateIdentification(),
-    findNestedChildOrCreate('gmd:extent', 'gmd:EX_Extent'),
+    findOrCreateUnlinkedExtent(),
     removeChildrenByName('gmd:temporalElement'),
     appendChildren(
       ...record.temporalExtents.map((extent) =>
@@ -1520,7 +1554,7 @@ export function writeSpatialExtents(record: DatasetRecord, rootEl: XmlElement) {
 
   pipe(
     findOrCreateIdentification(),
-    findNestedChildOrCreate('gmd:extent', 'gmd:EX_Extent'),
+    findOrCreateUnlinkedExtent(),
     removeChildrenByName('gmd:geographicElement'),
     appendChildren(
       ...record.spatialExtents.map((extent) =>

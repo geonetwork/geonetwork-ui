@@ -352,6 +352,14 @@ export function writeAttribute(
     return element
   }
 }
+export function removeAttribute(
+  name: string
+): ChainableFunction<XmlElement, XmlElement> {
+  return (element) => {
+    delete element.attributes[name]
+    return element
+  }
+}
 function getTreeRoot(element: XmlElement): XmlElement {
   let root = element
   while (root.parent instanceof XmlElement) {

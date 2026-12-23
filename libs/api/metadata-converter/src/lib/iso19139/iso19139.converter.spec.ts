@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { Iso19139Converter } from './iso19139.converter'
+import LINKED_CONTACTS from '../fixtures/linked-contacts.iso19139.xml'
 import { parseXmlString, xmlToString } from '../xml-utils'
 import { GEO2FRANCE_PLU_DATASET_RECORD } from '../fixtures/geo2france.records'
 import { GEO2FRANCE_REUSE_ONGULES_RECORD } from '../fixtures/geo2france.records.reuse+ongules'
@@ -219,6 +220,39 @@ describe('ISO19139 converter', () => {
           })
         })
       })
+    })
+  })
+
+  describe('linked contacts', () => {
+    it('reads back the linked contacts it writes, as in a draft', async () => {
+      const record = await converter.readRecord(LINKED_CONTACTS)
+      const newLink = {
+        ...record.contacts[1],
+        role: 'author' as const,
+        linkTo: 'local://srv/api/registries/entries/entry-new',
+      }
+      const modified = {
+        ...record,
+        contacts: [...record.contacts].reverse(),
+        contactsForResource: [newLink, ...record.contactsForResource],
+      }
+      const xml = await converter.writeRecord(modified, LINKED_CONTACTS)
+      const readBack = await converter.readRecord(xml)
+      expect(readBack.contacts).toEqual(modified.contacts)
+      expect(readBack.contactsForResource).toEqual([
+        {
+          ...newLink,
+          linkTo:
+            'local://srv/api/registries/entries/entry-new?process=gmd:role/gmd:CI_RoleCode/@codeListValue~author&schema=iso19139',
+        },
+        ...record.contactsForResource,
+      ])
+    })
+    it('reads a record without contacts', async () => {
+      const record = await converter.readRecord(
+        `<gmd:MD_Metadata xmlns:gmd="http://www.isotc211.org/2005/gmd"></gmd:MD_Metadata>`
+      )
+      expect(record.contacts).toEqual([])
     })
   })
 })

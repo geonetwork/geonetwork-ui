@@ -23,6 +23,8 @@ import {
   AutocompleteComponent,
   AutocompleteItem,
   ButtonComponent,
+  SwitchToggleComponent,
+  SwitchToggleOption,
 } from '@geonetwork-ui/ui/inputs'
 import {
   TranslateDirective,
@@ -30,6 +32,13 @@ import {
   TranslateService,
 } from '@ngx-translate/core'
 import { firstValueFrom } from 'rxjs'
+import { toSignal } from '@angular/core/rxjs-interop'
+import {
+  ContactMode,
+  createContactModeOptions,
+  contactFromDirectory,
+  selectedContactMode,
+} from '../../../../fields.config'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { ContactCardComponent } from '../../../contact-card/contact-card.component'
 import {
@@ -53,6 +62,7 @@ import { iconoirPlus } from '@ng-icons/iconoir'
     ButtonComponent,
     TranslatePipe,
     TranslateDirective,
+    SwitchToggleComponent,
   ],
   providers: [
     provideIcons({ iconoirPlus }),
@@ -82,6 +92,12 @@ export class FormFieldContactsForResourceComponent
   roleSectionsToDisplay: Role[] = []
 
   allOrganizations: Map<string, Organization> = new Map()
+
+  linkedContactsSupported = toSignal(
+    this.platformServiceInterface.supportsLinkedContacts(),
+    { initialValue: false }
+  )
+  private contactModeOptionsByRole: Map<Role, SwitchToggleOption[]> = new Map()
 
   ngOnChanges() {
     this.updateContactsForRessource()
@@ -162,6 +178,20 @@ export class FormFieldContactsForResourceComponent
     this.valueChange.emit(newControlValue)
   }
 
+  contactModeOptions(role: Role): SwitchToggleOption[] {
+    if (!this.contactModeOptionsByRole.has(role)) {
+      this.contactModeOptionsByRole.set(role, createContactModeOptions())
+    }
+    return this.contactModeOptionsByRole.get(role)
+  }
+
+  contactMode(role: Role): ContactMode {
+    return selectedContactMode(
+      this.contactModeOptions(role),
+      this.linkedContactsSupported()
+    )
+  }
+
   protected roleToLabel(role: string): string {
     return RoleLabels.get(role)
   }
@@ -185,7 +215,15 @@ export class FormFieldContactsForResourceComponent
     const preview = item as ContactPreview
     this.platformServiceInterface.getContact(preview.id).subscribe({
       next: (contact) =>
-        this.valueChange.emit([...this.value, { ...contact, role }]),
+        this.valueChange.emit([
+          ...this.value,
+          contactFromDirectory(
+            contact,
+            role,
+            this.contactMode(role),
+            this.platformServiceInterface.generateLinkToContact(preview.id)
+          ),
+        ]),
       error: (error: Error) =>
         this.notificationsService.showNotification(
           {

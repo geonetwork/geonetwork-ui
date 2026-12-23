@@ -1,13 +1,26 @@
 <div class="flex flex-col gap-3">
-  <gn-ui-autocomplete
-    [placeholder]="'editor.record.form.field.contacts.placeholder' | translate"
-    [action]="autoCompleteAction"
-    (itemSelected)="addContact($event)"
-    [displayWithFn]="displayWithFn"
-    [minCharacterCount]="1"
-    [clearOnSelection]="true"
-  >
-  </gn-ui-autocomplete>
+  <div class="flex flex-row gap-2">
+    <gn-ui-autocomplete
+      class="grow"
+      [placeholder]="
+        'editor.record.form.field.contacts.placeholder' | translate
+      "
+      [action]="autoCompleteAction"
+      (itemSelected)="addContact($event)"
+      [displayWithFn]="displayWithFn"
+      [minCharacterCount]="1"
+      [clearOnSelection]="true"
+    >
+    </gn-ui-autocomplete>
+    @if (linkedContactsSupported()) {
+      <gn-ui-switch-toggle
+        class="w-52 shrink-0"
+        [ariaLabel]="'editor.record.form.field.contacts.mode' | translate"
+        [options]="contactModeOptions"
+        extraClasses="flex-1 text-sm"
+      ></gn-ui-switch-toggle>
+    }
+  </div>
 
   @if (contacts.length > 0) {
     <gn-ui-sortable-list
@@ -16,13 +29,19 @@
       [elementTemplate]="contactTemplate"
     ></gn-ui-sortable-list>
     <ng-template #contactTemplate let-contact let-index="index">
-      @if (modelSpecifier === 'contact:editableDetails') {
+      @if (
+        modelSpecifier === 'contact:editableDetails' &&
+        !(contact.linkTo && linkedContactsSupported())
+      ) {
         <gn-ui-contact-details-form
           [contact]="contact"
           (contactChange)="handleContactChanged($event, index)"
         ></gn-ui-contact-details-form>
       } @else {
-        <gn-ui-contact-card [contact]="contact"></gn-ui-contact-card>
+        <gn-ui-contact-card
+          [contact]="contact"
+          [linkedContactsSupported]="linkedContactsSupported()"
+        ></gn-ui-contact-card>
       }
     </ng-template>
   } @else {

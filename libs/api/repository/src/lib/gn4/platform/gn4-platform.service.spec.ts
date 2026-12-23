@@ -88,6 +88,7 @@ class AvatarServiceInterfaceMock {
 class Gn4SettingsServiceMock {
   allowFeedbacks$ = of(true)
   allowEditHarvested$ = of(false)
+  xlinkEnabled$ = of(true)
   apiVersion$ = of(geonetworkVersion)
 }
 
@@ -409,6 +410,24 @@ describe('Gn4PlatformService', () => {
           service.getAllowEditHarvestedMd()
         )
         expect(allowEdit).toEqual(false)
+      })
+    })
+
+    describe('#supportsLinkedContacts', () => {
+      it.each([true, false])(
+        'reads the XLink resolution setting (%s)',
+        async (enabled) => {
+          settingsService.xlinkEnabled$ = of(enabled)
+          expect(
+            await firstValueFrom(service.supportsLinkedContacts())
+          ).toEqual(enabled)
+        }
+      )
+      it('is not supported when the setting cannot be read', async () => {
+        settingsService.xlinkEnabled$ = throwError(() => new Error('oops'))
+        expect(await firstValueFrom(service.supportsLinkedContacts())).toBe(
+          false
+        )
       })
     })
 
@@ -983,6 +1002,13 @@ describe('Gn4PlatformService', () => {
         await expect(
           firstValueFrom(service.getContact('contact-1'))
         ).rejects.toThrow('Unsupported contact fragment')
+      })
+    })
+    describe('#generateLinkToContact', () => {
+      it('returns the local link to the directory entry', () => {
+        expect(service.generateLinkToContact('contact-1')).toBe(
+          'local://srv/api/registries/entries/contact-1'
+        )
       })
     })
     describe('#searchKeywordsInThesaurus', () => {

@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { Individual } from '@geonetwork-ui/common/domain/model/record'
 import {
+  ContactCardComponent,
   ContactDetailsFormComponent,
   DEFAULT_CONFIGURATION,
   EditorFacade,
@@ -18,6 +19,8 @@ import { getThemeConfig } from '@geonetwork-ui/util/app-config'
 import { SpinningLoaderComponent } from '@geonetwork-ui/ui/widgets'
 import { TranslateDirective, TranslateService } from '@ngx-translate/core'
 import { map, Subscription, take } from 'rxjs'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { PageErrorComponent } from '../edit/components/page-error/page-error.component'
 import { LightTopToolbarComponent } from './components/light-top-toolbar/light-top-toolbar.component'
 
@@ -34,6 +37,7 @@ marker('editor.record.light.saveError.body')
   imports: [
     RecordFormComponent,
     CommonModule,
+    ContactCardComponent,
     ContactDetailsFormComponent,
     LightTopToolbarComponent,
     NotificationsContainerComponent,
@@ -47,6 +51,7 @@ export class LightEditPageComponent implements OnInit, OnDestroy {
   protected facade = inject(EditorFacade)
   private notificationsService = inject(NotificationsService)
   private translateService = inject(TranslateService)
+  private platformService = inject(PlatformServiceInterface)
 
   subscription = new Subscription()
 
@@ -55,6 +60,11 @@ export class LightEditPageComponent implements OnInit, OnDestroy {
   backgroundCss =
     getThemeConfig().HEADER_BACKGROUND ||
     `center /cover url('assets/img/header_bg.webp')`
+
+  linkedContactsSupported = toSignal(
+    this.platformService.supportsLinkedContacts(),
+    { initialValue: false }
+  )
 
   private contacts: Individual[] = []
   firstContactForResource$ = this.facade.record$.pipe(

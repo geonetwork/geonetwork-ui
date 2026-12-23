@@ -359,6 +359,14 @@ export class Gn4PlatformService implements PlatformServiceInterface {
       .pipe(map((fragment: string) => readContactFragment(fragment)))
   }
 
+  supportsLinkedContacts(): Observable<boolean> {
+    return this.settingsService.xlinkEnabled$.pipe(catchError(() => of(false)))
+  }
+
+  generateLinkToContact(contactId: string): string {
+    return `local://srv/api/registries/entries/${contactId}`
+  }
+
   getUserFeedbacks(uuid: string): Observable<UserFeedback[]> {
     return this.userfeedbackApiService.getUserComments(uuid).pipe(
       map((userFeedbacks) =>

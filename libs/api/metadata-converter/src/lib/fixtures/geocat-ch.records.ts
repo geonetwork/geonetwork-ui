@@ -20,6 +20,8 @@ export const GEOCAT_CH_DATASET_RECORD: DatasetRecord = {
   contacts: [
     {
       email: 'rolf.giezendanner@are.admin.ch',
+      linkTo:
+        'local://srv/api/registries/entries/b407586c-c3b4-4620-8df1-5518ac7d656f?lang=ger,fre,ita,eng,roh&process=gmd:role/gmd:CI_RoleCode/@codeListValue~pointOfContact',
       role: 'point_of_contact',
       address: 'Ittigen, 3063, CH',
       organization: {
@@ -38,6 +40,8 @@ export const GEOCAT_CH_DATASET_RECORD: DatasetRecord = {
   contactsForResource: [
     {
       email: 'rolf.giezendanner@are.admin.ch',
+      linkTo:
+        'local://srv/api/registries/entries/b407586c-c3b4-4620-8df1-5518ac7d656f?lang=ger,fre,ita,eng,roh&process=gmd:role/gmd:CI_RoleCode/@codeListValue~pointOfContact',
       role: 'point_of_contact',
       address: 'Ittigen, 3063, CH',
       organization: {
@@ -54,6 +58,8 @@ export const GEOCAT_CH_DATASET_RECORD: DatasetRecord = {
     },
     {
       email: 'info@are.admin.ch',
+      linkTo:
+        'local://srv/api/registries/entries/2f6a598e-a704-47bf-86fa-0cbbb08f0d12?lang=ger,fre,ita,eng,roh&process=gmd:role/gmd:CI_RoleCode/@codeListValue~owner',
       role: 'owner',
       organization: {
         name: 'Bundesamt für Raumentwicklung',

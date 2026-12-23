@@ -12,4 +12,22 @@
       {{ contact.email }}
     </div>
   </div>
+  @let label =
+    (linked
+      ? 'editor.record.form.field.contacts.linked'
+      : 'editor.record.form.field.contacts.inserted'
+    ) | translate;
+  <span
+    class="flex shrink-0 self-center rounded-full bg-gray-100 p-1.5 text-gray-700"
+    [matTooltip]="label"
+    matTooltipPosition="above"
+    [attr.aria-label]="label"
+    role="img"
+    [attr.data-test]="linked ? 'contactCardLinked' : 'contactCardInserted'"
+  >
+    <ng-icon
+      [name]="linked ? 'iconoirLink' : 'iconoirKeyframePlusIn'"
+      size="16"
+    ></ng-icon>
+  </span>
 </div>

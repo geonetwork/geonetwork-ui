@@ -11096,6 +11096,13 @@ paths:
           schema:
             type: boolean
             default: true
+        - name: keepXlinkAttributes
+          in: query
+          description: Keep the XLink attributes of the elements resolved from an XLink
+          required: false
+          schema:
+            type: boolean
+            default: false
         - name: Accept
           in: header
           required: false

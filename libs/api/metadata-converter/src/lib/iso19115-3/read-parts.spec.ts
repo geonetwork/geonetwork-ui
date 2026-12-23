@@ -1,4 +1,6 @@
+import { XmlElement } from '@rgrove/parse-xml'
 import { getRootElement, parseXmlString } from '../xml-utils'
+import LINKED_CONTACTS from '../fixtures/linked-contacts.iso19115-3.xml'
 import {
   readContacts,
   readContactsForResource,
@@ -941,6 +943,75 @@ ${featureTypeXml}
           )
         ).toEqual(['first', 'second'])
       })
+    })
+  })
+
+  describe('linked contacts', () => {
+    let recordRootEl: XmlElement
+    beforeEach(() => {
+      recordRootEl = getRootElement(parseXmlString(LINKED_CONTACTS))
+    })
+    it('reads the XLink of linked contacts, keeping only the first party of a linked responsibility', () => {
+      const contacts = readContacts(recordRootEl)
+      expect(contacts).toEqual([
+        expect.objectContaining({
+          firstName: 'Claire',
+          role: 'point_of_contact',
+          linkTo:
+            'local://srv/api/registries/entries/entry-6?lang=fre&process=cit:role/cit:CI_RoleCode/@codeListValue~pointOfContact&schema=iso19115-3.2018',
+        }),
+        expect.objectContaining({ role: 'author' }),
+        {
+          email: 'missing@missing.com',
+          role: 'owner',
+          organization: { name: null, translations: {} },
+          linkTo:
+            'local://srv/api/registries/entries/does-not-exist?lang=fre&process=cit:role/cit:CI_RoleCode/@codeListValue~owner&schema=iso19115-3.2018',
+        },
+      ])
+      expect(contacts[1]).not.toHaveProperty('linkTo')
+      expect(readContactsForResource(recordRootEl)).toEqual([
+        expect.objectContaining({
+          role: 'owner',
+          linkTo:
+            'local://srv/api/registries/entries/entry-7?lang=fre&process=cit:role/cit:CI_RoleCode/@codeListValue~owner&schema=iso19115-3.2018',
+        }),
+      ])
+    })
+    it('reads the XLink of a linked cited responsible party', () => {
+      const rootEl = getRootElement(
+        parseXmlString(`<mdb:MD_Metadata xmlns:mdb="http://standards.iso.org/iso/19115/-3/mdb/2.0" xmlns:cit="http://standards.iso.org/iso/19115/-3/cit/2.0" xmlns:gco="http://standards.iso.org/iso/19115/-3/gco/1.0" xmlns:mri="http://standards.iso.org/iso/19115/-3/mri/1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <mdb:identificationInfo>
+    <mri:MD_DataIdentification>
+      <mri:citation>
+        <cit:CI_Citation>
+          <cit:citedResponsibleParty xlink:href="local://srv/api/registries/entries/entry-8">
+            <cit:CI_Responsibility>
+              <cit:role>
+                <cit:CI_RoleCode codeList="https://standards.iso.org/iso/19115/resources/Codelists/cat/codelists.xml#CI_RoleCode" codeListValue="originator">originator</cit:CI_RoleCode>
+              </cit:role>
+              <cit:party>
+                <cit:CI_Individual>
+                  <cit:name>
+                    <gco:CharacterString>Paul Lefèvre</gco:CharacterString>
+                  </cit:name>
+                </cit:CI_Individual>
+              </cit:party>
+            </cit:CI_Responsibility>
+          </cit:citedResponsibleParty>
+        </cit:CI_Citation>
+      </mri:citation>
+    </mri:MD_DataIdentification>
+  </mdb:identificationInfo>
+</mdb:MD_Metadata>`)
+      )
+      expect(readContactsForResource(rootEl)).toEqual([
+        expect.objectContaining({
+          firstName: 'Paul',
+          role: 'originator',
+          linkTo: 'local://srv/api/registries/entries/entry-8',
+        }),
+      ])
     })
   })
 })

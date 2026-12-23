@@ -614,6 +614,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
         undefined,
         undefined,
         undefined,
+        true,
         'application/xml',
         'response',
         undefined,

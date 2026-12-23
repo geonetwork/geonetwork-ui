@@ -63,6 +63,8 @@ export interface Individual {
   organization?: Organization
   address?: string
   phone?: string
+  // XLink to the directory entry of a linked contact: only this link is saved, the other fields come from the entry.
+  linkTo?: string
 }
 
 export interface ContactPreview {

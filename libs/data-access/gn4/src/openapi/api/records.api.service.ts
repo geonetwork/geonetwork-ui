@@ -4593,6 +4593,7 @@ export class RecordsApiService {
    * @param withInfo Add geonet:info details
    * @param attachment Download as a file
    * @param approved Download the approved version
+   * @param keepXlinkAttributes Keep the XLink attributes of the elements resolved from an XLink
    * @param accept
    * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
    * @param reportProgress flag to report request and response progress.
@@ -4604,6 +4605,7 @@ export class RecordsApiService {
     withInfo?: boolean,
     attachment?: boolean,
     approved?: boolean,
+    keepXlinkAttributes?: boolean,
     accept?: string,
     observe?: 'body',
     reportProgress?: boolean,
@@ -4616,6 +4618,7 @@ export class RecordsApiService {
     withInfo?: boolean,
     attachment?: boolean,
     approved?: boolean,
+    keepXlinkAttributes?: boolean,
     accept?: string,
     observe?: 'response',
     reportProgress?: boolean,
@@ -4628,6 +4631,7 @@ export class RecordsApiService {
     withInfo?: boolean,
     attachment?: boolean,
     approved?: boolean,
+    keepXlinkAttributes?: boolean,
     accept?: string,
     observe?: 'events',
     reportProgress?: boolean,
@@ -4640,6 +4644,7 @@ export class RecordsApiService {
     withInfo?: boolean,
     attachment?: boolean,
     approved?: boolean,
+    keepXlinkAttributes?: boolean,
     accept?: string,
     observe: any = 'body',
     reportProgress: boolean = false,
@@ -4685,6 +4690,13 @@ export class RecordsApiService {
         queryParameters,
         <any>approved,
         'approved'
+      )
+    }
+    if (keepXlinkAttributes !== undefined && keepXlinkAttributes !== null) {
+      queryParameters = this.addToHttpParams(
+        queryParameters,
+        <any>keepXlinkAttributes,
+        'keepXlinkAttributes'
       )
     }
 

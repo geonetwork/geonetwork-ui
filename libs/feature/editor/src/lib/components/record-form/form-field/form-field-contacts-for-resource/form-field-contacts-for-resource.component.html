@@ -31,19 +31,32 @@
             }}</span>
           </div>
           @if (role !== 'unspecified' && role !== 'other') {
-            <gn-ui-autocomplete
-              [placeholder]="
-                'editor.record.form.field.contactsForResource.placeholder'
-                  | translate
-              "
-              [action]="autoCompleteAction"
-              (itemSelected)="addContact($event, role)"
-              [displayWithFn]="displayWithFn"
-              [minCharacterCount]="1"
-              [clearOnSelection]="true"
-              [allowSubmit]="false"
-            >
-            </gn-ui-autocomplete>
+            <div class="flex flex-row gap-2">
+              <gn-ui-autocomplete
+                class="grow"
+                [placeholder]="
+                  'editor.record.form.field.contactsForResource.placeholder'
+                    | translate
+                "
+                [action]="autoCompleteAction"
+                (itemSelected)="addContact($event, role)"
+                [displayWithFn]="displayWithFn"
+                [minCharacterCount]="1"
+                [clearOnSelection]="true"
+                [allowSubmit]="false"
+              >
+              </gn-ui-autocomplete>
+              @if (linkedContactsSupported()) {
+                <gn-ui-switch-toggle
+                  class="w-52 shrink-0"
+                  [ariaLabel]="
+                    'editor.record.form.field.contacts.mode' | translate
+                  "
+                  [options]="contactModeOptions(role)"
+                  extraClasses="flex-1 text-sm"
+                ></gn-ui-switch-toggle>
+              }
+            </div>
           }
           @if (contactsForRessourceByRole.get(role); as contacts) {
             <gn-ui-sortable-list
@@ -52,7 +65,10 @@
               [elementTemplate]="contactTemplate"
             ></gn-ui-sortable-list>
             <ng-template #contactTemplate let-contact>
-              <gn-ui-contact-card [contact]="contact"></gn-ui-contact-card>
+              <gn-ui-contact-card
+                [contact]="contact"
+                [linkedContactsSupported]="linkedContactsSupported()"
+              ></gn-ui-contact-card>
             </ng-template>
           }
           @if (!isLast) {

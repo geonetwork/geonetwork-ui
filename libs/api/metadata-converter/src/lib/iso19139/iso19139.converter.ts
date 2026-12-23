@@ -180,7 +180,7 @@ export class Iso19139Converter extends BaseConverter<string> {
 
   protected afterRecordRead(record: CatalogRecord): CatalogRecord {
     function fixLanguages(target: { translations?: ModelTranslations }) {
-      if (!('translations' in target)) return
+      if (!target || !('translations' in target)) return
       for (const fieldName in target.translations) {
         const fieldTranslations = target.translations[fieldName] ?? {}
         // remove redundant translations

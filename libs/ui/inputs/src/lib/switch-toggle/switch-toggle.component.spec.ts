@@ -21,4 +21,16 @@ describe('SwitchToggleComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+
+  it('unchecks the other options on change', () => {
+    component.options = [
+      { label: 'a', checked: true },
+      { label: 'b', checked: false },
+    ]
+    component.onChange(component.options[1])
+    expect(component.options.map((option) => option.checked)).toEqual([
+      false,
+      true,
+    ])
+  })
 })

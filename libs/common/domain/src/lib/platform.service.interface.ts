@@ -51,6 +51,10 @@ export abstract class PlatformServiceInterface {
 
   abstract searchContacts(query: string): Observable<ContactPreview[]>
   abstract getContact(id: string): Observable<Individual>
+  abstract supportsLinkedContacts(): Observable<boolean>
+  // A link to a GeoNetwork directory entry without parameters (`.../registries/entries/<id>`) is completed by the
+  // record converters with the role, languages and schema of the record.
+  abstract generateLinkToContact(contactId: string): string
 
   abstract getFeedbacksAllowed(): Observable<boolean>
   abstract getUserFeedbacks(recordUuid: string): Observable<UserFeedback[]>

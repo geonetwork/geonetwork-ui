@@ -103,6 +103,23 @@ This is done on this url: `/geonetwork/srv/eng/admin.console#/classification/cat
 !["Reference Datasets" category](../assets/flag-category.png)
 :::
 
+## Contacts from the directory
+
+The contacts of a record are picked from the GeoNetwork directory. A contact can be added in two ways:
+
+- **Insert**: a copy of the directory entry is written in the record, and can then be modified independently
+- **Link**: the record only holds an XLink to the directory entry, so that changes to the entry show in the record; a linked contact cannot be modified in the record
+
+> [!IMPORTANT]
+> Linking contacts requires:
+>
+> - the XLink resolver to be enabled in GeoNetwork (setting `system/xlinkResolver/enable`); otherwise only the Insert mode is offered
+> - a GeoNetwork version whose record XML API accepts the `keepXlinkAttributes` parameter (not part of a GeoNetwork release yet); without it, the editor cannot tell linked contacts apart, and saving a record turns its linked contacts into copies
+
+The directory entry has to be in the same schema as the record: an ISO 19115-3 entry cannot be linked in an ISO 19139 record, nor the opposite.
+
+A link is made with the languages of the record at that time: if the record languages change later, existing links still resolve the contact in the previous languages.
+
 ## Multilingual support
 
 > Still under development

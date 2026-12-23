@@ -14,6 +14,8 @@ export const GEO2FRANCE_REUSE_ROILAYE_RECORD: ReuseRecord = {
   contacts: [
     {
       email: 'missing@missing.com',
+      linkTo:
+        'http://geo.compiegnois.fr/geonetwork/srv/fre/subtemplate?uuid=c2e5ea8d-7b36-41e9-a9df-9ef489b1552a',
       role: 'unspecified',
       organization: { name: null, translations: {} },
     },
@@ -21,7 +23,9 @@ export const GEO2FRANCE_REUSE_ROILAYE_RECORD: ReuseRecord = {
   contactsForResource: [
     {
       email: 'missing@missing.com',
-      role: 'unspecified',
+      linkTo:
+        'http://geo.compiegnois.fr/geonetwork/srv/fre/subtemplate?uuid=c2e5ea8d-7b36-41e9-a9df-9ef489b1552a&process=gmd:role/gmd:CI_RoleCode/@codeListValue~author',
+      role: 'author',
       organization: { name: null, translations: {} },
     },
   ],
