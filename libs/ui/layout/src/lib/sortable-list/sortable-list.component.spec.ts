@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { CdkDragDrop } from '@angular/cdk/drag-drop'
 import { SortableListComponent } from './sortable-list.component'
@@ -98,6 +98,7 @@ describe('SortableListComponent', () => {
         <ng-template #item let-item
           ><span>{{ item.name }}</span></ng-template
         >`,
+      changeDetection: ChangeDetectionStrategy.Eager,
     })
     class RowsHostComponent {
       items = [{ name: 'a' }, { name: 'b' }, { name: 'c' }]
