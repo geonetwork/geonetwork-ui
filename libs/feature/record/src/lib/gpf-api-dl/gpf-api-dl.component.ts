@@ -254,7 +254,5 @@ export class GpfApiDlComponent implements OnInit {
     tempCrs.unshift({ value: 'null', label: 'CRS' })
 
     this.bucketPromisesCrs = tempCrs
-
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   }
 }

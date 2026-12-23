@@ -56,7 +56,7 @@ Other useful targets: `npm run generate-api -- gn4` (regenerate the GN4 OpenAPI 
 
 ### Library layering (`libs/`) — enforced by ESLint
 
-Libraries are tagged by `type:` and dependencies are constrained by `@nx/enforce-module-boundaries` in `.eslintrc.json`. **Violating these constraints fails lint**, so respect the layering when adding imports:
+Libraries are tagged by `type:` and dependencies are constrained by `@nx/enforce-module-boundaries` in `eslint.config.mjs`. **Violating these constraints fails lint**, so respect the layering when adding imports:
 
 - **`api/`** (`type:api`) — framework-agnostic, usable front+back. `api-repository` defines the `RecordsRepository` abstraction (interface in `common/domain`); `api-metadata-converter` handles format conversion. May only depend on `api` + shared libs. **Must not import `*app-config`.**
 - **`common/`** — `common-domain` holds domain models/interfaces (records, search, dataviz…) used across the whole project; `common-fixtures` holds test fixtures.
