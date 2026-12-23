@@ -1,8 +1,13 @@
 import type { Observable } from 'rxjs'
 import type { UserModel } from './model/user/user.model'
 import type { GroupModel } from './model/user/group.model'
-import type { Organization } from './model/record/organization.model'
-import { CatalogRecord, Keyword, UserFeedback } from './model/record'
+import {
+  CatalogRecord,
+  ContactPreview,
+  Individual,
+  Keyword,
+  UserFeedback,
+} from './model/record'
 import { KeywordType } from './model/thesaurus'
 import { DatavizConfigModel } from './model/dataviz/dataviz-configuration.model'
 
@@ -31,10 +36,6 @@ export abstract class PlatformServiceInterface {
   abstract isAdministrator(): Observable<boolean>
   abstract getUsers(): Observable<UserModel[]>
   abstract getUserPermissionsByGroup(): Observable<GroupModel[]>
-  abstract getUsersByOrganization(
-    organisation: Organization
-  ): Observable<UserModel[]>
-  abstract getOrganizations(): Observable<Organization[]>
 
   abstract translateKey(key: string): Observable<string>
 
@@ -47,6 +48,9 @@ export abstract class PlatformServiceInterface {
     query: string,
     thesaurusId: string
   ): Observable<Keyword[]>
+
+  abstract searchContacts(query: string): Observable<ContactPreview[]>
+  abstract getContact(id: string): Observable<Individual>
 
   abstract getFeedbacksAllowed(): Observable<boolean>
   abstract getUserFeedbacks(recordUuid: string): Observable<UserFeedback[]>
