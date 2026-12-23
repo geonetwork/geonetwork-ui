@@ -1,10 +1,10 @@
 import { enableProdMode, provideZoneChangeDetection } from '@angular/core'
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
+import { platformBrowser } from '@angular/platform-browser'
 import { WebcomponentsModule } from './app/webcomponents.module'
 
 enableProdMode()
 
-platformBrowserDynamic()
+platformBrowser()
   .bootstrapModule(WebcomponentsModule, {
     applicationProviders: [provideZoneChangeDetection()],
   })

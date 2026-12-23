@@ -14,7 +14,7 @@
         "outputPath": "dist/apps/webcomponents",
         "index": "apps/webcomponents/src/index.html",
         "main": "apps/webcomponents/src/main.ts",
-        "polyfills": "apps/webcomponents/src/polyfills.ts",
+        "polyfills": ["zone.js"],
         "tsConfig": "apps/webcomponents/tsconfig.app.json",
         "assets": [],
         "styles": [],
@@ -90,12 +90,6 @@
       },
       "defaultConfiguration": "development",
       "continuous": true
-    },
-    "extract-i18n": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
-      "options": {
-        "buildTarget": "webcomponents:build"
-      }
     },
     "lint": {
       "executor": "@nx/eslint:lint",

@@ -8,13 +8,15 @@
   "implicitDependencies": ["ui-*", "feature-*"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath.base}"],
       "options": {
-        "outputPath": "dist/apps/demo",
+        "outputPath": {
+          "base": "dist/apps/demo",
+          "browser": ""
+        },
         "index": "apps/demo/src/index.html",
-        "main": "apps/demo/src/main.ts",
-        "polyfills": "apps/demo/src/polyfills.ts",
+        "polyfills": ["zone.js"],
         "tsConfig": "apps/demo/tsconfig.app.json",
         "assets": [
           "apps/demo/src/favicon.ico",
@@ -35,7 +37,8 @@
           "tailwind.base.css",
           "node_modules/@angular/material/prebuilt-themes/indigo-pink.css"
         ],
-        "scripts": []
+        "scripts": [],
+        "browser": "apps/demo/src/main.ts"
       },
       "configurations": {
         "production": {
@@ -60,9 +63,7 @@
           "outputHashing": "all"
         },
         "development": {
-          "buildOptimizer": false,
           "optimization": false,
-          "vendorChunk": true,
           "extractLicenses": false,
           "sourceMap": true,
           "namedChunks": true
@@ -71,7 +72,7 @@
       "defaultConfiguration": "production"
     },
     "serve": {
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "configurations": {
         "production": {
           "buildTarget": "demo:build:production"
@@ -82,12 +83,6 @@
       },
       "defaultConfiguration": "development",
       "continuous": true
-    },
-    "extract-i18n": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
-      "options": {
-        "buildTarget": "demo:build"
-      }
     },
     "lint": {
       "executor": "@nx/eslint:lint",

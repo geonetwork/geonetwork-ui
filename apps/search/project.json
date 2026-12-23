@@ -7,17 +7,20 @@
   "tags": ["type:app"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:browser",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath.base}"],
       "options": {
-        "outputPath": "dist/apps/search",
+        "outputPath": {
+          "base": "dist/apps/search",
+          "browser": ""
+        },
         "index": "apps/search/src/index.html",
-        "main": "apps/search/src/main.ts",
-        "polyfills": "apps/search/src/polyfills.ts",
+        "polyfills": ["zone.js", "document-register-element"],
         "tsConfig": "apps/search/tsconfig.app.json",
         "assets": ["apps/search/src/favicon.ico", "apps/search/src/assets"],
         "styles": ["apps/search/src/styles.css", "node_modules/ol/ol.css"],
-        "scripts": []
+        "scripts": [],
+        "browser": "apps/search/src/main.ts"
       },
       "configurations": {
         "production": {
@@ -42,9 +45,7 @@
           "outputHashing": "all"
         },
         "development": {
-          "buildOptimizer": false,
           "optimization": false,
-          "vendorChunk": true,
           "extractLicenses": false,
           "sourceMap": true,
           "namedChunks": true
@@ -53,7 +54,7 @@
       "defaultConfiguration": "production"
     },
     "serve": {
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "configurations": {
         "production": {
           "buildTarget": "search:build:production"
@@ -65,12 +66,6 @@
       },
       "defaultConfiguration": "development",
       "continuous": true
-    },
-    "extract-i18n": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
-      "options": {
-        "buildTarget": "search:build"
-      }
     },
     "lint": {
       "executor": "@nx/eslint:lint",
