@@ -110,7 +110,8 @@
         "port": 4400,
         "configDir": "apps/demo/.storybook",
         "browserTarget": "demo:build",
-        "compodoc": false
+        "compodoc": false,
+        "experimentalZoneless": false
       },
       "configurations": {
         "ci": {
@@ -125,7 +126,8 @@
         "outputDir": "dist/storybook/demo",
         "configDir": "apps/demo/.storybook",
         "browserTarget": "demo:build",
-        "compodoc": false
+        "compodoc": false,
+        "experimentalZoneless": false
       },
       "configurations": {
         "ci": {
