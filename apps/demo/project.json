@@ -73,6 +73,8 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
       "configurations": {
         "production": {
           "buildTarget": "demo:build:production"
@@ -81,26 +83,17 @@
           "buildTarget": "demo:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "continuous": true
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": ["apps/demo/src/**/*.ts", "apps/demo/src/**/*.html"]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/demo"],
-      "options": {
-        "jestConfig": "apps/demo/jest.config.ts",
-        "tsConfig": "apps/demo/tsconfig.spec.json"
+      "readyWhen": {
+        "signal": true
       }
     },
     "storybook": {
       "executor": "@storybook/angular:start-storybook",
+      "continuous": true,
+      "readyWhen": {
+        "port": "{env.SBCONFIG_PORT ?? options.port ?? 9009}",
+        "host": "{env.SBCONFIG_HOSTNAME ?? options.host ?? localhost}"
+      },
       "options": {
         "port": 4400,
         "configDir": "apps/demo/.storybook",
