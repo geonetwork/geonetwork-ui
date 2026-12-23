@@ -3,15 +3,14 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  InjectionToken,
   Input,
   OnDestroy,
   OnInit,
   inject,
+  viewChild,
 } from '@angular/core'
 import { MatTabsModule } from '@angular/material/tabs'
 import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
-import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { StacViewComponent } from '@geonetwork-ui/feature/record'
@@ -22,6 +21,7 @@ import {
   MdViewFacade,
 } from '@geonetwork-ui/feature/record'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
+import { LoadingMaskComponent } from '@geonetwork-ui/ui/widgets'
 import { getIsMobile } from '@geonetwork-ui/util/shared'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
@@ -34,15 +34,12 @@ import {
   startWith,
   Subscription,
   switchMap,
-  take,
 } from 'rxjs'
 
 marker('record.metadata.preview.config.idle')
 marker('record.metadata.preview.config.saving')
 marker('record.metadata.preview.config.saved')
 marker('record.metadata.preview.config.error')
-
-export const MAX_FEATURE_COUNT = new InjectionToken<string>('maxFeatureCount')
 
 @Component({
   selector: 'datahub-record-data-preview',
@@ -59,20 +56,23 @@ export const MAX_FEATURE_COUNT = new InjectionToken<string>('maxFeatureCount')
     MapViewComponent,
     StacViewComponent,
     ButtonComponent,
+    LoadingMaskComponent,
     TranslatePipe,
   ],
 })
 export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   metadataViewFacade = inject(MdViewFacade)
   private dataService = inject(DataService)
-  private maxFeatureCount = Number(
-    inject(MAX_FEATURE_COUNT, { optional: true })
-  )
   private platformServiceInterface = inject(PlatformServiceInterface)
   private cdr = inject(ChangeDetectorRef)
 
+  mapView = viewChild<MapViewComponent>('mapView')
+  tableView = viewChild<DataViewComponent>('tableView')
+  chartView = viewChild<DataViewComponent>('chartView')
+
   @Input()
   set recordUuid(value: string) {
+    if (value !== this.recordUuid$.value) this.userSelectedView = null
     this.recordUuid$.next(value)
   }
   get recordUuid(): string {
@@ -96,21 +96,21 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   private readonly VIEW_PRIORITY = ['map', 'table', 'stac'] as const
 
   subscription: Subscription
-  selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
   selectedView$ = new BehaviorSubject(null)
   selectedIndex$ = new BehaviorSubject(0)
-  selectedTMSStyle$ = new BehaviorSubject(0)
+  private userSelectedView: string = null
 
-  displayMap$ = combineLatest([
+  private mapAvailable$ = combineLatest([
     this.metadataViewFacade.mapApiLinks$,
     this.metadataViewFacade.geoDataLinksWithGeometry$,
   ]).pipe(
     map(
       ([mapApiLinks, geoDataLinksWithGeometry]) =>
         mapApiLinks?.length > 0 || geoDataLinksWithGeometry?.length > 0
-    ),
-    startWith(false)
+    )
   )
+
+  displayMap$ = this.mapAvailable$.pipe(startWith(false))
 
   displayData$ = combineLatest([
     this.metadataViewFacade.dataLinks$,
@@ -127,22 +127,6 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   )
 
   isMobile$ = getIsMobile()
-
-  exceedsMaxFeatureCount$ = combineLatest([
-    this.metadataViewFacade.geoDataLinksWithGeometry$,
-    this.selectedLink$,
-  ]).pipe(
-    map(([links, selectedLink]) =>
-      selectedLink != null ? selectedLink : links[0]
-    ),
-    switchMap((link) => {
-      return link && link.accessServiceProtocol === 'wfs'
-        ? this.dataService
-            .getWfsFeatureCount(link.url.toString(), link.name)
-            .pipe(map((count) => count > this.maxFeatureCount))
-        : of(false)
-    })
-  )
 
   config$ = this.recordUuid$.pipe(
     switchMap((uuid) => {
@@ -171,19 +155,6 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     catchError(() => of(null))
   )
 
-  displayViewShare$ = combineLatest([
-    this.displayMap$,
-    this.displayData$,
-    this.selectedView$,
-    this.exceedsMaxFeatureCount$,
-  ]).pipe(
-    map(
-      ([displayMap, displayData, selectedView, exceedsMaxFeatureCount]) =>
-        (displayData || displayMap) &&
-        !(selectedView === 'chart' && exceedsMaxFeatureCount)
-    )
-  )
-
   displayDatavizConfig$ = combineLatest([
     this.platformServiceInterface.getMe(),
     this.metadataViewFacade.metadata$,
@@ -200,7 +171,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscription = combineLatest([
-      this.displayMap$,
+      this.mapAvailable$,
       this.displayData$,
       this.displayStac$,
       this.config$,
@@ -249,7 +220,9 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     config: DatavizConfigModel | null,
     availableViews: Set<string>
   ): string | null {
-    if (config && availableViews.has(config.view)) {
+    if (availableViews.has(this.userSelectedView)) {
+      return this.userSelectedView
+    } else if (config && availableViews.has(config.view)) {
       return config.view
     } else {
       return this.getDefaultView(availableViews)
@@ -274,43 +247,27 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     this.selectedView$.next(view)
     this.selectedIndex$.next(tabIndex)
 
-    if (config) {
-      this.selectedLink$.next(config.source)
-      this.datavizConfig = { ...config, view }
-    } else {
-      this.datavizConfig = {
-        source: this.selectedLink$.value,
-        view: view,
-      }
-    }
+    this.datavizConfig = config
   }
 
   saveDatavizConfig() {
     this.savingStatus = 'saving'
-    combineLatest([
-      this.selectedView$,
-      this.selectedLink$,
-      this.metadataViewFacade.chartConfig$,
-      this.selectedTMSStyle$,
-    ])
-      .pipe(
-        take(1),
-        map(([selectedView, selectedLink, chartConfig, selectedTMSStyle]) => {
-          return this.dataService.writeConfigAsJSON({
-            view: selectedView,
-            source: selectedLink,
-            chartConfig: selectedView === 'chart' ? chartConfig : null,
-            styleTMSIndex: selectedView === 'map' ? selectedTMSStyle : null,
-          })
-        }),
-        switchMap((config) =>
-          this.platformServiceInterface.attachFileToRecord(
-            this.recordUuid,
-            config,
-            true
-          )
-        )
-      )
+    const view = this.selectedView$.value
+    const config = (() => {
+      switch (view) {
+        case 'map':
+          return this.mapView().getDatavizConfig()
+        case 'table':
+          return this.tableView().getDatavizConfig()
+        case 'chart':
+          return this.chartView().getDatavizConfig()
+        default:
+          return { view, source: null }
+      }
+    })()
+    const fileConfig = this.dataService.writeConfigAsJSON(config)
+    this.platformServiceInterface
+      .attachFileToRecord(this.recordUuid, fileConfig, true)
       .subscribe({
         next: () => {
           this.savingStatus = 'saved'
@@ -332,13 +289,10 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   }
 
   onTabIndexChange(index: number): void {
+    if (index === this.selectedIndex$.value) return
     const view = this.views[index - 1] ?? 'chart'
+    this.userSelectedView = view
+    this.selectedIndex$.next(index)
     this.selectedView$.next(view)
-  }
-  onSelectedLinkChange(link: DatasetOnlineResource) {
-    this.selectedLink$.next(link)
-  }
-  onSelectedTMSStyleChange(index: number) {
-    this.selectedTMSStyle$.next(index)
   }
 }

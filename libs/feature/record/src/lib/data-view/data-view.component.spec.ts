@@ -5,7 +5,14 @@ import {
   TestBed,
 } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { Subject } from 'rxjs'
+import {
+  BehaviorSubject,
+  map,
+  Observable,
+  startWith,
+  Subject,
+  switchMap,
+} from 'rxjs'
 import { MdViewFacade } from '../state'
 import { DataViewComponent } from './data-view.component'
 import {
@@ -18,15 +25,32 @@ import {
   ChartViewComponent,
   TableViewComponent,
 } from '@geonetwork-ui/feature/dataviz'
-import { hot } from 'jasmine-marbles'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { getLinkId } from '@geonetwork-ui/util/shared'
+import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
+import { MdViewService } from '../service/mdview.service'
 
 class MdViewFacadeMock {
   isHighUpdateFrequency$ = new Subject()
   dataLinks$ = new Subject()
   geoDataLinks$ = new Subject()
+  chartConfig$ = new BehaviorSubject(null)
   setChartConfig = jest.fn()
+}
+
+class MdViewServiceMock {
+  exceeds$ = new BehaviorSubject(false)
+  count$: Observable<boolean> = null
+  checkMaxFeatureCount$ = jest.fn((link$: Observable<unknown>) =>
+    link$.pipe(
+      switchMap((link) => {
+        const result$ = (this.count$ ?? this.exceeds$).pipe(
+          map((exceedsLimit) => ({ link, exceedsLimit }))
+        )
+        return this.count$ ? result$.pipe(startWith(null)) : result$
+      })
+    )
+  )
 }
 
 const chartConfigMock = {
@@ -52,6 +76,10 @@ describe('DataViewComponent', () => {
         {
           provide: MdViewFacade,
           useClass: MdViewFacadeMock,
+        },
+        {
+          provide: MdViewService,
+          useClass: MdViewServiceMock,
         },
         provideI18n(),
       ],
@@ -84,6 +112,7 @@ describe('DataViewComponent', () => {
         By.directive(TableViewComponent)
       ).componentInstance
     }))
+
     describe('when component is rendered', () => {
       describe('Selected view is table or chart', () => {
         it('shows the dropdown with the same number of entries', () => {
@@ -132,26 +161,18 @@ describe('DataViewComponent', () => {
           fixture.detectChanges()
           expect(component._chartConfig).toEqual(chartConfigMock)
         })
-      })
-      describe('Selected view is map', () => {
-        beforeEach(() => {
-          component.selectedView = 'map'
-          fixture.detectChanges()
-        })
-        it('config - should not take the config into account', () => {
+        it('config for another view - keeps displaying the first link', () => {
           component.datavizConfig = {
             view: 'map',
             source: someGeoDatalinksFixture()[0],
           }
           fixture.detectChanges()
-          const emitSpy = jest.spyOn(component.linkSelected, 'emit')
-          expect(emitSpy).toHaveBeenCalledTimes(0)
-          expect(component._chartConfig).toBe(null)
-          expect(component._selectedChoice).toBe(null)
+          expect(tableViewComponent.link).toEqual(someDataLinksFixture()[1])
         })
-        it('no config - should not emit the first link', () => {
-          const emitSpy = jest.spyOn(component.linkSelected, 'emit')
-          expect(emitSpy).toHaveBeenCalledTimes(0)
+        it('no config yet - keeps displaying the first link', () => {
+          component.datavizConfig = null
+          fixture.detectChanges()
+          expect(tableViewComponent.link).toEqual(someDataLinksFixture()[1])
         })
       })
     })
@@ -171,6 +192,7 @@ describe('DataViewComponent', () => {
       })
     })
   })
+
   describe('use chart view component in chart mode', () => {
     beforeEach(fakeAsync(() => {
       component.mode = 'chart'
@@ -194,28 +216,106 @@ describe('DataViewComponent', () => {
       expect(facade.setChartConfig).toHaveBeenCalledWith(chartConfigMock)
     })
   })
-  describe('When the WFS link has too many features', () => {
-    beforeEach(fakeAsync(() => {
+
+  describe('getDatavizConfig', () => {
+    it.each([
+      ['chart', chartConfigMock],
+      ['table', null],
+    ] as const)(
+      'returns the %s view, the selected link and its chart config',
+      fakeAsync((mode, expectedChartConfig) => {
+        component.mode = mode
+        fixture.detectChanges()
+        facade.dataLinks$.next(someDataLinksFixture())
+        facade.geoDataLinks$.next([])
+        facade.chartConfig$.next(chartConfigMock)
+        flushMicrotasks()
+
+        expect(component.getDatavizConfig()).toEqual({
+          view: mode,
+          source: someDataLinksFixture()[1],
+          chartConfig: expectedChartConfig,
+        })
+      })
+    )
+  })
+
+  describe('while the features of the selected link are counted', () => {
+    let count$: Subject<boolean>
+    beforeEach(() => {
+      const service = TestBed.inject(
+        MdViewService
+      ) as unknown as MdViewServiceMock
+      count$ = new Subject()
+      service.count$ = count$
+      component.mode = 'chart'
+      component.selectedLink$.next(someDataLinksFixture()[0])
+      fixture.detectChanges()
+      chartViewComponent = fixture.debugElement.query(
+        By.directive(ChartViewComponent)
+      ).componentInstance
+    })
+    function countingMask() {
+      return fixture.debugElement.query(
+        By.css('[data-test="counting-features"]')
+      )
+    }
+    it('does not give the link to the chart before the count, and shows it is loading', () => {
+      expect(chartViewComponent.link).toBeNull()
+      expect(countingMask()).toBeTruthy()
+    })
+    it('gives the link to the chart when it is under the limit', () => {
+      count$.next(false)
+      fixture.detectChanges()
+      expect(chartViewComponent.link).toEqual(someDataLinksFixture()[0])
+      expect(countingMask()).toBeFalsy()
+    })
+    it('keeps the previous link of the chart while counting the next one', () => {
+      count$.next(false)
+      fixture.detectChanges()
+      component.selectedLink$.next(someDataLinksFixture()[1])
+      fixture.detectChanges()
+      expect(chartViewComponent.link).toEqual(someDataLinksFixture()[0])
+      expect(countingMask()).toBeTruthy()
+    })
+    it('replaces the chart with a warning when it is over the limit', () => {
+      count$.next(true)
+      fixture.detectChanges()
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeTruthy()
+      expect(
+        fixture.debugElement.query(By.directive(ChartViewComponent))
+      ).toBeFalsy()
+    })
+  })
+
+  describe('when the selected link has too many features', () => {
+    beforeEach(() => {
+      const service = TestBed.inject(
+        MdViewService
+      ) as unknown as MdViewServiceMock
+      service.exceeds$.next(true)
+    })
+    it('replaces the chart with a warning in chart mode', () => {
       component.mode = 'chart'
       fixture.detectChanges()
-      facade.dataLinks$.next(someDataLinksFixture())
-      facade.geoDataLinks$.next(someGeoDatalinksFixture())
-      flushMicrotasks()
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeTruthy()
+      expect(
+        fixture.debugElement.query(By.directive(ChartViewComponent))
+      ).toBeFalsy()
+    })
+    it('still displays the table in table mode', () => {
+      component.mode = 'table'
       fixture.detectChanges()
-
-      dropdownComponent = fixture.debugElement.query(
-        By.directive(DropdownSelectorComponent)
-      ).componentInstance
-      dropdownComponent.selectValue.emit(
-        JSON.stringify(someGeoDatalinksFixture()[1])
-      )
-      component.excludeWfs$.next(true)
-      flushMicrotasks()
-      fixture.detectChanges()
-    }))
-    it('should set hidePreview to true', () => {
-      const expected = hot('a', { a: true })
-      expect(component.hidePreview$).toBeObservable(expected)
+      expect(
+        fixture.debugElement.query(By.directive(PopupAlertComponent))
+      ).toBeFalsy()
+      expect(
+        fixture.debugElement.query(By.directive(TableViewComponent))
+      ).toBeTruthy()
     })
   })
 })

@@ -394,6 +394,42 @@ describe('MdViewFacade', () => {
       const linksWithoutOgcApi = links.slice(0, -1)
       expect(result).toEqual(linksWithoutOgcApi)
     }))
+    it('should only check the OGC API links once for all subscribers', fakeAsync(() => {
+      const spy = jest
+        .spyOn(facade.dataService, 'getItemsFromOgcApi')
+        .mockResolvedValue([])
+      facade.geoDataLinksWithGeometry$.subscribe()
+      tick()
+      let result
+      facade.geoDataLinksWithGeometry$.subscribe((v) => (result = v))
+      expect(result).toEqual(links.slice(0, -1))
+      expect(spy).toHaveBeenCalledTimes(1)
+    }))
+    it('should not give the result of previous links while checking the current ones', fakeAsync(() => {
+      jest
+        .spyOn(facade.dataService, 'getItemsFromOgcApi')
+        .mockImplementation(
+          () => new Promise((resolve) => setTimeout(() => resolve([]), 1000))
+        )
+      store.setState({
+        [METADATA_VIEW_FEATURE_STATE_KEY]: {
+          ...initialMetadataViewState,
+          metadata: { uniqueIdentifier: 'my-uuid', title: '' },
+        },
+      })
+      facade.geoDataLinksWithGeometry$.subscribe()
+      store.setState({
+        [METADATA_VIEW_FEATURE_STATE_KEY]: {
+          ...initialMetadataViewState,
+          metadata: datasetRecordsFixture()[0],
+        },
+      })
+      const results = []
+      facade.geoDataLinksWithGeometry$.subscribe((v) => results.push(v))
+      expect(results).toEqual([])
+      tick(1000)
+      expect(results).toEqual([links.slice(0, -1)])
+    }))
     it('should not return OGC links that do not have geometry', fakeAsync(() => {
       const values = {
         a: [

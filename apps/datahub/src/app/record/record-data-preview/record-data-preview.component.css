@@ -43,3 +43,9 @@
 .tab-header-label {
   @apply uppercase text-sm text-black opacity-75 hover:text-primary;
 }
+
+/* a lazy tab content only shows after its tab is selected: always keep the
+   room of the map, so that the preview never changes height */
+mat-tab-group ::ng-deep .mat-mdc-tab-body-wrapper {
+  min-height: 639px;
+}

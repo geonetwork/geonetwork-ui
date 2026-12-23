@@ -3,18 +3,18 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  EventEmitter,
   Input,
-  Output,
   ViewChild,
   inject,
 } from '@angular/core'
+import { toSignal } from '@angular/core/rxjs-interop'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { getLinkId, getLinkLabel } from '@geonetwork-ui/util/shared'
 import { WmsEndpoint, LayerStyle } from '@camptocamp/ogc-client'
 import {
   BehaviorSubject,
   combineLatest,
+  EMPTY,
   from,
   Observable,
   of,
@@ -74,6 +74,8 @@ import {
 } from '@geonetwork-ui/ui/widgets'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model'
+import { MdViewService } from '../service/mdview.service'
 
 marker('map.dropdown.placeholder')
 marker('wfs.feature.limit')
@@ -114,26 +116,19 @@ export class MapViewComponent implements AfterViewInit {
   private dataService = inject(DataService)
   private changeRef = inject(ChangeDetectorRef)
   private translateService = inject(TranslateService)
+  private mdViewService = inject(MdViewService)
 
-  @Input() set exceedsLimit(value: boolean) {
-    this.excludeWfs$.next(value)
-  }
   linkFromConfig$ = new BehaviorSubject(null)
   _selectedChoice = null
   _styleFromConfig = null
 
   linkMap: Map<string, DatasetOnlineResource> = new Map()
-  // FIXME the map view component should not need a selectedView
-  @Input() set selectedView(value: string) {
-    this.selectedView$.next(value)
-  }
   @Input() set datavizConfig(value: {
     view?: string
     styleTMSIndex?: number
     source?: DatasetOnlineResource
   }) {
     if (value && value.view === 'map') {
-      this.selectedView$.next(value.view)
       if (value.styleTMSIndex) {
         this._styleFromConfig = value.styleTMSIndex
       }
@@ -143,11 +138,16 @@ export class MapViewComponent implements AfterViewInit {
     }
   }
   @Input() displaySource = true
-  @Output() linkSelected = new EventEmitter<DatasetOnlineResource>()
-  @Output() styleSelected = new EventEmitter<number>()
   @ViewChild('mapContainer') mapContainer: MapContainerComponent
 
-  excludeWfs$ = new BehaviorSubject(false)
+  getDatavizConfig(): DatavizConfigModel {
+    return {
+      view: 'map',
+      source: this.selectedSourceLink(),
+      styleTMSIndex: this.selectedStyleId$.value,
+    }
+  }
+
   hidePreview = false
   selection: Feature
   showLegend = true
@@ -161,7 +161,6 @@ export class MapViewComponent implements AfterViewInit {
 
   selectStyleToDisplay(i: number) {
     this.selectedStyleId$.next(i)
-    this.styleSelected.emit(i)
   }
 
   toggleLegend() {
@@ -197,7 +196,6 @@ export class MapViewComponent implements AfterViewInit {
     })
   )
 
-  selectedView$ = new BehaviorSubject(null)
   selectedLinkId$ = new BehaviorSubject(null)
   selectedStyleId$ = new BehaviorSubject(null)
 
@@ -205,35 +203,30 @@ export class MapViewComponent implements AfterViewInit {
     this.compatibleMapLinks$,
     this.linkFromConfig$,
     this.selectedLinkId$.pipe(distinctUntilChanged()),
-    this.selectedView$,
   ]).pipe(
     tap(() => {
       this.error = null
     }),
-    map(([compatibleLinks, configLink, id, view]) => {
-      if (view === 'map') {
-        if (
-          configLink &&
-          !id &&
-          compatibleLinks.some(
-            (link) => getLinkId(link) === getLinkId(configLink)
-          )
-        ) {
-          this._selectedChoice = getLinkId(configLink)
-          this.linkSelected.emit(configLink)
-          return configLink
-        } else if (id) {
-          this._selectedChoice = id
-          this.linkSelected.emit(this.linkMap.get(id))
-          return this.linkMap.get(id)
-        } else {
-          this.linkSelected.emit(compatibleLinks[0])
-          return compatibleLinks[0]
-        }
+    map(([compatibleLinks, configLink, id]) => {
+      if (
+        configLink &&
+        !id &&
+        compatibleLinks.some(
+          (link) => getLinkId(link) === getLinkId(configLink)
+        )
+      ) {
+        this._selectedChoice = getLinkId(configLink)
+        return configLink
+      } else if (id) {
+        this._selectedChoice = id
+        return this.linkMap.get(id)
+      } else {
+        return compatibleLinks[0]
       }
     }),
     shareReplay(1)
   )
+  private selectedSourceLink = toSignal(this.selectedSourceLink$)
 
   isWmsStyleMode$ = this.selectedSourceLink$.pipe(
     map(
@@ -372,18 +365,29 @@ export class MapViewComponent implements AfterViewInit {
     shareReplay(1)
   )
 
+  private checkedLink$ = this.mdViewService.checkMaxFeatureCount$(
+    this.selectedLink$
+  )
+
   currentLayers$ = combineLatest([
-    this.selectedLink$,
-    this.excludeWfs$,
+    this.checkedLink$,
     this.selectedWmsStyleName$,
     this.wmsMimeType$,
   ]).pipe(
-    switchMap(([link, excludeWfs, wmsStyleName, wmsMimeType]) => {
+    switchMap(([checked, wmsStyleName, wmsMimeType]) => {
+      if (!checked) {
+        this.hidePreview = false
+        this.loading = true
+        return EMPTY
+      }
+      const { link, exceedsLimit } = checked
       if (!link) {
+        this.loading = false
         return of([])
       }
-      if (excludeWfs && link.accessServiceProtocol === 'wfs') {
+      if (exceedsLimit) {
         this.hidePreview = true
+        this.loading = false
         return of([])
       }
       this.hidePreview = false
