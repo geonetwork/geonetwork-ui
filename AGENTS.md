@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Claude Code, and any tool that 
 
 ## Overview
 
-GeoNetwork-UI is an Nx monorepo of Angular applications and Web Components that provide a modern UI on top of a GeoNetwork 4 catalog backend. It is built on Angular 21, NgRx, RxJS, Tailwind, and OpenLayers.
+GeoNetwork-UI is an Nx monorepo of Angular applications and Web Components that provide a modern UI on top of a GeoNetwork 4 catalog backend. It is built on Angular 22, NgRx, RxJS, Tailwind, and OpenLayers.
 
 Node version is pinned in `.nvmrc` (currently 24); `engines` requires Node >= 24.
 
