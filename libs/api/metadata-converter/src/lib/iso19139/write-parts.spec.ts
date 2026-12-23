@@ -435,6 +435,26 @@ describe('write parts', () => {
   })
 
   describe('writeSpatialExtents', () => {
+    it('unlinks a linked extent, since GeoNetwork only keeps the href of a linked element', () => {
+      const sample = parseXmlString(`
+<root>
+    <gmd:identificationInfo>
+        <gmd:MD_DataIdentification>
+            <gmd:extent xlink:href="local://srv/api/registries/entries/extent-1">
+                <gmd:EX_Extent/>
+            </gmd:extent>
+        </gmd:MD_DataIdentification>
+    </gmd:identificationInfo>
+</root>`)
+      rootEl = getRootElement(sample)
+      writeSpatialExtents(
+        { ...datasetRecord, spatialExtents: [{ bbox: [1, 2, 3, 4] }] },
+        rootEl
+      )
+      const xml = rootAsString()
+      expect(xml).not.toContain('xlink:href')
+      expect(xml).toContain('<gmd:westBoundLongitude>')
+    })
     it('removes and writes several spatial extents', () => {
       // add some spatial extents first
       const sample = parseXmlString(`

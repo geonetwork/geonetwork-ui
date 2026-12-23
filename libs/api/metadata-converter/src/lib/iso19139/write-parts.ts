@@ -45,6 +45,7 @@ import {
   findNestedElements,
   readAttribute,
   removeAllChildren,
+  removeAttribute,
   removeChildren,
   removeChildrenByName,
   setTextContent,
@@ -1441,13 +1442,22 @@ export function writeOnlineResources(
   appendServiceOnlineResources(record, rootEl)
 }
 
+// GeoNetwork only keeps the href of a linked element, so a modified extent has to become a copy.
+function findOrCreateUnlinkedExtent() {
+  return pipe(
+    findChildOrCreate('gmd:extent'),
+    removeAttribute('xlink:href'),
+    findChildOrCreate('gmd:EX_Extent')
+  )
+}
+
 export function writeTemporalExtents(
   record: DatasetRecord,
   rootEl: XmlElement
 ) {
   pipe(
     findOrCreateIdentification(),
-    findNestedChildOrCreate('gmd:extent', 'gmd:EX_Extent'),
+    findOrCreateUnlinkedExtent(),
     removeChildrenByName('gmd:temporalElement'),
     appendChildren(
       ...record.temporalExtents.map((extent) =>
@@ -1544,7 +1554,7 @@ export function writeSpatialExtents(record: DatasetRecord, rootEl: XmlElement) {
 
   pipe(
     findOrCreateIdentification(),
-    findNestedChildOrCreate('gmd:extent', 'gmd:EX_Extent'),
+    findOrCreateUnlinkedExtent(),
     removeChildrenByName('gmd:geographicElement'),
     appendChildren(
       ...record.spatialExtents.map((extent) =>

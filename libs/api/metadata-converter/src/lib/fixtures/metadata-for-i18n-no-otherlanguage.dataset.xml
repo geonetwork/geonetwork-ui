@@ -103,7 +103,7 @@
                 <gmd:topicCategory>
                     <gmd:MD_TopicCategoryCode>imageryBaseMapsEarthCover</gmd:MD_TopicCategoryCode>
                 </gmd:topicCategory>
-                <gmd:extent uuidref="geocatch-subtpl-extent-custom-564" xlink:href="local://srv/api/registries/entries/geocatch-subtpl-extent-custom-564?lang=fre,ita,eng,ger&amp;">
+                <gmd:extent uuidref="geocatch-subtpl-extent-custom-564">
                     <gmd:EX_Extent>
                         <gmd:description xsi:type="gmd:PT_FreeText_PropertyType">
                             <gco:CharacterString>SWISSIMAGE 10 cm</gco:CharacterString>
