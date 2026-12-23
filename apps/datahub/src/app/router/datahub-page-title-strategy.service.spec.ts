@@ -93,6 +93,22 @@ describe('DatahubTemplatePageTitleStrategy', () => {
           'My Entity | Custom Pattern'
         )
       })
+
+      it('should fall back to a not-found title when the entity does not exist', () => {
+        jest
+          .spyOn(translateService, 'get')
+          .mockReturnValue(of('Page not found'))
+        titleSubject.next('')
+
+        service.updateTitle(RouterStateSnapshotMock as RouterStateSnapshot)
+
+        expect(translateService.get).toHaveBeenCalledWith(
+          'datahub.pageTitle.notFound'
+        )
+        expect(titleService.setTitle).toHaveBeenCalledWith(
+          'Page not found | Custom Pattern'
+        )
+      })
     })
 
     describe('when pageTitle is defined (not "entityTitle")', () => {
