@@ -140,23 +140,8 @@
       ></gn-ui-form-field-license>
     }
 
-    <!-- TODO: merge these cases together when migrated to angular 21 -->
-    @case ('legalConstraints') {
-      <gn-ui-form-field-constraints
-        [label]="config.labelKey"
-        [value]="valueAsConstraints"
-        [constraintType]="model"
-        (valueChange)="valueChange.emit($event)"
-      ></gn-ui-form-field-constraints>
-    }
-    @case ('securityConstraints') {
-      <gn-ui-form-field-constraints
-        [label]="config.labelKey"
-        [value]="valueAsConstraints"
-        [constraintType]="model"
-        (valueChange)="valueChange.emit($event)"
-      ></gn-ui-form-field-constraints>
-    }
+    @case ('legalConstraints')
+    @case ('securityConstraints')
     @case ('otherConstraints') {
       <gn-ui-form-field-constraints
         [label]="config.labelKey"
