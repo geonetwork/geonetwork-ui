@@ -1,3 +1,4 @@
+import { LocationStrategy } from '@angular/common'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatDialog } from '@angular/material/dialog'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
@@ -47,7 +48,9 @@ describe('EditDeleteReuseButtonsComponent', () => {
   let fixture: ComponentFixture<EditDeleteReuseButtonsComponent>
   let facade
 
-  beforeEach(() => MockBuilder(EditDeleteReuseButtonsComponent))
+  beforeEach(() =>
+    MockBuilder(EditDeleteReuseButtonsComponent).keep(LocationStrategy)
+  )
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
