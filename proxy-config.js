@@ -2,7 +2,6 @@ module.exports = {
   '/geonetwork': {
     target: 'http://localhost:8080',
     secure: true,
-    logLevel: 'debug',
     changeOrigin: true,
     cookiePathRewrite: {
       '/geonetwork': '/',
@@ -15,6 +14,17 @@ module.exports = {
     secure: false,
     ignorePath: true,
     changeOrigin: true,
-    router: (req) => decodeURIComponent(req._parsedUrl.query),
+    // Vite has no "router" option, so the target is set on each request
+    configure: (proxy) => {
+      const web = proxy.web
+      proxy.web = (req, res) => {
+        try {
+          const target = req.url.slice(req.url.indexOf('?') + 1)
+          web(req, res, { target: decodeURIComponent(target) })
+        } catch (error) {
+          proxy.emit('error', error, req, res)
+        }
+      }
+    },
   },
 }

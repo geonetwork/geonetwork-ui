@@ -115,7 +115,7 @@ By default it is disabled in order not to hide those issues to the user.
 You can specify a custom proxy path using the `proxy_path` setting in the `[global]` section of the app configuration file. The proxy is disabled when
 no path is defined.
 
-Please note that during development a proxy is provided by webpack on the `/dev-proxy?` url path. **It is
+Please note that during development a proxy is provided by the dev server on the `/dev-proxy?` url path. **It is
 not used by default in development mode, you will have to set it up yourself.**
 
 ## Building applications
