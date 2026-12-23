@@ -189,17 +189,21 @@ export class AutocompleteComponent
         this.searching = true
         this.error = null
       }),
-      switchMap((value) => this.action(value)), // this can trigger http requests
+      switchMap((value) =>
+        // this can trigger http requests
+        this.action(value).pipe(
+          catchError((error: Error) => {
+            this.error = error.message
+            return of([])
+          })
+        )
+      ),
       shareReplay(1), // share the loaded suggestions to avoid multiple requests
       tap((suggestions) => {
         // forcing the panel to open if there are suggestions
         if (suggestions.length > 0 && !this.searchActive) {
           this.triggerRef?.openPanel()
         }
-      }),
-      catchError((error: Error) => {
-        this.error = error.message
-        return of([])
       }),
       finalize(() => (this.searching = false))
     )
