@@ -33,6 +33,11 @@ export class ExpandablePanelComponent implements AfterViewInit, OnDestroy {
   @ViewChild('contentDiv') contentDiv?: ElementRef
 
   private _collapsed = true
+  /**
+   * Projected content is instantiated even while the panel is collapsed. Use this to
+   * create costly content (e.g. a map) only once the panel has been opened.
+   */
+  hasBeenOpened = false
   private contentObserver?: ResizeObserver
 
   ngAfterViewInit() {
@@ -46,6 +51,7 @@ export class ExpandablePanelComponent implements AfterViewInit, OnDestroy {
 
   @Input() set collapsed(value: boolean) {
     this._collapsed = value
+    if (!value) this.hasBeenOpened = true
   }
 
   get collapsed(): boolean {

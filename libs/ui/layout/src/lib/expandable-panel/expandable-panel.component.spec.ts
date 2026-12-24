@@ -73,6 +73,16 @@ describe('ExpandablePanelComponent: Basic tests', () => {
       el.click()
       expect(component.collapsed).toBe(true)
     })
+    it('remembers that the panel has been opened', () => {
+      const el = fixture.debugElement.query(
+        By.css('[data-cy="expandable-panel-header"]')
+      ).nativeElement
+      expect(component.hasBeenOpened).toBe(false)
+      el.click()
+      expect(component.hasBeenOpened).toBe(true)
+      el.click()
+      expect(component.hasBeenOpened).toBe(true)
+    })
   })
 
   describe('simple title rendering', () => {

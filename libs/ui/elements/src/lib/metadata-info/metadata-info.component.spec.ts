@@ -1,3 +1,4 @@
+import { Component, Input } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import {
@@ -8,8 +9,18 @@ import {
   datasetRecordsFixture,
   simpleServiceRecordFixture,
 } from '@geonetwork-ui/common/fixtures'
+import { SpatialExtentComponent } from '@geonetwork-ui/ui/map'
 import { MetadataInfoComponent } from './metadata-info.component'
 import { provideTranslateTestingService } from '@geonetwork-ui/util/i18n/test-translate-loader'
+
+@Component({ selector: 'gn-ui-spatial-extent', template: '' })
+class SpatialExtentStubComponent {
+  static created = 0
+  @Input() spatialExtents: unknown[]
+  constructor() {
+    SpatialExtentStubComponent.created++
+  }
+}
 
 describe('MetadataInfoComponent', () => {
   let component: MetadataInfoComponent
@@ -503,6 +514,11 @@ describe('MetadataInfoComponent', () => {
   describe('spatial extent panel', () => {
     describe('spatialExtent is defined on a service', () => {
       beforeEach(() => {
+        SpatialExtentStubComponent.created = 0
+        TestBed.overrideComponent(MetadataInfoComponent, {
+          remove: { imports: [SpatialExtentComponent] },
+          add: { imports: [SpatialExtentStubComponent] },
+        })
         fixture = TestBed.createComponent(MetadataInfoComponent)
         component = fixture.componentInstance
         component.metadata = {
@@ -531,6 +547,22 @@ describe('MetadataInfoComponent', () => {
           By.css('[data-test="spatial-extent-panel"]')
         )
         expect(displayedElement).toBeTruthy()
+      })
+      it('should create the map only once the panel is opened, and keep it afterwards', () => {
+        const header = fixture.debugElement.query(
+          By.css(
+            '[data-test="spatial-extent-panel"] [data-cy="expandable-panel-header"]'
+          )
+        ).nativeElement
+        expect(SpatialExtentStubComponent.created).toBe(0)
+        header.click()
+        fixture.detectChanges()
+        expect(SpatialExtentStubComponent.created).toBe(1)
+        header.click()
+        fixture.detectChanges()
+        header.click()
+        fixture.detectChanges()
+        expect(SpatialExtentStubComponent.created).toBe(1)
       })
     })
     describe('spatialExtent is defined but empty on a service', () => {
