@@ -5,37 +5,30 @@
   [ngClass]="cardClass"
 >
   @if (shouldShowThumbnail) {
-    <div class="record-card__thumbnail">
-      <gn-ui-thumbnail
-        class="w-full h-full object-cover"
-        [thumbnailUrl]="record.overviews?.[0]?.url?.toString() || ''"
-        [fit]="'cover'"
-      ></gn-ui-thumbnail>
-    </div>
+    <gn-ui-thumbnail
+      class="record-card__thumbnail"
+      [thumbnailUrl]="record.overviews?.[0]?.url?.toString() || ''"
+      [fit]="'cover'"
+    ></gn-ui-thumbnail>
   }
-  <div class="grow pt-1" [ngClass]="shouldShowThumbnail ? 'sm:w-0' : ''">
-    <div class="flex flex-col gap-2" [class.h-full]="size !== 'M'">
-      <h4
-        class="record-card__title"
-        data-cy="recordTitle"
-        [title]="record.title"
-      >
-        {{ record.title }}
-      </h4>
-      <!-- force max width here as long a-href urls within the markdown parser can cause layout issues -->
-      <div class="grow max-w-[248px] sm:max-w-full">
-        <gn-ui-markdown-parser
-          data-cy="recordAbstract"
-          [textContent]="abstract"
-          [whitoutStyles]="true"
-          class="record-card__abstract"
-          [title]="abstract"
-        ></gn-ui-markdown-parser>
-      </div>
-      @if (size !== 'M') {
-        <ng-container [ngTemplateOutlet]="footerTpl"></ng-container>
-      }
-    </div>
+  <div
+    class="grow pt-1 flex flex-col gap-2"
+    [ngClass]="shouldShowThumbnail ? 'sm:w-0' : ''"
+  >
+    <h4 class="record-card__title" data-cy="recordTitle" [title]="record.title">
+      {{ record.title }}
+    </h4>
+    <!-- force max width here as long a-href urls within the markdown parser can cause layout issues -->
+    <gn-ui-markdown-parser
+      data-cy="recordAbstract"
+      [textContent]="abstract"
+      [whitoutStyles]="true"
+      class="record-card__abstract shrink-0 max-w-[248px] sm:max-w-full"
+      [title]="abstract"
+    ></gn-ui-markdown-parser>
+    @if (size !== 'M') {
+      <ng-container [ngTemplateOutlet]="footerTpl"></ng-container>
+    }
   </div>
   @if (size === 'M') {
     <ng-container [ngTemplateOutlet]="footerTpl"></ng-container>
@@ -43,7 +36,7 @@
 </a>
 
 <ng-template #footerTpl>
-  <div class="record-card__footer">
+  <div class="record-card__footer" [class.mt-auto]="size !== 'M'">
     @if (record.ownerOrganization?.name) {
       <div
         data-cy="recordOrg"
