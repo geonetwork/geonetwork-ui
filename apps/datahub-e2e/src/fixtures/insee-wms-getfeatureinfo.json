@@ -1,0 +1,18 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "rectangles_200m_menage_erbm.1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [469000, 6418000]
+      },
+      "properties": {
+        "idk": "N15020E19137-N15024E19144",
+        "men": 25,
+        "men_occ5": 18
+      }
+    }
+  ]
+}

@@ -115,7 +115,7 @@ describe('header', () => {
     })
     it('should not display the feature catalog dataset', () => {
       cy.get('gn-ui-fuzzy-search').type('catalog')
-      cy.get('mat-option').should('not.have.text', 'Feature Catalog')
+      cy.get('mat-option').should('not.contain.text', 'Feature Catalog')
     })
   })
 

@@ -42,7 +42,7 @@ describe('reuse pages', () => {
     cy.get('datahub-record-apis').should('not.exist')
 
     // should not display the download links
-    cy.get('gn-ui-download-links').should('not.exist')
+    cy.get('datahub-record-downloads').should('not.exist')
 
     // Routing
     // when the record kind in the URL is wrong, it should correctly show the record and fix the URL right away
