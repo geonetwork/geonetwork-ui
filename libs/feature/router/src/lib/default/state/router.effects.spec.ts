@@ -17,7 +17,7 @@ import {
 import { provideMockActions } from '@ngrx/effects/testing'
 import { routerNavigationAction } from '@ngrx/router-store'
 import { Action } from '@ngrx/store'
-import { hot } from 'jasmine-marbles'
+import { cold, hot } from 'jasmine-marbles'
 import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs'
 import * as fromActions from './router.actions'
 import { RouterGoActionPayload } from './router.actions'
@@ -389,6 +389,28 @@ describe('RouterEffects', () => {
           e: new SetSortBy(['asc', 'createDate'], 'main'),
           f: new Paginate(12, 'main'),
           g: new SetSortBy(['desc', 'title'], 'main'),
+        })
+        expect(effects.syncSearchState$).toBeObservable(expected)
+      })
+    })
+    describe('when the params change before their filters are built', () => {
+      beforeEach(() => {
+        routerFacade.searchParams$ = hot('-a--b', {
+          a: { organization: 'orgA' },
+          b: initialParams,
+        })
+        jest
+          .spyOn(TestBed.inject(FieldsService), 'buildFiltersFromFieldValues')
+          .mockReturnValueOnce(
+            cold('-----(f|)', { f: { OrgForResource: { orgA: true } } })
+          )
+        effects = TestBed.inject(fromEffects.RouterEffects)
+      })
+      it('only applies the latest params', () => {
+        const expected = hot('----(abc)', {
+          a: new SetFilters({ any: 'any' }, 'main'),
+          b: new SetSortBy(['desc', 'createDate'], 'main'),
+          c: new Paginate(2, 'main'),
         })
         expect(effects.syncSearchState$).toBeObservable(expected)
       })

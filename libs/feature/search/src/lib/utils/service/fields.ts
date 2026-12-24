@@ -431,7 +431,11 @@ export class OrganizationSearchField implements AbstractSearchField {
   constructor(private injector: Injector) {}
 
   getFiltersForValues(values: FieldValue[]): Observable<FieldFilters> {
-    return this.orgsService.organisations$.pipe(
+    // do not wait for the list of organizations when none is selected
+    const organisations$ = values.length
+      ? this.orgsService.organisations$
+      : of([])
+    return organisations$.pipe(
       map((orgs) =>
         values
           .map((name) => orgs.find((org) => org.name === name))
