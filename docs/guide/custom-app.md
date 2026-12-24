@@ -39,7 +39,7 @@ The package _does not_ contain:
 ## What is the NPM package compatible with?
 
 The NPM package is compiled as a single Angular Library with the so-called [partial-Ivy mode](https://angular.io/guide/angular-compiler-options#compilationmode), which means that
-it is not tied to one exact Angular version. **The current version of the package requires Angular 21.**
+it is not tied to one exact Angular version. **The current version of the package requires Angular 22.**
 
 The [package.json](https://github.com/geonetwork/geonetwork-ui/tree/main/package/package.json) file of the NPM package lists Angular libraries as peer dependencies, along with a range of versions that indicate what can be
 expected in terms of compatibility with Angular.
@@ -276,12 +276,13 @@ export class CustomAppTranslateLoader implements TranslateLoader {
 Keep the default GeoNetwork-UI translation config (which notably sets up the MessageFormat compiler) and only replace its loader:
 
 ```ts
+import { provideHttpClient, withXhr } from '@angular/common/http'
 import { TranslateLoader } from '@ngx-translate/core'
 import { provideI18n, TRANSLATE_DEFAULT_CONFIG } from 'geonetwork-ui'
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideI18n({
       ...TRANSLATE_DEFAULT_CONFIG,
       loader: { provide: TranslateLoader, useClass: CustomAppTranslateLoader },
@@ -290,6 +291,8 @@ export const appConfig: ApplicationConfig = {
   ],
 }
 ```
+
+Since version 22, Angular sends requests with `fetch` by default. `withXhr()` is needed to show the progress of file uploads.
 
 ### Overriding GeoNetwork-UI translations
 

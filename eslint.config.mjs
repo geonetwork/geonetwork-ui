@@ -4,7 +4,7 @@ import eslintPluginNoOnlyTests from 'eslint-plugin-no-only-tests'
 
 export default [
   {
-    ignores: ['**/dist', '**/out-tsc'],
+    ignores: ['**/dist', '**/out-tsc', '**/tailwind.config.js'],
   },
   ...nx.configs['flat/base'],
   { plugins: { 'no-only-tests': eslintPluginNoOnlyTests } },
@@ -108,6 +108,13 @@ export default [
     },
   },
   {
+    // Added to `recommended` by @eslint/js 10, not enabled yet
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
+    rules: {
+      'preserve-caught-error': 'off',
+    },
+  },
+  {
     files: ['**/*.spec.ts', '**/*.cy.ts'],
     rules: {
       'no-only-tests/no-only-tests': 'error',
@@ -150,6 +157,7 @@ export const angularConfig = ({ directivePrefix, componentPrefix }) => [
         },
       ],
       '@angular-eslint/prefer-standalone': 'off',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
     },
   },
   ...nx.configs['flat/angular-template'],

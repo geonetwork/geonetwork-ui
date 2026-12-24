@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
 import { action } from 'storybook/actions'
 import { Meta, StoryObj } from '@storybook/angular'
 import { EditableLabelDirective } from './editable-label.directive'
@@ -11,6 +11,7 @@ import { EditableLabelDirective } from './editable-label.directive'
     (editableLabelChanged)="handleEditableLabelChanged($event)"
   ></h3>`,
   imports: [EditableLabelDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 class EditableLabelStoryComponent {
   @Input() label: string

@@ -13,7 +13,7 @@ import {
   AutocompleteItem,
 } from '@geonetwork-ui/ui/inputs'
 import { firstValueFrom, Observable } from 'rxjs'
-import { map } from 'rxjs/operators'
+import { distinctUntilChanged, map } from 'rxjs/operators'
 import { SearchFacade } from '../state/search.facade'
 import { SearchService } from '../utils/service/search.service'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
@@ -21,6 +21,21 @@ import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/reposit
 import { SearchFilters } from '@geonetwork-ui/api/metadata-converter'
 import { TranslatePipe } from '@ngx-translate/core'
 import { CommonModule } from '@angular/common'
+
+// an empty filter, e.g. `{ format: {} }`, is the same as no filter
+function areSameFilters(a: SearchFilters, b: SearchFilters) {
+  const activeFields = (filters: SearchFilters) =>
+    Object.keys(filters).filter(
+      (field) => Object.keys(filters[field] ?? {}).length > 0
+    )
+  const fields = activeFields(a)
+  return (
+    fields.length === activeFields(b).length &&
+    fields.every(
+      (field) => JSON.stringify(a[field]) === JSON.stringify(b[field])
+    )
+  )
+}
 
 @Component({
   selector: 'gn-ui-fuzzy-search',
@@ -54,10 +69,21 @@ export class FuzzySearchComponent implements OnInit {
 
   ngOnInit(): void {
     this.searchInputValue$ = this.searchFacade.searchFilters$.pipe(
+      // the filters can be set again without any change, e.g. when a page opens:
+      // this must not erase what the user is typing
+      distinctUntilChanged((a, b) => this.isTyping() && areSameFilters(a, b)),
       map((searchFilter) => ({
         title: searchFilter.any as string,
       }))
     )
+  }
+
+  private isTyping() {
+    const input = this.autocomplete?.inputRef?.nativeElement
+    if (!input) return false
+    // the root is not the document inside a web component
+    const root = input.getRootNode() as Document | ShadowRoot
+    return root.activeElement === input
   }
 
   /**

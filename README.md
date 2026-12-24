@@ -94,7 +94,7 @@ You can test
 npm run test
 npm run test:all
 npx nx test (lib_name)
-npx nx test --test-match=/data/dev/gn/ui/libs/common/src/lib/services/bootstrap.service.spec.ts
+npx nx test (lib_name) --testPathPatterns=bootstrap.service.spec.ts
 ```
 
 #### End-to-end-tests
@@ -104,7 +104,7 @@ npx nx test --test-match=/data/dev/gn/ui/libs/common/src/lib/services/bootstrap.
 Start docker from 'support-services', and then in the project root folder :
 
 ```shell script
-npx nx e2e (app_name) --watch
+npx nx open-cypress (app_name)-e2e
 ```
 
 Then select the file(s) you want to test in the interface.
@@ -116,5 +116,5 @@ Start docker from 'support-services', and then in the project root folder :
 --> All tests :
 
 ```shell script
-npx nx e2e (app_name)
+npx nx e2e (app_name)-e2e
 ```

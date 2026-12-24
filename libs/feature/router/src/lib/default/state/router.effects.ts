@@ -20,6 +20,7 @@ import {
   filter,
   map,
   mergeMap,
+  switchMap,
   take,
   tap,
   withLatestFrom,
@@ -57,7 +58,8 @@ export class RouterEffects {
 
   syncSearchState$ = createEffect(() =>
     this.facade.searchParams$.pipe(
-      mergeMap((searchParams: Record<string, string>) =>
+      // the filters can take time to be built: only the latest params matter
+      switchMap((searchParams: Record<string, string>) =>
         this.fieldsService
           .buildFiltersFromFieldValues(searchParams)
           .pipe(map((filters) => [searchParams, filters] as const))

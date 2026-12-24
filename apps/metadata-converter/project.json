@@ -61,6 +61,8 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
       "configurations": {
         "production": {
           "buildTarget": "metadata-converter:build:production"
@@ -69,24 +71,8 @@
           "buildTarget": "metadata-converter:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "continuous": true
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/metadata-converter/**/*.ts",
-          "apps/metadata-converter/**/*.html"
-        ]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/metadata-converter"],
-      "options": {
-        "jestConfig": "apps/metadata-converter/jest.config.ts",
-        "tsConfig": "apps/metadata-converter/tsconfig.spec.json"
+      "readyWhen": {
+        "signal": true
       }
     }
   }

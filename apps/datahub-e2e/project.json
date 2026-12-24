@@ -7,30 +7,13 @@
   "implicitDependencies": ["datahub", "database-dump"],
   "targets": {
     "e2e": {
-      "executor": "@nx/cypress:cypress",
-      "options": {
-        "cypressConfig": "apps/datahub-e2e/cypress.config.js",
-        "devServerTarget": "datahub:serve:development",
-        "testingType": "e2e",
-        "browser": "chrome",
-        "port": "cypress-auto"
-      },
-      "configurations": {
-        "production": {
-          "devServerTarget": "datahub:serve:production"
-        }
-      },
       "env": {
         "browserPermissions": {
           "write": "allow"
         }
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
+      },
       "options": {
-        "lintFilePatterns": ["apps/datahub-e2e/**/*.{js,ts}"]
+        "browser": "chrome"
       }
     }
   }

@@ -5,24 +5,5 @@
   "sourceRoot": "libs/ui/layout/src",
   "prefix": "gn-ui",
   "tags": ["type:ui"],
-  "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/ui/layout"],
-      "options": {
-        "jestConfig": "libs/ui/layout/jest.config.ts",
-        "tsConfig": "libs/ui/layout/tsconfig.spec.json"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/ui/layout/src/**/*.ts",
-          "libs/ui/layout/src/**/*.html"
-        ]
-      },
-      "outputs": ["{options.outputFile}"]
-    }
-  }
+  "targets": {}
 }

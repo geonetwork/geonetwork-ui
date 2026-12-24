@@ -98,6 +98,41 @@ describe('FuzzySearchComponent', () => {
       expect(autocompleteCpt.value).toEqual({})
     })
   })
+  describe('when the user is typing', () => {
+    let input: HTMLInputElement
+    const setFilters = (filters: Record<string, unknown>) => {
+      searchFacade.searchFilters$.next(filters as any)
+      fixture.detectChanges()
+    }
+    beforeEach(() => {
+      document.body.appendChild(fixture.nativeElement)
+      input = fixture.nativeElement.querySelector('input')
+      setFilters({ any: 'scot', format: { pdf: true } })
+      input.focus()
+      input.value = 'scotla'
+      input.dispatchEvent(new InputEvent('input'))
+    })
+    afterEach(() => {
+      fixture.nativeElement.remove()
+    })
+    it('keeps the text when the filters are set again without any change', () => {
+      setFilters({ format: { pdf: true }, topic: {}, any: 'scot' })
+      expect(input.value).toBe('scotla')
+    })
+    it('resets the text when another filter changes', () => {
+      setFilters({ any: 'scot', format: { pdf: true, csv: true } })
+      expect(input.value).toBe('scot')
+    })
+    it('resets the text when a filter is removed', () => {
+      setFilters({ any: 'scot', format: {} })
+      expect(input.value).toBe('scot')
+    })
+    it('resets the text when the input is no longer focused', () => {
+      input.blur()
+      setFilters({ any: 'scot', format: { pdf: true }, topic: {} })
+      expect(input.value).toBe('scot')
+    })
+  })
   describe('suggestions loading', () => {
     let emitted
     beforeEach(() => {
