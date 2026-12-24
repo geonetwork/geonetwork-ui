@@ -77,8 +77,21 @@ describe('dashboard (landing page)', () => {
     //     .should('not.equal', this.pageOneFirstRecord)
     // })
 
+    // go to page 2 (click)
+    cy.get('gn-ui-pagination-buttons').find('[data-test="page-2"]').click()
+    cy.url().should('include', '_page=2')
+    cy.then(function () {
+      cy.get('gn-ui-results-table')
+        .find('.table-row-cell')
+        .eq(1)
+        .invoke('text')
+        .invoke('trim')
+        .should('not.equal', this.pageOneFirstRecord)
+    })
+
     // go back to page 1 (click)
-    cy.get('gn-ui-pagination-buttons').find('gn-ui-button').first().click()
+    cy.get('gn-ui-pagination-buttons').find('[data-test="page-1"]').click()
+    cy.url().should('include', '_page=1')
     cy.then(function () {
       cy.get('gn-ui-results-table')
         .find('.table-row-cell')
@@ -87,8 +100,6 @@ describe('dashboard (landing page)', () => {
         .invoke('trim')
         .should('equal', this.pageOneFirstRecord)
     })
-    // FIXME: this test should pass but it doesn't!
-    // cy.url().should('include', '_page=1')
 
     // CHECKBOXES
 
@@ -288,8 +299,12 @@ describe('dashboard (landing page)', () => {
 
     // it should clear the search input when navigating to my records
     cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('velo')
-    cy.get('md-editor-dashboard-menu').find('a').eq(2).click()
-    cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').should('have.value', '')
+    cy.get('md-editor-dashboard-menu').find('a').eq(1).click()
+    cy.url().should('include', '/my-space/my-records')
+    cy.get('gn-ui-fuzzy-search gn-ui-autocomplete input').should(
+      'have.value',
+      ''
+    )
 
     // myRecords search input
     cy.visit('/my-space/my-records')
@@ -303,7 +318,8 @@ describe('dashboard (landing page)', () => {
     // it should clear the search input when navigating to all records
     cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('velo')
     cy.get('md-editor-dashboard-menu').find('a').first().click()
-    cy.get('gn-ui-autocomplete').should('have.value', '')
+    cy.url().should('include', '/catalog/search')
+    cy.get('gn-ui-autocomplete input').should('have.value', '')
 
     // it should allow to search in the entire catalog
     cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('mat{enter}')
@@ -315,7 +331,7 @@ describe('dashboard (landing page)', () => {
 
     // it should not show the feature catalog
     cy.get('gn-ui-autocomplete').type('{selectall}{del}catalog')
-    cy.get('mat-option').should('not.have.text', 'Feature Catalog')
+    cy.get('mat-option').should('not.contain.text', 'Feature Catalog')
   })
 
   describe('search filters', () => {

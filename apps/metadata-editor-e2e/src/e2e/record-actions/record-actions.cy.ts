@@ -1,6 +1,15 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { importDatasetRecordAsXmlFixture } from '@geonetwork-ui/common/fixtures'
 
+function checkNoDraftInLocalStorage() {
+  cy.window().should((win) => {
+    const drafts = Object.keys(win.localStorage).filter((key) =>
+      key.startsWith('geonetwork-ui-draft-')
+    )
+    expect(drafts).to.eql([])
+  })
+}
+
 describe('record-actions', () => {
   beforeEach(() => {
     cy.clearRecordDrafts()
@@ -32,15 +41,13 @@ describe('record-actions', () => {
       }).as('insertRecord')
       cy.get('md-editor-publish-button').click()
       cy.wait('@insertRecord')
-      // Assert that the draft exists in the local storage
-      cy.editor_findDraftInLocalStorage().then((value) =>
-        expect(value).to.not.equal('null')
-      )
+      // Assert that the draft is removed once the record is published
+      checkNoDraftInLocalStorage()
       cy.get('@abstractField').focus()
       cy.get('@abstractField').type('draft abstract')
       // Assert that the draft exists in the local storage
       cy.editor_findDraftInLocalStorage().then((value) =>
-        expect(value).to.not.equal('null')
+        expect(value).to.contain('draft abstract')
       )
       cy.visit('/my-space/my-records')
       cy.get('gn-ui-pagination-buttons').find('button').eq(2).click()
@@ -168,7 +175,7 @@ describe('record-actions', () => {
     cy.get('@abstractField').should('have.value', '')
     cy.get('@abstractField').type('record abstract')
     cy.editor_findDraftInLocalStorage().then((value) => {
-      expect(value).to.not.equal('null')
+      expect(value).to.contain('record abstract')
     })
 
     cy.intercept({
@@ -188,9 +195,7 @@ describe('record-actions', () => {
 
     cy.get('[data-cy="undo-button"]').click()
     cy.get('gn-ui-confirmation-dialog').find('gn-ui-button').eq(1).click()
-    cy.editor_findDraftInLocalStorage().then((value) => {
-      expect(value).to.not.equal('null')
-    })
+    checkNoDraftInLocalStorage()
     cy.get('@abstractField').should('have.value', 'record abstract')
 
     // make sure the record is published & up to date
