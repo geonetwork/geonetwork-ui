@@ -105,6 +105,12 @@ describe('FilterDropdownComponent', () => {
     )?.componentInstance
   }
 
+  function reachDropdown(eventName = 'pointerenter') {
+    fixture.debugElement
+      .query(By.directive(DropdownMultiselectComponent))
+      .nativeElement.dispatchEvent(new Event(eventName, { bubbles: true }))
+  }
+
   it('should create', () => {
     expect(component).toBeTruthy()
   })
@@ -184,11 +190,19 @@ describe('FilterDropdownComponent', () => {
     })
 
     describe('available choices', () => {
-      describe('on init', () => {
-        beforeEach(() => {
-          component.ngOnInit()
+      describe('before the user reaches the dropdown', () => {
+        it('does not read available values', () => {
+          expect(fieldsService.getAvailableValues).not.toHaveBeenCalled()
+          expect(dropdown.choices).toEqual([])
         })
-        it('reads available values', () => {
+      })
+      describe.each(['pointerenter', 'focusin'])('on %s', (eventName) => {
+        beforeEach(() => {
+          reachDropdown(eventName)
+          reachDropdown(eventName)
+        })
+        it('reads available values once', () => {
+          expect(fieldsService.getAvailableValues).toHaveBeenCalledTimes(1)
           expect(fieldsService.getAvailableValues).toHaveBeenCalledWith('Org')
         })
       })
@@ -201,6 +215,8 @@ describe('FilterDropdownComponent', () => {
         beforeEach(() => {
           fieldsService.getAvailableValues = () => of(values)
           createComponent('Org', 'values')
+          reachDropdown()
+          fixture.detectChanges()
         })
         it('reads choices from the search response', () => {
           expect(dropdown.choices).toEqual(values)
@@ -210,6 +226,8 @@ describe('FilterDropdownComponent', () => {
         beforeEach(() => {
           fieldsService.getAvailableValues = () => of([])
           createComponent('Org', 'values')
+          reachDropdown()
+          fixture.detectChanges()
         })
         it('uses an empty array', () => {
           expect(dropdown.choices).toEqual([])
@@ -224,6 +242,8 @@ describe('FilterDropdownComponent', () => {
         beforeEach(() => {
           fieldsService.getAvailableValues = () => of(values)
           createComponent('Org', 'values')
+          reachDropdown()
+          fixture.detectChanges()
         })
         it('converts values to string', () => {
           expect(dropdown.choices).toEqual([
@@ -264,6 +284,8 @@ describe('FilterDropdownComponent', () => {
           throw new Error('blah')
         }
         createComponent('Org', 'values')
+        reachDropdown()
+        fixture.detectChanges()
       })
       it('still gives an array for choices', () => {
         expect(dropdown.choices).toEqual([])

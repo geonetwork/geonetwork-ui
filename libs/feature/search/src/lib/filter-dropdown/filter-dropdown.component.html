@@ -29,6 +29,8 @@
     [selected]="selected$ | async"
     [allowSearch]="true"
     (selectValues)="onSelectedValues($event)"
+    (pointerenter)="loadChoices()"
+    (focusin)="loadChoices()"
     [attr.data-cy-field]="fieldName"
   >
   </gn-ui-dropdown-multiselect>

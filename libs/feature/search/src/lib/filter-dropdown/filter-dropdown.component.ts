@@ -14,8 +14,8 @@ import {
   SpatialExtentDropdownComponent,
   SpatialExtentDropdownError,
 } from '@geonetwork-ui/ui/inputs'
-import { Observable, of, switchMap } from 'rxjs'
-import { catchError, filter, map, startWith } from 'rxjs/operators'
+import { Observable, of, ReplaySubject, switchMap } from 'rxjs'
+import { catchError, filter, map, startWith, take } from 'rxjs/operators'
 import { SearchFacade } from '../state/search.facade'
 import { SearchService } from '../utils/service/search.service'
 import { FieldsService } from '../utils/service/fields.service'
@@ -74,6 +74,7 @@ export class FilterDropdownComponent implements OnInit {
   spatialExtentMaxFileSize = inject(SPATIAL_EXTENT_MAX_FILE_SIZE)
 
   fieldType: FieldType
+  private choicesRequested$ = new ReplaySubject<void>(1)
   choices$: Observable<Choice[]>
   selected$ = this.searchFacade.searchFilters$.pipe(
     switchMap((filters) =>
@@ -140,7 +141,9 @@ export class FilterDropdownComponent implements OnInit {
 
   ngOnInit() {
     this.fieldType = this.fieldsService.getFieldType(this.fieldName)
-    this.choices$ = this.fieldsService.getAvailableValues(this.fieldName).pipe(
+    this.choices$ = this.choicesRequested$.pipe(
+      take(1),
+      switchMap(() => this.fieldsService.getAvailableValues(this.fieldName)),
       startWith([] as FieldAvailableValue[]),
       map((values) =>
         values.map((v) => ({
@@ -150,6 +153,10 @@ export class FilterDropdownComponent implements OnInit {
       ),
       catchError(() => of([]))
     )
+  }
+
+  loadChoices() {
+    this.choicesRequested$.next()
   }
 
   onDateRangeChange(dateRange: DateRange) {
