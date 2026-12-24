@@ -23,6 +23,7 @@ import { MarkdownParserComponent } from '../markdown-parser/markdown-parser.comp
 import { MetadataQualityComponent } from '../metadata-quality/metadata-quality.component'
 import { ThumbnailComponent } from '../thumbnail/thumbnail.component'
 import {
+  isPlainPrimaryClick,
   removeWhitespace,
   stripHtml,
   type ValidatorMapperKeys,
@@ -79,8 +80,11 @@ export class InternalLinkCardComponent implements OnInit {
   ngOnInit(): void {
     this.abstract = removeWhitespace(stripHtml(this.record?.abstract))
     this.subscription.add(
-      fromEvent(this.elementRef.nativeElement, 'click').subscribe(() =>
-        this.mdSelect.emit(this.record)
+      fromEvent<MouseEvent>(this.elementRef.nativeElement, 'click').subscribe(
+        (event) => {
+          if (!isPlainPrimaryClick(event)) return
+          this.mdSelect.emit(this.record)
+        }
       )
     )
   }

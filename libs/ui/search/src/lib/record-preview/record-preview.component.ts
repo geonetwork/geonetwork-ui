@@ -10,6 +10,7 @@ import {
   inject,
 } from '@angular/core'
 import {
+  isPlainPrimaryClick,
   propagateToDocumentOnly,
   stripHtml,
   removeWhitespace,
@@ -62,8 +63,9 @@ export class RecordPreviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.abstract = removeWhitespace(stripHtml(this.record?.abstract))
     this.subscription.add(
-      fromEvent(this.elementRef.nativeElement, 'click').subscribe(
-        (event: Event) => {
+      fromEvent<MouseEvent>(this.elementRef.nativeElement, 'click').subscribe(
+        (event) => {
+          if (!isPlainPrimaryClick(event)) return
           event.preventDefault()
           propagateToDocumentOnly(event)
           this.mdSelect.emit(this.record)
