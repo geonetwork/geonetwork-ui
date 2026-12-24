@@ -105,7 +105,7 @@ it('gn-datahub', () => {
     .should('match', /#\/(dataset|service|reuse)\//)
 
   // reload & stay on same page
-  // cy.reload()
+  cy.reload()
   cy.get('datahub-record-page').should('be.visible')
   cy.get('datahub-record-header header .font-title')
     .invoke('text')
