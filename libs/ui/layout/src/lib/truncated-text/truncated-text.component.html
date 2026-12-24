@@ -1,18 +1,18 @@
-<gn-ui-cell-popin
-  #popinRef
-  [activePopin]="isTextTruncated"
-  [scrollContainer]="scrollContainer"
-  [cdkScrollContainer]="cdkScrollContainer"
->
-  <div
-    cellContent
-    class="flex items-center justify-between w-full gap-2"
-    [class]="extraClass"
+@if (isTextTruncated) {
+  <gn-ui-cell-popin
+    #popinRef
+    class="w-full h-full min-w-0"
+    [scrollContainer]="scrollContainer"
+    [cdkScrollContainer]="cdkScrollContainer"
   >
-    <span #textElement class="truncate py-3 px-2">
-      {{ text }}
-    </span>
-    @if (isTextTruncated) {
+    <div
+      cellContent
+      class="flex items-center justify-between w-full gap-2"
+      [class]="extraClass"
+    >
+      <span #textElement class="truncate py-3 px-2">
+        {{ text }}
+      </span>
       <gn-ui-button
         type="outline"
         extraClass="w-10 h-8 border rounded-lg mr-2"
@@ -20,9 +20,13 @@
       >
         <ng-icon name="iconoirExpand" size="24"> </ng-icon>
       </gn-ui-button>
-    }
-  </div>
-  <div popinContent class="sm:w-64 xs:w-32 py-4 pl-6 pr-9">
-    <p>{{ text }}</p>
-  </div>
-</gn-ui-cell-popin>
+    </div>
+    <div popinContent class="sm:w-64 xs:w-32 py-4 pl-6 pr-9">
+      <p>{{ text }}</p>
+    </div>
+  </gn-ui-cell-popin>
+} @else {
+  <span #textElement class="truncate py-3 px-2" [class]="extraClass">
+    {{ text }}
+  </span>
+}

@@ -1,11 +1,14 @@
 import {
+  AfterViewChecked,
   AfterViewInit,
   ChangeDetectorRef,
   Component,
   ElementRef,
   Input,
   NgZone,
+  OnChanges,
   OnDestroy,
+  SimpleChanges,
   ViewChild,
   inject,
   ChangeDetectionStrategy,
@@ -32,8 +35,11 @@ import { CellPopinComponent } from '../cell-popin/cell-popin.component'
   templateUrl: './truncated-text.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [],
+  host: { class: 'flex items-center h-full' },
 })
-export class TruncatedTextComponent implements AfterViewInit, OnDestroy {
+export class TruncatedTextComponent
+  implements AfterViewInit, AfterViewChecked, OnChanges, OnDestroy
+{
   private readonly cd = inject(ChangeDetectorRef)
   private readonly ngZone = inject(NgZone)
 
@@ -46,41 +52,46 @@ export class TruncatedTextComponent implements AfterViewInit, OnDestroy {
 
   isTextTruncated = false
 
-  private readonly resizeObserver: ResizeObserver
-  private readonly mutationObserver: MutationObserver
-
-  constructor() {
-    this.resizeObserver = new ResizeObserver(() => {
-      this.ngZone.run(() => this.checkTextTruncation())
-    })
-
-    this.mutationObserver = new MutationObserver(() => {
-      this.ngZone.run(() => {
-        this.checkTextTruncation()
-      })
-    })
-  }
+  private textChanged = false
+  private observedElement: HTMLElement
+  private readonly resizeObserver = new ResizeObserver(() =>
+    this.checkTextTruncation()
+  )
 
   ngAfterViewInit() {
-    const element = this.textElement.nativeElement
-    this.resizeObserver?.observe(element)
-    this.mutationObserver?.observe(element.parentElement, {
-      attributes: true,
-      childList: true,
-      subtree: true,
-    })
+    this.textChanged = false
+    this.checkTextTruncation()
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if ('text' in changes) this.textChanged = true
+  }
+
+  ngAfterViewChecked() {
+    if (!this.textChanged) return
+    this.textChanged = false
     this.checkTextTruncation()
   }
 
   ngOnDestroy() {
-    this.resizeObserver?.disconnect()
-    this.mutationObserver?.disconnect()
+    this.resizeObserver.disconnect()
   }
 
   private checkTextTruncation() {
     const element = this.textElement.nativeElement
+    const isTextTruncated = element.scrollWidth > element.clientWidth
+    if (isTextTruncated !== this.isTextTruncated) {
+      this.isTextTruncated = isTextTruncated
+      this.ngZone.run(() => this.cd.detectChanges())
+    }
+    this.observeTextElement()
+  }
 
-    this.isTextTruncated = element.scrollWidth > element.clientWidth
-    this.cd.detectChanges()
+  private observeTextElement() {
+    const element = this.textElement.nativeElement
+    if (element === this.observedElement) return
+    this.observedElement = element
+    this.resizeObserver.disconnect()
+    this.resizeObserver.observe(element)
   }
 }
