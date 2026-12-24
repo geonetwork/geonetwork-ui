@@ -42,3 +42,23 @@ export const Primary: Story = {
 `,
   }),
 }
+
+export const WithItems: Story = {
+  args: {
+    pageSize: 5,
+    blockCount: 17,
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      items: new Array(args.blockCount).fill(0).map((_, i) => i + 1),
+    },
+    template: `
+    <gn-ui-block-list [items]='items' containerClass='gap-4 p-4'>
+      <ng-template #blockTemplate let-item>
+        <div class='border border-black'>Box {{ item }}</div>
+      </ng-template>
+    </gn-ui-block-list>
+`,
+  }),
+}

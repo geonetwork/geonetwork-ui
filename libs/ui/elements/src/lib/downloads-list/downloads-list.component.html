@@ -42,22 +42,21 @@
 <ng-container>
   @if ((isMobile$ | async) === false) {
     <gn-ui-block-list
-      #blockList
+      [items]="filteredLinks"
       (listChanges)="updateList($event)"
       containerClass="gap-4 pt-5 pb-7"
       [class.mb-5]="linksCount > 0"
     >
-      @for (link of filteredLinks; track link) {
+      <ng-template #blockTemplate let-link let-size="size">
         <gn-ui-download-item
-          #block
           [link]="link"
           [color]="getLinkColor(link)"
           [textColor]="getLinkTextColor(link)"
           [format]="getLinkFormat(link)"
           [isFromApi]="isFromApi(link)"
-          [size]="blockList.subComponentSize"
+          [size]="size"
         ></gn-ui-download-item>
-      }
+      </ng-template>
     </gn-ui-block-list>
   }
 </ng-container>

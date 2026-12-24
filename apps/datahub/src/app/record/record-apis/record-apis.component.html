@@ -44,17 +44,19 @@
   </gn-ui-carousel>
 }
 @if ((isMobile$ | async) === false) {
-  <gn-ui-block-list #blockList containerClass="gap-4 pt-5 pb-7">
-    @for (link of apiLinks$ | async; track link) {
+  <gn-ui-block-list
+    [items]="apiLinks$ | async"
+    containerClass="gap-4 pt-5 pb-7"
+  >
+    <ng-template #blockTemplate let-link let-size="size">
       <gn-ui-api-card
-        #block
         [title]="link.name"
         [link]="link"
         [currentLink]="selectedApiLink"
-        [size]="blockList.subComponentSize"
+        [size]="size"
         (openRecordApiForm)="openRecordApiForm($event)"
       ></gn-ui-api-card>
-    }
+    </ng-template>
   </gn-ui-block-list>
 }
 <div

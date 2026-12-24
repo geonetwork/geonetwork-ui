@@ -37,21 +37,20 @@
 </div>
 
 <gn-ui-block-list
-  #blockList
+  [items]="records"
   containerClass="mb-4 grid gap-4 w-full md:grid-cols-2 pt-5 pb-7"
 >
-  @for (record of records; track record) {
+  <ng-template #blockTemplate let-record let-size="size">
     <gn-ui-internal-link-card
-      #block
       [linkHref]="recordUrlGetter(record)"
       [record]="record"
       [favoriteTemplate]="favoriteTemplate"
       [metadataQualityDisplay]="metadataQualityDisplay"
-      [size]="blockList.subComponentSize"
+      [size]="size"
       [headingLevel]="titleIsSectionTitle ? 3 : 4"
     >
     </gn-ui-internal-link-card>
-  }
+  </ng-template>
 </gn-ui-block-list>
 
 <ng-template #favoriteTemplate let-record>

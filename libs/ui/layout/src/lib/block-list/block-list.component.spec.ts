@@ -129,3 +129,97 @@ describe('BlockListComponent', () => {
     })
   })
 })
+
+@Component({
+  imports: [BlockListComponent],
+  template: `<gn-ui-block-list
+    [items]="items"
+    (listChanges)="changesCount = changesCount + 1"
+  >
+    <ng-template #blockTemplate let-item let-size="size">
+      <div class="block" [attr.data-size]="size">{{ item }}</div>
+    </ng-template>
+  </gn-ui-block-list>`,
+})
+class BlockListWithItemsComponent {
+  @Input() items: number[]
+  changesCount = 0
+}
+
+describe('BlockListComponent with items', () => {
+  let component: BlockListComponent
+  let fixture: ComponentFixture<BlockListWithItemsComponent>
+
+  const range = (length: number) => Array.from({ length }, (_, i) => i + 1)
+  const setItems = (items: number[]) => {
+    fixture.componentRef.setInput('items', items)
+    fixture.detectChanges()
+  }
+  const getBlocks = (): HTMLElement[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('.block'))
+  const getTexts = () => getBlocks().map((el) => Number(el.textContent))
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideI18n()] })
+    fixture = TestBed.createComponent(BlockListWithItemsComponent)
+    setItems(range(10))
+    component = fixture.debugElement.query(
+      By.directive(BlockListComponent)
+    ).componentInstance
+  })
+
+  it('only renders the blocks of the current page', () => {
+    expect(component.pagesCount).toBe(3)
+    expect(getTexts()).toEqual([1, 2, 3, 4])
+    component.goToNextPage()
+    expect(getTexts()).toEqual([5, 6, 7, 8])
+    component.goToNextPage()
+    expect(getTexts()).toEqual([9, 10])
+    expect(component.isLastPage).toBe(true)
+  })
+
+  it('exposes the blocks of the current page as a list', () => {
+    const list: HTMLElement =
+      fixture.nativeElement.querySelector('[role="list"]')
+    const items = list.querySelectorAll(':scope > [role="listitem"]')
+    expect(Array.from(items).map((el) => Number(el.textContent))).toEqual([
+      1, 2, 3, 4,
+    ])
+  })
+
+  it('hands the size of the blocks to the template', () => {
+    expect(getBlocks()[0].dataset.size).toBe('M')
+    setItems(range(3))
+    expect(getBlocks()[0].dataset.size).toBe('L')
+    setItems(range(20))
+    expect(getBlocks()[0].dataset.size).toBe('XS')
+  })
+
+  it('emits listChanges initially and whenever the items change', () => {
+    expect(fixture.componentInstance.changesCount).toBe(1)
+    setItems(range(5))
+    expect(fixture.componentInstance.changesCount).toBe(2)
+  })
+
+  it('goes back to the first page when the items change', () => {
+    component.goToPage(2)
+    setItems(range(9))
+    expect(component.currentPage).toBe(1)
+    expect(getTexts()).toEqual([1, 2, 3, 4])
+  })
+
+  it('stays on the same page if a new array holds the same items', () => {
+    component.goToPage(2)
+    setItems(range(10))
+    expect(component.currentPage).toBe(2)
+    expect(getTexts()).toEqual([5, 6, 7, 8])
+    expect(fixture.componentInstance.changesCount).toBe(1)
+  })
+
+  it('handles missing and empty lists', () => {
+    setItems([])
+    expect(getBlocks()).toEqual([])
+    setItems(undefined)
+    expect(getBlocks()).toEqual([])
+  })
+})

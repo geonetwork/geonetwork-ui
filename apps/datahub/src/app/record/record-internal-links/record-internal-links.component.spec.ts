@@ -2,13 +2,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { RecordInternalLinksComponent } from './record-internal-links.component'
 import { MockBuilder, ngMocks } from 'ng-mocks'
 import { InternalLinkCardComponent } from '@geonetwork-ui/ui/elements'
+import { BlockListComponent } from '@geonetwork-ui/ui/layout'
 import { datasetRecordsFixture } from '@geonetwork-ui/common/fixtures'
 
 describe('RecordInternalLinksComponent', () => {
   let component: RecordInternalLinksComponent
   let fixture: ComponentFixture<RecordInternalLinksComponent>
 
-  beforeEach(() => MockBuilder(RecordInternalLinksComponent))
+  beforeEach(() =>
+    MockBuilder(RecordInternalLinksComponent).keep(BlockListComponent)
+  )
 
   beforeEach(async () => {
     fixture = TestBed.createComponent(RecordInternalLinksComponent)

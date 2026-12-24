@@ -1,15 +1,20 @@
 import {
+  AfterViewChecked,
   AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ContentChild,
   ContentChildren,
   ElementRef,
   EventEmitter,
   HostListener,
   Input,
+  OnChanges,
   Output,
   QueryList,
+  SimpleChanges,
+  TemplateRef,
   ViewChild,
   inject,
 } from '@angular/core'
@@ -18,6 +23,13 @@ import { Paginable } from '../paginable.interface'
 import { PaginationDotsComponent } from '../pagination-dots/pagination-dots.component'
 
 type ComponentSize = 'L' | 'M' | 'S' | 'XS'
+/**
+ * A paginated list of blocks. There are two ways of providing the blocks:
+ * - `[items]` along with a `<ng-template #blockTemplate let-item let-size="size">`:
+ *   only the blocks of the current page are rendered. Prefer this one.
+ * - projected elements marked with `#block`: all of them are rendered, the ones that
+ *   are not in the current page are hidden.
+ */
 @Component({
   selector: 'gn-ui-block-list',
   templateUrl: './block-list.component.html',
@@ -26,12 +38,19 @@ type ComponentSize = 'L' | 'M' | 'S' | 'XS'
   standalone: true,
   imports: [CommonModule, PaginationDotsComponent],
 })
-export class BlockListComponent implements AfterViewInit, Paginable {
+export class BlockListComponent
+  implements AfterViewInit, AfterViewChecked, OnChanges, Paginable
+{
   private changeDetector = inject(ChangeDetectorRef)
 
   pageSize = 4
   @Input() containerClass = ''
   @Input() paginationContainerClass = 'w-full bottom-0 top-auto'
+  @Input() items: unknown[]
+  @ContentChild('blockTemplate') blockTemplate: TemplateRef<{
+    $implicit: unknown
+    size: ComponentSize
+  }>
   @ContentChildren('block', { read: ElementRef }) blocks: QueryList<
     ElementRef<HTMLElement>
   >
@@ -40,6 +59,7 @@ export class BlockListComponent implements AfterViewInit, Paginable {
   subComponentSize: ComponentSize = 'M'
 
   protected currentPage_ = 0
+  private itemsChanged = false
   protected get pages() {
     return new Array(this.pagesCount).fill(0).map((_, i) => i)
   }
@@ -51,16 +71,45 @@ export class BlockListComponent implements AfterViewInit, Paginable {
     return this.currentPage_ === this.pagesCount - 1
   }
   get pagesCount() {
-    return this.blocks ? Math.ceil(this.blocks.length / this.pageSize) : 1
+    return this.blocksCount === undefined
+      ? 1
+      : Math.ceil(this.blocksCount / this.pageSize)
   }
   get currentPage() {
     return this.currentPage_ + 1
+  }
+
+  protected get blocksCount(): number | undefined {
+    return this.items?.length ?? this.blocks?.length
+  }
+  protected get visibleItems(): unknown[] {
+    const start = this.currentPage_ * this.pageSize
+    return this.items?.slice(start, start + this.pageSize) ?? []
   }
 
   @HostListener('window:resize')
   onResize() {
     this.updateSizes()
     this.refreshBlocksVisibility()
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (!('items' in changes)) return
+    const { previousValue, currentValue, firstChange } = changes['items']
+    if (
+      previousValue?.length === currentValue?.length &&
+      previousValue?.every((item, index) => item === currentValue[index])
+    )
+      return
+    this.currentPage_ = 0
+    this.updateSizes()
+    this.itemsChanged = !firstChange
+  }
+
+  ngAfterViewChecked() {
+    if (!this.itemsChanged) return
+    this.itemsChanged = false
+    this.listChanges.emit(this)
   }
 
   ngAfterViewInit() {
@@ -101,8 +150,8 @@ export class BlockListComponent implements AfterViewInit, Paginable {
   }
 
   protected computeSubComponentSize(): ComponentSize {
-    if (!this.blocks) return 'M'
-    const subComponentsCount = this.blocks.length
+    if (this.blocksCount === undefined) return 'M'
+    const subComponentsCount = this.blocksCount
     if (subComponentsCount <= 3) return 'L'
     if (subComponentsCount <= 12) return 'M'
     if (subComponentsCount <= 18) return 'S'

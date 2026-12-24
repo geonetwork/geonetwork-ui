@@ -41,14 +41,13 @@
     </gn-ui-carousel>
   }
   @if ((isMobile$ | async) === false) {
-    <gn-ui-block-list #blockList containerClass="gap-4 pt-5 pb-7">
-      @for (otherLink of otherLinks; track otherLink) {
+    <gn-ui-block-list [items]="otherLinks" containerClass="gap-4 pt-5 pb-7">
+      <ng-template #blockTemplate let-otherLink let-size="size">
         <gn-ui-external-link-card
-          #block
           [link]="otherLink"
-          [size]="blockList.subComponentSize"
+          [size]="size"
         ></gn-ui-external-link-card>
-      }
+      </ng-template>
     </gn-ui-block-list>
   }
 </ng-container>

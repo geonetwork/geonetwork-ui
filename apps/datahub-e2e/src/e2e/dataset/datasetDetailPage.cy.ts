@@ -378,24 +378,24 @@ describe('dataset page', () => {
     cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
 
     cy.step('should have a list of downloads based on the WFS capabilities')
+    const shouldListFormats = (formats: string[]) =>
+      cy
+        .get('datahub-record-downloads')
+        .find(
+          'gn-ui-block-list gn-ui-download-item [data-cy="download-format"]'
+        )
+        .should((badges) => {
+          const shown = badges.toArray().map((badge) => badge.innerText.trim())
+          expect(shown).to.eql(formats)
+        })
     cy.get('datahub-record-downloads')
-      .find('gn-ui-block-list gn-ui-download-item [data-cy="download-format"]')
-      .then((formatBadges) => {
-        const formats = formatBadges
-          .toArray()
-          .map((badge) => badge.innerText.trim())
-        expect(formats).to.eql([
-          'csv',
-          'excel',
-          'json',
-          'shp',
-          'gml',
-          'kml',
-          'gpkg',
-          'zip',
-          'dxf',
-        ])
-      })
+      .find('gn-ui-pagination-dots button')
+      .as('pages')
+    shouldListFormats(['csv', 'excel', 'json', 'shp'])
+    cy.get('@pages').eq(1).click()
+    shouldListFormats(['gml', 'kml', 'gpkg', 'zip'])
+    cy.get('@pages').eq(2).click()
+    shouldListFormats(['dxf'])
 
     cy.step(
       'should have filter buttons for each download types + all and others'
