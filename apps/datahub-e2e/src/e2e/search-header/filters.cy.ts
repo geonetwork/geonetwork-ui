@@ -1,7 +1,6 @@
 describe('filters and sorts', () => {
   beforeEach(() => {
     cy.visit('/search')
-    cy.get('gn-ui-record-preview-row').as('initialList')
     cy.get('[data-cy="inlineFilter-all"]').as('inlineFilter-all')
     cy.get('[data-cy="inlineFilter-dataset"]').as('inlineFilter-dataset')
     cy.get('[data-cy="inlineFilter-service"]').as('inlineFilter-service')
@@ -13,12 +12,10 @@ describe('filters and sorts', () => {
   })
 
   it('should sort results by latest date', () => {
-    cy.get('gn-ui-fuzzy-search')
-      .next()
-      .find('button')
-      .first()
-      .click({ force: true }) // FIXME: why UI does pointer-events none?...
-    cy.get('gn-ui-record-preview-row').should('not.eq', '@initialList')
+    // these buttons can only be clicked while the header is expanded
+    cy.visit('/news')
+    cy.get('gn-ui-fuzzy-search').next().find('button').first().click()
+    cy.url().should('include', '/search')
     cy.get('gn-ui-sort-by gn-ui-dropdown-selector')
       .getActiveDropdownOption()
       .invoke('attr', 'data-cy-value')
@@ -31,12 +28,10 @@ describe('filters and sorts', () => {
   })
 
   it('should sort results by popularity', () => {
-    cy.get('gn-ui-fuzzy-search')
-      .next()
-      .find('button')
-      .eq(1)
-      .click({ force: true }) // FIXME: why UI does pointer-events none?...
-    cy.get('gn-ui-record-preview-row').should('not.eq', '@initialList')
+    // these buttons can only be clicked while the header is expanded
+    cy.visit('/news')
+    cy.get('gn-ui-fuzzy-search').next().find('button').eq(1).click()
+    cy.url().should('include', '/search')
     cy.get('gn-ui-sort-by gn-ui-dropdown-selector')
       .getActiveDropdownOption()
       .invoke('attr', 'data-cy-value')

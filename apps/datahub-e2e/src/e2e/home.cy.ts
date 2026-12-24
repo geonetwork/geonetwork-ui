@@ -30,8 +30,9 @@ describe('home', () => {
 
     describe('news feed display', () => {
       it('should have a few datasets listed', () => {
-        cy.get('gn-ui-results-list').should('have.length.gt', 0)
-        cy.get('gn-ui-results-list').should('have.length.lt', 11)
+        cy.get('gn-ui-results-list-item')
+          .should('have.length.gt', 0)
+          .and('have.length.lt', 11)
       })
     })
 
@@ -57,15 +58,12 @@ describe('home', () => {
       cy.url().should('include', '/dataset/')
     })
     it('adds more datasets to the news feed upon clicking on "show more"', () => {
-      let initialList
-      let newList
-      cy.get('gn-ui-results-list-item').then((firstlist) => {
-        initialList = firstlist
-        cy.get('[data-cy="addMoreBtn"]').trigger('click')
-        cy.get('gn-ui-results-list-item').then((secondlist) => {
-          newList = secondlist
-          expect(newList).to.not.equal(initialList)
-        })
+      cy.get('gn-ui-results-list-item').then((initialList) => {
+        cy.get('[data-cy="addMoreBtn"]').click()
+        cy.get('gn-ui-results-list-item').should(
+          'have.length.gt',
+          initialList.length
+        )
       })
     })
   })

@@ -297,7 +297,7 @@ describe('datasets', () => {
 
     // isSpatial filter
     // it should have options and no duplicates
-    openFilter(5)
+    openFilter(4)
     cy.get('@options').should('have.length.above', 0)
     cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
 

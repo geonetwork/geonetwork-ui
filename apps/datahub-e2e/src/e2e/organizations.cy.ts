@@ -1,5 +1,8 @@
 import 'cypress-real-events'
 
+const getInnerTexts = ($elts: JQuery<HTMLElement>): string[] =>
+  $elts.toArray().map((elt) => elt.innerText.trim())
+
 describe('organizations', () => {
   beforeEach(() => {
     cy.visit('/home/organisations')
@@ -43,11 +46,18 @@ describe('organizations', () => {
     })
     it('should display organizations with thumbnail, title and description', () => {
       cy.get('@organizations').find('gn-ui-thumbnail').should('be.visible')
-      cy.get('@organizationsName').its('text').should('have.length.above', 0)
-      cy.get('@organizationsDesc').its('text').should('have.length.above', 0)
-      cy.get('@organizationsRecordsCount')
-        .its('text')
-        .should('have.length.above', 0)
+      cy.get('@organizationsName').should(($names) => {
+        expect(getInnerTexts($names)).to.not.include('')
+      })
+      // some organizations have no description
+      cy.get('@organizationsDesc').should(($descriptions) => {
+        expect(getInnerTexts($descriptions).join('')).to.not.equal('')
+      })
+      cy.get('@organizationsRecordsCount').should(($counts) => {
+        getInnerTexts($counts).forEach((count) =>
+          expect(count).to.match(/^\d+$/)
+        )
+      })
       cy.screenshot({ capture: 'viewport' })
     })
     it('should display organization information', () => {
@@ -92,55 +102,73 @@ describe('organizations', () => {
   })
 
   describe('navigation features', () => {
-    const getInnerTexts = ($elts): string[] => {
-      return $elts.toArray().map((elt) => elt.innerText.trim())
-    }
-    const orderBy = (array: string[], dir: -1 | 1): string[] => {
-      return array.sort((a, b) => dir * a.localeCompare(b))
-    }
+    const getInnerNumbers = ($elts: JQuery<HTMLElement>): number[] =>
+      getInnerTexts($elts).map(Number)
 
     it('should order the list alphabetically (asc)', () => {
+      // this is the default order: start from another one
+      cy.get('@sort').selectDropdownOption('desc,name')
       cy.get('@sort').selectDropdownOption('asc,name')
-      cy.get('@organizationsName').then(($orgsName) => {
-        const orderedNames = getInnerTexts($orgsName)
-        expect(orderedNames).to.eql(orderBy(orderedNames, 1))
+      cy.get('@organizationsName').should(($orgsName) => {
+        const names = getInnerTexts($orgsName)
+        expect(names).to.eql([...names].sort((a, b) => a.localeCompare(b)))
       })
     })
     it('should order the list alphabetically (desc)', () => {
       cy.get('@sort').selectDropdownOption('desc,name')
-      cy.get('@organizationsName').then(($orgsName) => {
-        const orderedNames = getInnerTexts($orgsName)
-        expect(orderedNames).to.eql(orderBy(orderedNames, -1))
+      cy.get('@organizationsName').should(($orgsName) => {
+        const names = getInnerTexts($orgsName)
+        expect(names).to.eql([...names].sort((a, b) => b.localeCompare(a)))
       })
     })
     it('should order the list by dataset count (asc)', () => {
       cy.get('@sort').selectDropdownOption('asc,recordCount')
-      cy.get('@organizationsRecordsCount').then(($orgsRecordsCount) => {
-        const orderedCounts = getInnerTexts($orgsRecordsCount)
-        expect(orderedCounts).to.eql(orderBy(orderedCounts, 1))
+      cy.get('@organizationsRecordsCount').should(($orgsRecordsCount) => {
+        const counts = getInnerNumbers($orgsRecordsCount)
+        expect(counts).to.eql([...counts].sort((a, b) => a - b))
       })
     })
     it('should order the list by dataset count (desc)', () => {
       cy.get('@sort').selectDropdownOption('desc,recordCount')
-      cy.get('@organizationsRecordsCount').then(($orgsRecordsCount) => {
-        const orderedCounts = getInnerTexts($orgsRecordsCount)
-        expect(orderedCounts).to.eql(orderBy(orderedCounts, -1))
+      cy.get('@organizationsRecordsCount').should(($orgsRecordsCount) => {
+        const counts = getInnerNumbers($orgsRecordsCount)
+        expect(counts).to.eql([...counts].sort((a, b) => b - a))
       })
     })
     it('should navigate to next page with button', () => {
-      cy.get('@pagination').children('div').first().find('gn-ui-button').click()
+      cy.get('@organizationsName').then(($firstPage) => {
+        const firstPageNames = getInnerTexts($firstPage)
+        cy.get('@pagination')
+          .children('div')
+          .first()
+          .find('gn-ui-button')
+          .click()
+        cy.get('@organizationsName').should(($secondPage) => {
+          expect(getInnerTexts($secondPage)).to.not.include(firstPageNames[0])
+        })
+      })
     })
     it('should go to next page with arrow', () => {
-      cy.then(() => {
+      cy.get('@organizationsName').then(($firstPage) => {
+        const firstPageNames = getInnerTexts($firstPage)
         cy.get('@pagination').find('[data-cy=next-page]').click()
+        cy.get('@organizationsName').should(($secondPage) => {
+          expect(getInnerTexts($secondPage)).to.not.include(firstPageNames[0])
+        })
         cy.get('@organizations').should('have.length', 12)
       })
     })
     it('should go back to the first page with arrow', () => {
-      cy.then(() => {
+      cy.get('@organizationsName').then(($firstPage) => {
+        const firstPageNames = getInnerTexts($firstPage)
         cy.get('@pagination').find('[data-cy=next-page]').click()
+        cy.get('@organizationsName').should(($secondPage) => {
+          expect(getInnerTexts($secondPage)).to.not.include(firstPageNames[0])
+        })
         cy.get('@pagination').find('[data-cy=prev-page]').click()
-        cy.get('@organizations').should('have.length', 12)
+        cy.get('@organizationsName').should(($names) => {
+          expect(getInnerTexts($names)).to.eql(firstPageNames)
+        })
       })
     })
   })

@@ -1,5 +1,3 @@
-import 'cypress-real-events'
-
 beforeEach(() => {
   // TMS stubs
   cy.intercept(
@@ -72,6 +70,10 @@ beforeEach(() => {
     }
   )
   cy.intercept(
+    { pathname: '/geoserver/insee/ows', query: { REQUEST: 'GetFeatureInfo' } },
+    { fixture: 'insee-wms-getfeatureinfo.json' }
+  )
+  cy.intercept(
     'GET',
     '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=csv',
     {
@@ -88,45 +90,47 @@ beforeEach(() => {
     }
   )
 
-  //STAC stubs
+  // STAC stubs
+  // no date filter; declared first so that the stubs below take precedence
   cy.intercept(
     'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z',
+    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*',
+    {
+      fixture: 'stac-items-no-date.json',
+    }
+  )
+  // "limit=12*": a bbox is added once the filters have been reset
+  cy.intercept(
+    'GET',
+    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z',
     {
       fixture: 'stac-items-page-1.json',
     }
   )
   cy.intercept(
     'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z&token=next%3Asentinel2-l2a-sen2cor%3AS2C_20251024T074011025000Z_37MCT_0511_204a05c2af',
+    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z&token=next%3Asentinel2-l2a-sen2cor%3AS2C_20251024T074011025000Z_37MCT_0511_204a05c2af',
     {
       fixture: 'stac-items-page-2.json',
     }
   )
   cy.intercept(
     'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z&token=prev%3Asentinel2-l2a-sen2cor%3AS2A_20251024T072221024000Z_38LNH_0511_c4fba6046c',
+    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z&token=prev%3Asentinel2-l2a-sen2cor%3AS2A_20251024T072221024000Z_38LNH_0511_c4fba6046c',
     {
       fixture: 'stac-items-page-1.json',
     }
   )
   cy.intercept(
     'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12&datetime=2016-01-02T10%3A54%3A42.030Z%2F{2019-12-31T23,2020-01-01T00}%3A00%3A00.000Z',
+    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F{2019-12-31T23,2020-01-01T00}%3A00%3A00.000Z',
     {
       fixture: 'stac-items-date-modified.json',
     }
   )
   cy.intercept(
     'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12',
-    {
-      fixture: 'stac-items-no-date.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12&datetime={1989-12-31T23,1990-01-01T00}%3A00%3A00.000Z%2F{1994-12-31T23,1995-01-01T00}%3A00%3A00.000Z',
+    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime={1989-12-31T23,1990-01-01T00}%3A00%3A00.000Z%2F{1994-12-31T23,1995-01-01T00}%3A00%3A00.000Z',
     {
       fixture: 'stac-items-empty.json',
     }
@@ -214,8 +218,11 @@ describe('Preview section', () => {
     cy.get('@previewSection').find('gn-ui-map-legend').should('be.visible')
 
     // MAP : should open a popup on layer click
-    cy.get('@previewSection').find('canvas').realClick()
-    cy.get('@previewSection').find('gn-ui-feature-detail')
+    cy.get('@previewSection').find('canvas').click()
+    cy.get('@previewSection')
+      .find('gn-ui-feature-detail')
+      .should('be.visible')
+      .and('contain.text', 'N15020E19137')
 
     // it should display the table with 10 rows
     cy.get('@tableTab').click()
@@ -412,7 +419,8 @@ describe('Preview section', () => {
     // it should not show reset button initially (no modifications yet)
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
-      .should('not.contain', '[id="reset-filters-button"]')
+      .find('#reset-filters-button')
+      .should('not.exist')
 
     // it should display initial 12 items
     cy.get('@stacItems').should('have.length', 12)
@@ -463,13 +471,18 @@ describe('Preview section', () => {
     // Click reset button
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
-      .find('#reset-filters-button')
+      .find('#reset-filters-button button')
       .click()
 
     // it should hide the reset button after reset
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
-      .should('not.contain', '#reset-filters-button')
+      .find('#reset-filters-button')
+      .should('not.exist')
+
+    // it should display the initial items again
+    cy.get('@firstItemId').should('have.text', initialId)
+    cy.get('@firstItemDate').should('have.text', initialDate)
 
     // Choose date span without results
     cy.get('@startDatePicker').clear()

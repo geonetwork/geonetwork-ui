@@ -56,17 +56,14 @@ describe('organizations', () => {
         })
 
         it('click on read more should expand the organization description', () => {
-          let initialDescription
-          let newDescription
-
-          cy.get('@organizationDescription').then((firstDescription) => {
-            initialDescription = firstDescription
-            cy.get('@readMoreButton').trigger('click')
-            cy.get('@organizationDescription').then((secondDescription) => {
-              newDescription = secondDescription
-              expect(newDescription).to.not.equal(initialDescription)
+          cy.get('gn-ui-max-lines')
+            .invoke('height')
+            .then((initialHeight) => {
+              cy.get('@readMoreButton').click()
+              cy.get('gn-ui-max-lines')
+                .invoke('height')
+                .should('be.gt', initialHeight)
             })
-          })
         })
       })
 

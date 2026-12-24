@@ -1,5 +1,3 @@
-import 'cypress-real-events'
-
 beforeEach(() => {
   // GEOSERVER stubs
   cy.intercept(
@@ -308,12 +306,11 @@ describe('Sections', () => {
       .and('include', 'doi.org')
 
     // it should copy DOI to clipboard
-    cy.get('gn-ui-metadata-doi').find('button[type="button"]').realClick()
-    cy.window().then((win) => {
-      win.navigator.clipboard.readText().then((text) => {
-        expect(text).to.include('10.')
-      })
-    })
+    cy.window().then((win) =>
+      cy.stub(win.navigator.clipboard, 'writeText').as('copyDoi')
+    )
+    cy.get('gn-ui-metadata-doi').find('button[type="button"]').click()
+    cy.get('@copyDoi').should('have.been.calledWithMatch', '10.')
   })
 
   it('Contact details overlay', () => {
@@ -594,19 +591,19 @@ describe('Sections', () => {
       )
 
     // it copies the API path on click
+    cy.window().then((win) =>
+      cy.stub(win.navigator.clipboard, 'writeText').as('copyApiPath')
+    )
     cy.get('datahub-record-apis')
       .find('gn-ui-copy-text-button')
       .find('button')
       .first()
-      .realClick()
-    // attempt to make the whole page focused
-    cy.get('body').focus()
-    cy.get('body').realClick()
-    cy.window().then((win) => {
-      win.navigator.clipboard.readText().then((text) => {
-        expect(text).to.eq('https://www.geo2france.fr/geoserver/insee/ows')
-      })
-    })
+      .click()
+    // the path is given as a URL object
+    cy.get('@copyApiPath')
+      .its('firstCall.args.0')
+      .invoke('toString')
+      .should('eq', 'https://www.geo2france.fr/geoserver/insee/ows')
 
     // API cards
     cy.get('gn-ui-block-list gn-ui-api-card').eq(1).as('firstCard')
@@ -733,7 +730,7 @@ it('API query form', () => {
   // it should set limit to zero on click on "All" button
   cy.get('@firstInput').type('{selectAll}{backspace}54')
   cy.get('@apiForm').find('input[type="checkbox"]').check()
-  cy.get('@firstInput').should('have.value', '')
+  cy.get('@firstInput').find('input').should('have.value', '')
 
   // it should reset all 3 inputs and link on click
   cy.get('@apiForm').find('input[type="checkbox"]').uncheck()
