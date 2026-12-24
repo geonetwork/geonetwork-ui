@@ -50,6 +50,9 @@ describe('DownloadsListComponent', () => {
     it('contains three links', () => {
       expect(items.length).toBe(3)
     })
+    it('does not render the mobile list on a large screen', () => {
+      expect(de.queryAll(By.css('div.mb-5')).length).toBe(0)
+    })
   })
 
   describe('with an empty list of downloads', () => {

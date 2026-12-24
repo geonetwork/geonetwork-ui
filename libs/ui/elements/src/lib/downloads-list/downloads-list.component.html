@@ -46,6 +46,7 @@
       #blockList
       (listChanges)="updateList($event)"
       containerClass="gap-4 pt-5 pb-7"
+      [class.mb-5]="linksCount > 0"
     >
       @for (link of filteredLinks; track link) {
         <gn-ui-download-item
@@ -61,9 +62,9 @@
   }
 </ng-container>
 
-@for (link of filteredLinks; track link) {
-  <div class="mb-5">
-    @if ((isMobile$ | async) === true) {
+@if ((isMobile$ | async) === true) {
+  @for (link of filteredLinks; track link) {
+    <div class="mb-5">
       <gn-ui-download-item
         size="M"
         [link]="link"
@@ -71,6 +72,6 @@
         [format]="getLinkFormat(link)"
         [isFromApi]="isFromApi(link)"
       ></gn-ui-download-item>
-    }
-  </div>
+    </div>
+  }
 }
