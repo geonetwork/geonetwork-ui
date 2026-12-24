@@ -1,3 +1,5 @@
+import { By } from '@angular/platform-browser'
+import { RecordApiFormComponent } from '@geonetwork-ui/ui/elements'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { RecordApisComponent } from './record-apis.component'
 import { DatasetServiceDistribution } from '@geonetwork-ui/common/domain/model/record'
@@ -42,6 +44,20 @@ describe('RecordApisComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('API form rendering', () => {
+    const getForm = () =>
+      fixture.debugElement.query(By.directive(RecordApiFormComponent))
+    it('renders the form when an API is opened, and keeps it once closed', () => {
+      expect(getForm()).toBeFalsy()
+      component.openRecordApiForm(serviceDistributionMock)
+      component.updateView()
+      expect(getForm()).toBeTruthy()
+      component.closeRecordApiForm()
+      component.updateView()
+      expect(getForm()).toBeTruthy()
+    })
   })
 
   describe('#openRecordApiForm', () => {

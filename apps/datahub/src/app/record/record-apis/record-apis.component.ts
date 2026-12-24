@@ -64,6 +64,7 @@ export class RecordApisComponent implements OnInit {
   maxHeight = '0px'
   opacity = 0
   selectedApiLink: DatasetServiceDistribution
+  hasBeenOpened = false
 
   apiLinks$ = this.facade.apiLinks$.pipe(
     switchMap(async (apiLinks) => {
@@ -113,6 +114,7 @@ export class RecordApisComponent implements OnInit {
 
   openRecordApiForm(link: DatasetServiceDistribution) {
     this.selectedApiLink = link
+    this.hasBeenOpened = true
     this.setStyle(link)
   }
 
