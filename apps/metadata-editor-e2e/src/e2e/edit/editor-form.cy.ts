@@ -795,8 +795,7 @@ describe('editor form', () => {
       cy.get('[data-cy=constraints-shortcut-toggles]')
         .find('gn-ui-check-toggle input[type=checkbox]')
         .eq(0)
-        .invoke('val')
-        .should('eq', 'on')
+        .should('be.checked')
 
       // constraints are hidden
       cy.get('[data-cy=legalConstraints]').should('not.exist')
