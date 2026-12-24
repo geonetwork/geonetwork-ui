@@ -19,4 +19,28 @@ describe('StarToggleComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+
+  describe('overlay animation', () => {
+    const getOverlay = () =>
+      fixture.nativeElement.querySelector('.star-toggle-overlay')
+    const click = () => {
+      fixture.nativeElement.querySelector('button').click()
+      fixture.detectChanges()
+    }
+
+    it('is not rendered until the star is toggled on', () => {
+      expect(getOverlay()).toBeNull()
+      click()
+      expect(getOverlay()).not.toBeNull()
+    })
+    it('is rendered again each time the star is toggled on', () => {
+      click()
+      const first = getOverlay()
+      click()
+      expect(getOverlay()).toBeNull()
+      click()
+      expect(getOverlay()).not.toBeNull()
+      expect(getOverlay()).not.toBe(first)
+    })
+  })
 })

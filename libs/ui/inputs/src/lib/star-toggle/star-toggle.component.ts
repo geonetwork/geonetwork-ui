@@ -1,11 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   EventEmitter,
   Input,
   Output,
-  ViewChild,
 } from '@angular/core'
 import { propagateToDocumentOnly } from '@geonetwork-ui/util/shared'
 import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
@@ -20,6 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core'
   styleUrls: ['./star-toggle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  host: { class: 'inline-block relative align-middle cursor-pointer' },
   imports: [CommonModule, NgIcon, ButtonComponent, TranslatePipe],
   viewProviders: [
     provideIcons({ matStar, matStarBorder }),
@@ -33,16 +32,12 @@ export class StarToggleComponent {
   @Input() disabled = false
   @Input() displayLabel = false
   @Output() newValue = new EventEmitter<boolean>()
-  @ViewChild('starOverlay') overlay: ElementRef
+  showOverlay = false
 
   toggle(event: Event) {
     if (!this.disabled) {
       this.toggled = !this.toggled
-      if (this.toggled) {
-        const anim = this.overlay.nativeElement.getAnimations()[0]
-        anim.cancel()
-        anim.play()
-      }
+      this.showOverlay = this.toggled
       this.newValue.emit(this.toggled)
     }
     propagateToDocumentOnly(event)

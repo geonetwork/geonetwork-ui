@@ -1,24 +1,23 @@
-<div class="inline-block relative align-middle cursor-pointer">
-  <gn-ui-button
-    [type]="'outline'"
-    [disabled]="disabled"
-    (buttonClick)="toggle($event)"
-    [ngClass]="{
-      enabled: toggled,
-      disabled: !toggled || disabled,
-      'transition hover:scale-125 will-change-transform': !disabled,
-    }"
-  >
-    <ng-icon [name]="toggled ? 'matStar' : 'matStarBorder'"></ng-icon>
-    @if (displayLabel) {
-      <span class="mx-2 text-[16px] content-center">{{
-        (toggled ? 'favorite.starToggle.remove' : 'favorite.starToggle.add')
-          | translate
-      }}</span>
-    }
-  </gn-ui-button>
+<gn-ui-button
+  [type]="'outline'"
+  [disabled]="disabled"
+  (buttonClick)="toggle($event)"
+  [ngClass]="{
+    enabled: toggled,
+    disabled: !toggled || disabled,
+    'transition hover:scale-125 will-change-transform': !disabled,
+  }"
+>
+  <ng-icon [name]="toggled ? 'matStar' : 'matStarBorder'"></ng-icon>
+  @if (displayLabel) {
+    <span class="mx-2 text-[16px] content-center">{{
+      (toggled ? 'favorite.starToggle.remove' : 'favorite.starToggle.add')
+        | translate
+    }}</span>
+  }
+</gn-ui-button>
+@if (showOverlay) {
   <svg
-    #starOverlay
     class="star-toggle-overlay"
     width="40px"
     height="40px"
@@ -33,4 +32,4 @@
       <path d="M 12.679184,4.0880376 0,0" />
     </g>
   </svg>
-</div>
+}

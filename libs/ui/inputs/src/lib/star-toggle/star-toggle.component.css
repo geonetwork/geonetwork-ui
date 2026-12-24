@@ -22,7 +22,6 @@ button.disabled {
   stroke-dasharray: 5 20;
   stroke-dashoffset: -15;
   animation: overlay-dash 0.8s cubic-bezier(0.16, 0.66, 0.44, 0.96) forwards;
-  animation-play-state: paused;
 }
 
 @keyframes overlay-dash {
