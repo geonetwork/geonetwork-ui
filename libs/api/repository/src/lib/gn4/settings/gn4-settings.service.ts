@@ -1,13 +1,25 @@
 import { Injectable, inject } from '@angular/core'
 import { SiteApiService } from '@geonetwork-ui/data-access/gn4'
-import { Observable, of, switchMap } from 'rxjs'
+import { defer, Observable } from 'rxjs'
 import { map, shareReplay } from 'rxjs/operators'
+
+const SETTING_KEYS = [
+  'system/users/identicon',
+  'system/harvester/enableEditing',
+  'system/userFeedback/enable',
+  'system/platform/version',
+] as const
+type SettingKey = (typeof SETTING_KEYS)[number]
 
 @Injectable({
   providedIn: 'root',
 })
 export class Gn4SettingsService {
   private siteApiService = inject(SiteApiService)
+
+  private settings$ = defer(() =>
+    this.siteApiService.getSettingsSet(null, [...SETTING_KEYS])
+  ).pipe(shareReplay({ bufferSize: 1, refCount: false }))
 
   public identicon$: Observable<string> = this.getSettingsSetValueByKey(
     'system/users/identicon'
@@ -24,11 +36,7 @@ export class Gn4SettingsService {
     'system/platform/version'
   )
 
-  private getSettingsSetValueByKey(key: string) {
-    return of(true).pipe(
-      switchMap(() => this.siteApiService.getSettingsSet(null, [key])),
-      map((v) => v[key]),
-      shareReplay({ bufferSize: 1, refCount: true })
-    )
+  private getSettingsSetValueByKey(key: SettingKey) {
+    return this.settings$.pipe(map((settings) => settings[key]))
   }
 }
