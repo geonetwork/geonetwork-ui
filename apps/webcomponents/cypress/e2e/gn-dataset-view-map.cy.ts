@@ -1,4 +1,3 @@
-import 'cypress-real-events'
 import { defineLocalRedirections } from '../support/local-url-redirects'
 
 beforeEach(() => {
@@ -19,6 +18,10 @@ beforeEach(() => {
       fixture: 'insee-rectangles_200m_menage_erbm.png',
     }
   )
+  cy.intercept(
+    { pathname: '/geoserver/insee/ows', query: { REQUEST: 'GetFeatureInfo' } },
+    { fixture: 'insee-wms-getfeatureinfo.json' }
+  )
 })
 
 it('gn-dataset-view-map', () => {
@@ -30,7 +33,9 @@ it('gn-dataset-view-map', () => {
   cy.screenshot({ capture: 'fullPage' })
 
   // should open a popup on layer click
-  cy.get('canvas').realClick()
+  cy.get('canvas').click()
   cy.get('gn-ui-feature-detail')
+    .should('be.visible')
+    .and('contain.text', 'N15020E19137')
   cy.screenshot({ capture: 'fullPage' })
 })

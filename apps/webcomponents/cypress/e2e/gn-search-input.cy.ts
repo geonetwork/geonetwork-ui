@@ -39,7 +39,7 @@ it('gn-search-input', () => {
 
   // should not display the feature catalog dataset
   cy.get('gn-ui-fuzzy-search').type('catalog')
-  cy.get('mat-option').should('not.have.text', 'Feature Catalog')
+  cy.get('mat-option').should('not.contain.text', 'Feature Catalog')
 
   // should create a cancel icon when typing
   cy.get('ng-icon').first().should('have.attr', 'name', 'matClose')
