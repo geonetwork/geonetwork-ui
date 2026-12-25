@@ -52,7 +52,32 @@
           width: 100%;
         }
       }
+      /* same bar on a page rendered by the server, after a click that waits
+         for the app to start */
+      .datahub-pending-bar {
+        display: none;
+      }
+      html.datahub-pending .datahub-pending-bar {
+        display: block;
+      }
     </style>
+    <script>
+      // on a page rendered by the server, a click on an element of the app
+      // before it has started is replayed once it has (elements marked with
+      // jsaction); meanwhile the loading bar shows that the click was taken
+      // into account, until the app removes the class
+      document.addEventListener(
+        'click',
+        function (event) {
+          var html = document.documentElement
+          if (html.classList.contains('datahub-ready')) return
+          if (event.target.closest && event.target.closest('[jsaction]')) {
+            html.classList.add('datahub-pending')
+          }
+        },
+        true
+      )
+    </script>
   </head>
   <body>
     <datahub-root>
@@ -62,5 +87,6 @@
         aria-label="Loading"
       ></div>
     </datahub-root>
+    <div class="datahub-loading datahub-pending-bar" aria-hidden="true"></div>
   </body>
 </html>

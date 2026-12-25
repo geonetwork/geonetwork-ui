@@ -1,12 +1,15 @@
 import {
+  APP_BOOTSTRAP_LISTENER,
   ApplicationConfig,
+  ApplicationRef,
   importProvidersFrom,
   inject,
+  PLATFORM_ID,
   provideAppInitializer,
   provideNgReflectAttributes,
   provideZoneChangeDetection,
 } from '@angular/core'
-import { DOCUMENT } from '@angular/common'
+import { DOCUMENT, isPlatformBrowser } from '@angular/common'
 import { TranslateService } from '@ngx-translate/core'
 import { environment } from '../environments/environment'
 import { TRANSLATE_WITH_OVERRIDES_CONFIG } from '@geonetwork-ui/util/app-config'
@@ -104,6 +107,23 @@ export const appConfig: ApplicationConfig = {
         document.documentElement.lang = lang
       })
     }),
+    // see index.html: clicks made before the app is ready show a loading bar
+    {
+      provide: APP_BOOTSTRAP_LISTENER,
+      multi: true,
+      useFactory: () => {
+        const appRef = inject(ApplicationRef)
+        const document = inject(DOCUMENT)
+        const isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
+        return () => {
+          if (!isBrowser) return
+          appRef.whenStable().then(() => {
+            document.documentElement.classList.add('datahub-ready')
+            document.documentElement.classList.remove('datahub-pending')
+          })
+        }
+      },
+    },
     provideGn4(),
     provideAnimations(),
     provideClientHydration(
