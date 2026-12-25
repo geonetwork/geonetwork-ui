@@ -458,6 +458,7 @@ describe('dataset: preview', () => {
       cy.intercept({
         method: 'POST',
         pathname: '**/records/*/attachments',
+        times: 1, // each call should wait for its own request
       }).as('saveConfig')
       cy.get('@configTab').find('gn-ui-button').click()
       cy.wait('@saveConfig')
