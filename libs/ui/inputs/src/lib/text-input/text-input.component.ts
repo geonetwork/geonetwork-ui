@@ -58,7 +58,10 @@ export class TextInputComponent {
   inputRef = viewChild<ElementRef<HTMLInputElement>>('input')
 
   isValid = computed<boolean>(() => {
-    const isValid = this.inputRef().nativeElement.checkValidity()
+    const input = this.inputRef().nativeElement
+    // the DOM of the server has no constraint validation
+    const isValid =
+      typeof input.checkValidity === 'function' ? input.checkValidity() : true
     const isEmpty = this.inputModel().trim() === ''
     const isRequired = this.required()
     return isValid && !(isEmpty && isRequired)

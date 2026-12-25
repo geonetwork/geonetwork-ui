@@ -36,7 +36,8 @@ export class ExpandablePanelComponent implements AfterViewInit, OnDestroy {
   private contentObserver?: ResizeObserver
 
   ngAfterViewInit() {
-    if (this.contentDiv) {
+    // no ResizeObserver on the server
+    if (this.contentDiv && typeof ResizeObserver !== 'undefined') {
       this.contentObserver = new ResizeObserver(() => {
         this.changeDetector.detectChanges()
       })

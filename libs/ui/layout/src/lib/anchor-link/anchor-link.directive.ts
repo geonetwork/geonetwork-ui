@@ -7,8 +7,10 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   inject,
 } from '@angular/core'
+import { isPlatformBrowser } from '@angular/common'
 
 @Directive({
   selector: '[gnUiAnchorLink]',
@@ -18,6 +20,8 @@ export class AnchorLinkDirective
   implements OnInit, AfterViewChecked, OnDestroy
 {
   private changeDetector = inject(ChangeDetectorRef)
+  // the DOM observers do not exist on the server
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
   @Input('gnUiAnchorLink') targetId: string
   @Input('gnUiAnchorLinkDisabledClass') disabledClass: string
@@ -38,14 +42,16 @@ export class AnchorLinkDirective
   }
 
   disabled = false
-  observer = new MutationObserver(() => {
-    this.refreshDisabledState()
-  })
+  observer: MutationObserver
   inView = false
   intersectionObserver: IntersectionObserver
   initialized = false
 
   ngOnInit() {
+    if (!this.isBrowser) return
+    this.observer = new MutationObserver(() => {
+      this.refreshDisabledState()
+    })
     this.observer.observe(document.body, {
       childList: true,
       subtree: true,
@@ -54,6 +60,7 @@ export class AnchorLinkDirective
   }
 
   ngAfterViewChecked() {
+    if (!this.isBrowser) return
     if (!this.initialized && !this.disabled) {
       const target = document.getElementById(this.targetId)
       if (target) {
@@ -80,7 +87,7 @@ export class AnchorLinkDirective
   }
 
   ngOnDestroy() {
-    this.observer.disconnect()
+    this.observer?.disconnect()
     if (this.intersectionObserver) {
       this.intersectionObserver.disconnect()
     }

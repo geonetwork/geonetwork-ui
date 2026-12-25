@@ -17,12 +17,13 @@ export class ThemeService {
     backgroundColor: string,
     mainFont?: string,
     titleFont?: string,
-    fontsStylesheetUrl?: string
+    fontsStylesheetUrl?: string,
+    doc: Document = document
   ) {
     const applyColor = (name: string, color, includeRawValues?: boolean) => {
-      document.documentElement.style.setProperty(`--color-${name}`, color.css())
+      doc.documentElement.style.setProperty(`--color-${name}`, color.css())
       if (includeRawValues) {
-        document.documentElement.style.setProperty(
+        doc.documentElement.style.setProperty(
           `--color-raw-${name}`,
           color.css().replace(/^rgba?\((.*)\)/, '$1')
         )
@@ -98,21 +99,22 @@ export class ThemeService {
     applyColor('gray-950', scale(0.95))
 
     if (mainFont) {
-      document.documentElement.style.setProperty(`--font-family-main`, mainFont)
+      doc.documentElement.style.setProperty(`--font-family-main`, mainFont)
     }
     if (titleFont) {
-      document.documentElement.style.setProperty(
-        `--font-family-title`,
-        titleFont
-      )
+      doc.documentElement.style.setProperty(`--font-family-title`, titleFont)
     }
 
-    if (fontsStylesheetUrl) {
-      const link = document.createElement('link')
+    // the server may have added the stylesheet already
+    if (
+      fontsStylesheetUrl &&
+      !doc.head.querySelector(`link[href="${fontsStylesheetUrl}"]`)
+    ) {
+      const link = doc.createElement('link')
       link.href = fontsStylesheetUrl
       link.rel = 'stylesheet'
       link.type = 'text/css'
-      document.head.append(link)
+      doc.head.appendChild(link)
     }
   }
 
@@ -128,12 +130,11 @@ export class ThemeService {
     return chroma.hsl(hue % 360, saturation, lightness).css()
   }
 
-  static setFavicon(faviconPath: string): void {
+  static setFavicon(faviconPath: string, doc: Document = document): void {
     const link =
-      document.querySelector("link[rel*='icon']") ||
-      document.createElement('link')
+      doc.querySelector("link[rel*='icon']") || doc.createElement('link')
     link['rel'] = 'icon'
     link['href'] = faviconPath
-    document.getElementsByTagName('head')[0].appendChild(link)
+    doc.getElementsByTagName('head')[0].appendChild(link)
   }
 }
