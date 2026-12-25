@@ -158,6 +158,11 @@ describe('header', () => {
 
   describe('Warning banner', () => {
     beforeEach(() => cy.addTranslationKey())
+    after(() => {
+      cy.login()
+      cy.removeTranslationKey()
+    })
+
     it('should display a warning banner if the translation key exists and display the message', () => {
       cy.visit('/search')
       cy.get('gn-ui-application-banner').should(

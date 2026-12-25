@@ -1,9 +1,21 @@
 import 'cypress-real-events'
 
+const RECORD = 'accroche_velos'
+
+const setUserFeedbacksEnabled = (enabled: boolean) => {
+  cy.login()
+  cy.setUserFeedbacksEnabled(enabled)
+  cy.signOut()
+}
+
 describe('User feedback', () => {
+  after(() => setUserFeedbacksEnabled(true))
+
   describe('When userFeedbacks are enabled', () => {
+    beforeEach(() => setUserFeedbacksEnabled(true))
+
     it('when not logged in', () => {
-      cy.visit('/dataset/accroche_velos')
+      cy.visit(`/dataset/${RECORD}`)
       cy.get('datahub-record-user-feedbacks').as('userFeedback')
 
       // it should sort comments
@@ -35,7 +47,7 @@ describe('User feedback', () => {
 
     it('when logged in', () => {
       cy.login()
-      cy.visit('/dataset/accroche_velos')
+      cy.visit(`/dataset/${RECORD}`)
 
       // it should publish a comment
       cy.get('datahub-record-user-feedbacks')
@@ -63,12 +75,10 @@ describe('User feedback', () => {
     })
   })
   describe('When userFeedbacks are not enabled', () => {
-    beforeEach(() => {
-      cy.login()
-      cy.disableUserFeedbacks()
-    })
+    beforeEach(() => setUserFeedbacksEnabled(false))
+
     it('should not display the userFeedbacks section', () => {
-      cy.visit('/dataset/accroche_velos')
+      cy.visit(`/dataset/${RECORD}`)
       cy.get('datahub-record-user-feedbacks').should('not.exist')
     })
   })
