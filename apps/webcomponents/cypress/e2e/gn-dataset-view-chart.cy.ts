@@ -10,7 +10,7 @@ it('gn-dataset-view-chart', () => {
   cy.visit('/webcomponents/gn-dataset-view-chart.html')
 
   cy.step('should display the chart & dropdowns')
-  cy.get('gn-ui-chart').should('not.match', ':empty')
+  cy.get('gn-ui-chart').should('have.attr', 'data-cy-type', 'line')
   cy.get('gn-ui-chart-view')
     .find('gn-ui-dropdown-selector')
     .filter(':visible')
@@ -18,12 +18,10 @@ it('gn-dataset-view-chart', () => {
   cy.get('@drop').should('have.length', 4)
 
   cy.step('should change the chart on options change')
-  cy.get('gn-ui-chart-view')
-    .find('gn-ui-dropdown-selector')
-    .filter(':visible')
-    .as('drop')
   cy.get('@drop').eq(0).selectDropdownOption('pie')
   cy.get('@drop').eq(2).selectDropdownOption('men')
   cy.get('@drop').eq(3).selectDropdownOption('average')
-  // No attributes to verify chart change in webcomponents
+  cy.get('gn-ui-chart')
+    .should('have.attr', 'data-cy-type', 'pie')
+    .and('have.attr', 'data-cy-value', 'average(men)')
 })
