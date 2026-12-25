@@ -34,7 +34,6 @@ describe('dataset: header', () => {
       .invoke('text')
       .invoke('trim')
       .should('not.eql', '')
-    cy.screenshot({ capture: 'fullPage' })
 
     // it should display the data type, last update and status
     cy.visit('/dataset/01491630-78ce-49f3-b479-4b30dabc4c69')

@@ -57,7 +57,6 @@ describe('organizations', () => {
           expect(count).to.match(/^\d+$/)
         )
       })
-      cy.screenshot({ capture: 'viewport' })
     })
     it('should display organization information', () => {
       cy.get('@organizationsName')
@@ -211,7 +210,6 @@ describe('organizations', () => {
         .eq(0)
         .invoke('text')
         .should('contain', 'Géo2France')
-      cy.screenshot({ capture: 'viewport' })
     })
   })
 })

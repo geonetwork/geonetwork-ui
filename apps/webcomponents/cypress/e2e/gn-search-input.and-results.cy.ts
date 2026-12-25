@@ -34,7 +34,6 @@ it('gn-search-input-and-results', () => {
     .find('[data-cy="recordTitle"]')
     .first()
     .should('contain', 'Accroches vélos MEL')
-  cy.screenshot({ capture: 'viewport' })
 
   // should display the search results on enter touch and close suggestions
   cy.get('gn-ui-fuzzy-search').type('{selectAll}{backspace}velo{enter}')

@@ -117,11 +117,6 @@
       }
     },
     "e2e": {
-      "env": {
-        "browserPermissions": {
-          "write": "allow"
-        }
-      },
       "options": {
         "config-file": "./cypress.config.ts",
         "browser": "chrome"

@@ -7,11 +7,6 @@
   "implicitDependencies": ["datahub", "database-dump"],
   "targets": {
     "e2e": {
-      "env": {
-        "browserPermissions": {
-          "write": "allow"
-        }
-      },
       "options": {
         "browser": "chrome"
       }

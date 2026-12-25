@@ -67,7 +67,6 @@ describe('datasets', () => {
       .find('[data-cy=filters-expand]')
       .filter(':visible')
       .should('have.length', 1)
-    cy.screenshot({ capture: 'viewport' })
 
     // it should select the right tab
     cy.get('datahub-navigation-menu')
@@ -134,7 +133,6 @@ describe('datasets', () => {
       .find('a')
       .invoke('attr', 'href')
       .should('include', 'catalog.signin')
-    cy.screenshot({ capture: 'viewport' })
 
     // it should open the dataset page in the same application on click
     cy.get('@sampleResult').click()
@@ -150,7 +148,6 @@ describe('datasets', () => {
     cy.get('@favoriteStar').find('span').should('have.text', '0')
     cy.get('@favoriteStar').click()
     cy.get('@favoriteStar').find('span').should('have.text', '1')
-    cy.screenshot({ capture: 'viewport' })
   })
 
   it('should filter the results with the advanced filters', () => {
@@ -190,7 +187,6 @@ describe('datasets', () => {
         'publisherOrg',
         'spatialExtent',
       ])
-    cy.screenshot({ capture: 'viewport' })
 
     // Organization filter
     // it should have options and no duplicates
@@ -225,7 +221,6 @@ describe('datasets', () => {
       'Service public de Wallonie (SPW) (12)',
       "Société Publique de Gestion de l'Eau (SPGE) (1)",
     ])
-    cy.screenshot({ capture: 'viewport' })
 
     // it should filter by owner org and give the correct results count
     cy.get('@options').eq(14).click()
@@ -397,7 +392,6 @@ describe('datasets', () => {
       .invoke('text')
       .invoke('trim')
       .should('eql', 'Cartographie des sols agricoles de la plaine du Rhône')
-    cy.screenshot({ capture: 'viewport' })
 
     // Spatial extent filter
     cy.intercept('GET', '/assets/configuration/default.toml', {
@@ -425,7 +419,6 @@ describe('datasets', () => {
       'Extent from spatial-extent-rhone-valley.geojson'
     )
     cy.get('@spatialExtentFilter').should('contain.text', '1')
-    cy.screenshot({ capture: 'viewport' })
 
     // it clears the filter and restores all results when removing the selection
     cy.get('[data-test="spatial-extent-selected-item"]').click()
@@ -443,7 +436,6 @@ describe('datasets', () => {
       'contain.text',
       'Pre-selected extent'
     )
-    cy.screenshot({ capture: 'viewport' })
 
     // it can be removed like a bbox imported from a file
     cy.get('[data-test="spatial-extent-selected-item"]').click()
@@ -493,7 +485,6 @@ describe('datasets', () => {
       'contain.text',
       'The file exceeds the maximum allowed size (1 MB)'
     )
-    cy.screenshot({ capture: 'viewport' })
 
     // none of them applied a filter
     cy.get('[data-test="spatial-extent-selected-item"]').should('not.exist')
@@ -592,7 +583,6 @@ describe('datasets', () => {
       'contain.text',
       'Only pollution and agriculture'
     )
-    cy.screenshot({ capture: 'viewport' })
 
     // it only offers the values listed in include_values
     cy.get('@onlySomeKeywords').click()
@@ -636,7 +626,6 @@ describe('datasets', () => {
     cy.location('search').should((search) =>
       expect(decodeURIComponent(search)).not.to.contain('keyword=')
     )
-    cy.screenshot({ capture: 'viewport' })
 
     // it narrows down the results further when the base filter is used too
     cy.get('@keyword').click()
@@ -673,6 +662,5 @@ describe('datasets', () => {
     cy.get('gn-ui-progress-bar')
       .eq(0)
       .should('have.attr', 'ng-reflect-value', 100)
-    cy.screenshot({ capture: 'viewport' })
   })
 })
