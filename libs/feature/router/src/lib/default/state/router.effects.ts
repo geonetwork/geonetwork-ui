@@ -1,5 +1,5 @@
 import { Location } from '@angular/common'
-import { inject, Injectable } from '@angular/core'
+import { inject, Injectable, Type } from '@angular/core'
 import { ActivatedRouteSnapshot, Router } from '@angular/router'
 import { MdViewActions } from '@geonetwork-ui/feature/record'
 import {
@@ -14,8 +14,9 @@ import {
   SortByEnum,
 } from '@geonetwork-ui/common/domain/model/search'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
-import { navigation } from '@ngrx/router-store/data-persistence'
-import { of, pairwise, startWith } from 'rxjs'
+import { ROUTER_NAVIGATION, RouterNavigationAction } from '@ngrx/router-store'
+import { Action } from '@ngrx/store'
+import { Observable, of, pairwise, startWith } from 'rxjs'
 import {
   filter,
   map,
@@ -27,10 +28,59 @@ import {
 } from 'rxjs/operators'
 import * as RouterActions from './router.actions'
 import { RouterFacade } from './router.facade'
-import { ROUTE_PARAMS } from '../constants'
+import {
+  ROUTE_PARAMS,
+  ROUTER_ROUTE_DATASET,
+  ROUTER_ROUTE_REUSE,
+  ROUTER_ROUTE_SEARCH,
+  ROUTER_ROUTE_SERVICE,
+} from '../constants'
 import { sortByFromString, sortByToString } from '@geonetwork-ui/util/shared'
 import { ROUTER_CONFIG, RouterConfigModel } from '../router.config'
 import { RouterService } from '../router.service'
+
+const RECORD_ROUTE_PATHS = [
+  ROUTER_ROUTE_DATASET,
+  ROUTER_ROUTE_SERVICE,
+  ROUTER_ROUTE_REUSE,
+].map((route) => `${route}/:metadataUuid`)
+
+/**
+ * Finds the route showing the given component or, without a component, the route
+ * with one of the given paths: a page loaded on demand has no component in its
+ * route configuration
+ */
+function findRoute(
+  route: ActivatedRouteSnapshot,
+  component: Type<unknown> | undefined,
+  paths: string[]
+): ActivatedRouteSnapshot | null {
+  const config = route.routeConfig
+  const matches =
+    component !== undefined
+      ? config?.component === component
+      : paths.includes(config?.path)
+  if (config && matches) return route
+  for (const child of route.children ?? []) {
+    const found = findRoute(child, component, paths)
+    if (found) return found
+  }
+  return null
+}
+
+/**
+ * Emits the route of each navigation to the given component or paths
+ */
+function navigationTo(component: Type<unknown> | undefined, paths: string[]) {
+  return (actions$: Observable<Action>) =>
+    actions$.pipe(
+      ofType<RouterNavigationAction>(ROUTER_NAVIGATION),
+      map((action) =>
+        findRoute(action.payload.routerState.root, component, paths)
+      ),
+      filter((route) => !!route)
+    )
+}
 
 @Injectable()
 export class RouterEffects {
@@ -148,25 +198,20 @@ export class RouterEffects {
    */
   navigateToMetadata$ = createEffect(() =>
     this._actions$.pipe(
-      navigation(this.routerConfig.recordRouteComponent, {
-        run: (activatedRouteSnapshot: ActivatedRouteSnapshot) => {
-          return of(
-            MdViewActions.setIncompleteMetadata({
-              incomplete: {
-                uniqueIdentifier: activatedRouteSnapshot.params.metadataUuid,
-                title: '',
-              },
-            }),
-            MdViewActions.loadFullMetadata({
-              uuid: activatedRouteSnapshot.params.metadataUuid,
-            })
-          )
-        },
-
-        onError(a: ActivatedRouteSnapshot, e) {
-          console.error('Navigation failed', e)
-        },
-      })
+      navigationTo(this.routerConfig.recordRouteComponent, RECORD_ROUTE_PATHS),
+      switchMap((activatedRouteSnapshot) =>
+        of(
+          MdViewActions.setIncompleteMetadata({
+            incomplete: {
+              uniqueIdentifier: activatedRouteSnapshot.params.metadataUuid,
+              title: '',
+            },
+          }),
+          MdViewActions.loadFullMetadata({
+            uuid: activatedRouteSnapshot.params.metadataUuid,
+          })
+        )
+      )
     )
   )
 
@@ -205,9 +250,10 @@ export class RouterEffects {
    */
   navigateToSearch$ = createEffect(() =>
     this._actions$.pipe(
-      navigation(this.routerConfig.searchRouteComponent, {
-        run: () => MdViewActions.closeMetadata(),
-      })
+      navigationTo(this.routerConfig.searchRouteComponent, [
+        ROUTER_ROUTE_SEARCH,
+      ]),
+      map(() => MdViewActions.closeMetadata())
     )
   )
 

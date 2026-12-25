@@ -7,17 +7,11 @@ import {
   ROUTER_ROUTE_SEARCH,
   ROUTER_ROUTE_SERVICE,
 } from '@geonetwork-ui/feature/router'
-import { HomePageComponent } from '../home/home-page/home-page.component'
-import { NewsPageComponent } from '../home/news-page/news-page.component'
-import { OrganisationsPageComponent } from '../home/organisations-page/organisations-page.component'
-import { SearchPageComponent } from '../home/search/search-page/search-page.component'
-import { RecordPageComponent } from '../record/record-page/record-page.component'
 import {
   ROUTER_ROUTE_HOME,
   ROUTER_ROUTE_NEWS,
   ROUTER_ROUTE_ORGANIZATIONS,
 } from './constants'
-import { OrganizationPageComponent } from '../organization/organization-page/organization-page.component'
 import {
   SortByEnum,
   SortByField,
@@ -38,6 +32,9 @@ export class DatahubRouterService {
     this.router.resetConfig(this.buildRoutes())
   }
 
+  // the pages are loaded on demand, so that a page does not download the code
+  // of the others; the imports are written in the routes for the server to
+  // preload the code of the page it renders
   buildRoutes(): Routes {
     return [
       {
@@ -49,7 +46,10 @@ export class DatahubRouterService {
       {
         path: '',
         title: 'datahub.pageTitle.home',
-        component: HomePageComponent,
+        loadComponent: () =>
+          import('../home/home-page/home-page.component').then(
+            (m) => m.HomePageComponent
+          ),
         data: {
           shouldDetach: true,
         },
@@ -61,7 +61,10 @@ export class DatahubRouterService {
           },
           {
             path: ROUTER_ROUTE_NEWS,
-            component: NewsPageComponent,
+            loadComponent: () =>
+              import('../home/news-page/news-page.component').then(
+                (m) => m.NewsPageComponent
+              ),
             data: {
               shouldDetach: true,
             },
@@ -69,7 +72,10 @@ export class DatahubRouterService {
           },
           {
             path: ROUTER_ROUTE_SEARCH,
-            component: SearchPageComponent,
+            loadComponent: () =>
+              import('../home/search/search-page/search-page.component').then(
+                (m) => m.SearchPageComponent
+              ),
             data: {
               shouldDetach: true,
             },
@@ -77,7 +83,10 @@ export class DatahubRouterService {
           },
           {
             path: ROUTER_ROUTE_ORGANIZATIONS,
-            component: OrganisationsPageComponent,
+            loadComponent: () =>
+              import('../home/organisations-page/organisations-page.component').then(
+                (m) => m.OrganisationsPageComponent
+              ),
             data: {
               shouldDetach: true,
             },
@@ -87,22 +96,34 @@ export class DatahubRouterService {
       },
       {
         path: `${ROUTER_ROUTE_DATASET}/:metadataUuid`,
-        component: RecordPageComponent,
+        loadComponent: () =>
+          import('../record/record-page/record-page.component').then(
+            (m) => m.RecordPageComponent
+          ),
         title: 'entityTitle',
       },
       {
         path: `${ROUTER_ROUTE_SERVICE}/:metadataUuid`,
-        component: RecordPageComponent,
+        loadComponent: () =>
+          import('../record/record-page/record-page.component').then(
+            (m) => m.RecordPageComponent
+          ),
         title: 'entityTitle',
       },
       {
         path: `${ROUTER_ROUTE_REUSE}/:metadataUuid`,
-        component: RecordPageComponent,
+        loadComponent: () =>
+          import('../record/record-page/record-page.component').then(
+            (m) => m.RecordPageComponent
+          ),
         title: 'entityTitle',
       },
       {
         path: `${ROUTER_ROUTE_ORGANIZATION}/:name`,
-        component: OrganizationPageComponent,
+        loadComponent: () =>
+          import('../organization/organization-page/organization-page.component').then(
+            (m) => m.OrganizationPageComponent
+          ),
         data: {
           shouldDetach: true,
         },

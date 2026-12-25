@@ -109,7 +109,7 @@ describe('RouterEffects', () => {
         },
         {
           provide: ROUTER_CONFIG,
-          useValue: routerConfigMock,
+          useFactory: () => ({ ...routerConfigMock }),
         },
         {
           provide: RouterFacade,
@@ -228,6 +228,65 @@ describe('RouterEffects', () => {
       actions$.next(MdViewActions.loadFullMetadataSuccess({ full: record }))
 
       expect(router.navigate).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('routes without component', () => {
+    beforeEach(() => {
+      const config = TestBed.inject(ROUTER_CONFIG)
+      delete config.searchRouteComponent
+      delete config.recordRouteComponent
+      effects = TestBed.inject(fromEffects.RouterEffects)
+    })
+    it('recognizes a record route by its path, also in a child route', () => {
+      actions = hot('-a', {
+        a: routerNavigationAction({
+          payload: {
+            routerState: {
+              root: {
+                routeConfig: null,
+                params: {},
+                children: [
+                  {
+                    routeConfig: { path: 'reuse/:metadataUuid' },
+                    params: { metadataUuid: 'abcdef' },
+                    children: [],
+                  },
+                ],
+              },
+            },
+          },
+        } as any),
+      })
+      const expected = hot('-(ba)', {
+        a: MdViewActions.loadFullMetadata({ uuid: 'abcdef' }),
+        b: MdViewActions.setIncompleteMetadata({
+          incomplete: { uniqueIdentifier: 'abcdef', title: '' },
+        }),
+      })
+      expect(effects.navigateToMetadata$).toBeObservable(expected)
+    })
+    it('recognizes the search route by its path', () => {
+      actions = hot('-a-b', {
+        a: routerNavigationAction({
+          payload: {
+            routerState: {
+              root: { routeConfig: { path: 'search' }, params: {} },
+            },
+          },
+        } as any),
+        b: routerNavigationAction({
+          payload: {
+            routerState: {
+              root: { routeConfig: { path: 'organisations' }, params: {} },
+            },
+          },
+        } as any),
+      })
+      const expected = hot('-a', {
+        a: MdViewActions.closeMetadata(),
+      })
+      expect(effects.navigateToSearch$).toBeObservable(expected)
     })
   })
 
