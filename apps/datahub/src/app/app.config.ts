@@ -14,6 +14,8 @@ import {
   provideRouter,
   TitleStrategy,
   withInMemoryScrolling,
+  withPreloading,
+  PreloadAllModules,
 } from '@angular/router'
 import { DatahubTemplatePageTitleStrategy } from './router/datahub-page-title-strategy.service'
 import {
@@ -63,7 +65,11 @@ export const appConfig: ApplicationConfig = {
     // and blocks the extraction of the routes at build time
     provideRouter(
       [],
-      withInMemoryScrolling({ scrollPositionRestoration: 'disabled' })
+      withInMemoryScrolling({ scrollPositionRestoration: 'disabled' }),
+      // the pages are loaded on demand; once the first page is shown, the others
+      // are fetched in the background (a few kB each) so that navigating does
+      // not wait for them
+      withPreloading(PreloadAllModules)
     ),
     provideZoneChangeDetection(),
     importProvidersFrom([

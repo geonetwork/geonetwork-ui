@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { Router } from '@angular/router'
+import { Route, Router } from '@angular/router'
 import { HomePageComponent } from '../home/home-page/home-page.component'
 import { NewsPageComponent } from '../home/news-page/news-page.component'
 import { OrganisationsPageComponent } from '../home/organisations-page/organisations-page.component'
@@ -24,7 +24,7 @@ const expectedRoutes = [
   {
     path: '',
     title: 'datahub.pageTitle.home',
-    component: HomePageComponent,
+    loadComponent: expect.any(Function),
     data: {
       shouldDetach: true,
     },
@@ -36,7 +36,7 @@ const expectedRoutes = [
       },
       {
         path: 'news',
-        component: NewsPageComponent,
+        loadComponent: expect.any(Function),
         data: {
           shouldDetach: true,
         },
@@ -44,7 +44,7 @@ const expectedRoutes = [
       },
       {
         path: 'search',
-        component: SearchPageComponent,
+        loadComponent: expect.any(Function),
         data: {
           shouldDetach: true,
         },
@@ -52,7 +52,7 @@ const expectedRoutes = [
       },
       {
         path: 'organisations',
-        component: OrganisationsPageComponent,
+        loadComponent: expect.any(Function),
         data: {
           shouldDetach: true,
         },
@@ -62,22 +62,22 @@ const expectedRoutes = [
   },
   {
     path: `dataset/:metadataUuid`,
-    component: RecordPageComponent,
+    loadComponent: expect.any(Function),
     title: 'entityTitle',
   },
   {
     path: `service/:metadataUuid`,
-    component: RecordPageComponent,
+    loadComponent: expect.any(Function),
     title: 'entityTitle',
   },
   {
     path: `reuse/:metadataUuid`,
-    component: RecordPageComponent,
+    loadComponent: expect.any(Function),
     title: 'entityTitle',
   },
   {
     path: `${ROUTER_ROUTE_ORGANIZATION}/:name`,
-    component: OrganizationPageComponent,
+    loadComponent: expect.any(Function),
     data: {
       shouldDetach: true,
     },
@@ -109,5 +109,19 @@ describe('DatahubRouterService', () => {
   it('reset config', () => {
     service.initRoutes()
     expect(RouterMock.resetConfig).toHaveBeenCalledWith(expectedRoutes)
+  })
+  it('loads each page on demand', async () => {
+    const routes = service.buildRoutes()
+    const load = (route: Route) => (route.loadComponent as () => unknown)()
+    const [, home, dataset, service_, reuse, organization] = routes
+    const [, news, search, organisations] = home.children
+    await expect(load(home)).resolves.toBe(HomePageComponent)
+    await expect(load(news)).resolves.toBe(NewsPageComponent)
+    await expect(load(search)).resolves.toBe(SearchPageComponent)
+    await expect(load(organisations)).resolves.toBe(OrganisationsPageComponent)
+    await expect(load(dataset)).resolves.toBe(RecordPageComponent)
+    await expect(load(service_)).resolves.toBe(RecordPageComponent)
+    await expect(load(reuse)).resolves.toBe(RecordPageComponent)
+    await expect(load(organization)).resolves.toBe(OrganizationPageComponent)
   })
 })
