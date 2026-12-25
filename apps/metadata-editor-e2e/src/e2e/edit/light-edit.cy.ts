@@ -66,18 +66,15 @@ describe('light edit page', () => {
     cy.wait('@insertRecord')
     cy.get('gn-ui-notification').should('contain', 'Reuse saved')
     // reload the page to check that the changes were persisted
-    cy.intercept({
-      method: 'GET',
-      url: '**/attachments/sample.png',
-    }).as('importUrlRequest')
     cy.visit(`/light-edit/${reuseUuid}`)
     cy.get('@abstractField').should(
       'contain.value',
       'modified by the light edit e2e test'
     )
-    cy.get('@importUrlRequest')
-      .its('response.statusCode')
-      .should('be.oneOf', [200, 304]) // the backend may respond with a "not changed" code
     cy.get('gn-ui-image-input').find('img').should('have.length', 1)
+    cy.get('gn-ui-image-input')
+      .find('img')
+      .its('0.naturalWidth') // the image is loaded
+      .should('be.gt', 0)
   })
 })

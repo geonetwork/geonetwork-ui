@@ -330,15 +330,12 @@ describe('editor form', () => {
         'src/fixtures/sample.png'
       )
       cy.editor_publishAndReload(recordUuid)
-      cy.intercept({
-        method: 'GET',
-        url: '**/attachments/sample.png',
-      }).as('importUrlRequest')
-      cy.get('@importUrlRequest')
-        .its('response.statusCode')
-        .should('be.oneOf', [200, 304]) // the backend may respond with a "not changed" code
       cy.get('@saveStatus').should('eq', 'record_up_to_date')
       cy.get('gn-ui-image-input').find('img').should('have.length', 1)
+      cy.get('gn-ui-image-input')
+        .find('img')
+        .its('0.naturalWidth') // the image is loaded
+        .should('be.gt', 0)
 
       // it allows to add an alternative text
       cy.get('gn-ui-image-input').find('gn-ui-button').eq(2).click()

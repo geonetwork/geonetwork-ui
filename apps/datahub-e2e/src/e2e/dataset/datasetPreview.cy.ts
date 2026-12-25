@@ -130,8 +130,7 @@ describe('Preview section', () => {
       .openDropdown()
       .children('button')
       .should('have.length', 2)
-      .eq(0)
-      .click()
+    cy.clickOnBody()
 
     // it checks if style selector is disabled when only one style is available
     cy.get('@previewSection')
@@ -160,7 +159,7 @@ describe('Preview section', () => {
       .find('gn-ui-data-table')
       .find('table')
       .find('tbody')
-      .children('tr')
+      .children('tr', { timeout: 15000 }) // DuckDB is loaded first
       .should('have.length', 10)
     cy.screenshot({ capture: 'fullPage' })
 
@@ -225,6 +224,7 @@ describe('Preview section', () => {
       .find('gn-ui-dropdown-selector')
       .filter(':visible')
       .as('drop')
+    cy.get('@drop').should('have.length', 4)
     cy.get('@drop').eq(0).as('chartTypeDropdown')
     cy.get('@chartTypeDropdown').selectDropdownOption('pie')
     cy.get('@drop').eq(2).as('chartXDropdown')
@@ -568,6 +568,7 @@ describe('Preview section', () => {
       // it should save and use a table config
       cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@tableTab').click()
+      cy.get('@previewSection').find('gn-ui-data-table').should('be.visible')
       saveConfig()
       cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@tableTab').invoke('attr', 'aria-selected').should('eq', 'true')
@@ -581,6 +582,8 @@ describe('Preview section', () => {
         .find('gn-ui-dropdown-selector')
         .filter(':visible')
         .as('drop')
+      // one of them is only displayed once the data is loaded
+      cy.get('@drop', { timeout: 15000 }).should('have.length', 4)
       cy.get('@drop').eq(0).as('chartTypeDropdown')
       cy.get('@chartTypeDropdown').selectDropdownOption('pie')
       cy.get('@drop').eq(2).as('chartXDropdown')

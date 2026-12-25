@@ -118,8 +118,7 @@ describe('dashboard (landing page)', () => {
 
     // it should show the correct amount of selected records when they are selected
     cy.get('gn-ui-results-table')
-      .find('.table-row-cell')
-      .get('gn-ui-checkbox')
+      .find('.table-row-cell gn-ui-checkbox')
       .as('checkboxes')
     cy.get('@checkboxes').eq(0).click()
     cy.get('@checkboxes').eq(1).click()
@@ -128,8 +127,7 @@ describe('dashboard (landing page)', () => {
 
     // clear selection
     cy.get('gn-ui-results-table')
-      .find('.table-row-cell')
-      .get('gn-ui-checkbox')
+      .find('.table-row-cell gn-ui-checkbox')
       .each((checkbox, i) => {
         if (i < 3) {
           cy.wrap(checkbox).click()
@@ -145,31 +143,17 @@ describe('dashboard (landing page)', () => {
     // SORTING
 
     // it should order the result list on click
-    cy.intercept('POST', '**/_search*', (req) => {
-      if (JSON.stringify(req.body.sort ?? []).includes('resourceTitleObject')) {
-        req.alias = 'sortByTitle'
-      }
-    })
+    const firstTitleShouldContain = (title: string) =>
+      cy
+        .get('gn-ui-results-table [data-cy="resultItemTitle"]')
+        .first()
+        .should('contain.text', title)
     cy.get('.table-header-cell').eq(1).click()
     cy.url().should('include', 'sort=resourceTitleObject.default.keyword')
-    cy.wait('@sortByTitle')
-    cy.get('gn-ui-results-table')
-      .find('[data-cy="resultItemTitle"]')
-      .first()
-      .invoke('text')
-      .invoke('trim')
-      .as('ascendingFirstTitle', { type: 'static' })
+    firstTitleShouldContain('Accroches vélos MEL')
     cy.get('.table-header-cell').eq(1).click()
     cy.url().should('include', 'sort=-resourceTitleObject.default.keyword')
-    cy.wait('@sortByTitle')
-    cy.then(function () {
-      cy.get('gn-ui-results-table')
-        .find('[data-cy="resultItemTitle"]')
-        .first()
-        .invoke('text')
-        .invoke('trim')
-        .should('not.equal', this.ascendingFirstTitle)
-    })
+    firstTitleShouldContain('Zones de collecte de déchets')
   })
 
   it('Account settings access', () => {
@@ -360,13 +344,23 @@ describe('dashboard (landing page)', () => {
         .each(($checkbox) => cy.wrap($checkbox).uncheck())
     }
     function selectDateRange() {
-      // the dropdown opens on the "from" calendar
-      cy.get('mat-calendar-header').find('button').first().click()
-      cy.get('mat-multi-year-view').contains('button', '2024').click()
-      cy.get('mat-year-view').contains('button', 'AUG').click()
-      cy.get('mat-month-view').contains('button', '1').click()
+      // both calendars are in the DOM while one is folding and the other unfolding
+      cy.get('[data-test="start-date-calendar"]').as('startCalendar')
+      cy.get('@startCalendar')
+        .find('mat-calendar-header button')
+        .first()
+        .click()
+      cy.get('@startCalendar').contains('button', '2024').click()
+      cy.get('@startCalendar').contains('button', 'AUG').click()
+      cy.get('@startCalendar')
+        .find('mat-month-view')
+        .contains('button', '1')
+        .click()
       // picking the start date unfolds the "to" calendar, which starts at the start date
-      cy.get('mat-month-view').contains('button', '30').click()
+      cy.get('[data-test="end-date-calendar"]')
+        .find('mat-month-view')
+        .contains('button', '30')
+        .click()
       // the panel stays open so that either bound can still be changed
       cy.clickOnBody()
     }
