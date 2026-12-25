@@ -1,115 +1,58 @@
-import 'cypress-real-events'
+describe('organization page', () => {
+  it('should display the details of the organization', () => {
+    cy.visit('/organization/Barbie%20Inc.')
 
-describe('organizations', () => {
-  beforeEach(() => {
-    cy.visit('organization/Barbie%20Inc.')
+    cy.step('should display the organization name and website')
+    cy.get('[data-test="organizationHeaderName"]').should(
+      'contain',
+      'Barbie Inc.'
+    )
+    cy.get('[data-test="organizationHeaderWebsiteLink"]')
+      .should('be.visible')
+      .should('have.attr', 'href', 'https://www.barbie-inc.com/')
+      .and('have.attr', 'target', '_blank')
 
-    // aliases
-    cy.get('[data-cy="backButton"]').as('backButton')
-    cy.get('[data-test="organizationHeaderName"]').as('organizationHeaderName')
-    cy.get('[data-test="organizationHeaderWebsiteLink"]').as(
-      'organizationHeaderWebsiteLink'
-    )
-    cy.get('[data-test="organizationDescription"]').as(
-      'organizationDescription'
-    )
-    cy.get('gn-ui-max-lines').contains('Read more').as('readMoreButton')
-    cy.get('[data-test="organizationLogo"]').as('organizationLogo')
-    cy.get('[data-test="organizationDatasetCount"]').as(
-      'organizationDatasetCount'
-    )
-    cy.get('[data-test="organizationEmail"]').as('organizationEmail')
-    cy.get('[data-test="orgPageLasPubDat"]').as('orgPageLasPubDat')
-    cy.get('[data-test="routerLinkButton"]').as('routerLinkButton')
+    cy.step('should expand the description on "read more" click')
+    cy.get('[data-test="organizationDescription"]').should('be.visible')
+    cy.get('gn-ui-max-lines')
+      .invoke('height')
+      .then((initialHeight) => {
+        cy.get('gn-ui-max-lines').contains('Read more').click()
+        cy.get('gn-ui-max-lines')
+          .invoke('height')
+          .should('be.gt', initialHeight)
+      })
+
+    cy.step('should display the logo, dataset count and email')
+    cy.get('[data-test="organizationLogo"]').should('be.visible')
+    cy.get('[data-test="organizationDatasetCount"]').should('be.visible')
+    cy.get('[data-test="organizationEmail"]')
+      .should('be.visible')
+      .and('have.attr', 'href', 'mailto:contact@barbie-inc.com')
+
+    cy.step('should display the last published datasets')
+    cy.get('[data-test="orgPageLasPubDat"]').should('be.visible')
   })
 
-  describe('general display', () => {
-    describe('header', () => {
-      describe('back button', () => {
-        beforeEach(() => {
-          cy.visit('organisations')
-          cy.visit('organization/Barbie%20Inc.')
+  it('should open the previous page and the datasets of the organization', () => {
+    cy.visit('/organisations')
+    cy.visit('/organization/Barbie%20Inc.')
+
+    cy.step('should go back to the previous page')
+    cy.get('[data-cy="backButton"]').click()
+    cy.url().should('include', '/organisations')
+
+    for (const link of ['organizationDatasetCount', 'routerLinkButton']) {
+      cy.visit('/organization/Barbie%20Inc.')
+      cy.step(`should open the search filtered on the organization (${link})`)
+      cy.get(`[data-test="${link}"]`)
+        .should('be.visible')
+        .and('have.prop', 'href')
+        .and('include', '/search?organization=')
+        .then((href) => {
+          cy.get(`[data-test="${link}"]`).click()
+          cy.url().should('eq', href)
         })
-
-        it('back button goes to the previous visited page', () => {
-          cy.get('@backButton').click()
-          cy.url().should('include', '/organisations')
-        })
-      })
-
-      it('should display the organization name', () => {
-        cy.get('@organizationHeaderName').should('contain', 'Barbie Inc.')
-      })
-
-      it('should display the organization website link', () => {
-        cy.get('@organizationHeaderWebsiteLink')
-          .should('be.visible')
-          .should('have.attr', 'href', 'https://www.barbie-inc.com/')
-          .and('have.attr', 'target', '_blank')
-      })
-    })
-
-    describe('details', () => {
-      describe('left column', () => {
-        it('should display the organization description', () => {
-          cy.get('@organizationDescription').should('be.visible')
-        })
-
-        it('click on read more should expand the organization description', () => {
-          cy.get('gn-ui-max-lines')
-            .invoke('height')
-            .then((initialHeight) => {
-              cy.get('@readMoreButton').click()
-              cy.get('gn-ui-max-lines')
-                .invoke('height')
-                .should('be.gt', initialHeight)
-            })
-        })
-      })
-
-      describe('right column', () => {
-        it('should display the organization logo', () => {
-          cy.get('@organizationLogo').should('be.visible')
-        })
-
-        it('should display the organization dataset count', () => {
-          cy.get('@organizationDatasetCount').should('be.visible')
-        })
-
-        it('a click on the organization dataset count should open the dataset search page filtered on the organization', () => {
-          cy.get('@organizationDatasetCount').then(($link) => {
-            const url = $link.prop('href')
-            cy.wrap($link).click()
-
-            cy.url().should('eq', url)
-          })
-        })
-
-        it('should display the organization email', () => {
-          cy.get('@organizationEmail')
-            .should('be.visible')
-            .and('have.attr', 'href', 'mailto:contact@barbie-inc.com')
-        })
-      })
-
-      describe('last published datasets', () => {
-        it('should display the last published datasets', () => {
-          cy.get('@orgPageLasPubDat').should('be.visible')
-        })
-
-        it('should display the search all button', () => {
-          cy.get('@routerLinkButton').should('be.visible')
-        })
-
-        it('a click on the search all button should open the dataset search page filtered on the organization', () => {
-          cy.get('@routerLinkButton').then(($link) => {
-            const url = $link.prop('href')
-            cy.wrap($link).click()
-
-            cy.url().should('eq', url)
-          })
-        })
-      })
-    })
+    }
   })
 })

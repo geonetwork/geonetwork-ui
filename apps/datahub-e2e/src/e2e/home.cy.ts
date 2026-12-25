@@ -1,120 +1,83 @@
-import 'cypress-real-events'
-
 describe('home', () => {
-  beforeEach(() => cy.visit('/'))
+  it('should display the news feed and the key figures', () => {
+    cy.visit('/')
 
-  describe('general display', () => {
-    it('should end up on the news page', () => {
-      cy.url().should('match', /^http:\/\/localhost:[0-9]+\/news$/)
-    })
-    it('should select the right tab', () => {
-      cy.get('datahub-navigation-menu')
-        .find('button')
-        .eq(0)
-        .invoke('attr', 'ng-reflect-ng-class')
-        .should('eq', 'decoration-primary')
-    })
-    it('should display the news feed', () => {
-      cy.get('gn-ui-results-list').should('be.visible')
-    })
-    it('should display the "show more" button', () => {
-      cy.get('[data-cy="addMoreBtn"]').should('be.visible')
-      cy.get('body').then((body$) => {
-        cy.viewport(body$.width(), body$.height())
-      })
-    })
-    it('should display the orga and dataset link buttons', () => {
-      cy.get('gn-ui-figure').should('have.length', 2)
-    })
+    cy.step('should end up on the news page')
+    cy.url().should('match', /^http:\/\/localhost:[0-9]+\/news$/)
 
-    describe('news feed display', () => {
-      it('should have a few datasets listed', () => {
-        cy.get('gn-ui-results-list-item')
-          .should('have.length.gt', 0)
-          .and('have.length.lt', 11)
-      })
-    })
+    cy.step('should select the right tab')
+    cy.get('datahub-navigation-menu')
+      .find('button')
+      .eq(0)
+      .should('have.class', 'decoration-primary')
 
-    describe('link buttons display', () => {
-      it('datasets : should display the icon', () => {
-        cy.get('gn-ui-figure')
-          .eq(0)
-          .find('ng-icon')
-          .should('have.attr', 'ng-reflect-name', 'tablerFolderOpen')
-      })
-      it('organisations : should display the icon', () => {
-        cy.get('gn-ui-figure')
-          .eq(1)
-          .find('ng-icon')
-          .should('have.attr', 'ng-reflect-name', 'matCorporateFare')
-      })
+    cy.step('should have a few datasets listed')
+    cy.get('gn-ui-results-list').should('be.visible')
+    cy.get('gn-ui-results-list-item')
+      .should('have.length.gt', 0)
+      .and('have.length.lt', 11)
+
+    cy.step(
+      'should display a figure with an icon for datasets and organizations'
+    )
+    cy.get('gn-ui-figure').should('have.length', 2)
+    cy.get('gn-ui-figure').eq(0).find('ng-icon svg').should('be.visible')
+    cy.get('gn-ui-figure').eq(1).find('ng-icon svg').should('be.visible')
+
+    cy.step('should add more datasets to the news feed on "show more" click')
+    cy.get('[data-cy="addMoreBtn"]').should('be.visible')
+    cy.get('gn-ui-results-list-item').then((initialList) => {
+      cy.get('[data-cy="addMoreBtn"]').click()
+      cy.get('gn-ui-results-list-item').should(
+        'have.length.gt',
+        initialList.length
+      )
     })
   })
 
-  describe('news feed actions', () => {
-    it('opens a dataset page upon clicking', () => {
-      cy.get('gn-ui-results-list-item').eq(3).click()
-      cy.url().should('include', '/dataset/')
-    })
-    it('adds more datasets to the news feed upon clicking on "show more"', () => {
-      cy.get('gn-ui-results-list-item').then((initialList) => {
-        cy.get('[data-cy="addMoreBtn"]').click()
-        cy.get('gn-ui-results-list-item').should(
-          'have.length.gt',
-          initialList.length
-        )
-      })
-    })
+  it('should open a dataset, the search page and the organizations page', () => {
+    cy.visit('/')
+    cy.step('should open a dataset from the news feed')
+    cy.get('gn-ui-results-list-item').eq(3).click()
+    cy.url().should('include', '/dataset/')
+
+    cy.visit('/')
+    cy.step('should open the search page from the datasets figure')
+    cy.get('[href="/search"]').click()
+    cy.url().should('include', '/search')
+
+    cy.visit('/')
+    cy.step('should open the organizations page from the organizations figure')
+    cy.get('[href="/organisations"]').click()
+    cy.url().should('include', '/organisations')
   })
 
-  describe('button link actions', () => {
-    it('goes to the dataset page upon clicking', () => {
-      cy.get('[href="/search"]').click()
-      cy.url().should('include', '/search')
-    })
-    it('goes to the organisations page upon clicking', () => {
-      cy.get('[href="/organisations"]').click()
-      cy.url().should('include', '/organisations')
-    })
-  })
-})
-
-// not nested in 'home': its cy.visit('/') would let the anonymous app
-// overwrite the session cookie set by cy.login()
-describe('home: my favorites button', () => {
-  beforeEach(() => {
+  it('should only list the favorite records on "my favorites" click', () => {
     cy.login()
     cy.clearFavorites()
     cy.visit('/search')
-  })
-  it('button shows up and works as expected', () => {
+
     // select the 6th record as the new favorite
     cy.get('gn-ui-results-list-item').eq(6).as('favoriteItem')
     cy.get('@favoriteItem')
       .find('[data-cy=recordTitle]')
       .invoke('text')
-      .as('favoriteTitle')
+      .as('favoriteTitle', { type: 'static' })
     cy.get('@favoriteItem').find('gn-ui-favorite-star button').click()
 
     // wait for the favorite count to change before filtering
     cy.get('@favoriteItem')
       .find('[data-test=favorite-count]')
-      .invoke('text')
-      .should('eq', '1')
+      .should('have.text', '1')
 
-    // show my favorites only
     cy.get('datahub-header-badge-button[label$=favorites] button').click({
-      force: true,
+      force: true, // the header is collapsed on this page
     })
-
-    // only shows one record, same as the favorite one
     cy.get('gn-ui-results-list-item').should('have.length', 1)
-    cy.get('gn-ui-results-list-item')
-      .eq(0)
-      .find('[data-cy=recordTitle]')
-      .invoke('text')
-      .then(function (resultTitle) {
-        expect(resultTitle).to.eql(this.favoriteTitle)
-      })
+    cy.get<string>('@favoriteTitle').then((favoriteTitle) =>
+      cy
+        .get('gn-ui-results-list-item [data-cy=recordTitle]')
+        .should('have.text', favoriteTitle)
+    )
   })
 })

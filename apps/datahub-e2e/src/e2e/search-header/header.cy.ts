@@ -1,177 +1,135 @@
 describe('header', () => {
-  beforeEach(() => {
-    cy.login()
+  const search = (text: string) =>
+    cy.get('gn-ui-fuzzy-search').find('input').type(`{selectall}{del}${text}`)
+
+  it('should display the title, the search and the navigation menu', () => {
     cy.visit('/')
-  })
+    cy.get('[data-cy="dh-title"]').should('be.visible')
+    cy.get('header')
+      .should('have.css', 'background')
+      .and('include', 'header_bg.webp')
+    cy.get('gn-ui-fuzzy-search').should('be.visible')
+    cy.get(
+      'gn-ui-fuzzy-search [data-test="autocomplete-submit-btn"] button'
+    ).should('be.visible')
 
-  describe('general display', () => {
-    it('should display the title', () => {
-      cy.get('[data-cy="dh-title"]').should('be.visible')
-    })
-    it('should display the header image', () => {
-      cy.get('header')
-        .should('have.css', 'background')
-        .and('include', 'header_bg.webp')
-    })
-    it('should display the search bar, button and placeholder', () => {
-      cy.get('gn-ui-fuzzy-search').should('be.visible')
-      cy.get('gn-ui-autocomplete').should('have.length.gt', 0)
-      cy.get('ng-icon')
-        .first()
-        .should('have.attr', 'name', 'iconoirSearch')
-        .and('be.visible')
-    })
-    it('display three buttons that go to other pages on click', () => {
-      cy.get('datahub-navigation-menu')
-        .find('button')
-        .eq(0)
-        .click({ force: true })
-      cy.url().should('include', '/news')
+    cy.step('should hide the navigation menu when scrolling down')
+    cy.get('datahub-navigation-menu').find('button').as('menuButtons')
+    cy.get('@menuButtons').eq(0).should('be.visible')
+    cy.scrollTo(0, 1000)
+    cy.get('@menuButtons').eq(0).should('not.be.visible')
+
+    const pages = ['/news', '/search', '/organisations']
+    pages.forEach((page, i) => {
       cy.visit('/')
-      cy.get('datahub-navigation-menu')
-        .find('button')
-        .eq(1)
-        .click({ force: true })
-      cy.url().should('include', '/search')
+      cy.step(`should open the ${page} page from the navigation menu`)
+      cy.get('@menuButtons').eq(i).click()
+      cy.url().should('include', page)
+    })
+  })
+
+  it('should open the records suggested by the autocomplete', () => {
+    const suggestions = [
+      {
+        kind: 'dataset',
+        text: 'velo',
+        title: ' Accroches vélos MEL ',
+      },
+      {
+        kind: 'service',
+        text: 'Orthophotos',
+        title: ' Orthophotos 2021 - Service de visualisation REST ',
+      },
+      {
+        kind: 'reuse',
+        text: 'ongulés',
+        title:
+          ' Carte dynamique sur la répartition des ongulés sauvages en France ',
+      },
+      {
+        // this record is a reuse because of its presentation form
+        kind: 'reuse',
+        text: 'e6fb02ee',
+        title:
+          ' Test dataset as map e6fb02ee - ENS SL047 - Pelouses sèches de la combe de Vaux (plan de situation) ',
+      },
+    ]
+    suggestions.forEach(({ kind, text, title }) => {
       cy.visit('/')
-      cy.get('datahub-navigation-menu')
-        .find('button')
-        .eq(2)
-        .click({ force: true })
-      cy.url().should('include', '/organisations')
-    })
-    it('hide navigation buttons when scrolling down', () => {
-      cy.scrollTo(0, 1000)
-      cy.get('datahub-navigation-menu')
-        .find('button')
-        .eq(0)
-        .should('not.be.visible')
+      cy.step(`should open the ${kind} page (${text})`)
+      search(text)
+      cy.get('mat-option').should('have.text', title).click()
+      cy.url().should('include', `/${kind}/`)
     })
   })
 
-  describe('search actions', () => {
-    it('should display the search with autocomplete result', () => {
-      cy.get('gn-ui-fuzzy-search').type('velo')
-      cy.get('mat-option').should('have.text', ' Accroches vélos MEL ')
-    })
-    it('should go to the dataset page when clicking on the autocomplete result for a dataset', () => {
-      cy.get('gn-ui-fuzzy-search').type('velo')
-      cy.get('mat-option').should('have.text', ' Accroches vélos MEL ').click()
-      cy.url().should('include', '/dataset/')
-    })
-    it('should go to the dataset page when clicking on the autocomplete result for a service', () => {
-      cy.get('gn-ui-fuzzy-search').type('Orthophotos')
-      cy.get('mat-option')
-        .should(
-          'have.text',
-          ' Orthophotos 2021 - Service de visualisation REST '
-        )
-        .click()
-      cy.url().should('include', '/service/')
-    })
-    it('should go to the dataset page when clicking on the autocomplete result for a reuse', () => {
-      cy.get('gn-ui-fuzzy-search').type('ongulés')
-      cy.get('mat-option')
-        .should(
-          'have.text',
-          ' Carte dynamique sur la répartition des ongulés sauvages en France '
-        )
-        .click()
-      cy.url().should('include', '/reuse/')
-    })
-    it('should go to the dataset page when clicking on the autocomplete result for a reuse (presentation form)', () => {
-      cy.get('gn-ui-fuzzy-search').type('e6fb02ee')
-      cy.get('mat-option')
-        .should(
-          'have.text',
-          ' Test dataset as map e6fb02ee - ENS SL047 - Pelouses sèches de la combe de Vaux (plan de situation) '
-        )
-        .click()
-      cy.url().should('include', '/reuse/')
-    })
-    it('should display the search results on click on icon and close suggestions', () => {
-      cy.get('gn-ui-fuzzy-search').type('velo')
-      cy.get('mat-option').should('have.length.above', 0)
-      cy.get('ng-icon')
-        .eq(1)
-        .should('have.attr', 'name', 'iconoirSearch')
-        .trigger('click', { waitForAnimations: false })
-      cy.get('gn-ui-record-preview-row').should('have.length', 1)
-      cy.get('mat-option').should('have.length', 0)
+  it('should display the search results and clear the search', () => {
+    const shouldShowSearchResults = () => {
+      cy.get('mat-option').should('not.exist')
       cy.get('gn-ui-record-preview-row')
+        .should('have.length', 1)
         .find('[data-cy="recordTitle"]')
-        .first()
         .should('contain', 'Accroches vélos MEL')
-    })
-    it('should display the search results on enter touch and close suggestions', () => {
-      cy.get('gn-ui-fuzzy-search').type('velo{enter}')
-      cy.get('gn-ui-record-preview-row').should('have.length', 1)
-      cy.get('mat-option').should('have.length', 0)
-      cy.get('gn-ui-record-preview-row')
-        .find('[data-cy="recordTitle"]')
-        .first()
-        .should('contain', 'Accroches vélos MEL')
-    })
-    it('should not display the feature catalog dataset', () => {
-      cy.get('gn-ui-fuzzy-search').type('catalog')
-      cy.get('mat-option').should('not.contain.text', 'Feature Catalog')
-    })
+    }
+
+    cy.visit('/')
+    cy.step('should clear the text and stay on the news page')
+    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').should(
+      'not.exist'
+    )
+    search('velo')
+    cy.get('mat-option').should('have.length', 1)
+    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').click()
+    cy.get('gn-ui-fuzzy-search').find('input').should('have.value', '')
+    cy.url().should('include', '/news')
+
+    cy.step('should display the results and close suggestions on button click')
+    search('accroches')
+    cy.get('mat-option').should('have.length', 1)
+    cy.get(
+      'gn-ui-fuzzy-search [data-test="autocomplete-submit-btn"] button'
+    ).click()
+    shouldShowSearchResults()
+
+    cy.step('should display all the records again when clearing the search')
+    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').click()
+    cy.get('gn-ui-record-preview-row').should('have.length.gt', 1)
+
+    cy.step('should display the results and close suggestions on enter')
+    cy.visit('/')
+    search('velo{enter}')
+    shouldShowSearchResults()
   })
 
-  describe('reset search actions', () => {
-    it('should create a cancel icon when typing', () => {
-      cy.get('gn-ui-fuzzy-search').type('velo')
-      cy.get('ng-icon').first().should('have.attr', 'name', 'matClose')
-    })
-    it('should delete text input on click on cancel button', () => {
-      cy.get('gn-ui-fuzzy-search').type('velo')
-      cy.get('ng-icon')
-        .first()
-        .should('have.attr', 'name', 'matClose')
-        .trigger('click', { waitForAnimations: false })
-      cy.get('gn-ui-autocomplete').find('input').should('have.value', '')
-    })
-    describe('when on search url path', () => {
-      it('should reset search results on click on cancel button', () => {
-        cy.visit('/search')
-        cy.get('gn-ui-fuzzy-search').type('velo')
-        cy.get('ng-icon')
-          .first()
-          .should('have.attr', 'name', 'matClose')
-          .trigger('click', { waitForAnimations: false })
-        cy.get('gn-ui-record-preview-row').should('have.length.gt', 1)
-      })
-    })
-    describe('when on news url path', () => {
-      it('should stay on news url path', () => {
-        cy.visit('/')
-        cy.get('gn-ui-fuzzy-search').type('velo')
-        cy.get('ng-icon')
-          .first()
-          .should('have.attr', 'name', 'matClose')
-          .trigger('click', { waitForAnimations: false })
-        cy.url().should('include', '/news')
-      })
-    })
+  it('should not suggest the feature catalogs', () => {
+    cy.login() // the feature catalog is not visible otherwise
+    cy.visit('/')
+    search('catalog')
+    cy.get('mat-option').should('exist')
+    cy.get('mat-option').should('not.contain.text', 'Feature Catalog')
   })
 
-  describe('Warning banner', () => {
-    beforeEach(() => cy.addTranslationKey())
+  describe('warning banner', () => {
+    beforeEach(() => {
+      cy.login()
+      cy.addTranslationKey()
+    })
     after(() => {
       cy.login()
       cy.removeTranslationKey()
     })
 
-    it('should display a warning banner if the translation key exists and display the message', () => {
+    it('should only display the banner when its translation exists', () => {
       cy.visit('/search')
       cy.get('gn-ui-application-banner').should(
         'have.text',
         'This is a warning message that should be shown when the key is set'
       )
-    })
-    it('should not display the banner when the translation is deleted', () => {
+
+      cy.step('should not display the banner when the translation is deleted')
       cy.removeTranslationKey()
       cy.visit('/search')
+      cy.get('datahub-navigation-menu').should('exist')
       cy.get('gn-ui-application-banner').should('not.exist')
     })
   })
