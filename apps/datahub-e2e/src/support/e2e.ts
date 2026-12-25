@@ -14,9 +14,12 @@
 // ***********************************************************
 
 import './commands'
+import { blockExternalRequests } from '../../../../tools/e2e/network'
 import { VIEWPORT_SIZE } from '../../../../tools/e2e/settings.js'
 
 beforeEach(() => {
+  blockExternalRequests()
+
   cy.viewport(VIEWPORT_SIZE[0], VIEWPORT_SIZE[1])
 
   // all tests should show english translations

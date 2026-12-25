@@ -15,8 +15,11 @@
 
 // Import commands.ts using ES2015 syntax:
 import './commands'
+import { blockExternalRequests } from '../../../../tools/e2e/network'
 
 beforeEach(() => {
+  blockExternalRequests()
+
   // Vitepress might throw errors when click events are bounced back to the document by GeoNetwork-UI
   Cypress.on(
     'uncaught:exception',

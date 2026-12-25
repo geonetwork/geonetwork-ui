@@ -15,6 +15,7 @@
 
 import installLogsCollector from 'cypress-terminal-report/src/installLogsCollector.js'
 import './commands'
+import { blockExternalRequests } from '../../../../tools/e2e/network'
 import { VIEWPORT_SIZE } from '../../../../tools/e2e/settings'
 
 installLogsCollector()
@@ -25,6 +26,8 @@ before(() => {
 })
 
 beforeEach(() => {
+  blockExternalRequests()
+
   cy.viewport(VIEWPORT_SIZE[0], VIEWPORT_SIZE[1])
 
   // all tests should show english translations

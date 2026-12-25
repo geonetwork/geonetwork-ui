@@ -33,6 +33,12 @@ export function defineLocalRedirections() {
       'https://www.geo2france.fr/mapstore/proxy/?url=',
       ''
     )
-    req.url = decodeURIComponent(proxiedUrl)
+    req.reply({
+      statusCode: 302,
+      headers: {
+        location: decodeURIComponent(proxiedUrl),
+        'access-control-allow-origin': '*',
+      },
+    })
   }).as('workdAroundOwsProxy')
 }
