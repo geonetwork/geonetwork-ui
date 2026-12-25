@@ -23,6 +23,11 @@ const SUITES = [
     unsupportedVersions: ['4.2.2'], // metadata-editor requires v4.2.5+
   },
   { app: 'webcomponents', project: 'webcomponents' },
+  {
+    app: 'metadata-converter',
+    project: 'metadata-converter-e2e',
+    withoutGeonetwork: true,
+  },
 ]
 
 function splitSpecs(project, folder) {
@@ -56,17 +61,28 @@ const allVersions = process.argv.includes('--all-versions')
 
 const jobs = SUITES.filter(({ project }) =>
   affectedProjects.includes(project)
-).flatMap(({ app, project, splitFolder, unsupportedVersions = [] }) => {
-  const versions = GEONETWORK_VERSIONS.filter(
-    (version) => !unsupportedVersions.includes(version)
-  )
-  const parts = splitFolder
-    ? splitSpecs(project, splitFolder)
-    : [{ part: 'all' }]
-  return (allVersions ? versions : [versions.at(0), versions.at(-1)]).flatMap(
-    (geonetwork_version) =>
-      parts.map((part) => ({ app, geonetwork_version, ...part }))
-  )
-})
+).flatMap(
+  ({
+    app,
+    project,
+    splitFolder,
+    unsupportedVersions = [],
+    withoutGeonetwork,
+  }) => {
+    const parts = splitFolder
+      ? splitSpecs(project, splitFolder)
+      : [{ part: 'all', specs: 'src/e2e/**/*.cy.ts' }]
+    if (withoutGeonetwork) {
+      return parts.map((part) => ({ app, geonetwork_version: 'none', ...part }))
+    }
+    const versions = GEONETWORK_VERSIONS.filter(
+      (version) => !unsupportedVersions.includes(version)
+    )
+    return (allVersions ? versions : [versions.at(0), versions.at(-1)]).flatMap(
+      (geonetwork_version) =>
+        parts.map((part) => ({ app, geonetwork_version, ...part }))
+    )
+  }
+)
 
 console.log(JSON.stringify(jobs))

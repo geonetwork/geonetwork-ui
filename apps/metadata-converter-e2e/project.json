@@ -1,0 +1,15 @@
+{
+  "name": "metadata-converter-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/metadata-converter-e2e/src",
+  "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["metadata-converter"],
+  "targets": {
+    "e2e": {
+      "options": {
+        "browser": "chrome"
+      }
+    }
+  }
+}

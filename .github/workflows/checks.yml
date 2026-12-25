@@ -235,10 +235,12 @@ jobs:
         if: steps.npm-cache.outputs.cache-hit != 'true'
 
       - name: Create pipeline docker image
+        if: ${{ matrix.geonetwork_version != 'none' }}
         working-directory: tools
         run: docker build . -f pipelines/Dockerfile -t geonetwork/geonetwork-ui-tools-pipelines:latest
 
       - name: Start up backend support services
+        if: ${{ matrix.geonetwork_version != 'none' }}
         env:
           GN_VERSION: ${{ matrix.geonetwork_version }}
         working-directory: support-services
@@ -269,6 +271,7 @@ jobs:
           path: |
             apps/datahub-e2e/cypress/screenshots/**/*
             apps/metadata-editor-e2e/cypress/screenshots/**/*
+            apps/metadata-converter-e2e/cypress/screenshots/**/*
             apps/webcomponents/cypress/screenshots/**/*
 
       - uses: thollander/actions-comment-pull-request@v3
