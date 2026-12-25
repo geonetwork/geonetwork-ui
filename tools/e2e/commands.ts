@@ -82,44 +82,41 @@ function requestGeonetworkApi(
     )
 }
 
+function tryLogin(username: string, password: string, attemptsLeft: number) {
+  const getCurrentUser = () =>
+    cy.request({
+      url: '/geonetwork/srv/api/me',
+      headers: { accept: 'application/json' },
+    })
+
+  cy.clearCookie('XSRF-TOKEN')
+  getCurrentUser() // this creates the XSRF cookie
+  cy.getCookie('XSRF-TOKEN')
+    .its('value')
+    .then((token) =>
+      cy.request({
+        method: 'POST',
+        url: '/geonetwork/signin',
+        form: true,
+        body: { username, password, _csrf: token },
+        followRedirect: false,
+        failOnStatusCode: false,
+      })
+    )
+  getCurrentUser().then(({ body }) => {
+    if (body?.username === username) return
+    // the token may be changed by a request of the current page in the meantime
+    if (attemptsLeft === 0) {
+      throw new Error(`Could not log in to GeoNetwork API as ${username} 😢`)
+    }
+    tryLogin(username, password, attemptsLeft - 1)
+  })
+}
+
 Cypress.Commands.add(
   'login',
   (username = 'admin', password = 'admin', redirect = false) => {
-    cy.clearCookie('XSRF-TOKEN')
-    // first request to get the XSRF cookie
-    cy.request({
-      method: 'GET',
-      url: '/geonetwork/srv/api/me',
-      headers: {
-        Accept: 'application/json',
-      },
-    })
-    cy.getCookie('XSRF-TOKEN').then((xsrfTokenCookie) => {
-      // do the login 2 times because it sometimes doesn't register (?)
-      for (let i = 0; i < 2; i++) {
-        cy.request({
-          method: 'POST',
-          url: '/geonetwork/signin',
-          body: `username=${username}&password=${password}&_csrf=${xsrfTokenCookie.value}`,
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          followRedirect: false,
-        })
-      }
-    })
-    cy.request({
-      method: 'GET',
-      url: '/geonetwork/srv/api/me',
-      headers: {
-        Accept: 'application/json',
-      },
-    }).then((response) => {
-      if (response.status !== 200) {
-        throw new Error('Could not log in to GeoNetwork API 😢')
-      }
-      cy.log('Login to GeoNetwork API successful!')
-    })
+    tryLogin(username, password, 3)
     if (redirect) cy.visit('/')
     return cy.window()
   }
