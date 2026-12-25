@@ -188,6 +188,8 @@ This is why special care needs to be taken when writing end-to-end tests.
 Follow these simple rules when writing end-to-end tests:
 
 1. Do _not_ write them like unit tests: each `it()` block takes several seconds to bootstrap so do as many things as you can in one
+   - each `it()` block should follow one user journey (e.g. "should filter and sort the organizations") and last less than 30 seconds
+   - name the steps of the journey with `cy.step('should ...')` instead of a comment: the failed step then shows up in the Cypress log and in the CI output
 2. Do _not_ include fixed waiting times unless there's no other choice; instead, wait for elements to show up using Cypress commands
 3. Do _not_ navigate the legacy GeoNetwork interface as it is really slow and unreliable; if you need to interact with GeoNetwork (e.g. create or modify a user), use the REST API
 4. If your end-to-end test modifies something in the database (e.g. a record), it should _always_ do a clean-up, preferably in a `beforeEach()` step, or in an `afterEach()` step for the records it creates; do not do it at the end of the test itself, as a test might not run its full course in case of failure; do not rely on `before()` either, as it is not executed again when a failed test is retried

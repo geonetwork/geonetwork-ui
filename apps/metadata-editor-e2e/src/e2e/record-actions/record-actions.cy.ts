@@ -24,7 +24,7 @@ function deleteOpenRecordAfterTest() {
   })
 }
 
-describe('record-actions', () => {
+describe('record actions', () => {
   afterEach(() => {
     createdRecordUuids.splice(0).forEach((uuid) => cy.deleteRecord(uuid))
   })
@@ -110,8 +110,8 @@ describe('record-actions', () => {
       deleteOpenRecordAfterTest()
     })
 
-    it('record creation', () => {
-      // it should create the record without error
+    it('should create a record with default values', () => {
+      cy.step('should create the record without error')
       cy.get('gn-ui-record-form').should('be.visible') // Check that the record is correctly displayed
 
       cy.get('gn-ui-record-form')
@@ -158,7 +158,7 @@ describe('record-actions', () => {
         .find('gn-ui-button')
         .should('have.attr', 'ng-reflect-message', 'Publish this dataset')
 
-      // it the created record should have unknown constraints
+      cy.step('should the created record should have unknown constraints')
       cy.get('[data-test=pageSelectorButtons]')
         .find('gn-ui-button')
         .eq(2)
@@ -170,12 +170,12 @@ describe('record-actions', () => {
     })
   })
 
-  it('undo action', () => {
+  it('should undo the changes of a draft', () => {
     // create a record
     cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
 
-    // should restore the record and refresh the interface
+    cy.step('should restore the record and refresh the interface')
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
       .as('abstractField')
       .focus()
@@ -230,8 +230,8 @@ describe('record-actions', () => {
     cy.get('@abstractField').should('have.value', 'record abstract')
   })
 
-  it('duplicate action', () => {
-    // it should duplicate the record
+  it('should duplicate a record', () => {
+    cy.step('should duplicate the record')
     cy.get('.table-header-cell').eq(1).click()
 
     // make sure the first record is the one we want
@@ -276,23 +276,23 @@ describe('record-actions', () => {
     )
   })
 
-  it('import action', () => {
+  it('should import a record from a url', () => {
     // Open the import overlay
     cy.get('[data-test="import-record"]').click()
 
-    // it should show the import menu overlay
+    cy.step('should show the import menu overlay')
     cy.get('gn-ui-import-record').should('be.visible')
     cy.get('[data-test="importMenuMainSection"]').should('be.visible')
 
     // import by URL section
     cy.get('[data-test="importFromUrlButton"]').click()
 
-    // it should show the import by URL section
+    cy.step('should show the import by URL section')
     cy.get('[data-test="importMenuImportExternalFileSection"]').should(
       'be.visible'
     )
 
-    // it should import a record
+    cy.step('should import a record')
     cy.get('[data-test="importMenuImportExternalFileSection"]')
       .find('gn-ui-url-input')
       .type('http://www.marvelous-record/xml/download')
@@ -338,7 +338,7 @@ describe('record-actions', () => {
     cy.get('[data-test="import-record"]').click()
     cy.get('[data-test="importFromUrlButton"]').click()
 
-    // it should be able to navigate back to the main section
+    cy.step('should be able to navigate back to the main section')
     cy.get(
       '[data-test="importMenuImportExternalFileSectionBackButton"]'
     ).click()
@@ -349,7 +349,7 @@ describe('record-actions', () => {
     )
   })
 
-  it('drafting', () => {
+  it('should warn when the record was changed by someone else', () => {
     const openRecord = () =>
       cy
         .get<string>('@recordUuid')
@@ -392,12 +392,13 @@ describe('record-actions', () => {
     })
     openRecord()
 
-    // should show the warning banner and the warning menu when publishing
+    cy.step(
+      'should show the warning banner and the warning menu when publishing'
+    )
     cy.get('[data-test="draft-alert"]').should('be.visible')
     cy.get('md-editor-publish-button').click()
     cy.get('[data-test="publish-warning"]').should('be.visible')
 
-    // if nobody edits the record in the meantime', () => {
     cy.clearRecordDrafts()
     openRecord()
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
@@ -414,7 +415,7 @@ describe('record-actions', () => {
     )
     cy.visit('/catalog/search')
 
-    // should not show any warning
+    cy.step('should not show any warning')
     openRecord()
     cy.get('@abstractField').should('have.value', 'modified abstract')
     cy.get('[data-test="draft-alert"]').should('not.exist')
@@ -427,7 +428,7 @@ describe('record-actions', () => {
       .should('have.text', 'Saved - Record up to date')
   })
 
-  it('new record default language should follow configuration', () => {
+  it('should create a record in the configured language', () => {
     // with no editor config (default to English)
     cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
@@ -451,7 +452,7 @@ describe('record-actions', () => {
       .should('include', 'codeListValue="fre"')
   })
 
-  it('new record metadata standard should follow configuration', () => {
+  it('should create a record in the configured metadata standard', () => {
     const attributeCell = (row: number, column: number) =>
       cy
         .get('[data-test=feature-catalog-attribute-cells]')

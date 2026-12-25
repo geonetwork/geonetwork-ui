@@ -1,9 +1,9 @@
-describe('Multilingual panel', () => {
+describe('multilingual panel', () => {
   afterEach(() => {
     cy.get<string>('@recordUuid').then((uuid) => cy.deleteRecord(uuid))
   })
 
-  it('Multilingual mode', () => {
+  it('should add, remove and disable the languages of a record', () => {
     cy.editor_createRecordCopy().as('recordUuid', { type: 'static' })
 
     cy.login('admin', 'admin', false)
@@ -23,14 +23,16 @@ describe('Multilingual panel', () => {
 
     // Language addition
 
-    // should show the available languages when switching to multilingual
+    cy.step(
+      'should show the available languages when switching to multilingual'
+    )
     cy.get('gn-ui-multilingual-panel').find('gn-ui-check-toggle').click()
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="langAvailable"]')
       .its('length')
       .should('be.oneOf', [21, 27]) // depends on the GeoNetwork version
 
-    // should access the editor menu and persist the new languages selection on reload
+    cy.step('should add languages and persist the selection on reload')
     cy.get<string>('@recordUuid').then((recordUuid) =>
       cy.editor_addLanguages(recordUuid)
     )
@@ -38,16 +40,18 @@ describe('Multilingual panel', () => {
     cy.get('[data-test="langSwitch"]').should('have.length', 3)
 
     // Language removal
-    // should ask for confirmation when removing languages and keep the selection if cancelled
+    cy.step(
+      'should ask for confirmation when removing languages and keep the selection if cancelled'
+    )
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="activateSelection"]')
       .click()
     cy.get('[data-test="langAvailable"]').eq(3).click()
-    cy.get('[data-test="validateSelection"').click()
+    cy.get('[data-test="validateSelection"]').click()
     cy.get('gn-ui-confirmation-dialog').find('gn-ui-button').first().click()
     cy.get('[data-test="langSwitch"]').should('have.length', 3)
 
-    // should remove languages from the record and persist on reload
+    cy.step('should remove languages from the record and persist on reload')
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="activateSelection"]')
       .click()
@@ -55,7 +59,7 @@ describe('Multilingual panel', () => {
     cy.get<string>('@recordUuid').then((recordUuid) =>
       cy.editor_wrapPreviousDraft(recordUuid)
     )
-    cy.get('[data-test="validateSelection"').click()
+    cy.get('[data-test="validateSelection"]').click()
     cy.get('gn-ui-confirmation-dialog').find('gn-ui-button').eq(1).click()
     cy.get<string>('@recordUuid').then((recordUuid) =>
       cy.editor_publishAndReload(recordUuid)
@@ -67,7 +71,7 @@ describe('Multilingual panel', () => {
     cy.get('[data-test="langSwitch"]').should('have.length', 2)
 
     // Switching back to monolingual
-    // should ask for confirmation and keep the selection if cancelled
+    cy.step('should ask for confirmation and keep the selection if cancelled')
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="activateSelection"]')
       .click()
@@ -75,7 +79,7 @@ describe('Multilingual panel', () => {
     cy.get('gn-ui-confirmation-dialog').find('gn-ui-button').first().click()
     cy.get('[data-test="langSwitch"]').should('have.length', 2)
 
-    // should remove all languages
+    cy.step('should remove all languages')
     cy.get('[data-test="langSwitch"]').should('have.length', 2)
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="activateSelection"]')
@@ -85,7 +89,7 @@ describe('Multilingual panel', () => {
     cy.get('[data-test="langSwitch"]').should('not.exist')
   })
 
-  it('Switching default language', () => {
+  it('should switch the default language of a record', () => {
     const multilingualRecord = '8698bf0b-fceb-4f0f-989b-111e7c4af0a4'
     cy.editor_createRecordCopy(multilingualRecord).as('recordUuid', {
       type: 'static',
@@ -122,21 +126,21 @@ describe('Multilingual panel', () => {
 
     cy.get('md-editor-top-toolbar').find('gn-ui-button').eq(1).click()
 
-    // should display the default label next to the new language
+    cy.step('should display the default label next to the new language')
     cy.get('[data-test="langSwitch"]')
       .eq(1)
       .find('span')
       .eq(2)
       .should('have.text', 'Default')
 
-    // should not allow to delete the new default language
+    cy.step('should not allow to delete the new default language')
     cy.get('[data-test="activateSelection"]').click()
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="langAvailable"][data-test-lang="fr"]')
       .find('gn-ui-button')
       .should('have.attr', 'ng-reflect-disabled', 'true')
 
-    // should display the translated fields in the right language
+    cy.step('should display the translated fields in the right language')
     cy.get('gn-ui-form-field[ng-reflect-model=title] textarea')
       .invoke('val')
       .should('contain', 'Copy of record Convention des Alpes')

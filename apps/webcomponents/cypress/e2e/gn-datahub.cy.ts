@@ -16,19 +16,21 @@ it('gn-datahub', () => {
   cy.title().should('not.be.empty')
   cy.title().as('initialPageTitle')
 
-  // should display the search bar and header buttons
+  cy.step('should display the search bar and header buttons')
   cy.get('gn-ui-fuzzy-search', { timeout: 6000 }) // we use a higher timeout because the web component takes a while to boot in dev mode
     .should('be.visible')
   cy.get('datahub-navigation-menu').find('button').should('have.length', 3)
 
-  // should use the language given in the attribute
+  cy.step('should use the language given in the attribute')
   cy.get('gn-datahub').invoke('attr', 'text-language', 'fr')
   cy.get('datahub-navigation-menu')
     .find('button')
     .eq(1)
     .should('contain', 'Catalogue')
 
-  // should fall back to the browser language when the attribute is removed
+  cy.step(
+    'should fall back to the browser language when the attribute is removed'
+  )
   cy.get('gn-datahub').invoke('removeAttr', 'text-language')
   cy.get('datahub-navigation-menu')
     .find('button')
@@ -37,7 +39,7 @@ it('gn-datahub', () => {
     .invoke('trim')
     .should('equal', 'Catalog')
 
-  // should display news page
+  cy.step('should display news page')
   cy.get('datahub-last-created').should('be.visible')
   cy.get('gn-ui-results-list gn-ui-results-list-item').should(
     'have.length.gt',
@@ -130,7 +132,7 @@ it('gn-datahub keyword filter', () => {
     .eq(1)
     .click({ force: true })
 
-  // should list the keywords in the filter
+  cy.step('should list the keywords in the filter')
   cy.get('gn-ui-dropdown-multiselect[data-cy-field="keyword"]').click()
   cy.get('[role=listbox] input[type=checkbox]').should('have.length.gt', 0)
 })

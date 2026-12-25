@@ -1,5 +1,3 @@
-import 'cypress-real-events'
-
 beforeEach(() => {
   cy.intercept(
     'GET',
@@ -10,13 +8,13 @@ beforeEach(() => {
   )
 })
 
-describe('service pages', () => {
+describe('service page', () => {
   beforeEach(() => {
     cy.visit('/service/01ec6ec7-6454-4504-ac95-befb16bacb0e')
   })
-  it('should display the service detail page', () => {
+  it('should display the capabilities, links and APIs of the service', () => {
     // Navigation bar
-    // it should only display the service sections buttons
+    cy.step('should only display the service sections buttons')
     cy.get('datahub-record-page')
       .find('gn-ui-service-capabilities')
       .should('exist')
@@ -39,22 +37,22 @@ describe('service pages', () => {
     })
 
     // About
-    // it should display the spatial extent
+    cy.step('should display the spatial extent')
     cy.get('gn-ui-expandable-panel').eq(3).click()
     cy.get('gn-ui-map-container').should('be.visible')
 
     // Technical information
-    // it should display the service capabilities component
+    cy.step('should display the service capabilities component')
     cy.get('gn-ui-service-capabilities').should('be.visible')
 
-    // it should display the layer information when selected
+    cy.step('should display the layer information when selected')
     cy.get('gn-ui-service-capabilities').find('gn-ui-button').eq(1).click()
     cy.get('[data-test="layer-information"]')
       .find('span')
       .eq(1)
       .should('contain', 'Title')
 
-    // it should filter the layer list
+    cy.step('should filter the layer list')
     cy.get('gn-ui-service-capabilities')
       .find('[data-test="layer-list"]')
       .find('gn-ui-button')
@@ -68,7 +66,7 @@ describe('service pages', () => {
       .should('have.length', 1)
 
     // Api links
-    // it should not display the API links
+    cy.step('should not display the API links')
     cy.get('datahub-record-apis').should('not.exist')
 
     // Routing

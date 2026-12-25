@@ -9,11 +9,11 @@ beforeEach(() => {
 it('gn-dataset-view-map', () => {
   cy.visit('/webcomponents/gn-dataset-view-map.html')
 
-  // should display the map and the legend
+  cy.step('should display the map and the legend')
   cy.get('gn-ui-map-container').should('be.visible')
   cy.get('gn-ui-map-legend').should('be.visible')
 
-  // should open a popup on layer click
+  cy.step('should open a popup on layer click')
   cy.get('canvas').click()
   cy.get('gn-ui-feature-detail')
     .should('be.visible')

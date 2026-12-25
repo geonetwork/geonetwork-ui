@@ -13,15 +13,17 @@ describe('light edit page', () => {
 
   afterEach(() => cy.deleteRecord(reuseUuid))
 
-  it('light edit page tests', () => {
+  it('should edit a record in the light editor', () => {
     cy.login('johndoe', 'p4ssworD_', false)
 
     // Display
-    // should not show the leave button without a redirect_on_leave param
+    cy.step(
+      'should not show the leave button without a redirect_on_leave param'
+    )
     cy.visit(`/light-edit/${reuseUuid}`)
     cy.get('[data-cy="leave-button"]').should('not.exist')
 
-    // should show the record form without the full editor tools
+    cy.step('should show the record form without the full editor tools')
     cy.get('gn-ui-record-form').should('be.visible')
     cy.get('md-editor-sidebar').should('not.exist')
     cy.get('md-editor-page-selector').should('not.exist')
@@ -32,7 +34,7 @@ describe('light edit page', () => {
     cy.get('[data-cy="save-button"]').should('be.visible')
 
     // Leave
-    // should navigate to the redirect_on_leave url
+    cy.step('should navigate to the redirect_on_leave url')
     const redirectUrl = `${Cypress.config('baseUrl')}/catalog/search?from=light-edit`
     cy.visit(
       `/light-edit/${reuseUuid}?redirect_on_leave=${encodeURIComponent(
@@ -43,7 +45,7 @@ describe('light edit page', () => {
     cy.url().should('include', 'from=light-edit')
 
     // Save
-    // should save the record and show a success notification
+    cy.step('should save the record and show a success notification')
     cy.visit(`/light-edit/${reuseUuid}`)
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
       'abstractField'
