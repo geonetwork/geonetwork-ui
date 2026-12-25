@@ -10,13 +10,14 @@ import {
   NgZone,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   TemplateRef,
   ViewChild,
   inject,
 } from '@angular/core'
 import { animationFrameScheduler, fromEvent, Subscription } from 'rxjs'
 import { throttleTime } from 'rxjs/operators'
-import { CommonModule } from '@angular/common'
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common'
 
 /**
  * This component will make a block that will stay sticky on the top of the page,
@@ -42,6 +43,9 @@ export class StickyHeaderComponent
   private changeDetector = inject(ChangeDetectorRef)
   private hostEl = inject(ElementRef, { host: true })
   private zone = inject(NgZone)
+  private document = inject(DOCUMENT)
+  // no scrolling on the server: the header is rendered with its full height
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
   @Input() minHeightPx: number
   @Input() fullHeightPx: number
@@ -49,11 +53,14 @@ export class StickyHeaderComponent
   @ViewChild('outerContainer') outerContainer: ElementRef
   @ViewChild('innerContainer') innerContainer: ElementRef
   placeholderEl: HTMLElement
-  expandRatio: number // 1 means height is full, 0 means height is minimum
+  // 1 means height is full, 0 means height is minimum; the page starts at the top,
+  // and the server never scrolls
+  expandRatio = 1
   scrollSub: Subscription
   parentScroll: number
 
   ngAfterViewInit() {
+    if (!this.isBrowser) return
     this.scrollSub = fromEvent(window, 'scroll', {
       passive: true,
     })
@@ -67,7 +74,10 @@ export class StickyHeaderComponent
   }
 
   ngOnInit() {
-    this.placeholderEl = document.createElement('div')
+    // the placeholder added next to the component on the server would break
+    // the hydration (NG0500): it is only needed to measure the scroll
+    if (!this.isBrowser) return
+    this.placeholderEl = this.document.createElement('div')
     this.placeholderEl.style.position = 'absolute'
     this.placeholderEl.classList.add('sticky-header-placeholder')
     this.hostEl.nativeElement.insertAdjacentElement(
@@ -77,12 +87,13 @@ export class StickyHeaderComponent
   }
 
   ngAfterViewChecked() {
+    if (!this.isBrowser) return
     this.updateSize()
   }
 
   ngOnDestroy() {
-    this.scrollSub.unsubscribe()
-    this.placeholderEl.remove()
+    this.scrollSub?.unsubscribe()
+    this.placeholderEl?.remove()
   }
 
   updateSize() {

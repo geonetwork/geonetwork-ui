@@ -14,6 +14,8 @@ const PROJECT_ROOT_PATH = path.join(CURRENT_DIR_PATH, '..')
 const NOT_PUBLISHED = [
   '@angular/elements', // only used to build the webcomponents app
   '@angular/platform-server', // only used for server-side rendering of apps
+  '@angular/ssr', // only used for server-side rendering of apps
+  'express', // only used by the server of the datahub app
 ]
 
 async function readPackageJson(dirPath) {

@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core'
+import { Injectable, PLATFORM_ID, inject } from '@angular/core'
+import { isPlatformServer } from '@angular/common'
 import { select, Store } from '@ngrx/store'
 import {
   catchError,
@@ -35,6 +36,8 @@ export class MdViewFacade {
   linkClassifier = inject(LinkClassifierService)
   private avatarService = inject(AvatarServiceInterface)
   dataService = inject(DataService)
+  // the server does not query third-party services (delay, SSRF): the browser does
+  private isServer = isPlatformServer(inject(PLATFORM_ID))
 
   isPresent$ = this.store.pipe(
     select(MdViewSelectors.getMetadataUuid),
@@ -159,7 +162,8 @@ export class MdViewFacade {
           if (this.linkClassifier.hasUsage(link, LinkUsage.GEODATA)) {
             if (
               link.type === 'service' &&
-              link.accessServiceProtocol === 'ogcFeatures'
+              link.accessServiceProtocol === 'ogcFeatures' &&
+              !this.isServer
             ) {
               return from(
                 this.dataService.getItemsFromOgcApi(link.url.href, link.name, 1)

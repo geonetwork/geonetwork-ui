@@ -90,6 +90,55 @@
           "extractLicenses": false,
           "sourceMap": true,
           "namedChunks": true
+        },
+        "ssr": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "2mb",
+              "maximumError": "5mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "10kb",
+              "maximumError": "20kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/datahub/src/environments/environment.ts",
+              "with": "apps/datahub/src/environments/environment.prod.ts"
+            }
+          ],
+          "outputHashing": "all",
+          "outputPath": {
+            "base": "dist/apps/datahub-ssr",
+            "browser": "browser",
+            "server": "server"
+          },
+          "tsConfig": "apps/datahub/tsconfig.ssr.json",
+          "server": "apps/datahub/src/main.server.ts",
+          "outputMode": "server",
+          "ssr": {
+            "entry": "apps/datahub/src/server.ts"
+          }
+        },
+        "ssr-development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true,
+          "outputPath": {
+            "base": "dist/apps/datahub-ssr",
+            "browser": "browser",
+            "server": "server"
+          },
+          "tsConfig": "apps/datahub/tsconfig.ssr.json",
+          "server": "apps/datahub/src/main.server.ts",
+          "outputMode": "server",
+          "ssr": {
+            "entry": "apps/datahub/src/server.ts"
+          }
         }
       },
       "defaultConfiguration": "production"
@@ -105,6 +154,10 @@
         "development": {
           "proxyConfig": "proxy-config.js",
           "buildTarget": "datahub:build:development"
+        },
+        "ssr": {
+          "proxyConfig": "proxy-config.js",
+          "buildTarget": "datahub:build:ssr-development"
         }
       },
       "readyWhen": {

@@ -6,10 +6,12 @@ import {
   ElementRef,
   Input,
   OnDestroy,
+  OnInit,
   ViewChild,
   inject,
+  PLATFORM_ID,
 } from '@angular/core'
-import { CommonModule } from '@angular/common'
+import { CommonModule, isPlatformBrowser } from '@angular/common'
 import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
@@ -20,8 +22,10 @@ import { TranslatePipe } from '@ngx-translate/core'
   standalone: true,
   imports: [CommonModule, TranslatePipe],
 })
-export class MaxLinesComponent implements AfterViewInit, OnDestroy {
+export class MaxLinesComponent implements OnInit, AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef)
+  // nothing to measure on the server: the whole text is rendered
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
   @Input() maxLines = 6
 
@@ -32,7 +36,15 @@ export class MaxLinesComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('container') container!: ElementRef
 
+  ngOnInit() {
+    // until the content is measured (never on the server), approximate the height
+    // with the line height of the container, so that the text does not collapse
+    // after being shown in full (layout shift)
+    this.maxHeight = `${this.maxLines}lh`
+  }
+
   ngAfterViewInit() {
+    if (!this.isBrowser) return
     this.calculateMaxHeight()
 
     this.observer = new ResizeObserver((mutations) => {

@@ -83,16 +83,24 @@
       (displayMap$ | async) || (displayData$ | async) || (displayStac$ | async)
     ) {
       <section id="data-preview" class="mb-6">
-        <datahub-record-data-preview
-          [recordUuid]="metadataUuid$ | async"
-        ></datahub-record-data-preview>
+        <!-- map and dataviz only work in a browser: the server renders the room they take -->
+        @defer (on immediate) {
+          <datahub-record-data-preview
+            [recordUuid]="metadataUuid$ | async"
+          ></datahub-record-data-preview>
+        } @placeholder {
+          <div class="h-[731px]" data-test="preview-placeholder"></div>
+        }
       </section>
     }
     @if (displayCapabilities$ | async) {
       <section id="capabilities" class="mb-16">
-        <gn-ui-service-capabilities
-          [apiLinks]="apiLinks$ | async"
-        ></gn-ui-service-capabilities>
+        <!-- the capabilities are fetched by the browser -->
+        @defer (on immediate) {
+          <gn-ui-service-capabilities
+            [apiLinks]="apiLinks$ | async"
+          ></gn-ui-service-capabilities>
+        }
       </section>
     }
     @if (

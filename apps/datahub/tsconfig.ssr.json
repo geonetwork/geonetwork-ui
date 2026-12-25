@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "files": ["src/main.ts", "src/main.server.ts", "src/server.ts"]
+}

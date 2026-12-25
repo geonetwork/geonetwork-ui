@@ -5,15 +5,22 @@ import { RecordPageComponent } from './record-page.component'
 import { MockBuilder, MockProvider } from 'ng-mocks'
 import { SAMPLE_RECORD } from '@geonetwork-ui/common/fixtures'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
-import { BehaviorSubject } from 'rxjs'
+import { BehaviorSubject, of } from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
+import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
+import { ActivatedRoute } from '@angular/router'
+import { ApplicationRef, RESPONSE_INIT, TransferState } from '@angular/core'
 
 class MdViewFacadeMock {
+  loadFull = jest.fn()
   metadata$ = new BehaviorSubject<Partial<CatalogRecord>>(SAMPLE_RECORD)
   error$ = new BehaviorSubject<{ notFound?: boolean; otherError?: string }>(
     null
   )
 }
+
+let transferStateEmpty: boolean
+let anonymous: boolean
 
 describe('RecordPageComponent', () => {
   let component: RecordPageComponent
@@ -23,10 +30,28 @@ describe('RecordPageComponent', () => {
   beforeEach(() => MockBuilder(RecordPageComponent))
 
   beforeEach(async () => {
+    transferStateEmpty = true
+    anonymous = true
     await TestBed.configureTestingModule({
       providers: [
         MockProvider(MdViewFacade, MdViewFacadeMock, 'useClass'),
         MockProvider(TitleService),
+        MockProvider(PlatformServiceInterface, {
+          isAnonymous: () => of(anonymous),
+        }),
+        MockProvider(ActivatedRoute, {
+          snapshot: { paramMap: new Map([['metadataUuid', 'abc']]) },
+        } as unknown as ActivatedRoute),
+        {
+          provide: TransferState,
+          useFactory: () => ({
+            get isEmpty() {
+              return transferStateEmpty
+            },
+          }),
+        },
+        // as provided by the server
+        { provide: RESPONSE_INIT, useFactory: () => ({}) },
       ],
     }).compileComponents()
   })
@@ -66,9 +91,32 @@ describe('RecordPageComponent', () => {
         content: 'noindex',
       })
     })
+    it('answers with a 404 status when the record is not found', () => {
+      facade.error$.next({ notFound: true })
+      expect(TestBed.inject(RESPONSE_INIT).status).toBe(404)
+    })
     it('removes the tag on destroy', () => {
       fixture.destroy()
       expect(meta.removeTag).toHaveBeenCalledWith('name="robots"')
+    })
+  })
+  describe('page rendered by the server', () => {
+    beforeEach(() => {
+      transferStateEmpty = false
+    })
+    it('does not load the record again for an anonymous user', async () => {
+      fixture = TestBed.createComponent(RecordPageComponent)
+      fixture.detectChanges()
+      await TestBed.inject(ApplicationRef).whenStable()
+      expect(facade.loadFull).not.toHaveBeenCalled()
+    })
+    it('loads the record again for a logged-in user, once the app is stable', async () => {
+      anonymous = false
+      fixture = TestBed.createComponent(RecordPageComponent)
+      fixture.detectChanges()
+      expect(facade.loadFull).not.toHaveBeenCalled()
+      await TestBed.inject(ApplicationRef).whenStable()
+      expect(facade.loadFull).toHaveBeenCalledWith('abc')
     })
   })
 })
