@@ -3,12 +3,18 @@ import { stubInseeServices } from '../../../../../tools/e2e/stubs'
 const TMS_RECORD = 'zzz_nl_test_wfs_syth_la_ciotat'
 const INSEE_RECORD = '04bcec79-5b25-4b16-b635-73115f7456e4'
 
-beforeEach(() => {
-  // delete the dataviz configs which may have been saved by a previous run
+const deleteSavedConfigs = () => {
   cy.login()
   cy.deleteAttachment(TMS_RECORD, 'datavizConfig.json')
   cy.deleteAttachment(INSEE_RECORD, 'datavizConfig.json')
   cy.signOut()
+}
+
+// the saved configurations would change the previews in the other specs
+after(deleteSavedConfigs)
+
+beforeEach(() => {
+  deleteSavedConfigs() // a previous run may have been interrupted
 
   // TMS stubs
   cy.intercept(
@@ -419,38 +425,37 @@ describe('dataset: preview', () => {
     cy.get('@firstItemDate').should('have.text', noDateDate)
   })
 
-  // skip for now as modifying dump on my side breaks all tests on GN 4.2.2
-  it.skip('should display a message when the access is restricted', () => {
-    cy.visit('dataset/e27e7006-fdf9-4004-b6c5-af2a5a5c025c')
+  it('should display a message when the access is restricted', () => {
+    // no record of the catalog has a restricted service
+    cy.intercept(
+      'POST',
+      '/geonetwork/srv/api/search/records/_search?bucket=bucket&relatedType=fcats*',
+      (req) =>
+        req.continue((res) =>
+          res.body.hits.hits[0]?._source.link
+            .filter(({ protocol }) => protocol.startsWith('OGC:'))
+            .forEach((link) => {
+              link.descriptionObject = {
+                ...link.descriptionObject, // not indexed by GeoNetwork 4.2.2
+                link: 'http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_RestrictionCode_restricted',
+              }
+            })
+        )
+    )
+    visitDatasetPreview(INSEE_RECORD)
+    const shouldBeRestricted = () =>
+      cy
+        .get('@previewSection')
+        .find('gn-ui-popup-alert')
+        .filter(':visible')
+        .should('contain.text', 'Access to this resource is restricted')
 
-    cy.step('should display the access restriction message for WMS and WFS')
     cy.get('@mapTab').click()
-    // WMS
-    cy.get('gn-ui-popup-alert')
-      .should('be.visible')
-      .should('have.text', 'Access to this resource is restricted')
-    // WFS
-    cy.get('gn-ui-dropdown-selector')
-      .eq(0)
-      .openDropdown()
-      .children('button')
-      .eq(1)
-      .click()
-    cy.get('gn-ui-popup-alert')
-      .should('be.visible')
-      .should('have.text', 'Access to this resource is restricted')
-
-    cy.step('should display the access restriction message for WFS')
+    shouldBeRestricted()
     cy.get('@tableTab').click()
-    cy.get('gn-ui-popup-alert')
-      .should('be.visible')
-      .should('have.text', 'Access to this resource is restricted')
-
-    cy.step('should display the access restriction message for WFS')
+    shouldBeRestricted()
     cy.get('@chartTab').click()
-    cy.get('gn-ui-popup-alert')
-      .should('be.visible')
-      .should('have.text', 'Access to this resource is restricted')
+    shouldBeRestricted()
   })
 
   describe('saved configuration', () => {

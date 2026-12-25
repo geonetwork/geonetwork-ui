@@ -474,6 +474,50 @@ describe('datasets', () => {
     cy.get('@hits').should('contain.text', '7 ')
   })
 
+  it('should filter the results on a location and on the spatial data', () => {
+    cy.intercept('GET', '/assets/configuration/default.toml', {
+      fixture: 'config-with-spatial-extent-filter.toml',
+    })
+    cy.intercept(
+      { hostname: 'secure.geonames.org', pathname: '/searchJSON' },
+      { fixture: 'geonames-sion.json' }
+    ).as('searchLocation')
+    cy.visit('/search')
+    cy.get('[data-cy="resultsHitsFound"]').as('hits')
+    cy.get('@hits').should('contain.text', '33 ')
+
+    cy.step('should filter on the location suggested by the geocoding service')
+    cy.get('gn-ui-spatial-extent-dropdown').find('button').first().click('left')
+    cy.get('gn-ui-location-search input').type('Sion')
+    cy.wait('@searchLocation')
+      .its('request.query')
+      .should('include', { q: 'Sion' })
+    cy.contains('mat-option', 'Sion').click()
+    cy.get('[data-test="spatial-extent-selected-item"]').should(
+      'contain.text',
+      'Sion'
+    )
+    cy.location('search').should('include', 'spatialExtent=7.35559')
+    cy.get('@hits').should('not.contain.text', '33 ')
+    cy.get('[data-cy="a8b5e6c0-c21d-4c32-b8f9-10830215890a"]').should('exist')
+
+    cy.step('should only list the records with or without spatial data')
+    cy.intercept('GET', '/assets/configuration/default.toml', {
+      fixture: 'config-with-search-settings.toml',
+    })
+    cy.visit('/search?isSpatial=yes')
+    cy.get('gn-ui-results-list-item').should('have.length.gt', 0)
+    cy.get('@hits')
+      .invoke('text')
+      .then((spatialHits) => {
+        cy.visit('/search?isSpatial=no')
+        cy.get('gn-ui-results-list-item').should('have.length.gt', 0)
+        cy.get('@hits').should(($hits) =>
+          expect(parseInt($hits.text()) + parseInt(spatialHits)).to.eq(33)
+        )
+      })
+  })
+
   it('should filter the results on the resource creation/revision date', () => {
     // this will enable the resourceCreationRevisionDate filter
     cy.intercept('GET', '/assets/configuration/default.toml', {

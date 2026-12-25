@@ -292,7 +292,10 @@ Cypress.Commands.add(
       )
       .then(
         ({ body }) =>
-          body.match(/fileIdentifier>\s*<gco:CharacterString>([^<]+)/)[1]
+          // "fileIdentifier" in ISO 19139, "metadataIdentifier" in ISO 19115-3
+          body.match(
+            /(?:file|metadata)Identifier>.*?<gco:CharacterString>([^<]+)/s
+          )[1]
       )
   }
 )

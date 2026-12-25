@@ -743,3 +743,92 @@ it('should display an error when the record does not exist', () => {
 
   cy.get('meta[name="robots"]').should('have.attr', 'content', 'noindex')
 })
+
+it('should filter the downloads of the Géoplateforme', () => {
+  const API_URL = 'https://data.geopf.fr/telechargement/resource/COMMUNES'
+  const product = (zone: string) => ({
+    id: `${API_URL}/COMMUNES_${zone}`,
+    title: `COMMUNES_${zone}`,
+    format: [{ term: 'SHP', label: 'SHP' }],
+  })
+  cy.intercept(
+    { hostname: 'data.geopf.fr', pathname: '/telechargement/capabilities' },
+    {
+      data: {
+        pagecount: 1,
+        entry: [
+          {
+            id: API_URL,
+            zone: [
+              { term: 'D001', label: 'Ain' },
+              { term: 'D002', label: 'Aisne' },
+            ],
+            format: [{ term: 'SHP', label: 'SHP' }],
+            category: [{ term: 'LAMB93', label: 'Lambert 93' }],
+          },
+        ],
+      },
+    }
+  )
+  // the last matching stub is used
+  cy.intercept(`${API_URL}?*`, {
+    totalentries: 60,
+    entry: [product('D001'), product('D002')],
+  })
+  cy.intercept(`${API_URL}?*page=2*`, {
+    totalentries: 60,
+    entry: [product('D003')],
+  })
+  cy.intercept(`${API_URL}?*zone=D002*`, {
+    totalentries: 1,
+    entry: [product('D002')],
+  })
+  cy.intercept(`${API_URL}/*`, (req) =>
+    req.reply({ entry: [{ link: [{ href: `${req.url}.7z` }] }] })
+  )
+  // no record of the catalog has such a link
+  cy.intercept(
+    'POST',
+    '/geonetwork/srv/api/search/records/_search?bucket=bucket&relatedType=fcats*',
+    (req) =>
+      req.continue((res) =>
+        res.body.hits.hits[0]?._source.link.push({
+          protocol: 'WWW:DOWNLOAD-1.0-http--download',
+          urlObject: { default: API_URL },
+          nameObject: { default: 'Communes' },
+        })
+      )
+  )
+  cy.visit('/dataset/accroche_velos')
+  cy.get('gn-ui-block-list gn-ui-api-card').first().find('button').eq(1).click()
+  cy.get('gn-ui-gpf-api-dl').as('downloads')
+
+  cy.step('should list the products')
+  cy.get('@downloads')
+    .find('gn-ui-gpf-api-dl-list-item')
+    .should('have.length', 2)
+    .first()
+    .should('contain.text', 'COMMUNES_D001')
+    .find(`a[href="${API_URL}/COMMUNES_D001.7z"]`)
+    .should('exist')
+
+  cy.step('should go to the next page')
+  cy.get('@downloads').should('contain.text', '1/2')
+  cy.get('@downloads').contains('button', 'Next').click()
+  cy.get('@downloads').should('contain.text', '2/2')
+  cy.get('@downloads')
+    .find('gn-ui-gpf-api-dl-list-item')
+    .should('have.length', 1)
+    .and('contain.text', 'COMMUNES_D003')
+
+  cy.step('should filter the products on a zone')
+  cy.get('@downloads')
+    .find('gn-ui-dropdown-selector')
+    .first()
+    .selectDropdownOption('D002')
+  cy.get('@downloads').should('contain.text', '1/1')
+  cy.get('@downloads')
+    .find('gn-ui-gpf-api-dl-list-item')
+    .should('have.length', 1)
+    .and('contain.text', 'COMMUNES_D002')
+})

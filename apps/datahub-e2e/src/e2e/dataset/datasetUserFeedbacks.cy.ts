@@ -43,35 +43,55 @@ describe('dataset: user feedbacks', () => {
         .should('not.exist')
     })
 
-    it('should let a logged in user comment and answer', () => {
-      cy.login()
-      cy.visit(`/dataset/${RECORD}`)
+    describe('when logged in', () => {
+      let recordUuid: string
 
-      cy.step('should publish a comment')
-      cy.get('datahub-record-user-feedbacks')
-        .find('gn-ui-text-area')
-        .first()
-        .should('exist')
-        .type('Something')
+      before(() => {
+        // this version answers with an error to all new comments
+        cy.geonetworkVersionMatches('4.2.5').then(function (commentsBug) {
+          if (commentsBug) {
+            this.skip()
+          }
+        })
+      })
 
-      cy.get('datahub-record-user-feedbacks')
-        .find('gn-ui-button')
-        .eq(1)
-        .should('exist')
+      // GeoNetwork cannot delete a comment on its own if the record has others
+      beforeEach(() => {
+        cy.editor_createRecordCopy(RECORD).then((uuid) => (recordUuid = uuid))
+      })
+      afterEach(() => cy.deleteRecord(recordUuid))
 
-      cy.step('should answer to a comment')
-      cy.get('gn-ui-user-feedback-item')
-        .find('gn-ui-text-area')
-        .first()
-        .should('exist')
-        .type('Something')
+      it('should let a user comment and answer', () => {
+        cy.visit(`/dataset/${recordUuid}`)
 
-      cy.get('gn-ui-user-feedback-item')
-        .find('gn-ui-button')
-        .eq(0)
-        .should('exist')
+        cy.step('should publish a comment')
+        cy.get('datahub-record-user-feedbacks gn-ui-text-area')
+          .first()
+          .type('Is this up to date?')
+        cy.get('datahub-record-user-feedbacks gn-ui-button[title="Publish"]')
+          .find('button')
+          .click()
+        cy.contains('gn-ui-user-feedback-item', 'Is this up to date?').as(
+          'comment'
+        )
+        cy.get('@comment').should('contain.text', 'admin')
+
+        cy.step('should answer to the comment')
+        cy.get('@comment').find('gn-ui-text-area').type('Yes it is')
+        cy.get('@comment').find('gn-ui-button button').click()
+        cy.get('@comment')
+          .find('gn-ui-user-feedback-item')
+          .should('contain.text', 'Yes it is')
+
+        cy.step('should still display them after a reload')
+        cy.reload()
+        cy.get('@comment')
+          .find('gn-ui-user-feedback-item')
+          .should('contain.text', 'Yes it is')
+      })
     })
   })
+
   describe('when disabled', () => {
     beforeEach(() => setUserFeedbacksEnabled(false))
 
