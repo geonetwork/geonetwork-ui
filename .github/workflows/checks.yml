@@ -242,7 +242,9 @@ jobs:
         env:
           GN_VERSION: ${{ matrix.geonetwork_version }}
         working-directory: support-services
-        run: docker compose -f docker-compose.yml -f "versions/gn-$GN_VERSION.yml" up --quiet-pull init
+        run: |
+          docker compose -f docker-compose.yml -f "versions/gn-$GN_VERSION.yml" up --quiet-pull init
+          docker compose -f docker-compose.yml -f "versions/gn-$GN_VERSION.yml" wait init
 
       - name: Run e2e tests for ${{ matrix.app }}
         if: ${{ (matrix.app != 'webcomponents') }}
