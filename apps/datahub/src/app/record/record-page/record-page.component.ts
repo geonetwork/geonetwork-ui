@@ -20,7 +20,7 @@ import {
   MetadataQualityConfig,
 } from '@geonetwork-ui/util/app-config'
 import { filter, from, Subscription, switchMap, take, tap } from 'rxjs'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { TitleService } from '../../router/datahub-title.service'
 import { RecordHeaderComponent } from '../record-header/record-header.component'
@@ -53,9 +53,12 @@ export class RecordPageComponent implements OnInit, OnDestroy {
   private platformService = inject(PlatformServiceInterface)
   private route = inject(ActivatedRoute)
   private appRef = inject(ApplicationRef)
-  // the page comes from the server if it holds a transfer state
+  // the page comes from the server if it holds a transfer state, on the first
+  // navigation only: the transfer state is kept until the app is closed
   private renderedByServer =
-    isPlatformBrowser(inject(PLATFORM_ID)) && !inject(TransferState).isEmpty
+    isPlatformBrowser(inject(PLATFORM_ID)) &&
+    !inject(TransferState).isEmpty &&
+    !inject(Router).navigated
 
   constructor() {
     this.document.documentElement.classList.add('record-page-active')

@@ -8,7 +8,7 @@ import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { BehaviorSubject, of } from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { ApplicationRef, RESPONSE_INIT, TransferState } from '@angular/core'
 
 class MdViewFacadeMock {
@@ -21,6 +21,7 @@ class MdViewFacadeMock {
 
 let transferStateEmpty: boolean
 let anonymous: boolean
+let navigated: boolean
 
 describe('RecordPageComponent', () => {
   let component: RecordPageComponent
@@ -32,6 +33,7 @@ describe('RecordPageComponent', () => {
   beforeEach(async () => {
     transferStateEmpty = true
     anonymous = true
+    navigated = false
     await TestBed.configureTestingModule({
       providers: [
         MockProvider(MdViewFacade, MdViewFacadeMock, 'useClass'),
@@ -47,6 +49,14 @@ describe('RecordPageComponent', () => {
           useFactory: () => ({
             get isEmpty() {
               return transferStateEmpty
+            },
+          }),
+        },
+        {
+          provide: Router,
+          useFactory: () => ({
+            get navigated() {
+              return navigated
             },
           }),
         },
@@ -117,6 +127,14 @@ describe('RecordPageComponent', () => {
       expect(facade.loadFull).not.toHaveBeenCalled()
       await TestBed.inject(ApplicationRef).whenStable()
       expect(facade.loadFull).toHaveBeenCalledWith('abc')
+    })
+    it('does not load the record again after a navigation in the browser', async () => {
+      anonymous = false
+      navigated = true
+      fixture = TestBed.createComponent(RecordPageComponent)
+      fixture.detectChanges()
+      await TestBed.inject(ApplicationRef).whenStable()
+      expect(facade.loadFull).not.toHaveBeenCalled()
     })
   })
 })
