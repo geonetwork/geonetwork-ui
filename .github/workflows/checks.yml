@@ -198,7 +198,7 @@ jobs:
           comment-tag: build-options
 
   e2e-run:
-    name: E2E tests / ${{ matrix.app }} / GN v${{ matrix.geonetwork_version }}
+    name: E2E tests / ${{ matrix.app }} (${{ matrix.part }}) / GN v${{ matrix.geonetwork_version }}
     runs-on: ubuntu-latest
     needs:
       - compute-affected
@@ -251,7 +251,8 @@ jobs:
         if: ${{ (matrix.app != 'webcomponents') }}
         env:
           APP: ${{ matrix.app }}
-        run: npx nx e2e "$APP-e2e"
+          SPECS: ${{ matrix.specs }}
+        run: npx nx e2e "$APP-e2e" --configuration=production --spec="$SPECS"
 
         # web components require a different command for the tests since we need to start the docs server first
       - name: Run e2e tests for ${{ matrix.app }}
@@ -264,7 +265,7 @@ jobs:
         if: always()
         id: upload-screenshots
         with:
-          name: cypress-screenshots-app-${{ matrix.app }}-gn-${{ matrix.geonetwork_version }}
+          name: cypress-screenshots-app-${{ matrix.app }}-${{ matrix.part }}-gn-${{ matrix.geonetwork_version }}
           path: |
             apps/datahub-e2e/cypress/screenshots/**/*
             apps/metadata-editor-e2e/cypress/screenshots/**/*
