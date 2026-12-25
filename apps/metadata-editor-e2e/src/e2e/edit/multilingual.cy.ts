@@ -18,7 +18,8 @@ describe('multilingual panel', () => {
 
     cy.get('gn-ui-multilingual-panel')
       .find('gn-ui-check-toggle')
-      .should('have.attr', 'ng-reflect-value', 'false')
+      .find('input')
+      .should('not.be.checked')
     cy.get('[data-test="activateSelection"]').should('not.exist')
 
     // Language addition
@@ -110,8 +111,9 @@ describe('multilingual panel', () => {
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="langAvailable"][data-test-lang="de"]')
       .find('gn-ui-button')
-      .should('have.attr', 'ng-reflect-disabled', 'true')
-    cy.get('gn-ui-form-field[ng-reflect-model=title] textarea')
+      .find('button')
+      .should('be.disabled')
+    cy.get('gn-ui-form-field[data-cy=title] textarea')
       .invoke('val')
       .should('contain', 'Copy of record Alpenkonvention')
     cy.get<string>('@recordUuid').then((recordUuid) =>
@@ -138,10 +140,11 @@ describe('multilingual panel', () => {
     cy.get('gn-ui-multilingual-panel')
       .find('[data-test="langAvailable"][data-test-lang="fr"]')
       .find('gn-ui-button')
-      .should('have.attr', 'ng-reflect-disabled', 'true')
+      .find('button')
+      .should('be.disabled')
 
     cy.step('should display the translated fields in the right language')
-    cy.get('gn-ui-form-field[ng-reflect-model=title] textarea')
+    cy.get('gn-ui-form-field[data-cy=title] textarea')
       .invoke('val')
       .should('contain', 'Copy of record Convention des Alpes')
   })

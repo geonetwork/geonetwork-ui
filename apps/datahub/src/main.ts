@@ -1,7 +1,6 @@
 import {
   enableProdMode,
   importProvidersFrom,
-  provideNgReflectAttributes,
   provideZoneChangeDetection,
 } from '@angular/core'
 import { environment } from './environments/environment'
@@ -68,7 +67,6 @@ loadAppConfig().then(() => {
         withEnabledBlockingInitialNavigation(),
         withInMemoryScrolling({ scrollPositionRestoration: 'disabled' })
       ),
-      provideNgReflectAttributes(),
       {
         provide: TitleStrategy,
         useClass: DatahubTemplatePageTitleStrategy,

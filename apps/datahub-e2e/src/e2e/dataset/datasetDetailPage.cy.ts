@@ -321,12 +321,14 @@ describe('dataset page', () => {
         .find('gn-ui-popover')
         .first()
         .trigger('mouseenter')
-      cy.get(
-        'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matCheck"]'
-      ).should('have.length', 8)
-      cy.get(
-        'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matWarningAmber"]'
-      ).should('have.length', 0)
+      cy.get('gn-ui-metadata-quality-item [data-cy="matCheck"]').should(
+        'have.length',
+        8
+      )
+      cy.get('gn-ui-metadata-quality-item [data-cy="matWarningAmber"]').should(
+        'have.length',
+        0
+      )
     }
     // this will enable metadata quality widget
     cy.intercept('GET', '/assets/configuration/default.toml', {
@@ -350,16 +352,18 @@ describe('dataset page', () => {
       .first()
       .trigger('mouseenter')
     cy.get('gn-ui-metadata-quality-item')
-      .find('ng-icon')
       .eq(3)
-      .should('have.attr', 'ng-reflect-name', 'matWarningAmber')
+      .find('[data-cy="matWarningAmber"]')
+      .should('exist')
     //87%, 7 OK , 1 Warning
-    cy.get(
-      'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matCheck"]'
-    ).should('have.length', 7)
-    cy.get(
-      'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matWarningAmber"]'
-    ).should('have.length', 1)
+    cy.get('gn-ui-metadata-quality-item [data-cy="matCheck"]').should(
+      'have.length',
+      7
+    )
+    cy.get('gn-ui-metadata-quality-item [data-cy="matWarningAmber"]').should(
+      'have.length',
+      1
+    )
 
     // Score is 100%
     cy.visit('/dataset/6d0bfdf4-4e94-48c6-9740-3f9facfd453c')
