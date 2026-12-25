@@ -16,6 +16,7 @@ const NOT_PUBLISHED = [
   '@angular/platform-server', // only used for server-side rendering of apps
   '@angular/ssr', // only used for server-side rendering of apps
   'express', // only used by the server of the datahub app
+  'compression', // only used by the server of the datahub app
 ]
 
 async function readPackageJson(dirPath) {
