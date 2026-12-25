@@ -80,8 +80,8 @@
       "cache": true
     },
     "e2e": {
-      "inputs": ["default", "^production"],
-      "cache": true
+      "inputs": ["default", "^production", "e2eEnvironment"],
+      "cache": false
     },
     "lint": {
       "inputs": ["default", "{workspaceRoot}/eslint.config.mjs"],
@@ -111,6 +111,15 @@
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "sharedGlobals": [],
+    "e2eEnvironment": [
+      "{workspaceRoot}/.github/workflows/checks.yml",
+      "{workspaceRoot}/conf/**/*",
+      "{workspaceRoot}/proxy-config.js",
+      "{workspaceRoot}/support-services/**/*",
+      "{workspaceRoot}/tools/e2e/**/*",
+      "{workspaceRoot}/tools/pipelines/**/*",
+      "{workspaceRoot}/translations/en.json"
+    ],
     "production": [
       "default",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
