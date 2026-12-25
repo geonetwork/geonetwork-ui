@@ -1,6 +1,10 @@
 describe('Multilingual panel', () => {
+  afterEach(() => {
+    cy.get<string>('@recordUuid').then((uuid) => cy.deleteRecord(uuid))
+  })
+
   it('Multilingual mode', () => {
-    cy.editor_createRecordCopy().as('recordUuid')
+    cy.editor_createRecordCopy().as('recordUuid', { type: 'static' })
 
     cy.login('admin', 'admin', false)
     cy.get<string>('@recordUuid').then((recordUuid) =>
@@ -83,7 +87,9 @@ describe('Multilingual panel', () => {
 
   it('Switching default language', () => {
     const multilingualRecord = '8698bf0b-fceb-4f0f-989b-111e7c4af0a4'
-    cy.editor_createRecordCopy(multilingualRecord).as('recordUuid')
+    cy.editor_createRecordCopy(multilingualRecord).as('recordUuid', {
+      type: 'static',
+    })
 
     cy.login('admin', 'admin', false)
     cy.get<string>('@recordUuid').then((recordUuid) =>

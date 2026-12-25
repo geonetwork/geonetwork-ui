@@ -1,11 +1,13 @@
 describe('editor form', () => {
-  let recordUuid: any
+  let recordUuid: string
 
   beforeEach(() => {
     cy.editor_createRecordCopy().then((uuid) => {
       recordUuid = uuid
     })
   })
+
+  afterEach(() => cy.deleteRecord(recordUuid))
 
   beforeEach(() => {
     cy.login('admin', 'admin', false)
