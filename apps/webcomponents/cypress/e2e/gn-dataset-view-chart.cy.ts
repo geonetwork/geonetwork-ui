@@ -1,37 +1,9 @@
+import { stubInseeServices } from '../../../../tools/e2e/stubs'
 import { defineLocalRedirections } from '../support/local-url-redirects'
 
 beforeEach(() => {
   defineLocalRedirections()
-
-  // GEOSERVER stubs
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/ows?SERVICE=WFS&REQUEST=GetCapabilities',
-    {
-      fixture: 'insee-wfs-getcapabilities.xml',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&RESULTTYPE=hits&COUNT=1',
-    {
-      fixture: 'insee-wfs-table-hits.xml',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=DescribeFeatureType&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm',
-    {
-      fixture: 'insee-wfs-describe-feature-type.xml',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=application%2Fjson&SRSNAME=EPSG%3A4326',
-    {
-      fixture: 'insee-wfs-table-data.json',
-    }
-  )
+  stubInseeServices()
 })
 
 it('gn-dataset-view-chart', () => {
