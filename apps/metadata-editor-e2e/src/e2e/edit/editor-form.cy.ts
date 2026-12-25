@@ -9,6 +9,13 @@ describe('editor form', () => {
 
   afterEach(() => cy.deleteRecord(recordUuid))
 
+  // this saves several changes at once; "cy.editor_wrapPreviousDraft" should be
+  // called just before the last one
+  const publishAndReload = () => {
+    cy.editor_publishAndReload(recordUuid)
+    cy.get('@saveStatus').should('eq', 'record_up_to_date')
+  }
+
   beforeEach(() => {
     cy.login('admin', 'admin', false)
     cy.visit(`/edit/${recordUuid}`)
@@ -35,7 +42,7 @@ describe('editor form', () => {
       .as('accessContactPageBtn')
   })
 
-  it('form display', () => {
+  it('should display the form pages, the save status and the quality panel', () => {
     // opens the first page by default
     cy.get('@accessContactPageBtn').click()
     cy.visit(`/edit/${recordUuid}`)
@@ -70,7 +77,7 @@ describe('editor form', () => {
      * METADATA QUALITY widget & panel
      */
 
-    // it should toggle the metadata quality panel
+    cy.step('should toggle the metadata quality panel')
     cy.get('md-editor-top-toolbar').find('gn-ui-button').eq(2).click()
     cy.get('gn-ui-metadata-quality-panel').should('be.visible')
     cy.get('gn-ui-metadata-quality-panel')
@@ -79,7 +86,7 @@ describe('editor form', () => {
     cy.get('md-editor-top-toolbar').find('gn-ui-button').eq(2).click()
     cy.get('gn-ui-metadata-quality-panel').should('not.exist')
 
-    // it should switch between the metadata quality and multilingual panel
+    cy.step('should switch between the metadata quality and multilingual panel')
     cy.get('gn-ui-multilingual-panel').should('not.exist')
     cy.get('gn-ui-metadata-quality-panel').should('not.exist')
     cy.get('md-editor-top-toolbar').find('gn-ui-button').eq(2).click()
@@ -95,7 +102,7 @@ describe('editor form', () => {
     cy.get('gn-ui-metadata-quality-panel').should('not.exist')
     cy.get('gn-ui-multilingual-panel').should('not.exist')
 
-    // it should display abstract property checked when present
+    cy.step('should display abstract property checked when present')
     cy.get('md-editor-top-toolbar').find('gn-ui-button').eq(2).click()
     cy.get('gn-ui-metadata-quality-panel').should('be.visible')
     cy.get('gn-ui-metadata-quality-panel')
@@ -106,7 +113,7 @@ describe('editor form', () => {
       .find('ng-icon')
       .should('have.attr', 'name', 'iconoirBadgeCheck')
 
-    // it should display quality widget correctly (100%)
+    cy.step('should display quality widget correctly (100%)')
     cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
       .eq(0)
       .find('[data-cy=progressPercentage]')
@@ -114,13 +121,13 @@ describe('editor form', () => {
       .invoke('trim')
       .should('eql', '100%')
 
-    // it should display abstract property as missing when empty
+    cy.step('should display abstract property as missing when empty')
     cy.get('@abstractField').clear()
     cy.get('@abstractButton')
       .find('ng-icon')
       .should('have.attr', 'name', 'iconoirSystemShut')
 
-    // it should update quality widget (88%)
+    cy.step('should update quality widget (88%)')
     cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
       .eq(0)
       .find('[data-cy=progressPercentage]')
@@ -128,7 +135,7 @@ describe('editor form', () => {
       .invoke('trim')
       .should('eql', '88%')
 
-    // it should update quality widget (100%)
+    cy.step('should update quality widget (100%)')
     cy.get('@abstractField').type('modified abstract')
     cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
       .eq(0)
@@ -138,14 +145,16 @@ describe('editor form', () => {
       .should('eql', '100%')
   })
 
-  describe('metadata quality panel navigation', () => {
+  describe('metadata quality panel', () => {
     beforeEach(() => {
       cy.get('md-editor-top-toolbar').find('gn-ui-button').eq(2).click()
       cy.get('gn-ui-metadata-quality-panel').should('be.visible')
     })
 
-    it('quality panel navigation', () => {
-      // it should highlight and focus the field when clicking an invalid criterion on the current page
+    it('should navigate to the field of a missing criterion', () => {
+      cy.step(
+        'should highlight and focus the field when clicking an invalid criterion on the current page'
+      )
       cy.get('@abstractField').clear()
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.abstract"]')
@@ -158,7 +167,9 @@ describe('editor form', () => {
         .closest('gn-ui-form-field[ng-reflect-model=abstract]')
         .should('exist')
 
-      // it should scroll the field back into view when it is off-screen on the current page
+      cy.step(
+        'should scroll the field back into view when it is off-screen on the current page'
+      )
       cy.get('gn-ui-record-form').closest('.overflow-auto').scrollTo('bottom')
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.abstract"]')
@@ -170,7 +181,9 @@ describe('editor form', () => {
         )
       })
 
-      // it should switch page, scroll to and highlight/focus the field when clicking an invalid criterion
+      cy.step(
+        'should switch page, scroll to and highlight/focus the field when clicking an invalid criterion'
+      )
       cy.get('@accessContactPageBtn').click()
       cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should('not.exist')
       cy.get('gn-ui-metadata-quality-panel')
@@ -190,7 +203,9 @@ describe('editor form', () => {
         .closest('gn-ui-form-field[ng-reflect-model=abstract]')
         .should('exist')
 
-      // it should not navigate nor highlight when clicking a valid criterion
+      cy.step(
+        'should not navigate nor highlight when clicking a valid criterion'
+      )
       cy.get('@accessContactPageBtn').click()
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.title"]')
@@ -200,7 +215,9 @@ describe('editor form', () => {
         .find('gn-ui-form-field.gn-ui-field-focus-glow')
         .should('not.exist')
 
-      // it should highlight the whole section when the target field is hidden
+      cy.step(
+        'should highlight the whole section when the target field is hidden'
+      )
       // (toggling a shortcut on then off leaves the emptied field hidden)
       cy.get('[data-cy=constraints-shortcut-toggles]')
         .find('gn-ui-check-toggle label')
@@ -222,854 +239,621 @@ describe('editor form', () => {
     })
   })
 
-  describe('form fields', () => {
-    it('about section', () => {
-      // TITLE
-      // it shows the title
-      cy.get('gn-ui-form-field')
-        .first()
-        .find('textarea')
-        .invoke('val')
-        .should(
-          'include',
-          "Copy of record Stations d'épuration selon la directive Eaux Résiduelles Urbaines (91/271/CEE) en Wallonie"
-        )
-
-      // it shows very long titles entirely
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field').first().find('textarea').focus()
-      cy.focused().clear()
-      cy.get('gn-ui-form-field').first().find('textarea').focus()
-      cy.focused().type(
-        'Metadata for E2E testing purpose. (this title is very long and should take several lines, so we can test the behavior of the title field when it is very long. just keep going until it hits 4 lines, now it should be long enough)'
+  it('should edit the title, the reference dataset flag and the abstract', () => {
+    const longTitle =
+      'Metadata for E2E testing purpose. (this title is very long and should take several lines, so we can test the behavior of the title field when it is very long. just keep going until it hits 4 lines, now it should be long enough)'
+    cy.get('gn-ui-form-field').first().find('textarea').as('titleField')
+    cy.get('@titleField')
+      .invoke('val')
+      .should(
+        'include',
+        "Copy of record Stations d'épuration selon la directive Eaux Résiduelles Urbaines (91/271/CEE) en Wallonie"
       )
-      cy.get('gn-ui-form-field').first().invoke('height').should('eq', 144)
+    cy.get('@abstractField')
+      .invoke('val')
+      .should('contain', 'Cette couche de points reprend les informations')
 
-      // it edits and saves the title
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field').first().find('textarea').focus()
-      cy.focused().clear()
-      cy.get('gn-ui-form-field').first().find('textarea').focus()
-      cy.focused().type('Test record modified')
-      cy.clickOnBody() // make sure the blur event is called
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field')
-        .first()
-        .find('textarea')
-        .invoke('val')
-        .should('eq', 'Test record modified')
+    cy.step('should show very long titles entirely')
+    cy.get('@titleField').clear()
+    cy.get('@titleField').type(longTitle)
+    cy.get('gn-ui-form-field').first().invoke('height').should('eq', 144)
 
-      // IS REFERENCE DATASET
-      // it shows the toggle (because we're admin and this is a dataset record)
-      cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]').should(
-        'exist'
-      )
-      cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]')
-        .find('input[type=checkbox]')
-        .should('not.be.checked')
+    // the toggle is shown because we are admin and this is a dataset record
+    cy.step('should save the reference dataset flag immediately')
+    cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]').as('flag')
+    cy.get('@flag').find('input[type=checkbox]').should('not.be.checked')
+    cy.intercept({ method: 'PUT', pathname: '**/records/*/tags' }).as(
+      'tagRecord'
+    )
+    cy.get('@flag').find('label').click()
+    cy.wait('@tagRecord')
 
-      // it enables the flag and persists it across a reload
-      // Note: this does not interact with the draft system yet
-      cy.intercept({ method: 'PUT', pathname: '**/records/*/tags' }).as(
-        'tagRecord'
-      )
-      cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]')
-        .find('label')
-        .click()
-      cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]')
-        .find('input[type=checkbox]')
-        .should('be.checked')
-      cy.wait('@tagRecord')
-      cy.reload()
-      cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]')
-        .find('input[type=checkbox]')
-        .should('be.checked')
+    cy.step('should save the title and the abstract')
+    cy.get('@titleField').clear()
+    cy.get('@titleField').type('Test record modified')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@abstractField').clear()
+    cy.get('@abstractField').type('modified abstract')
+    publishAndReload()
+    cy.get('@titleField').should('have.value', 'Test record modified')
+    cy.get('@abstractField').should('have.value', 'modified abstract')
+    cy.get('@flag').find('input[type=checkbox]').should('be.checked')
+  })
 
-      // ABSTRACT
-      // it shows the abstract
-      cy.get('@abstractField')
-        .invoke('val')
-        .should('contain', 'Cette couche de points reprend les informations')
+  it('should edit the image overview', () => {
+    cy.get('gn-ui-image-input').as('imageInput')
+    cy.get('@imageInput').should('be.visible')
 
-      // it edits and saves the abstract
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('@abstractField').clear()
-      cy.get('@abstractField').type('modified abstract')
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@abstractField').invoke('val').should('eq', 'modified abstract')
+    cy.step('should delete the image')
+    cy.get('@imageInput').find('img').should('have.length', 1)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('[data-cy="delete-image"]').click()
+    publishAndReload()
+    cy.get('@imageInput').find('img').should('not.exist')
 
-      cy.get('gn-ui-record-form')
-        .children('div')
-        .first()
-        .children('div')
-        .eq(3)
-        .as('aboutSection')
-
-      // graphic overview
-      // it shows the graphic overview
-      cy.get('gn-ui-image-input').should('be.visible')
-
-      // it allows to delete images from the graphic overview
-      cy.get('gn-ui-image-input').find('img').should('have.length', 1)
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-image-input').find('gn-ui-button').eq(1).click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-image-input').find('img').should('have.length', 0)
-
-      // it allows to add overviews by URL
-      cy.get('gn-ui-image-input').find('gn-ui-button').find('button').click()
-      cy.get('gn-ui-url-input').should('be.visible')
-
-      // it adds overviews
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-overviews label').selectFile(
-        'src/fixtures/sample.png'
-      )
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-image-input').find('img').should('have.length', 1)
-      cy.get('gn-ui-image-input')
-        .find('img')
-        .its('0.naturalWidth') // the image is loaded
-        .should('be.gt', 0)
-
-      // it allows to add an alternative text
-      cy.get('gn-ui-image-input').find('gn-ui-button').eq(2).click()
-      cy.get('gn-ui-image-input').find('gn-ui-text-input').scrollIntoView()
-      cy.get('gn-ui-image-input').find('gn-ui-text-input').should('be.visible')
-
-      // it shows and modifies alternative text for an image
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-text-input input').type(
+    cy.step('should add an image from a file, with an alternative text')
+    cy.get('gn-ui-form-field-overviews label').selectFile(
+      'src/fixtures/sample.png'
+    )
+    cy.get('@imageInput').find('img').should('have.length', 1)
+    cy.get('@imageInput').contains('button', 'Alternate text').click()
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@imageInput')
+      .find('gn-ui-text-input input')
+      .type(
         '{selectall}{backspace}This is an alternative text for the test image'
       )
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-image-input').find('gn-ui-button').eq(2).click()
-      cy.get('gn-ui-text-input input')
-        .invoke('val')
-        .should('eq', 'This is an alternative text for the test image')
-
-      // image field
-      cy.get('[data-cy="delete-image"]').click()
-
-      // it allows switching between URL input and file upload
-      // First add by URL
-      cy.get('gn-ui-image-input').find('gn-ui-button').find('button').click()
-      cy.get('gn-ui-url-input').should('be.visible')
-      cy.get('gn-ui-url-input input').type('http://example.com/image.jpg')
-
-      // Then try to upload a file - URL input should disappear
-      cy.get('gn-ui-form-field-overviews label').selectFile(
-        'src/fixtures/sample.png'
-      )
-      cy.get('gn-ui-url-input').should('not.exist')
-
-      // Try URL input again - should clear previous file
-      cy.get('gn-ui-image-input').find('[data-cy="delete-image"]').click()
-      cy.get('gn-ui-url-input').should('be.visible')
-
-      // it handles drag and drop file upload
-      // First add by URL
-      cy.get('gn-ui-url-input input').type('http://example.com/image.jpg')
-
-      // Then drag and drop a file
-      cy.get('gn-ui-form-field-overviews label').selectFile(
-        'src/fixtures/sample.png',
-        { action: 'drag-drop' }
-      )
-
-      // URL input should be hidden
-      cy.get('gn-ui-url-input').should('not.exist')
-
-      cy.get('[data-cy="delete-image"]').click()
-
-      // it shows icon and error messages when uploading non image file
-      // Drag and drop non file image
-      cy.get('input[type="file"]').selectFile(
-        {
-          contents: Cypress.Buffer.from('test file content'),
-          fileName: 'test.txt',
-          mimeType: 'text/plain',
-        },
-        { action: 'drag-drop', force: true }
-      )
-
-      // Error display should show
-      cy.get('[data-cy="imgErrorIcon"]').should('exist')
-      cy.get('[data-cy="imgInputMsgPrimary"]').should(
-        'contain',
-        'The image could not be uploaded'
-      )
-
-      // it shows icon and error messages when invalid image url
-      // Emulate error with an invalid image url
-      cy.get('[data-cy="imgUrlBtn"]').find('button').click()
-      cy.get('[data-cy="imgUrlInput"]')
-        .find('input')
-        .type('https://overview.img/42x42.png')
-      cy.get('[data-cy="imgUrlInput"]').find('button').click()
-
-      // Error display should show
-      cy.get('[data-cy="imgErrorIcon"]').should('exist')
-      cy.get('[data-cy="imgInputMsgPrimary"]').should(
-        'contain',
-        'The image could not be uploaded'
-      )
-
-      // resource identifier
-      // it shows the resource identifier
-      cy.get('@aboutSection')
-        .find('gn-ui-form-field-simple')
-        .first()
-        .find('input')
-        .invoke('val')
-        .should('eq', 'UWWTD_WASTE_WATER_TREATMENT')
-
-      // it edits and saves the resource identifier
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-simple').first().find('input').clear()
-      cy.get('gn-ui-form-field-simple')
-        .first()
-        .find('input')
-        .type('Test - resource identifier')
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-simple')
-        .first()
-        .find('input')
-        .invoke('val')
-        .should('eq', 'Test - resource identifier')
-
-      // resource created
-      cy.get('@aboutSection')
-        .find('gn-ui-form-field-date')
-        .eq(0)
-        .as('resourceCreatedField')
-
-      // it shows the resource creation date
-      cy.get('@resourceCreatedField')
-        .find('input')
-        .invoke('val')
-        .should('eq', '01/01/2005')
-
-      // it edits and saves the resource creation date
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('@resourceCreatedField')
-        .find('input')
-        .type('{selectall}{del}01/01/2019{enter}')
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@resourceCreatedField')
-        .find('input')
-        .invoke('val')
-        .should('eq', '01/01/2019')
-
-      // resource updated
-      cy.get('@aboutSection')
-        .find('gn-ui-form-field-date')
-        .eq(1)
-        .as('resourceUpdatedField')
-
-      // it shows the resource update date
-      cy.get('@resourceUpdatedField')
-        .find('input')
-        .invoke('val')
-        .should('eq', '11/01/2019')
-
-      // it edits and saves the resource update date
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('@resourceUpdatedField')
-        .find('input')
-        .type('{selectall}{del}01/01/2019{enter}')
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@resourceUpdatedField')
-        .find('input')
-        .invoke('val')
-        .should('eq', '01/01/2019')
-
-      // update frequency
-      // when the regularity switch is on
-      // it should allow to select a frequency
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-update-frequency')
-        .find('gn-ui-dropdown-selector')
-        .openDropdown()
-        .children('button')
-        .eq(3)
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-update-frequency')
-        .find('gn-ui-dropdown-selector')
-        .getActiveDropdownOption()
-        .find('span')
-        .invoke('text')
-        .should('eq', ' Data is updated each day ')
-
-      cy.clickOnBody()
-
-      // when the regularity switch is off
-      // it should show default frequency
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-update-frequency')
-        .find('gn-ui-check-toggle label')
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-update-frequency')
-        .find('gn-ui-dropdown-selector')
-        .find('button')
-        .find('div')
-        .invoke('text')
-        .should('eq', ' Data is repeatedly and frequently updated ')
-
-      // associated records
-      // it should allow toggling on and filling in a parent link
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-check-toggle label')
-        .click()
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-text-input input')
-        .type('a2f7f166-9643-4101-8227-5c4acddb0c21')
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-dropdown-selector')
-        .selectDropdownOption('largerWorkCitation')
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-text-input input')
-        .invoke('val')
-        .should('eq', 'a2f7f166-9643-4101-8227-5c4acddb0c21')
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-dropdown-selector')
-        .find('button')
-        .find('div')
-        .invoke('text')
-        .should('eq', ' Larger work citation ')
-
-      // it should remove the parent link when the toggle is switched off
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-check-toggle label')
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-associated-records')
-        .find('gn-ui-text-input')
-        .should('not.exist')
-
-      // temporal extents
-      // it should show the two extents buttons
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('gn-ui-button')
-        .should('have.length', 2)
-
-      // it adds a time instant
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('gn-ui-button')
-        .first()
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('gn-ui-date-picker')
-        .should('be.visible')
-
-      // it adds a time period
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('gn-ui-button')
-        .eq(1)
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('gn-ui-date-range-picker')
-        .should('exist')
-
-      // it should delete dates
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('[data-test="remove-item"]')
-        .first()
-        .click()
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('[data-test="remove-item"]')
-        .first()
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('[data-test="remove-item"]')
-        .should('have.length', 0)
-
-      // date picker in sortable list
-      // it should keep the date picker open when selecting the start date of a range
-      cy.get('gn-ui-form-field-temporal-extents gn-ui-button').eq(1).click()
-      cy.get('gn-ui-form-field-temporal-extents')
-        .find('[data-cy=date-picker-button]')
-        .click()
-      cy.get('mat-calendar').contains('1').click()
-      cy.get('mat-calendar').should('be.visible')
-    })
-
-    it('classification', () => {
-      // keywords
-      // should show the current keywords
-      cy.get('gn-ui-form-field-keywords').find('gn-ui-badge').as('keywords')
-      cy.get('@keywords').should('have.length', 41)
-
-      // should add a keyword
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-keywords').find('gn-ui-autocomplete').type('a')
-      cy.get('mat-option').first().click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@keywords').should('have.length', 42)
-      cy.get('@keywords').last().should('have.text', 'Addresses')
-
-      // should close the autocomplete and clear the input after selecting a keyword
-      cy.get('gn-ui-form-field-keywords').find('gn-ui-autocomplete').type('a')
-      cy.get('mat-option').first().click()
-      cy.get('mat-option').should('not.exist')
-      cy.get('gn-ui-form-field-keywords')
-        .find('gn-ui-autocomplete')
-        .find('input')
-        .should('have.value', '')
-
-      // should delete a keyword
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('@keywords').last().find('gn-ui-button').click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@keywords').should('have.length', 41)
-
-      // Topics
-      // should show the current topics
-      cy.get('gn-ui-form-field-topics').find('gn-ui-badge').as('topics')
-      cy.get('@topics').should('have.length', 1)
-
-      // should add a topic
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-topics')
-        .find('gn-ui-dropdown-multiselect')
-        .click()
-      cy.get('[id^=dropdown-multiselect-] label').contains('Economy').click()
-      cy.clickOnBody()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@topics')
-        .should('have.length', 2)
-        .last()
-        .should('have.text', 'Economy ')
-
-      // should delete a topic
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('@topics').last().find('gn-ui-button').click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@topics').should('have.length', 1)
-    })
-
-    it('licenses & constraints', () => {
-      cy.get('@accessContactPageBtn').click()
-
-      // should select a new license and show it on reload
-      cy.get('gn-ui-form-field-license')
-        .find('button')
-        .children('div')
-        .first()
-        .invoke('text')
-        .should('eq', ' Unknown or absent ')
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('gn-ui-form-field-license')
-        .find('gn-ui-dropdown-selector')
-        .openDropdown()
-        .children('button')
-        .eq(2)
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@accessContactPageBtn').click()
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('gn-ui-form-field-license')
-        .find('button')
-        .children('div')
-        .first()
-        .invoke('text')
-        .should('eq', ' Creative Commons CC-0 ')
-
-      // should add a few constraints and show it on reload
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('[data-cy=legalConstraints]')
-        .find('gn-ui-button[data-cy=add-constraint-btn] button')
-        .click()
-      cy.get('[data-cy=legalConstraints]')
-        .find('textarea')
-        .last()
-        .type('new legal constraint')
-
-      // add from shortcuts
-      cy.get('[data-cy=constraints-shortcut-btns]')
-        .find('gn-ui-button')
-        .eq(1)
-        .click()
-      cy.get('[data-cy=securityConstraints]')
-        .find('textarea')
-        .last()
-        .type('new security constraint')
-
-      // add from shortcuts
-      cy.get('[data-cy=constraints-shortcut-btns]')
-        .find('gn-ui-button')
-        .eq(2)
-        .click()
-      cy.get('[data-cy=otherConstraints]')
-        .find('textarea')
-        .last()
-        .type('new other constraint')
-      cy.get('[data-cy=otherConstraints]')
-        .find('gn-ui-button[data-cy=add-url-btn] button')
-        .click()
-      cy.get('[data-cy=otherConstraints]')
-        .find('gn-ui-url-input')
-        .last()
-        .find('input')
-        .type('http://www.example.com/abcd/1234')
-
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@accessContactPageBtn').click()
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-
-      cy.get('[data-cy=legalConstraints]')
-        .find('gn-ui-constraint-card')
-        .should('have.length', 5)
-      cy.get('[data-cy=legalConstraints]')
-        .find('textarea')
-        .last()
-        .invoke('val')
-        .should('eq', 'new legal constraint')
-
-      cy.get('[data-cy=securityConstraints]')
-        .find('gn-ui-constraint-card')
-        .should('have.length', 1)
-      cy.get('[data-cy=securityConstraints]')
-        .find('textarea')
-        .last()
-        .invoke('val')
-        .should('eq', 'new security constraint')
-
-      cy.get('[data-cy=otherConstraints]')
-        .find('gn-ui-constraint-card')
-        .should('have.length', 1)
-      cy.get('[data-cy=otherConstraints]')
-        .find('textarea')
-        .last()
-        .invoke('val')
-        .should('eq', 'new other constraint')
-      cy.get('[data-cy=otherConstraints]')
-        .find('gn-ui-url-input input')
-        .invoke('val')
-        .should('include', 'http://www.example.com/abcd/1234')
-
-      // should enable "no applicable constraints" and stay enabled
-      cy.editor_wrapPreviousDraft(recordUuid)
-      cy.get('[data-cy=constraints-shortcut-toggles]')
-        .find('gn-ui-check-toggle label')
-        .eq(0)
-        .click()
-
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@accessContactPageBtn').click()
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-
-      cy.get('[data-cy=constraints-shortcut-toggles]')
-        .find('gn-ui-check-toggle input[type=checkbox]')
-        .eq(0)
-        .should('be.checked')
-
-      // constraints are hidden
-      cy.get('[data-cy=legalConstraints]').should('not.exist')
-      cy.get('[data-cy=securityConstraints]').should('not.exist')
-      cy.get('[data-cy=otherConstraints]').should('not.exist')
-
-      // uncheck toggle
-      cy.get('[data-cy=constraints-shortcut-toggles]')
-        .find('gn-ui-check-toggle label')
-        .eq(0)
-        .click()
-
-      // remaining constraints are shown
-      cy.get('[data-cy=legalConstraints]').should('not.exist')
-      cy.get('[data-cy=securityConstraints]')
-        .find('gn-ui-constraint-card')
-        .should('have.length', 1)
-      cy.get('[data-cy=otherConstraints]')
-        .find('gn-ui-constraint-card')
-        .should('have.length', 1)
-    })
-
-    it('contacts for metadata & for resource', () => {
-      cy.get('@accessContactPageBtn').click()
-
-      // show the contacts for resource of the dataset
-      cy.get('[data-test=displayedRoles]').children().should('have.length', 3)
-
-      // delete a contact for resource
-      cy.get('[data-test=displayedRoles]')
-        .children()
-        .find('gn-ui-contact-card')
-        .should('have.length', 3)
-      cy.editor_wrapPreviousDraft(recordUuid)
-
-      // delete 2 out of 3 contacts
-      cy.get('[data-test=displayedRoles] [data-test=remove-item]')
-        .first()
-        .click()
-      cy.get('[data-test=displayedRoles] [data-test=remove-item]')
-        .first()
-        .click()
-
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@accessContactPageBtn').click()
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('[data-test=displayedRoles]')
-        .children()
-        .find('gn-ui-contact-card')
-        .should('have.length', 1)
-
-      // show the roles available to add
-      cy.get('[data-test=rolesToPick]').children().should('have.length', 18)
-
-      // click on a role adds it to the list of displayed role
-      cy.get('[data-test="rolesToPick"]').children().eq(2).click()
-      cy.get('[data-test=rolesToPick]').children().should('have.length', 17)
-      cy.get('[data-test=displayedRoles]').children().should('have.length', 2)
-
-      // add a contact for resource
-      cy.get('[data-test=displayedRoles]')
-        .children()
-        .find('gn-ui-contact-card')
-        .should('have.length', 1)
-      cy.editor_wrapPreviousDraft(recordUuid)
-
-      cy.get('[data-test=displayedRoles]')
-        .find('gn-ui-autocomplete')
-        .first()
-        .type('bar')
-
-      cy.get('mat-option')
-        .should('have.text', ' Barbara Roberts (Barbie Inc.) ')
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@accessContactPageBtn').click()
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('[data-test=displayedRoles]')
-        .children()
-        .find('gn-ui-contact-card')
-        .should('have.length', 2)
-    })
-
-    it('attachments', () => {
-      cy.get('@resourcePageBtn').click()
-
-      // adds a resource
-      // item count before adding
-      cy.get(
-        'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
-      ).should('have.length', 1)
-      cy.editor_wrapPreviousDraft(recordUuid)
-      // upload readme file
-      cy.get('gn-ui-form-field-online-link-resources label').selectFile(
-        'src/fixtures/readme.txt'
-      )
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@resourcePageBtn').click()
-      cy.get(
-        'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
-      ).should('have.length', 2)
-
-      // modifies a resource
-      cy.get(
-        'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
-      )
-        .eq(1)
-        .as('readmeLink')
-      cy.get('@readmeLink')
-        .find('[data-test=card-title]')
-        .invoke('text')
-        .invoke('trim')
-        .should('eql', 'readme.txt')
-      cy.editor_wrapPreviousDraft(recordUuid)
-      // open modify dialog
-      cy.get('@readmeLink').find('button[data-test=card-modify]').click()
-      cy.get('gn-ui-modal-dialog gn-ui-text-input')
-        .find('input')
-        .type('{selectall}{del}new title!')
-      cy.get('gn-ui-modal-dialog gn-ui-text-area')
-        .find('textarea')
-        .type('new description')
-      cy.get('gn-ui-modal-dialog [data-cy=confirm-button]').click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@resourcePageBtn').click()
-      cy.get('@readmeLink')
-        .find('[data-test=card-title]')
-        .invoke('text')
-        .invoke('trim')
-        .should('eql', 'new description')
-      cy.get('@readmeLink').scrollIntoView()
-
-      // deletes a resource
-      // item count before deleting
-      cy.get(
-        'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
-      ).should('have.length', 2)
-      cy.editor_wrapPreviousDraft(recordUuid)
-      // delete the second item
-      cy.get(
-        'gn-ui-form-field-online-link-resources gn-ui-sortable-list [data-test=remove-item]'
-      )
-        .eq(1)
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@resourcePageBtn').click()
-      cy.get(
-        'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
-      ).should('have.length', 1)
-    })
-
-    it('distributions', () => {
-      cy.get('@resourcePageBtn').click()
-
-      // no feature catalog for an ISO19139 record
-      cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
-
-      // adds a resource
-      // item count before adding
-      cy.get(
-        'gn-ui-form-field-online-resources gn-ui-online-resource-card'
-      ).should('have.length', 0)
-      cy.editor_wrapPreviousDraft(recordUuid)
-      // add a service distribution
-      cy.get('[data-cy="online-resources-type"] button').eq(1).click()
-      cy.get('gn-ui-online-service-resource-input mat-radio-button')
-        .contains('WPS')
-        .click()
-      cy.get('gn-ui-form-field-online-resources')
-        .find('gn-ui-url-input')
-        .find('input')
-        .first()
-        .type('http://example.com/wps')
-      cy.get('gn-ui-online-service-resource-input')
-        .find('[data-cy="identifier-in-service"]')
-        .type('A process name as identifier in service')
-      cy.get('gn-ui-form-field-online-resources').find('button').eq(2).click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@resourcePageBtn').click()
-      cy.get(
-        'gn-ui-form-field-online-resources gn-ui-online-resource-card'
-      ).should('have.length', 1)
-
-      // modifies a resource
-      cy.get('gn-ui-form-field-online-resources gn-ui-online-resource-card')
-        .eq(0)
-        .as('resourceService')
-      cy.get('@resourceService')
-        .find('[data-test=card-title]')
-        .invoke('text')
-        .invoke('trim')
-        .should('eql', 'A process name as identifier in service')
-      cy.editor_wrapPreviousDraft(recordUuid)
-      // open modify dialog
-      cy.get('@resourceService').find('button[data-test=card-modify]').click()
-      cy.get('gn-ui-modal-dialog gn-ui-text-area')
-        .find('textarea')
-        .type('new description')
-      cy.get('gn-ui-modal-dialog [data-cy=confirm-button]').click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@resourcePageBtn').click()
-      cy.get('@resourceService')
-        .find('[data-test=card-title]')
-        .invoke('text')
-        .invoke('trim')
-        .should('eql', 'new description')
-      cy.get('@resourceService').scrollIntoView()
-
-      // deletes a resource
-      // item count before deleting
-      cy.get(
-        'gn-ui-form-field-online-resources gn-ui-online-resource-card'
-      ).should('have.length', 1)
-      cy.editor_wrapPreviousDraft(recordUuid)
-      // delete the first item
-      cy.get(
-        'gn-ui-form-field-online-resources gn-ui-sortable-list [data-test=remove-item]'
-      )
-        .eq(0)
-        .click()
-      cy.editor_publishAndReload(recordUuid)
-      cy.get('@saveStatus').should('eq', 'record_up_to_date')
-      cy.get('@resourcePageBtn').click()
-      cy.get(
-        'gn-ui-form-field-online-resources gn-ui-online-resource-card'
-      ).should('have.length', 0)
-    })
+    publishAndReload()
+    cy.get('@imageInput')
+      .find('img')
+      .should('have.length', 1)
+      .its('0.naturalWidth') // the image is loaded
+      .should('be.gt', 0)
+    cy.get('@imageInput').contains('button', 'Alternate text').click()
+    cy.get('@imageInput')
+      .find('gn-ui-text-input input')
+      .should('have.value', 'This is an alternative text for the test image')
+
+    // nothing is published from here
+    cy.step('should switch between the url input and the file upload')
+    cy.get('[data-cy="delete-image"]').click()
+    cy.get('[data-cy="imgUrlBtn"]').find('button').click()
+    cy.get('[data-cy="imgUrlInput"] input').type('http://example.com/image.jpg')
+    cy.get('gn-ui-form-field-overviews label').selectFile(
+      'src/fixtures/sample.png'
+    )
+    cy.get('[data-cy="imgUrlInput"]').should('not.exist')
+    cy.get('[data-cy="delete-image"]').click()
+    cy.get('[data-cy="imgUrlInput"]').should('be.visible')
+
+    cy.step('should upload a file by drag and drop')
+    cy.get('[data-cy="imgUrlInput"] input').type('http://example.com/image.jpg')
+    cy.get('gn-ui-form-field-overviews label').selectFile(
+      'src/fixtures/sample.png',
+      { action: 'drag-drop' }
+    )
+    cy.get('[data-cy="imgUrlInput"]').should('not.exist')
+    cy.get('[data-cy="delete-image"]').click()
+
+    cy.step('should show an error when the file is not an image')
+    cy.get('gn-ui-form-field-overviews input[type="file"]').selectFile(
+      {
+        contents: Cypress.Buffer.from('test file content'),
+        fileName: 'test.txt',
+        mimeType: 'text/plain',
+      },
+      { action: 'drag-drop', force: true }
+    )
+    cy.get('[data-cy="imgErrorIcon"]').should('exist')
+    cy.get('[data-cy="imgInputMsgPrimary"]').should(
+      'contain',
+      'The image could not be uploaded'
+    )
+
+    cy.step('should show an error when the image url is not valid')
+    cy.intercept('HEAD', 'https://overview.img/42x42.png', {
+      statusCode: 404,
+    }).as('invalidImage')
+    cy.get('[data-cy="imgUrlBtn"]').find('button').click()
+    cy.get('[data-cy="imgUrlInput"] input').type(
+      'https://overview.img/42x42.png'
+    )
+    cy.get('[data-cy="imgUrlInput"]').find('button').click()
+    cy.wait('@invalidImage')
+    cy.get('[data-cy="imgErrorIcon"]').should('exist')
+    cy.get('[data-cy="imgInputMsgPrimary"]').should(
+      'contain',
+      'The image could not be uploaded'
+    )
+  })
+
+  it('should edit the identifier, the dates and the update frequency', () => {
+    cy.get('gn-ui-form-field-simple')
+      .first()
+      .find('input')
+      .as('identifierField')
+    cy.get('gn-ui-form-field-date').eq(0).find('input').as('createdField')
+    cy.get('gn-ui-form-field-date').eq(1).find('input').as('updatedField')
+    cy.get('gn-ui-form-field-update-frequency')
+      .find('gn-ui-dropdown-selector')
+      .as('frequencyDropdown')
+
+    cy.step('should show the current values')
+    cy.get('@identifierField').should(
+      'have.value',
+      'UWWTD_WASTE_WATER_TREATMENT'
+    )
+    cy.get('@createdField').should('have.value', '01/01/2005')
+    cy.get('@updatedField').should('have.value', '11/01/2019')
+
+    cy.step('should save the new values')
+    cy.get('@identifierField').clear()
+    cy.get('@identifierField').type('Test - resource identifier')
+    cy.get('@createdField').type('{selectall}{del}01/02/2018{enter}')
+    cy.get('@updatedField').type('{selectall}{del}01/03/2019{enter}')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@frequencyDropdown').openDropdown().children('button').eq(3).click()
+    publishAndReload()
+    cy.get('@identifierField').should(
+      'have.value',
+      'Test - resource identifier'
+    )
+    cy.get('@createdField').should('have.value', '01/02/2018')
+    cy.get('@updatedField').should('have.value', '01/03/2019')
+    cy.get('@frequencyDropdown').should('contain', 'Data is updated each day')
+
+    cy.step('should use the default frequency when updates are not regular')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('gn-ui-form-field-update-frequency')
+      .find('gn-ui-check-toggle label')
+      .click()
+    publishAndReload()
+    cy.get('@frequencyDropdown').should(
+      'contain',
+      'Data is repeatedly and frequently updated'
+    )
+  })
+
+  it('should edit the parent record and the temporal extents', () => {
+    cy.get('gn-ui-form-field-associated-records').as('associatedRecords')
+    cy.get('gn-ui-form-field-temporal-extents').as('temporalExtents')
+
+    cy.step('should add a parent record, a date and a period')
+    cy.get('@associatedRecords').find('gn-ui-check-toggle label').click()
+    cy.get('@associatedRecords')
+      .find('gn-ui-text-input input')
+      .type('a2f7f166-9643-4101-8227-5c4acddb0c21')
+    cy.get('@associatedRecords')
+      .find('gn-ui-dropdown-selector')
+      .selectDropdownOption('largerWorkCitation')
+    cy.get('@temporalExtents').find('gn-ui-button').should('have.length', 2)
+    cy.get('@temporalExtents').find('gn-ui-button').eq(0).click()
+    cy.get('@temporalExtents').find('gn-ui-date-picker').should('be.visible')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@temporalExtents').find('gn-ui-button').eq(1).click()
+    publishAndReload()
+    cy.get('@associatedRecords')
+      .find('gn-ui-text-input input')
+      .should('have.value', 'a2f7f166-9643-4101-8227-5c4acddb0c21')
+    cy.get('@associatedRecords')
+      .find('gn-ui-dropdown-selector')
+      .should('contain', 'Larger work citation')
+    cy.get('@temporalExtents').find('gn-ui-date-picker').should('be.visible')
+    cy.get('@temporalExtents')
+      .find('gn-ui-date-range-picker')
+      .should('be.visible')
+
+    cy.step('should remove the parent record and the temporal extents')
+    cy.get('@associatedRecords').find('gn-ui-check-toggle label').click()
+    cy.get('@temporalExtents').find('[data-test="remove-item"]').eq(0).click()
+    cy.get('@temporalExtents')
+      .find('[data-test="remove-item"]')
+      .should('have.length', 1)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@temporalExtents').find('[data-test="remove-item"]').click()
+    publishAndReload()
+    cy.get('@associatedRecords').find('gn-ui-text-input').should('not.exist')
+    cy.get('@temporalExtents')
+      .find('[data-test="remove-item"]')
+      .should('not.exist')
+
+    cy.step('should keep the date picker open after selecting a start date')
+    cy.get('@temporalExtents').find('gn-ui-button').eq(1).click()
+    cy.get('@temporalExtents').find('[data-cy=date-picker-button]').click()
+    cy.get('mat-calendar').contains('1').click()
+    cy.get('mat-calendar').should('be.visible')
+  })
+
+  it('should edit the keywords and topics', () => {
+    cy.get('gn-ui-form-field-keywords').find('gn-ui-badge').as('keywords')
+    cy.get('gn-ui-form-field-topics').find('gn-ui-badge').as('topics')
+    cy.get('@keywords').should('have.length', 41)
+    cy.get('@topics').should('have.length', 1)
+
+    cy.step('should add a keyword and a topic')
+    cy.get('gn-ui-form-field-keywords').find('gn-ui-autocomplete').type('a')
+    cy.get('mat-option').first().click()
+    // the autocomplete is closed and cleared
+    cy.get('mat-option').should('not.exist')
+    cy.get('gn-ui-form-field-keywords')
+      .find('gn-ui-autocomplete input')
+      .should('have.value', '')
+    cy.get('gn-ui-form-field-topics').find('gn-ui-dropdown-multiselect').click()
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('[id^=dropdown-multiselect-] label').contains('Economy').click()
+    cy.clickOnBody()
+    publishAndReload()
+    cy.get('@keywords').should('have.length', 42)
+    cy.get('@keywords').last().should('have.text', 'Addresses')
+    cy.get('@topics').should('have.length', 2)
+    cy.get('@topics').last().should('have.text', 'Economy ')
+
+    cy.step('should delete a keyword and a topic')
+    cy.get('@keywords').last().find('gn-ui-button').click()
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@topics').last().find('gn-ui-button').click()
+    publishAndReload()
+    cy.get('@keywords').should('have.length', 41)
+    cy.get('@topics').should('have.length', 1)
+  })
+
+  it('should edit the license and the constraints', () => {
+    cy.get('@accessContactPageBtn').click()
+
+    cy.step('should select a new license and show it on reload')
+    cy.get('gn-ui-form-field-license')
+      .find('button')
+      .children('div')
+      .first()
+      .invoke('text')
+      .should('eq', ' Unknown or absent ')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('gn-ui-form-field-license')
+      .find('gn-ui-dropdown-selector')
+      .openDropdown()
+      .children('button')
+      .eq(2)
+      .click()
+    publishAndReload()
+    cy.get('@accessContactPageBtn').click()
+    cy.get('gn-ui-form-field-license')
+      .find('button')
+      .children('div')
+      .first()
+      .invoke('text')
+      .should('eq', ' Creative Commons CC-0 ')
+
+    cy.step('should add a few constraints and show it on reload')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('[data-cy=legalConstraints]')
+      .find('gn-ui-button[data-cy=add-constraint-btn] button')
+      .click()
+    cy.get('[data-cy=legalConstraints]')
+      .find('textarea')
+      .last()
+      .type('new legal constraint')
+
+    // add from shortcuts
+    cy.get('[data-cy=constraints-shortcut-btns]')
+      .find('gn-ui-button')
+      .eq(1)
+      .click()
+    cy.get('[data-cy=securityConstraints]')
+      .find('textarea')
+      .last()
+      .type('new security constraint')
+
+    // add from shortcuts
+    cy.get('[data-cy=constraints-shortcut-btns]')
+      .find('gn-ui-button')
+      .eq(2)
+      .click()
+    cy.get('[data-cy=otherConstraints]')
+      .find('textarea')
+      .last()
+      .type('new other constraint')
+    cy.get('[data-cy=otherConstraints]')
+      .find('gn-ui-button[data-cy=add-url-btn] button')
+      .click()
+    cy.get('[data-cy=otherConstraints]')
+      .find('gn-ui-url-input')
+      .last()
+      .find('input')
+      .type('http://www.example.com/abcd/1234')
+
+    publishAndReload()
+    cy.get('@accessContactPageBtn').click()
+
+    cy.get('[data-cy=legalConstraints]')
+      .find('gn-ui-constraint-card')
+      .should('have.length', 5)
+    cy.get('[data-cy=legalConstraints]')
+      .find('textarea')
+      .last()
+      .invoke('val')
+      .should('eq', 'new legal constraint')
+
+    cy.get('[data-cy=securityConstraints]')
+      .find('gn-ui-constraint-card')
+      .should('have.length', 1)
+    cy.get('[data-cy=securityConstraints]')
+      .find('textarea')
+      .last()
+      .invoke('val')
+      .should('eq', 'new security constraint')
+
+    cy.get('[data-cy=otherConstraints]')
+      .find('gn-ui-constraint-card')
+      .should('have.length', 1)
+    cy.get('[data-cy=otherConstraints]')
+      .find('textarea')
+      .last()
+      .invoke('val')
+      .should('eq', 'new other constraint')
+    cy.get('[data-cy=otherConstraints]')
+      .find('gn-ui-url-input input')
+      .invoke('val')
+      .should('include', 'http://www.example.com/abcd/1234')
+
+    cy.step('should enable "no applicable constraints" and stay enabled')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('[data-cy=constraints-shortcut-toggles]')
+      .find('gn-ui-check-toggle label')
+      .eq(0)
+      .click()
+
+    publishAndReload()
+    cy.get('@accessContactPageBtn').click()
+
+    cy.get('[data-cy=constraints-shortcut-toggles]')
+      .find('gn-ui-check-toggle input[type=checkbox]')
+      .eq(0)
+      .should('be.checked')
+
+    // constraints are hidden
+    cy.get('[data-cy=legalConstraints]').should('not.exist')
+    cy.get('[data-cy=securityConstraints]').should('not.exist')
+    cy.get('[data-cy=otherConstraints]').should('not.exist')
+
+    // uncheck toggle
+    cy.get('[data-cy=constraints-shortcut-toggles]')
+      .find('gn-ui-check-toggle label')
+      .eq(0)
+      .click()
+
+    // remaining constraints are shown
+    cy.get('[data-cy=legalConstraints]').should('not.exist')
+    cy.get('[data-cy=securityConstraints]')
+      .find('gn-ui-constraint-card')
+      .should('have.length', 1)
+    cy.get('[data-cy=otherConstraints]')
+      .find('gn-ui-constraint-card')
+      .should('have.length', 1)
+  })
+
+  it('should edit the contacts of the resource', () => {
+    cy.get('@accessContactPageBtn').click()
+
+    // show the contacts for resource of the dataset
+    cy.get('[data-test=displayedRoles]').children().should('have.length', 3)
+
+    // delete a contact for resource
+    cy.get('[data-test=displayedRoles]')
+      .children()
+      .find('gn-ui-contact-card')
+      .should('have.length', 3)
+    cy.editor_wrapPreviousDraft(recordUuid)
+
+    // delete 2 out of 3 contacts
+    cy.get('[data-test=displayedRoles] [data-test=remove-item]').first().click()
+    cy.get('[data-test=displayedRoles] [data-test=remove-item]').first().click()
+
+    publishAndReload()
+    cy.get('@accessContactPageBtn').click()
+    cy.get('[data-test=displayedRoles]')
+      .children()
+      .find('gn-ui-contact-card')
+      .should('have.length', 1)
+
+    // show the roles available to add
+    cy.get('[data-test=rolesToPick]').children().should('have.length', 18)
+
+    // click on a role adds it to the list of displayed role
+    cy.get('[data-test="rolesToPick"]').children().eq(2).click()
+    cy.get('[data-test=rolesToPick]').children().should('have.length', 17)
+    cy.get('[data-test=displayedRoles]').children().should('have.length', 2)
+
+    // add a contact for resource
+    cy.get('[data-test=displayedRoles]')
+      .children()
+      .find('gn-ui-contact-card')
+      .should('have.length', 1)
+    cy.editor_wrapPreviousDraft(recordUuid)
+
+    cy.get('[data-test=displayedRoles]')
+      .find('gn-ui-autocomplete')
+      .first()
+      .type('bar')
+
+    cy.get('mat-option')
+      .should('have.text', ' Barbara Roberts (Barbie Inc.) ')
+      .click()
+    publishAndReload()
+    cy.get('@accessContactPageBtn').click()
+    cy.get('[data-test=displayedRoles]')
+      .children()
+      .find('gn-ui-contact-card')
+      .should('have.length', 2)
+  })
+
+  it('should add, modify and delete an attachment', () => {
+    cy.get('@resourcePageBtn').click()
+
+    // adds a resource
+    // item count before adding
+    cy.get(
+      'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
+    ).should('have.length', 1)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    // upload readme file
+    cy.get('gn-ui-form-field-online-link-resources label').selectFile(
+      'src/fixtures/readme.txt'
+    )
+    publishAndReload()
+    cy.get('@resourcePageBtn').click()
+    cy.get(
+      'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
+    ).should('have.length', 2)
+
+    // modifies a resource
+    cy.get('gn-ui-form-field-online-link-resources gn-ui-online-resource-card')
+      .eq(1)
+      .as('readmeLink')
+    cy.get('@readmeLink')
+      .find('[data-test=card-title]')
+      .invoke('text')
+      .invoke('trim')
+      .should('eql', 'readme.txt')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    // open modify dialog
+    cy.get('@readmeLink').find('button[data-test=card-modify]').click()
+    cy.get('gn-ui-modal-dialog gn-ui-text-input')
+      .find('input')
+      .type('{selectall}{del}new title!')
+    cy.get('gn-ui-modal-dialog gn-ui-text-area')
+      .find('textarea')
+      .type('new description')
+    cy.get('gn-ui-modal-dialog [data-cy=confirm-button]').click()
+    publishAndReload()
+    cy.get('@resourcePageBtn').click()
+    cy.get('@readmeLink')
+      .find('[data-test=card-title]')
+      .invoke('text')
+      .invoke('trim')
+      .should('eql', 'new description')
+    cy.get('@readmeLink').scrollIntoView()
+
+    // deletes a resource
+    // item count before deleting
+    cy.get(
+      'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
+    ).should('have.length', 2)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    // delete the second item
+    cy.get(
+      'gn-ui-form-field-online-link-resources gn-ui-sortable-list [data-test=remove-item]'
+    )
+      .eq(1)
+      .click()
+    publishAndReload()
+    cy.get('@resourcePageBtn').click()
+    cy.get(
+      'gn-ui-form-field-online-link-resources gn-ui-online-resource-card'
+    ).should('have.length', 1)
+  })
+
+  it('should add, modify and delete a distribution', () => {
+    cy.get('@resourcePageBtn').click()
+
+    // no feature catalog for an ISO19139 record
+    cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
+
+    // adds a resource
+    // item count before adding
+    cy.get(
+      'gn-ui-form-field-online-resources gn-ui-online-resource-card'
+    ).should('have.length', 0)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    // add a service distribution
+    cy.get('[data-cy="online-resources-type"] button').eq(1).click()
+    cy.get('gn-ui-online-service-resource-input mat-radio-button')
+      .contains('WPS')
+      .click()
+    cy.get('gn-ui-form-field-online-resources')
+      .find('gn-ui-url-input')
+      .find('input')
+      .first()
+      .type('http://example.com/wps')
+    cy.get('gn-ui-online-service-resource-input')
+      .find('[data-cy="identifier-in-service"]')
+      .type('A process name as identifier in service')
+    cy.get('gn-ui-form-field-online-resources').find('button').eq(2).click()
+    publishAndReload()
+    cy.get('@resourcePageBtn').click()
+    cy.get(
+      'gn-ui-form-field-online-resources gn-ui-online-resource-card'
+    ).should('have.length', 1)
+
+    // modifies a resource
+    cy.get('gn-ui-form-field-online-resources gn-ui-online-resource-card')
+      .eq(0)
+      .as('resourceService')
+    cy.get('@resourceService')
+      .find('[data-test=card-title]')
+      .invoke('text')
+      .invoke('trim')
+      .should('eql', 'A process name as identifier in service')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    // open modify dialog
+    cy.get('@resourceService').find('button[data-test=card-modify]').click()
+    cy.get('gn-ui-modal-dialog gn-ui-text-area')
+      .find('textarea')
+      .type('new description')
+    cy.get('gn-ui-modal-dialog [data-cy=confirm-button]').click()
+    publishAndReload()
+    cy.get('@resourcePageBtn').click()
+    cy.get('@resourceService')
+      .find('[data-test=card-title]')
+      .invoke('text')
+      .invoke('trim')
+      .should('eql', 'new description')
+    cy.get('@resourceService').scrollIntoView()
+
+    // deletes a resource
+    // item count before deleting
+    cy.get(
+      'gn-ui-form-field-online-resources gn-ui-online-resource-card'
+    ).should('have.length', 1)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    // delete the first item
+    cy.get(
+      'gn-ui-form-field-online-resources gn-ui-sortable-list [data-test=remove-item]'
+    )
+      .eq(0)
+      .click()
+    publishAndReload()
+    cy.get('@resourcePageBtn').click()
+    cy.get(
+      'gn-ui-form-field-online-resources gn-ui-online-resource-card'
+    ).should('have.length', 0)
   })
 })
 
-describe('non-admin profile, dataset record', () => {
-  beforeEach(() => {
-    cy.login('barbie', 'p4ssworD_')
-    cy.visit(`/edit/ee965118-2416-4d48-b07e-bbc696f002c2`)
-  })
-
-  it('form fields', () => {
-    // title check
+describe('editor form: reference dataset toggle', () => {
+  const shouldNotShowToggle = (title: string) => {
     cy.get('gn-ui-form-field')
       .first()
       .find('textarea')
       .invoke('val')
-      .should(
-        'include',
-        'SCoT (Schéma de cohérence territoriale) en région Hauts-de-France'
-      )
-
-    // it does not show the toggle
+      .should('include', title)
     cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]').should(
       'not.exist'
     )
-  })
-})
+  }
 
-describe('service record', () => {
-  beforeEach(() => {
+  it('should hide the toggle from the users who are not admin', () => {
+    cy.login('barbie', 'p4ssworD_')
+    cy.visit('/edit/ee965118-2416-4d48-b07e-bbc696f002c2')
+    shouldNotShowToggle(
+      'SCoT (Schéma de cohérence territoriale) en région Hauts-de-France'
+    )
+  })
+
+  it('should hide the toggle for a service', () => {
     cy.login('admin', 'admin', false)
-    cy.visit(`/edit/ce551730-ee1a-4de3-9b49-7e432375d08a`) // service record
-  })
-
-  it('form fields', () => {
-    // title check
-    cy.get('gn-ui-form-field')
-      .first()
-      .find('textarea')
-      .invoke('val')
-      .should(
-        'include',
-        'Copie (modifiable) de la fiche Sites de gestion des déchets miniers - Service de visualisation WMS'
-      )
-
-    // it does not show the reference dataset toggle
-    cy.get('[data-cy=record-flag-toggle-IS_REFERENCE_DATASET]').should(
-      'not.exist'
+    cy.visit('/edit/ce551730-ee1a-4de3-9b49-7e432375d08a')
+    shouldNotShowToggle(
+      'Copie (modifiable) de la fiche Sites de gestion des déchets miniers - Service de visualisation WMS'
     )
   })
 })

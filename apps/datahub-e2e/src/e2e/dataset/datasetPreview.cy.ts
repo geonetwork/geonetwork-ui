@@ -66,15 +66,29 @@ beforeEach(() => {
   )
 })
 
-describe('Preview section', () => {
-  it('display & functions', () => {
-    // Testing a dataset with TMS endpoint in error
-    cy.visit(`/dataset/${TMS_RECORD}`)
-
+describe('dataset: preview', () => {
+  const visitDatasetPreview = (uuid: string) => {
+    cy.visit(`/dataset/${uuid}`)
     cy.get('datahub-record-metadata')
       .find('[id="preview"]')
       .first()
       .as('previewSection')
+    cy.get('@previewSection')
+      .find('.mat-mdc-tab-labels')
+      .children('div')
+      .as('tabs')
+    cy.get('@tabs').eq(0).as('configTab')
+    cy.get('@tabs').eq(1).as('mapTab')
+    cy.get('@tabs').eq(2).as('tableTab')
+    cy.get('@tabs').eq(3).as('chartTab')
+    cy.get('@previewSection')
+      .find('gn-ui-dropdown-selector')
+      .eq(0)
+      .as('sourceDropdown')
+  }
+
+  it('should show an error when the service of the map is not available', () => {
+    visitDatasetPreview(TMS_RECORD)
 
     // forcefully return to the first source in error
     cy.get('@previewSection')
@@ -85,45 +99,23 @@ describe('Preview section', () => {
       .eq(0)
       .click()
 
-    // it should show the map and display an error message
+    cy.step('should show the map and display an error message')
     cy.get('gn-ui-map-container').should('exist')
     cy.get('gn-ui-popup-alert').should('be.visible')
 
-    // it should have API links
+    cy.step('should have API links')
     cy.get('datahub-record-apis')
       .find('gn-ui-api-card')
       .should('have.length.gt', 0)
+  })
 
-    // Testing a dataset for default behavior on preview section
-    cy.visit(`/dataset/${INSEE_RECORD}`)
+  it('should preview a dataset as a map, a table and a chart', () => {
+    visitDatasetPreview(INSEE_RECORD)
 
-    cy.get('datahub-record-metadata')
-      .find('[id="preview"]')
-      .first()
-      .as('previewSection')
-    cy.get('@previewSection')
-      .find('.mat-mdc-tab-labels')
-      .children('div')
-      .eq(1)
-      .as('mapTab')
-    cy.get('@previewSection')
-      .find('.mat-mdc-tab-labels')
-      .children('div')
-      .eq(2)
-      .as('tableTab')
-    cy.get('@previewSection')
-      .find('.mat-mdc-tab-labels')
-      .children('div')
-      .eq(3)
-      .as('chartTab')
+    cy.step('should display the tabs')
+    cy.get('@tabs').should('have.length', 4)
 
-    // it should display the tabs
-    cy.get('@previewSection')
-      .find('.mat-mdc-tab-labels')
-      .children('div')
-      .should('have.length', 4)
-
-    // it should display the dataset dropdown with 2 options
+    cy.step('should display the dataset dropdown with 2 options')
     cy.get('@previewSection')
       .find('gn-ui-dropdown-selector')
       .eq(0)
@@ -132,27 +124,25 @@ describe('Preview section', () => {
       .should('have.length', 2)
     cy.clickOnBody()
 
-    // it checks if style selector is disabled when only one style is available
+    cy.step('should disable the style selector when there is only one style')
     cy.get('@previewSection')
       .find('gn-ui-dropdown-selector')
       .eq(1)
       .should('exist')
       .should('have.attr', 'ng-reflect-disabled', 'true')
 
-    // Source under the max features limit
-
-    // it should display the map and the legend
+    cy.step('should display the map and the legend')
     cy.get('@previewSection').find('gn-ui-map-container').should('be.visible')
     cy.get('@previewSection').find('gn-ui-map-legend').should('be.visible')
 
-    // MAP : should open a popup on layer click
+    cy.step('should open a popup on layer click')
     cy.get('@previewSection').find('canvas').click()
     cy.get('@previewSection')
       .find('gn-ui-feature-detail')
       .should('be.visible')
       .and('contain.text', 'N15020E19137')
 
-    // it should display the table with 10 rows
+    cy.step('should display the table with 10 rows')
     cy.get('@tableTab').click()
     cy.get('@previewSection').find('gn-ui-data-table').should('be.visible')
     cy.get('@previewSection')
@@ -162,7 +152,7 @@ describe('Preview section', () => {
       .children('tr', { timeout: 15000 }) // DuckDB is loaded first
       .should('have.length', 10)
 
-    // it should display the chart & dropdowns
+    cy.step('should display the chart & dropdowns')
     cy.get('@chartTab').click()
     cy.get('@previewSection').find('gn-ui-chart').should('not.match', ':empty')
     cy.get('@previewSection')
@@ -172,15 +162,10 @@ describe('Preview section', () => {
       .as('drop')
     cy.get('@drop').should('have.length', 4)
 
-    // TABLE
-    cy.get('@previewSection')
-      .find('.mat-mdc-tab-labels')
-      .children('div')
-      .eq(2)
-      .click()
+    cy.get('@tableTab').click()
     cy.get('@previewSection').find('gn-ui-data-table').find('table').as('table')
 
-    // TABLE sort: should sort the table on column click
+    cy.step('should sort the table on column click')
     cy.get('@table').find('th').eq(1).click()
     cy.get('@table')
       .find('td')
@@ -195,7 +180,7 @@ describe('Preview section', () => {
           .should('not.eq', firstValue)
       })
 
-    // TABLE pagination: should display 10 rows with different data when clicking next page
+    cy.step('should display other rows on next page click')
     cy.get('@previewSection').find('mat-paginator').as('pagination')
     cy.get('@table')
       .find('td')
@@ -211,12 +196,8 @@ describe('Preview section', () => {
         cy.get('@table').find('tbody').children('tr').should('have.length', 10)
       })
 
-    // CHART : should change the chart on options change
-    cy.get('@previewSection')
-      .find('.mat-mdc-tab-labels')
-      .children('div')
-      .eq(3)
-      .click()
+    cy.step('should change the chart on options change')
+    cy.get('@chartTab').click()
     cy.get('@previewSection')
       .find('gn-ui-chart-view')
       .find('gn-ui-dropdown-selector')
@@ -237,15 +218,17 @@ describe('Preview section', () => {
       .find('gn-ui-chart')
       .invoke('attr', 'ng-reflect-value-property')
       .should('include', 'average(men)')
+  })
 
-    // WFS over the max features limit
-
+  it('should only preview the table when there are too many features', () => {
     cy.intercept('GET', '/assets/configuration/default.toml', {
       fixture: 'config-with-max-features.toml',
     })
-    cy.visit(`/dataset/${INSEE_RECORD}`)
+    visitDatasetPreview(INSEE_RECORD)
 
-    // it should not show the map and chart previews and display an error message
+    cy.step(
+      'should not show the map and chart previews and display an error message'
+    )
     cy.get('@previewSection')
       .find('gn-ui-dropdown-selector')
       .eq(0)
@@ -267,16 +250,16 @@ describe('Preview section', () => {
     cy.get('gn-ui-chart').should('not.exist')
     cy.get('gn-ui-popup-alert').should('be.visible')
 
-    // it should still show the table preview
+    cy.step('should still show the table preview')
     cy.get('@tableTab').click()
     cy.get('gn-ui-data-table').should('be.visible')
     cy.get('gn-ui-popup-alert').should('not.be.visible')
 
-    // it should display the sharing options
+    cy.step('should display the sharing options')
     cy.get('gn-ui-data-view-share').should('be.visible')
   })
 
-  it('STAC tab with temporal extent metadata', () => {
+  it('should browse and filter the items of a STAC API', () => {
     const initialId = ' S2C_20251029T071221025000Z_38LQH_0511_afbd406add '
     const initialDate = '2025-10-29T07:12:21.025000Z'
 
@@ -334,47 +317,47 @@ describe('Preview section', () => {
     // Click on STAC tab
     cy.get('@stacTab').click()
 
-    // it should display the STAC view component
+    cy.step('should display the STAC view component')
     cy.get('@previewSection').find('gn-ui-stac-view').should('be.visible')
 
-    // it should have date pickers for start and end dates
+    cy.step('should have date pickers for start and end dates')
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
       .find('gn-ui-date-picker')
       .should('have.length', 2)
 
-    // it should not show reset button initially (no modifications yet)
+    cy.step('should not show reset button initially (no modifications yet)')
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
       .find('#reset-filters-button')
       .should('not.exist')
 
-    // it should display initial 12 items
+    cy.step('should display initial 12 items')
     cy.get('@stacItems').should('have.length', 12)
 
     cy.get('@firstItemId').should('have.text', initialId)
     cy.get('@firstItemDate').should('have.text', initialDate)
 
-    // it should have previous button disabled on first page
+    cy.step('should have previous button disabled on first page')
     cy.get('@previousPageButton').should('have.attr', 'disabled')
 
     // Navigate to next page
     cy.get('@nextPageButton').click()
 
-    // it should display 12 items on page 2
+    cy.step('should display 12 items on page 2')
     cy.get('@stacItems').should('have.length', 12)
 
-    // it should display items from second page
+    cy.step('should display items from second page')
     cy.get('@firstItemId').should('have.text', secondPageId)
     cy.get('@firstItemDate').should('have.text', secondPageDate)
 
     // Go back to page 1
     cy.get('@previousPageButton').click()
 
-    // it should display 12 items on page 1
+    cy.step('should display 12 items on page 1')
     cy.get('@stacItems').should('have.length', 12)
 
-    // it should display items from first page again
+    cy.step('should display items from first page again')
     cy.get('@firstItemId').should('have.text', initialId)
     cy.get('@firstItemDate').should('have.text', initialDate)
 
@@ -385,11 +368,11 @@ describe('Preview section', () => {
       .find('input')
       .type('{selectall}{del}2020-01-01{enter}')
 
-    // it should display items corresponding to the new date range
+    cy.step('should display items corresponding to the new date range')
     cy.get('@firstItemId').should('have.text', modifiedDateId)
     cy.get('@firstItemDate').should('have.text', modifiedDateDate)
 
-    // it should show the reset button after modification
+    cy.step('should show the reset button after modification')
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
       .find('#reset-filters-button')
@@ -401,13 +384,13 @@ describe('Preview section', () => {
       .find('#reset-filters-button button')
       .click()
 
-    // it should hide the reset button after reset
+    cy.step('should hide the reset button after reset')
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
       .find('#reset-filters-button')
       .should('not.exist')
 
-    // it should display the initial items again
+    cy.step('should display the initial items again')
     cy.get('@firstItemId').should('have.text', initialId)
     cy.get('@firstItemDate').should('have.text', initialDate)
 
@@ -417,7 +400,7 @@ describe('Preview section', () => {
     cy.get('@endDatePicker').clear()
     cy.get('@endDatePicker').type('1995-01-01{enter}')
 
-    // it should show a second reset button instead of results
+    cy.step('should show a second reset button instead of results')
     cy.get('@previewSection')
       .find('gn-ui-stac-view')
       .find('#no-results-button')
@@ -428,19 +411,19 @@ describe('Preview section', () => {
     cy.get('@endDatePicker').clear()
     cy.get('@endDatePicker').type('{enter}')
 
-    // it should display 12 items
+    cy.step('should display 12 items')
     cy.get('@stacItems').should('have.length', 12)
 
-    // it should display items corresponding to no new date range filter
+    cy.step('should display items corresponding to no new date range filter')
     cy.get('@firstItemId').should('have.text', noDateId)
     cy.get('@firstItemDate').should('have.text', noDateDate)
   })
 
   // skip for now as modifying dump on my side breaks all tests on GN 4.2.2
-  it.skip('restricted access', () => {
+  it.skip('should display a message when the access is restricted', () => {
     cy.visit('dataset/e27e7006-fdf9-4004-b6c5-af2a5a5c025c')
 
-    // MAP: should display the access restriction message for WMS and WFS
+    cy.step('should display the access restriction message for WMS and WFS')
     cy.get('@mapTab').click()
     // WMS
     cy.get('gn-ui-popup-alert')
@@ -457,20 +440,20 @@ describe('Preview section', () => {
       .should('be.visible')
       .should('have.text', 'Access to this resource is restricted')
 
-    // TABLE: should display the access restriction message for WFS
+    cy.step('should display the access restriction message for WFS')
     cy.get('@tableTab').click()
     cy.get('gn-ui-popup-alert')
       .should('be.visible')
       .should('have.text', 'Access to this resource is restricted')
 
-    // CHART: should display the access restriction message for WFS
+    cy.step('should display the access restriction message for WFS')
     cy.get('@chartTab').click()
     cy.get('gn-ui-popup-alert')
       .should('be.visible')
       .should('have.text', 'Access to this resource is restricted')
   })
 
-  describe('Dataviz configuration', () => {
+  describe('saved configuration', () => {
     const saveConfig = () => {
       cy.intercept({
         method: 'POST',
@@ -480,38 +463,13 @@ describe('Preview section', () => {
       cy.wait('@saveConfig')
     }
 
-    it('should allow saving and using a dataviz config', () => {
-      cy.visit(`/dataset/${TMS_RECORD}`)
+    it('should save the preview as an admin and use it afterwards', () => {
+      visitDatasetPreview(TMS_RECORD)
 
-      cy.get('datahub-record-metadata')
-        .find('[id="preview"]')
-        .first()
-        .as('previewSection')
-      cy.get('@previewSection')
-        .find('.mat-mdc-tab-labels')
-        .children('div')
-        .eq(0)
-        .as('configTab')
-      cy.get('@previewSection')
-        .find('.mat-mdc-tab-labels')
-        .children('div')
-        .eq(1)
-        .as('mapTab')
-      cy.get('@previewSection')
-        .find('.mat-mdc-tab-labels')
-        .children('div')
-        .eq(2)
-        .as('tableTab')
-      cy.get('@previewSection')
-        .find('.mat-mdc-tab-labels')
-        .children('div')
-        .eq(3)
-        .as('chartTab')
-
-      // it should NOT show the config saving btn when logged out
+      cy.step('should NOT show the config saving btn when logged out')
       cy.get('@configTab').find('gn-ui-button').should('not.exist')
 
-      // it allows saving a dataviz config when logged in as admin
+      cy.step('should allow saving a dataviz config when logged in as admin')
 
       // saving+reading a JSON attachment fails on 4.2.14 and above
       cy.geonetworkVersionMatches('>=4.2.14 <4.2.99').then(
@@ -525,12 +483,12 @@ describe('Preview section', () => {
       cy.login()
       cy.visit(`/dataset/${TMS_RECORD}`)
 
-      // it should show the config saving btn
+      cy.step('should show the config saving btn')
       cy.get('@configTab')
         .find('gn-ui-button')
         .should('have.text', 'Set as default preview')
 
-      // it should save and use a map config with TMS styles
+      cy.step('should save and use a map config with TMS styles')
       cy.get('@previewSection')
         .find('gn-ui-dropdown-selector')
         .eq(0)
@@ -563,7 +521,7 @@ describe('Preview section', () => {
         .invoke('attr', 'ng-reflect-selected')
         .should('eq', '4')
 
-      // it should save and use a table config
+      cy.step('should save and use a table config')
       cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@tableTab').click()
       cy.get('@previewSection').find('gn-ui-data-table').should('be.visible')
@@ -571,7 +529,7 @@ describe('Preview section', () => {
       cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@tableTab').invoke('attr', 'aria-selected').should('eq', 'true')
 
-      // it should save and use a chart config with custom props
+      cy.step('should save and use a chart config with custom props')
       cy.get('@chartTab').click()
       // everytime a dropdown option is selected the tab goes back to table view in e2e tests
       cy.get('@chartTab').click()
@@ -600,7 +558,9 @@ describe('Preview section', () => {
         .invoke('attr', 'ng-reflect-value-property')
         .should('include', 'average(men)')
 
-      // it should ignore the config and select the first link of view when config points to map layer but layer has been removed
+      cy.step(
+        'should ignore the config and select the first link of view when config points to map layer but layer has been removed'
+      )
       cy.intercept(
         'POST',
         '/geonetwork/srv/api/search/records/_search?bucket=bucket&relatedType=fcats&relatedType=hassources&relatedType=siblings&relatedType=associated',
