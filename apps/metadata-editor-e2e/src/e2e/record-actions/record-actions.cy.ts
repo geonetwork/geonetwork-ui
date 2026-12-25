@@ -405,25 +405,40 @@ describe('record actions', () => {
     cy.get('md-editor-publish-button').click()
     cy.get('[data-test="publish-warning"]').should('be.visible')
 
+    cy.step('should replace the changes of the other user when confirmed')
+    cy.intercept({ method: 'PUT', pathname: '**/records', times: 1 }).as(
+      'overwriteRecord'
+    )
+    cy.get('[data-cy="publish-confirm-button"]').click()
+    cy.wait('@overwriteRecord')
+    cy.get('[data-cy="save-status"]')
+      .find('span')
+      .should('have.text', 'Saved - Record up to date')
+    openRecord()
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').should(
+      'have.value',
+      'modified abstract'
+    )
+
     // if nobody edits the record in the meantime
     cy.clearRecordDrafts()
     openRecord()
     cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
     cy.get('@abstractField').clear()
-    cy.get('@abstractField').type('modified abstract')
+    cy.get('@abstractField').type('modified again')
     // the draft is not saved immediately
     cy.get<string>('@recordUuid').then((recordUuid) =>
       cy
         .window()
         .its('localStorage')
         .invoke('getItem', `geonetwork-ui-draft-${recordUuid}`)
-        .should('contain', 'modified abstract')
+        .should('contain', 'modified again')
     )
     cy.visit('/catalog/search')
 
     cy.step('should not show any warning')
     openRecord()
-    cy.get('@abstractField').should('have.value', 'modified abstract')
+    cy.get('@abstractField').should('have.value', 'modified again')
     cy.get('[data-test="draft-alert"]').should('not.exist')
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('insertRecord')
     cy.get('md-editor-publish-button').click()

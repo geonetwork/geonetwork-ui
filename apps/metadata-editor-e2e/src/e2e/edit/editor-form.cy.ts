@@ -491,6 +491,36 @@ describe('editor form', () => {
     cy.get('@topics').should('have.length', 1)
   })
 
+  it('should edit the spatial extent', () => {
+    cy.get('gn-ui-form-field-spatial-extent').as('spatialExtent')
+    cy.get('@spatialExtent').find('gn-ui-map-container').should('be.visible')
+    cy.get('@spatialExtent').find('gn-ui-badge').should('have.length', 1)
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@spatialExtent').find('gn-ui-autocomplete').type('France')
+    cy.get('mat-option').first().click()
+    cy.get('@spatialExtent').find('gn-ui-badge').should('have.length', 2)
+    publishAndReload()
+    cy.get('@spatialExtent').find('gn-ui-badge').should('have.length', 2)
+  })
+
+  it('should preview the text formatted in Markdown', () => {
+    cy.get('gn-ui-form-field[data-cy=abstract]').as('abstract')
+    cy.get('@abstractField').clear()
+    cy.get('@abstractField').type(
+      'This is **important**{enter}{enter}- first{enter}- second'
+    )
+    cy.get('@abstract').contains('button', 'Preview').click()
+    cy.get('@abstractField').should('not.be.visible')
+    cy.get('@abstract')
+      .find('gn-ui-markdown-parser strong')
+      .should('have.text', 'important')
+    cy.get('@abstract')
+      .find('gn-ui-markdown-parser li')
+      .should('have.length', 2)
+    cy.get('@abstract').contains('button', 'Edit').click()
+    cy.get('@abstractField').should('be.visible')
+  })
+
   it('should edit the license and the constraints', () => {
     cy.get('@accessContactPageBtn').click()
 
@@ -849,5 +879,31 @@ describe('editor form: reference dataset toggle', () => {
     shouldNotShowToggle(
       'Copie (modifiable) de la fiche Sites de gestion des déchets miniers - Service de visualisation WMS'
     )
+  })
+})
+
+describe('editor form: user who is not admin', () => {
+  let recordUuid: string
+
+  beforeEach(() => {
+    cy.editor_createRecordCopy(undefined, 'barbie', 'p4ssworD_').then(
+      (uuid) => (recordUuid = uuid)
+    )
+  })
+  afterEach(() => cy.deleteRecord(recordUuid))
+
+  it('should edit and publish their own record', () => {
+    cy.visit(`/edit/${recordUuid}`)
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
+    cy.get('@abstractField').should('not.have.value', '')
+    cy.editor_wrapPreviousDraft(recordUuid)
+    cy.get('@abstractField').clear()
+    cy.get('@abstractField').type('modified by Barbie')
+    cy.editor_publishAndReload(recordUuid)
+    cy.get('@abstractField').should('have.value', 'modified by Barbie')
+
+    cy.step('should list it in their records')
+    cy.visit('/my-space/my-records')
+    cy.get('gn-ui-results-table').should('contain.text', 'Copy of record')
   })
 })
