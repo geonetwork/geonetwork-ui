@@ -47,9 +47,7 @@ describe('light edit page', () => {
     // Save
     cy.step('should save the record and show a success notification')
     cy.visit(`/light-edit/${reuseUuid}`)
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
-      'abstractField'
-    )
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
     cy.get('@abstractField').type(
       '{selectall}{del}modified by the light edit e2e test'
     )

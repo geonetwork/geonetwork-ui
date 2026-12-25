@@ -10,6 +10,12 @@ function checkNoDraftInLocalStorage() {
   })
 }
 
+function publishButtonShouldHaveTooltip(tooltip: string) {
+  cy.get('md-editor-publish-button').find('gn-ui-button').trigger('mouseenter')
+  cy.get('.mat-mdc-tooltip').should('contain.text', tooltip)
+  cy.get('md-editor-publish-button').find('gn-ui-button').trigger('mouseleave')
+}
+
 function waitForResults() {
   cy.get('gn-ui-results-table')
     .find('[data-cy=table-row]')
@@ -49,7 +55,7 @@ describe('record actions', () => {
       // Create a record, make it draft
       createRecord()
       deleteOpenRecordAfterTest()
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
+      cy.get('gn-ui-form-field[data-cy=abstract] textarea')
         .as('abstractField')
         .focus()
       cy.get('@abstractField').type('record abstract')
@@ -161,9 +167,7 @@ describe('record actions', () => {
       cy.get('[data-cy="save-status"]')
         .find('span')
         .should('have.text', 'Saved - not published')
-      cy.get('md-editor-publish-button')
-        .find('gn-ui-button')
-        .should('have.attr', 'ng-reflect-message', 'Publish this dataset')
+      publishButtonShouldHaveTooltip('Publish this dataset')
 
       cy.step('should the created record should have unknown constraints')
       cy.get('[data-test=pageSelectorButtons]')
@@ -173,7 +177,8 @@ describe('record actions', () => {
       cy.get('gn-ui-form-field-constraints-shortcuts')
         .find('gn-ui-check-toggle')
         .eq(1)
-        .should('have.attr', 'ng-reflect-value', 'true')
+        .find('input')
+        .should('be.checked')
     })
   })
 
@@ -183,7 +188,7 @@ describe('record actions', () => {
     deleteOpenRecordAfterTest()
 
     cy.step('should restore the record and refresh the interface')
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea')
       .as('abstractField')
       .focus()
     cy.get('@abstractField').should('have.value', '')
@@ -335,9 +340,7 @@ describe('record actions', () => {
     cy.get('[data-cy="save-status"]')
       .find('span')
       .should('have.text', 'Saved - not published')
-    cy.get('md-editor-publish-button')
-      .find('gn-ui-button')
-      .should('have.attr', 'ng-reflect-message', 'Publish this dataset')
+    publishButtonShouldHaveTooltip('Publish this dataset')
 
     cy.visit('/catalog/search')
 
@@ -367,9 +370,7 @@ describe('record actions', () => {
     // if a user edits the record in the meantime
     openRecord()
     deleteOpenRecordAfterTest()
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
-      'abstractField'
-    )
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
     cy.get('@abstractField').clear()
     cy.get('@abstractField').type('modified abstract')
     cy.editor_findDraftInLocalStorage().then((value) => {
@@ -381,9 +382,7 @@ describe('record actions', () => {
     cy.get<string>('@recordUuid').then((uuid) =>
       cy.editor_wrapPreviousDraft(uuid)
     )
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
-      'abstractField'
-    )
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
     cy.get('@abstractField').clear()
     cy.get('@abstractField').type('modified by someone else')
     cy.get<string>('@recordUuid').then((uuid) =>
@@ -409,9 +408,7 @@ describe('record actions', () => {
     // if nobody edits the record in the meantime
     cy.clearRecordDrafts()
     openRecord()
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
-      'abstractField'
-    )
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
     cy.get('@abstractField').clear()
     cy.get('@abstractField').type('modified abstract')
     // the draft is not saved immediately

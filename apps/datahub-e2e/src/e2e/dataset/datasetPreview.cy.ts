@@ -128,8 +128,8 @@ describe('dataset: preview', () => {
     cy.get('@previewSection')
       .find('gn-ui-dropdown-selector')
       .eq(1)
-      .should('exist')
-      .should('have.attr', 'ng-reflect-disabled', 'true')
+      .find('button')
+      .should('be.disabled')
 
     cy.step('should display the map and the legend')
     cy.get('@previewSection').find('gn-ui-map-container').should('be.visible')
@@ -212,11 +212,11 @@ describe('dataset: preview', () => {
     cy.get('@chartAggDropdown').selectDropdownOption('average')
     cy.get('@previewSection')
       .find('gn-ui-chart')
-      .invoke('attr', 'ng-reflect-type')
+      .invoke('attr', 'data-cy-type')
       .should('include', 'pie')
     cy.get('@previewSection')
       .find('gn-ui-chart')
-      .invoke('attr', 'ng-reflect-value-property')
+      .invoke('attr', 'data-cy-value')
       .should('include', 'average(men)')
   })
 
@@ -500,12 +500,11 @@ describe('dataset: preview', () => {
         .find('gn-ui-dropdown-selector')
         .eq(1)
         .as('styleDropdown')
-      cy.get('@styleDropdown').should(
-        'not.have.attr',
-        'ng-reflect-disabled',
-        'true'
-      )
+      cy.get('@styleDropdown').find('button').should('be.enabled')
       cy.get('@styleDropdown').selectDropdownOption('4')
+      cy.get('@styleDropdown')
+        .invoke('text')
+        .as('selectedStyle', { type: 'static' })
       saveConfig()
       cy.reload()
 
@@ -513,13 +512,10 @@ describe('dataset: preview', () => {
       cy.get('@previewSection')
         .find('gn-ui-dropdown-selector')
         .eq(0)
-        .invoke('attr', 'ng-reflect-selected')
-        .should('include', 'Plan IGN Tuiles vectorielles')
-      cy.get('@previewSection')
-        .find('gn-ui-dropdown-selector')
-        .eq(1)
-        .invoke('attr', 'ng-reflect-selected')
-        .should('eq', '4')
+        .should('contain.text', 'Plan IGN Tuiles vectorielles')
+      cy.get<string>('@selectedStyle').then((selectedStyle) =>
+        cy.get('@styleDropdown').should('have.text', selectedStyle)
+      )
 
       cy.step('should save and use a table config')
       cy.visit(`/dataset/${INSEE_RECORD}`)
@@ -551,11 +547,11 @@ describe('dataset: preview', () => {
       cy.get('@chartTab').invoke('attr', 'aria-selected').should('eq', 'true')
       cy.get('@previewSection')
         .find('gn-ui-chart')
-        .invoke('attr', 'ng-reflect-type')
+        .invoke('attr', 'data-cy-type')
         .should('include', 'pie')
       cy.get('@previewSection')
         .find('gn-ui-chart')
-        .invoke('attr', 'ng-reflect-value-property')
+        .invoke('attr', 'data-cy-value')
         .should('include', 'average(men)')
 
       cy.step(
@@ -578,8 +574,8 @@ describe('dataset: preview', () => {
       cy.get('@previewSection')
         .find('gn-ui-dropdown-selector')
         .eq(1)
-        .should('exist')
-        .should('have.attr', 'ng-reflect-disabled', 'true')
+        .find('button')
+        .should('be.disabled')
     })
   })
 })

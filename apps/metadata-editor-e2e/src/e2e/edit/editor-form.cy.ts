@@ -21,9 +21,7 @@ describe('editor form', () => {
     cy.visit(`/edit/${recordUuid}`)
 
     // aliases
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
-      'abstractField'
-    )
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea').as('abstractField')
     cy.get('@abstractField').invoke('val').as('abstractFieldInitialValue')
     cy.get('[data-cy=save-status]')
       .invoke('attr', 'data-cy-value')
@@ -159,13 +157,11 @@ describe('editor form', () => {
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.abstract"]')
         .click()
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should(
+      cy.get('gn-ui-form-field[data-cy=abstract]').should(
         'have.class',
         'gn-ui-field-focus-glow'
       )
-      cy.focused()
-        .closest('gn-ui-form-field[ng-reflect-model=abstract]')
-        .should('exist')
+      cy.focused().closest('gn-ui-form-field[data-cy=abstract]').should('exist')
 
       cy.step(
         'should scroll the field back into view when it is off-screen on the current page'
@@ -174,7 +170,7 @@ describe('editor form', () => {
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.abstract"]')
         .click()
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should(($el) => {
+      cy.get('gn-ui-form-field[data-cy=abstract]').should(($el) => {
         expect($el[0].getBoundingClientRect().top).to.be.within(
           0,
           Cypress.config('viewportHeight')
@@ -185,23 +181,21 @@ describe('editor form', () => {
         'should switch page, scroll to and highlight/focus the field when clicking an invalid criterion'
       )
       cy.get('@accessContactPageBtn').click()
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should('not.exist')
+      cy.get('gn-ui-form-field[data-cy=abstract]').should('not.exist')
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.abstract"]')
         .click()
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should('be.visible')
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should(($el) => {
+      cy.get('gn-ui-form-field[data-cy=abstract]').should('be.visible')
+      cy.get('gn-ui-form-field[data-cy=abstract]').should(($el) => {
         const { top, bottom } = $el[0].getBoundingClientRect()
         expect(top).to.be.within(0, Cypress.config('viewportHeight'))
         expect(bottom).to.be.greaterThan(0)
       })
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should(
+      cy.get('gn-ui-form-field[data-cy=abstract]').should(
         'have.class',
         'gn-ui-field-focus-glow'
       )
-      cy.focused()
-        .closest('gn-ui-form-field[ng-reflect-model=abstract]')
-        .should('exist')
+      cy.focused().closest('gn-ui-form-field[data-cy=abstract]').should('exist')
 
       cy.step(
         'should not navigate nor highlight when clicking a valid criterion'
@@ -210,7 +204,7 @@ describe('editor form', () => {
       cy.get('gn-ui-metadata-quality-panel')
         .find('[data-cy="md-quality-btn-editor.record.form.field.title"]')
         .click()
-      cy.get('gn-ui-form-field[ng-reflect-model=abstract]').should('not.exist')
+      cy.get('gn-ui-form-field[data-cy=abstract]').should('not.exist')
       cy.get('gn-ui-record-form')
         .find('gn-ui-form-field.gn-ui-field-focus-glow')
         .should('not.exist')

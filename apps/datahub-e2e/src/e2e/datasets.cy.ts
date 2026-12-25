@@ -647,13 +647,13 @@ describe('datasets', () => {
     cy.step('should display quality widget')
     cy.get('@sortBy').selectDropdownOption('desc,resourceDate.date')
     cy.get(
-      '[data-cy="ed34db28-5dd4-480f-bf29-dc08f0086131"] gn-ui-progress-bar'
-    ).should('have.attr', 'ng-reflect-value', 100)
+      '[data-cy="ed34db28-5dd4-480f-bf29-dc08f0086131"] [data-cy="progressPercentage"]'
+    ).should('contain.text', '100%')
 
     cy.step('should display results sorted by quality score')
     cy.get('@sortBy').selectDropdownOption('desc,qualityScore')
-    cy.get('gn-ui-progress-bar')
+    cy.get('[data-cy="progressPercentage"]')
       .eq(0)
-      .should('have.attr', 'ng-reflect-value', 100)
+      .should('contain.text', '100%')
   })
 })

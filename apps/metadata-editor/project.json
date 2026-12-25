@@ -103,6 +103,7 @@
       "continuous": true,
       "configurations": {
         "production": {
+          "proxyConfig": "proxy-config.js",
           "buildTarget": "metadata-editor:build:production"
         },
         "development": {

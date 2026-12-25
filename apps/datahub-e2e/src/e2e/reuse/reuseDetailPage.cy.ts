@@ -57,12 +57,14 @@ describe('reuse page', () => {
         .find('gn-ui-popover')
         .first()
         .trigger('mouseenter')
-      cy.get(
-        'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matCheck"]'
-      ).should('have.length', 7)
-      cy.get(
-        'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matWarningAmber"]'
-      ).should('have.length', 1)
+      cy.get('gn-ui-metadata-quality-item [data-cy="matCheck"]').should(
+        'have.length',
+        7
+      )
+      cy.get('gn-ui-metadata-quality-item [data-cy="matWarningAmber"]').should(
+        'have.length',
+        1
+      )
     }
 
     // this will enable metadata quality widget
@@ -85,12 +87,14 @@ describe('reuse page', () => {
       .find('gn-ui-popover')
       .first()
       .trigger('mouseenter')
-    cy.get(
-      'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matCheck"]'
-    ).should('have.length', 6)
-    cy.get(
-      'gn-ui-metadata-quality-item ng-icon[ng-reflect-name="matWarningAmber"]'
-    ).should('have.length', 2)
+    cy.get('gn-ui-metadata-quality-item [data-cy="matCheck"]').should(
+      'have.length',
+      6
+    )
+    cy.get('gn-ui-metadata-quality-item [data-cy="matWarningAmber"]').should(
+      'have.length',
+      2
+    )
 
     // Score is 87% (for a document that is classified as a reuse)
     cy.visit('/reuse/03b2709e-8adf-490a-91f5-b95b97ddef02')

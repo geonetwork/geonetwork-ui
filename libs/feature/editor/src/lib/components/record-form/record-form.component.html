@@ -36,6 +36,7 @@
           ) {
             @if (evaluateExpression(field.config.hidden)() !== true) {
               <gn-ui-form-field
+                [attr.data-cy]="field.config.model"
                 [ngClass]="
                   field.config.gridColumnSpan === 1
                     ? 'col-span-1'

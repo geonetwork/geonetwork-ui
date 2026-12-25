@@ -1,10 +1,5 @@
 import { ViewportScroller } from '@angular/common'
-import {
-  importProvidersFrom,
-  NgModule,
-  provideNgReflectAttributes,
-  inject,
-} from '@angular/core'
+import { importProvidersFrom, NgModule, inject } from '@angular/core'
 import { BrowserModule } from '@angular/platform-browser'
 import { provideAnimations } from '@angular/platform-browser/animations'
 import { Router, RouterModule } from '@angular/router'
@@ -76,7 +71,6 @@ import { findConverterForStandard } from '@geonetwork-ui/api/metadata-converter'
     SearchRouterContainerDirective,
   ],
   providers: [
-    provideNgReflectAttributes(),
     { provide: RouterService, useClass: EditorRouterService },
     importProvidersFrom(FeatureSearchModule),
     importProvidersFrom(FeatureRecordModule),

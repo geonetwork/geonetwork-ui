@@ -149,7 +149,7 @@ describe('dashboard', () => {
     cy.editor_readFormUniqueIdentifier().then((uuid) => {
       newRecordUuid = uuid as string
     })
-    cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
+    cy.get('gn-ui-form-field[data-cy=abstract] textarea')
       .as('abstractField')
       .focus()
     cy.get('@abstractField').type('record abstract')
@@ -385,16 +385,10 @@ describe('dashboard', () => {
       selectDateRange()
       checkFilterByChangeDate()
 
-      cy.step(
-        'should display the expand icon for the date range dropdown correctly'
-      )
-      cy.get('md-editor-search-filters')
-        .find('gn-ui-date-range-dropdown [data-test="dropdown-toggle"]')
-        .should('have.attr', 'ng-reflect-name', 'matExpandMore')
+      cy.step('should close and open the date range panel')
+      cy.get('[data-test="date-range-panel"]').should('not.exist')
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(1).click()
-      cy.get('md-editor-search-filters')
-        .find('gn-ui-date-range-dropdown [data-test="dropdown-toggle"]')
-        .should('have.attr', 'ng-reflect-name', 'matExpandLess')
+      cy.get('[data-test="date-range-panel"]').should('be.visible')
 
       cy.step('should clear both bounds at once')
       cy.clickOnBody()
