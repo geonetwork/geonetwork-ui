@@ -358,6 +358,7 @@ Cypress.Commands.add('editor_publishAndReload', (uuid: string) => {
   cy.intercept({
     method: 'PUT',
     pathname: '**/records',
+    times: 1,
   }).as('insertRecord')
   cy.get('md-editor-publish-button').click()
   cy.wait('@insertRecord')
