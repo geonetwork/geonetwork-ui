@@ -10,7 +10,20 @@ function checkNoDraftInLocalStorage() {
   })
 }
 
+const createdRecordUuids: string[] = []
+
+// the record currently open in the editor will be deleted after the test, even if it fails
+function deleteOpenRecordAfterTest() {
+  cy.editor_readFormUniqueIdentifier().then((uuid: string) => {
+    createdRecordUuids.push(uuid)
+  })
+}
+
 describe('record-actions', () => {
+  afterEach(() => {
+    createdRecordUuids.splice(0).forEach((uuid) => cy.deleteRecord(uuid))
+  })
+
   beforeEach(() => {
     cy.clearRecordDrafts()
     cy.login('admin', 'admin', false)
@@ -27,6 +40,7 @@ describe('record-actions', () => {
     it('should delete the record, delete its associated draft and refresh the interface', () => {
       // Create a record, make it draft
       cy.get('[data-cy="create-record"]').click()
+      deleteOpenRecordAfterTest()
       cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
         .as('abstractField')
         .focus()
@@ -92,13 +106,7 @@ describe('record-actions', () => {
     beforeEach(() => {
       // create a record
       cy.get('[data-cy="create-record"]').click()
-      cy.url().should('include', '/edit')
-      cy.editor_readFormUniqueIdentifier().as('newRecordUuid')
-    })
-
-    afterEach(() => {
-      // delete the new record
-      cy.get<string>('@newRecordUuid').then((uuid) => cy.deleteRecord(uuid))
+      deleteOpenRecordAfterTest()
     })
 
     it('record creation', () => {
@@ -165,8 +173,7 @@ describe('record-actions', () => {
   it('undo action', () => {
     // create a record
     cy.get('[data-cy="create-record"]').click()
-    cy.url().should('include', '/edit')
-    cy.editor_readFormUniqueIdentifier().as('newRecordUuid')
+    deleteOpenRecordAfterTest()
 
     // should restore the record and refresh the interface
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
@@ -221,9 +228,6 @@ describe('record-actions', () => {
     cy.get('[data-cy="resultItemTitle"]').first().click()
 
     cy.get('@abstractField').should('have.value', 'record abstract')
-
-    // delete the new record
-    cy.get<string>('@newRecordUuid').then((uuid) => cy.deleteRecord(uuid))
   })
 
   it('duplicate action', () => {
@@ -249,14 +253,11 @@ describe('record-actions', () => {
       .invoke('val')
       .should('include', 'Copy of record Accroches vélos MEL')
 
-    // delete the new record
-    cy.editor_readFormUniqueIdentifier().then((uuid: string) =>
-      cy.deleteRecord(uuid)
-    )
+    deleteOpenRecordAfterTest()
 
     // a duplicated document with a feature catalog should still be found in search
     cy.visit('/duplicate/03b2709e-8adf-490a-91f5-b95b97ddef02')
-    cy.editor_readFormUniqueIdentifier().as('documentCopyUuid')
+    deleteOpenRecordAfterTest()
     cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
     cy.get('[data-test=feature-catalog-create]').click()
     cy.get('[data-test=feature-catalog-name] input').type('Dry grasslands')
@@ -273,7 +274,6 @@ describe('record-actions', () => {
       'contain.text',
       'Copy of record ENS SL047'
     )
-    cy.get<string>('@documentCopyUuid').then((uuid) => cy.deleteRecord(uuid))
   })
 
   it('import action', () => {
@@ -320,7 +320,7 @@ describe('record-actions', () => {
       .invoke('val')
       .should('contain', 'Copy')
 
-    cy.editor_readFormUniqueIdentifier().as('importedRecordUuid')
+    deleteOpenRecordAfterTest()
 
     // imported record should be saved right away but not published
     cy.url().should('not.include', 'TEMP')
@@ -333,9 +333,6 @@ describe('record-actions', () => {
       .should('have.attr', 'ng-reflect-message', 'Publish this dataset')
 
     cy.visit('/catalog/search')
-
-    // delete the imported record
-    cy.get<string>('@importedRecordUuid').then((uuid) => cy.deleteRecord(uuid))
 
     // Open the import overlay again
     cy.get('[data-test="import-record"]').click()
@@ -353,9 +350,16 @@ describe('record-actions', () => {
   })
 
   it('drafting', () => {
+    const openRecord = () =>
+      cy
+        .get<string>('@recordUuid')
+        .then((recordUuid) => cy.visit(`/edit/${recordUuid}`))
+
+    cy.editor_createRecordCopy().as('recordUuid', { type: 'static' })
+
     // if a user edits the record in the meantime
-    cy.visit('/edit/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
-    cy.editor_readFormUniqueIdentifier().as('recordUuid')
+    openRecord()
+    deleteOpenRecordAfterTest()
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
       'abstractField'
     )
@@ -366,7 +370,7 @@ describe('record-actions', () => {
     })
     cy.get<string>('@recordUuid').then((uuid) => cy.editor_wrapFirstDraft(uuid))
     cy.clearRecordDrafts()
-    cy.visit('/edit/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
+    openRecord()
     cy.get<string>('@recordUuid').then((uuid) =>
       cy.editor_wrapPreviousDraft(uuid)
     )
@@ -386,7 +390,7 @@ describe('record-actions', () => {
         )
       })
     })
-    cy.visit('/edit/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
+    openRecord()
 
     // should show the warning banner and the warning menu when publishing
     cy.get('[data-test="draft-alert"]').should('be.visible')
@@ -395,33 +399,45 @@ describe('record-actions', () => {
 
     // if nobody edits the record in the meantime', () => {
     cy.clearRecordDrafts()
-    cy.visit('/edit/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
+    openRecord()
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea').as(
       'abstractField'
     )
     cy.get('@abstractField').clear()
     cy.get('@abstractField').type('modified abstract')
+    // the draft is not saved immediately
+    cy.get<string>('@recordUuid').then((recordUuid) =>
+      cy
+        .window()
+        .its('localStorage')
+        .invoke('getItem', `geonetwork-ui-draft-${recordUuid}`)
+        .should('contain', 'modified abstract')
+    )
     cy.visit('/catalog/search')
 
     // should not show any warning
-    cy.visit('/edit/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
+    openRecord()
+    cy.get('@abstractField').should('have.value', 'modified abstract')
     cy.get('[data-test="draft-alert"]').should('not.exist')
+    cy.intercept({ method: 'PUT', pathname: '**/records' }).as('insertRecord')
     cy.get('md-editor-publish-button').click()
+    cy.wait('@insertRecord')
     cy.get('[data-test="publish-warning"]').should('not.exist')
+    // the record cannot be deleted properly while it is being saved
+    cy.get('[data-cy="save-status"]')
+      .find('span')
+      .should('have.text', 'Saved - Record up to date')
   })
 
   it('new record default language should follow configuration', () => {
     // with no editor config (default to English)
     cy.get('[data-cy="create-record"]').click()
-    cy.editor_readFormUniqueIdentifier().as('defaultLangRecordUuid')
+    deleteOpenRecordAfterTest()
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishDefault')
     cy.get('md-editor-publish-button').click()
     cy.wait('@publishDefault')
       .its('request.body')
       .should('include', 'codeListValue="eng"')
-    cy.then(function () {
-      cy.deleteRecord(this.defaultLangRecordUuid)
-    })
 
     // with new_record_default_language = "fr"
     cy.intercept('GET', '/assets/configuration/default.toml', {
@@ -429,15 +445,12 @@ describe('record-actions', () => {
     })
     cy.visit('/catalog/search')
     cy.get('[data-cy="create-record"]').click()
-    cy.editor_readFormUniqueIdentifier().as('frenchLangRecordUuid')
+    deleteOpenRecordAfterTest()
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishFrench')
     cy.get('md-editor-publish-button').click()
     cy.wait('@publishFrench')
       .its('request.body')
       .should('include', 'codeListValue="fre"')
-    cy.then(function () {
-      cy.deleteRecord(this.frenchLangRecordUuid)
-    })
   })
 
   it('new record metadata standard should follow configuration', () => {
@@ -449,7 +462,7 @@ describe('record-actions', () => {
         .eq(column)
     // with no editor config (defaults to iso19139; body contains gmd root element)
     cy.get('[data-cy="create-record"]').click()
-    cy.editor_readFormUniqueIdentifier().as('defaultStandardRecordUuid')
+    deleteOpenRecordAfterTest()
     cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
     cy.get('gn-ui-form-field-online-resources').should('exist')
     cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
@@ -458,9 +471,6 @@ describe('record-actions', () => {
     cy.wait('@publishDefault')
       .its('request.body')
       .should('include', '<gmd:MD_Metadata')
-    cy.then(function () {
-      cy.deleteRecord(this.defaultStandardRecordUuid)
-    })
 
     // with new_record_standard = "iso19115-3"
     cy.intercept('GET', '/assets/configuration/default.toml', {
@@ -468,7 +478,7 @@ describe('record-actions', () => {
     })
     cy.visit('/catalog/search')
     cy.get('[data-cy="create-record"]').click()
-    cy.editor_readFormUniqueIdentifier().as('iso191153RecordUuid')
+    deleteOpenRecordAfterTest()
 
     // the feature catalog can be edited right away
     cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
@@ -578,8 +588,5 @@ describe('record-actions', () => {
     )
     attributeCell(0, 0).should('contain.text', 'Identifier')
     attributeCell(1, 1).should('contain.text', 'Small rack, Large rack')
-    cy.then(function () {
-      cy.deleteRecord(this.iso191153RecordUuid)
-    })
   })
 })

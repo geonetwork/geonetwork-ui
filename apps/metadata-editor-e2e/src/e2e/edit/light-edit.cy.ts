@@ -1,5 +1,5 @@
 describe('light edit page', () => {
-  let reuseUuid: any
+  let reuseUuid: string
 
   beforeEach(() => {
     cy.editor_createRecordCopy(
@@ -10,6 +10,8 @@ describe('light edit page', () => {
       reuseUuid = uuid
     })
   })
+
+  afterEach(() => cy.deleteRecord(reuseUuid))
 
   it('light edit page tests', () => {
     cy.login('johndoe', 'p4ssworD_', false)

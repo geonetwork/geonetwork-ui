@@ -18,6 +18,14 @@ before(() => {
 })
 
 describe('dashboard (landing page)', () => {
+  let newRecordUuid: string
+
+  // delete the new record to not leak to other tests
+  afterEach(() => {
+    if (newRecordUuid) cy.deleteRecord(newRecordUuid)
+    newRecordUuid = undefined
+  })
+
   beforeEach(() => {
     cy.login('admin', 'admin', false)
     cy.clearRecordDrafts()
@@ -181,7 +189,9 @@ describe('dashboard (landing page)', () => {
 
     // create a draft record, modify the abstract
     cy.get('[data-cy="create-record"]').click()
-    cy.editor_readFormUniqueIdentifier().as('newRecordUuid')
+    cy.editor_readFormUniqueIdentifier().then((uuid) => {
+      newRecordUuid = uuid as string
+    })
     cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
       .as('abstractField')
       .focus()
@@ -213,9 +223,6 @@ describe('dashboard (landing page)', () => {
       .eq(5)
       .should('include.text', 'Not published')
     cy.get('@record').children('div').eq(6).should('contain', ' - ')
-
-    // delete the new record to not leak to other tests
-    cy.get<string>('@newRecordUuid').then((uuid) => cy.deleteRecord(uuid))
 
     // it should display the right info for published records
     cy.get('md-editor-dashboard-menu').find('a').eq(1).click()

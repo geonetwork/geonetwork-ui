@@ -32,7 +32,7 @@ declare global {
         uuidToCopy?: string,
         username?: string,
         password?: string
-      ): Chainable<string | number | string[]>
+      ): Chainable<string>
       editor_readFormUniqueIdentifier(): Chainable<string | number | string[]>
       editor_wrapPreviousDraft(uuid: string): void
       editor_wrapFirstDraft(uuid: string): void
@@ -309,23 +309,51 @@ Cypress.Commands.add('deleteRecordCopies', (uuid: string) => {
   })
 })
 
+// this sends the same request as the "duplicate" action of the editor; going
+// through the interface is much slower
 Cypress.Commands.add(
   'editor_createRecordCopy',
-  (uuidToCopy, username, password) => {
-    cy.login(username ?? 'admin', password ?? 'admin', false)
+  (
+    uuidToCopy = '011963da-afc0-494c-a2cc-5cbd59e122e4', // Stations d'épuration
+    username = 'admin',
+    password = 'admin'
+  ) => {
+    cy.login(username, password, false)
     cy.viewport(1920, 2400)
 
-    cy.clearRecordDrafts()
-
-    const recordUuid = uuidToCopy ?? '011963da-afc0-494c-a2cc-5cbd59e122e4'
-
     // Clear any existing copy of the test record
-    cy.deleteRecordCopies(recordUuid)
+    cy.deleteRecordCopies(uuidToCopy)
 
-    // Duplicate the Stations d'épuration record
-    cy.visit(`/duplicate/${recordUuid}`)
-    cy.url({ timeout: 10000 }).should('include', '/edit/')
-    return cy.editor_readFormUniqueIdentifier()
+    return requestGeonetworkApi({ url: 'me' })
+      .then(({ body }) =>
+        requestGeonetworkApi({ url: `users/${body.id}/groups` })
+      )
+      .then(({ body }) => {
+        const { group } = body.find(
+          ({ id, group }) => id.profile !== 'RegisteredUser' && group.id > 1
+        )
+        return requestGeonetworkApi({
+          url: 'records/duplicate',
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' }, // required, even without a body
+          qs: {
+            metadataType: 'METADATA',
+            sourceUuid: uuidToCopy,
+            group: group.id,
+            hasCategoryOfSource: true,
+          },
+        })
+      })
+      .then(({ body: copyId }) =>
+        requestGeonetworkApi({
+          url: `records/${copyId}/formatters/xml`,
+          headers: { accept: 'application/xml' },
+        })
+      )
+      .then(
+        ({ body }) =>
+          body.match(/fileIdentifier>\s*<gco:CharacterString>([^<]+)/)[1]
+      )
   }
 )
 
