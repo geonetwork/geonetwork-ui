@@ -5,6 +5,7 @@ import {
   ElementRef,
   EventEmitter,
   inject,
+  PLATFORM_ID,
   Input,
   Output,
   ViewChild,
@@ -20,6 +21,7 @@ import {
 } from '@ng-icons/core'
 import { matWarningAmberOutline } from '@ng-icons/material-icons/outline'
 import tippy from 'tippy.js'
+import { isPlatformBrowser } from '@angular/common'
 
 marker('domain.record.keywordType.theme')
 marker('domain.record.keywordType.place')
@@ -43,6 +45,8 @@ marker('domain.record.keywordType.other')
 })
 export class KeywordBadgeComponent implements AfterViewInit {
   private translateService = inject(TranslateService)
+  // the tooltip is created in the browser only
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
   @Input() keyword: Keyword
   @Input() editable = false // if false, keyword is only clickable
@@ -70,6 +74,7 @@ export class KeywordBadgeComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
+    if (!this.isBrowser) return
     const content = this.segments
       .map(
         (segment, i, arr) =>

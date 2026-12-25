@@ -1,7 +1,7 @@
 import { inject, Injectable, InjectionToken } from '@angular/core'
 import { toLang2, toLang3 } from '@geonetwork-ui/util/i18n'
 import { TranslateService } from '@ngx-translate/core'
-import { Location } from '@angular/common'
+import { Location, PlatformLocation } from '@angular/common'
 
 export const DEFAULT_GN4_LOGIN_URL = `/geonetwork/srv/\${lang3}/catalog.signin?redirect=\${current_url}`
 export const LOGIN_URL = new InjectionToken<string>('loginUrl')
@@ -21,6 +21,8 @@ export class AuthService {
   private baseSettingsUrlToken = inject(SETTINGS_URL, { optional: true })
   private translateService = inject(TranslateService)
   private location = inject(Location)
+  // gives the URL of the page on the server too, unlike window.location
+  private platformLocation = inject(PlatformLocation)
 
   baseLoginUrl = this.baseLoginUrlToken || DEFAULT_GN4_LOGIN_URL
   baseLogoutUrl = this.baseLogoutUrlToken || DEFAULT_GN4_LOGOUT_URL
@@ -30,7 +32,7 @@ export class AuthService {
     let baseUrl = this.baseLoginUrl
     const locationHasQueryParams = !!new URL(
       this.location.path(),
-      window.location.href
+      this.platformLocation.href
     ).search
     // this is specific to georchestra login URL based on a ?login query param
     if (baseUrl.startsWith('${current_url}?') && locationHasQueryParams) {
@@ -41,7 +43,7 @@ export class AuthService {
         '${current_url}',
         new URL(
           this.location.prepareExternalUrl(this.location.path()),
-          window.location.href
+          this.platformLocation.href
         ).toString()
       )
       .replace(

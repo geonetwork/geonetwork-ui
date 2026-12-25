@@ -93,7 +93,8 @@ export class BlockListComponent implements AfterViewInit, Paginable {
   }
 
   protected computeResponsiveSize(): ComponentSize {
-    if (window.innerWidth < 768) {
+    // the screen size is unknown on the server
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
       return 'XS'
     }
     return this.computeSubComponentSize()

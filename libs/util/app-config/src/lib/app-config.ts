@@ -405,38 +405,47 @@ export function loadAppConfig(
       if (!resp.ok) throw new Error('Configuration file could not be loaded')
       return resp.text()
     })
-    .then((conf) => {
-      let parsed: Record<string, unknown>
-      try {
-        parsed = TOML.parse(conf, { joiner: '\n', bigint: false })
-      } catch (e: any) {
-        throw new Error(
-          `An error occurred when parsing the configuration file: ${e.message}`
-        )
-      }
-      const issues: ConfigIssues = { warnings: [], errors: [] }
-      const config = Object.fromEntries(
-        sections.map((name) => [name, SECTION_PARSERS[name](parsed, issues)])
-      ) as Partial<AppConfig>
+    .then((conf) => loadAppConfigFromText(conf, sections))
+}
 
-      if (issues.errors.length) {
-        throw new Error(`One or more mandatory settings were missing from the configuration file.
+/**
+ * Same as `loadAppConfig`, from the content of the configuration file,
+ * e.g. when it is read from the disk by a server rendering the application
+ */
+export function loadAppConfigFromText(
+  conf: string,
+  sections = Object.keys(SECTION_PARSERS) as ConfigSectionName[]
+): Record<string, unknown> {
+  let parsed: Record<string, unknown>
+  try {
+    parsed = TOML.parse(conf, { joiner: '\n', bigint: false })
+  } catch (e: any) {
+    throw new Error(
+      `An error occurred when parsing the configuration file: ${e.message}`
+    )
+  }
+  const issues: ConfigIssues = { warnings: [], errors: [] }
+  const config = Object.fromEntries(
+    sections.map((name) => [name, SECTION_PARSERS[name](parsed, issues)])
+  ) as Partial<AppConfig>
+
+  if (issues.errors.length) {
+    throw new Error(`One or more mandatory settings were missing from the configuration file.
 ${issues.errors.join('\n')}`)
-      } else if (issues.warnings.length) {
-        console.warn(`One or more unexpected settings were encountered in the configuration file.
+  } else if (issues.warnings.length) {
+    console.warn(`One or more unexpected settings were encountered in the configuration file.
 ${issues.warnings.join('\n')}`)
-      }
+  }
 
-      globalConfig = config.global ?? null
-      themeConfig = config.theme ?? null
-      mapConfig = config.map ?? null
-      searchConfig = config.search ?? null
-      metadataQualityConfig = config.metadataQuality ?? null
-      editorConfig = config.editor ?? null
-      customTranslations = config.translations ?? {}
-      appConfigLoaded = true
-      return parsed
-    })
+  globalConfig = config.global ?? null
+  themeConfig = config.theme ?? null
+  mapConfig = config.map ?? null
+  searchConfig = config.search ?? null
+  metadataQualityConfig = config.metadataQuality ?? null
+  editorConfig = config.editor ?? null
+  customTranslations = config.translations ?? {}
+  appConfigLoaded = true
+  return parsed
 }
 
 export function isConfigLoaded() {

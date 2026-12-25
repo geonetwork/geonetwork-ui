@@ -4,6 +4,7 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { getRoleFromRoleCode } from '../iso19139/utils/role.mapper'
 import { Thesaurus } from './types'
+import { getDefaultBaseUrl } from '../common/url'
 import { getKeywordTypeFromKeywordTypeCode } from '../iso19139/utils/keyword.mapper'
 
 export type SourceWithUnknownProps = { [key: string]: unknown }
@@ -49,10 +50,7 @@ export const getArrayItem = (field, index) =>
 export const getAsArray = (field) =>
   Array.isArray(field) ? field : field !== null ? [field] : []
 
-export const getAsUrl = (
-  field,
-  location: string = window.location.toString()
-) => {
+export const getAsUrl = (field, location: string = getDefaultBaseUrl()) => {
   // an empty string is not a valid url, even though it could be considered an empty path to the root
   if (field === '' || field === null) return null
   let url = field

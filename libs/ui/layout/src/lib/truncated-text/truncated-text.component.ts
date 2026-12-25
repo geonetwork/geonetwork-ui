@@ -50,6 +50,8 @@ export class TruncatedTextComponent implements AfterViewInit, OnDestroy {
   private readonly mutationObserver: MutationObserver
 
   constructor() {
+    // the DOM observers do not exist on the server
+    if (typeof ResizeObserver === 'undefined') return
     this.resizeObserver = new ResizeObserver(() => {
       this.ngZone.run(() => this.checkTextTruncation())
     })

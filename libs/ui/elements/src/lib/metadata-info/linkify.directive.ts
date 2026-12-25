@@ -1,5 +1,13 @@
 /* eslint-disable @angular-eslint/directive-selector */
-import { Directive, ElementRef, OnInit, Renderer2, inject } from '@angular/core'
+import {
+  Directive,
+  ElementRef,
+  OnInit,
+  PLATFORM_ID,
+  Renderer2,
+  inject,
+} from '@angular/core'
+import { isPlatformBrowser } from '@angular/common'
 
 @Directive({
   selector: '[gnUiLinkify]',
@@ -8,8 +16,12 @@ import { Directive, ElementRef, OnInit, Renderer2, inject } from '@angular/core'
 export class GnUiLinkifyDirective implements OnInit {
   private el = inject(ElementRef)
   private renderer = inject(Renderer2)
+  // the links are added in the browser only: changing the DOM outside of Angular
+  // on the server would break the hydration
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
   ngOnInit() {
+    if (!this.isBrowser) return
     setTimeout(() => {
       this.processLinks(this.el.nativeElement)
     }, 0)

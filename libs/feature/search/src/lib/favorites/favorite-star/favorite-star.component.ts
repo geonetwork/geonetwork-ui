@@ -8,6 +8,7 @@ import {
   OnDestroy,
   ViewChild,
   inject,
+  PLATFORM_ID,
 } from '@angular/core'
 import {
   map,
@@ -23,7 +24,7 @@ import { Observable, Subscription } from 'rxjs'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { AuthService, FavoritesService } from '@geonetwork-ui/api/repository'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
-import { CommonModule } from '@angular/common'
+import { CommonModule, isPlatformBrowser } from '@angular/common'
 
 @Component({
   selector: 'gn-ui-favorite-star',
@@ -39,6 +40,8 @@ export class FavoriteStarComponent implements AfterViewInit, OnDestroy {
   private changeDetector = inject(ChangeDetectorRef)
   private authService = inject(AuthService)
   private translateService = inject(TranslateService)
+  // the login tooltip is created in the browser only
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
 
   @Input() displayLabel? = false
   @Input() displayCount? = true
@@ -79,7 +82,7 @@ export class FavoriteStarComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (this.supportsAuthentication) {
+    if (this.supportsAuthentication && this.isBrowser) {
       this.subscription = this.isAnonymous$
         .pipe(withLatestFrom(this.loginMessage$))
         .subscribe(([anonymous, loginMessage]) => {

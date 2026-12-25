@@ -91,8 +91,10 @@ export class InternalLinkCardComponent implements OnInit {
   }
 
   get displayContactIconOnly() {
-    const cardWidth =
-      this.elementRef.nativeElement.getBoundingClientRect().width
+    const element = this.elementRef.nativeElement
+    // the server cannot measure the card: the full contact is displayed
+    if (typeof element.getBoundingClientRect !== 'function') return false
+    const cardWidth = element.getBoundingClientRect().width
     return (
       this.record.ownerOrganization?.name &&
       this.metadataQualityDisplay &&

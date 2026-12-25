@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing'
 import { TranslateService } from '@ngx-translate/core'
 import { HttpClientTestingModule } from '@angular/common/http/testing'
 import { MockProvider } from 'ng-mocks'
-import { Location } from '@angular/common'
+import { Location, PlatformLocation } from '@angular/common'
 
 let loginUrlTokenMock
 const translateServiceMock = {
@@ -35,6 +35,7 @@ describe('AuthService', () => {
           prepareExternalUrl: (url: string) => `${mockAppBaseHref}${url}`,
           path: () => mockLocationPath,
         }),
+        MockProvider(PlatformLocation, { href: 'http://localhost/' }),
       ],
       imports: [HttpClientTestingModule],
     })
