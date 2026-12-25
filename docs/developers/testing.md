@@ -192,6 +192,8 @@ Follow these simple rules when writing end-to-end tests:
 3. Do _not_ navigate the legacy GeoNetwork interface as it is really slow and unreliable; if you need to interact with GeoNetwork (e.g. create or modify a user), use the REST API
 4. If your end-to-end test modifies something in the database (e.g. a record), it should _always_ do a clean-up, preferably in a `beforeEach()` step, or in an `afterEach()` step for the records it creates; do not do it at the end of the test itself, as a test might not run its full course in case of failure; do not rely on `before()` either, as it is not executed again when a failed test is retried
 5. When your test relies on external data (ex. a query on a WFS service showing up in a table), _always intercept the call_ and provide a fixture as a result; fixtures should always be as small as possible (no need to copy dozens of megabytes in the fixtures when 10 or 20 objects would suffice)
+   - calls to external servers are blocked during the tests (see `tools/e2e/network.ts`); the ones which should be intercepted appear as `blocked` in the Cypress log
+   - only match the path and the query parameters which make a difference, using `cy.intercept({ pathname, query })`; an interception matching a full URL is silently ignored as soon as the application changes one parameter
 
 ### Targeting nodes in the DOM
 
