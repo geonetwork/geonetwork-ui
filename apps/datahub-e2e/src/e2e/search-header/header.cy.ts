@@ -102,7 +102,6 @@ describe('header', () => {
         .find('[data-cy="recordTitle"]')
         .first()
         .should('contain', 'Accroches vélos MEL')
-      cy.screenshot({ capture: 'viewport' })
     })
     it('should display the search results on enter touch and close suggestions', () => {
       cy.get('gn-ui-fuzzy-search').type('velo{enter}')

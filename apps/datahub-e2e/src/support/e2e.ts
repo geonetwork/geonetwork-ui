@@ -13,9 +13,12 @@
 // https://on.cypress.io/configuration
 // ***********************************************************
 
+import installLogsCollector from 'cypress-terminal-report/src/installLogsCollector.js'
 import './commands'
 import { blockExternalRequests } from '../../../../tools/e2e/network'
 import { VIEWPORT_SIZE } from '../../../../tools/e2e/settings.js'
+
+installLogsCollector()
 
 beforeEach(() => {
   blockExternalRequests()

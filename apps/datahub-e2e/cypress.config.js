@@ -1,6 +1,5 @@
 import { defineConfig } from 'cypress'
 import { nxE2EPreset } from '@nx/cypress/plugins/cypress-preset'
-import { cypressBrowserPermissionsPlugin } from 'cypress-browser-permissions'
 import { fileURLToPath } from 'url'
 import { configureCommonPlugins } from '../../tools/e2e/plugins.js'
 
@@ -19,7 +18,6 @@ export default defineConfig({
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
     async setupNodeEvents(on, config) {
-      cypressBrowserPermissionsPlugin(on, config)
       configureCommonPlugins(on, config)
       return preset.setupNodeEvents(on, config)
     },

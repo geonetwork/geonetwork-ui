@@ -161,7 +161,6 @@ describe('Preview section', () => {
       .find('tbody')
       .children('tr', { timeout: 15000 }) // DuckDB is loaded first
       .should('have.length', 10)
-    cy.screenshot({ capture: 'fullPage' })
 
     // it should display the chart & dropdowns
     cy.get('@chartTab').click()
@@ -172,7 +171,6 @@ describe('Preview section', () => {
       .filter(':visible')
       .as('drop')
     cy.get('@drop').should('have.length', 4)
-    cy.screenshot({ capture: 'fullPage' })
 
     // TABLE
     cy.get('@previewSection')

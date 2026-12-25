@@ -46,7 +46,6 @@ describe('editor form', () => {
     cy.get('gn-ui-record-form').should('be.visible')
     cy.get('gn-ui-record-form gn-ui-form-field').should('have.length.gt', 0)
     cy.get('@saveStatus').should('eq', 'record_up_to_date')
-    cy.screenshot({ capture: 'fullPage' })
 
     // keeps the draft record
     cy.get('@abstractField').clear()
@@ -744,7 +743,6 @@ describe('editor form', () => {
         .find('input')
         .type('http://www.example.com/abcd/1234')
 
-      cy.screenshot({ capture: 'fullPage' })
       cy.editor_publishAndReload(recordUuid)
       cy.get('@accessContactPageBtn').click()
       cy.get('@saveStatus').should('eq', 'record_up_to_date')
@@ -927,7 +925,6 @@ describe('editor form', () => {
         .invoke('trim')
         .should('eql', 'new description')
       cy.get('@readmeLink').scrollIntoView()
-      cy.screenshot({ capture: 'viewport' })
 
       // deletes a resource
       // item count before deleting
@@ -1006,7 +1003,6 @@ describe('editor form', () => {
         .invoke('trim')
         .should('eql', 'new description')
       cy.get('@resourceService').scrollIntoView()
-      cy.screenshot({ capture: 'viewport' })
 
       // deletes a resource
       // item count before deleting

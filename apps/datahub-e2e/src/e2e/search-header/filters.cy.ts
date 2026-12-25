@@ -24,7 +24,6 @@ describe('filters and sorts', () => {
     cy.get('gn-ui-results-list-item')
       .first()
       .should('have.attr', 'data-cy', '85fb799c-aa0e-4d3a-8d6c-a574fde607e0')
-    cy.screenshot({ capture: 'viewport' })
   })
 
   it('should sort results by popularity', () => {

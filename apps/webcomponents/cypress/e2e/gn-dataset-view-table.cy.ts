@@ -13,7 +13,6 @@ it('gn-dataset-view-table', () => {
 
   // should display the table with 10 rows
   cy.get('@table').find('tbody').children('tr').should('have.length', 10)
-  cy.screenshot({ capture: 'fullPage' })
 
   // should sort the table on column click
   cy.get('@table').find('th').eq(1).click()

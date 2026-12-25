@@ -335,7 +335,6 @@ describe('Sections', () => {
       .invoke('text')
       .invoke('trim')
       .should('eql', '87%')
-    cy.screenshot({ capture: 'fullPage' })
 
     // it should not check all the criteria
     cy.get('gn-ui-metadata-quality')
@@ -415,7 +414,6 @@ describe('Sections', () => {
         .invoke('trim')
         .should('eq', filterFormat)
     })
-    cy.screenshot({ capture: 'fullPage' })
 
     // it downloads a file on click
     cy.get('datahub-record-downloads')
@@ -557,7 +555,6 @@ describe('Sections', () => {
     // it should open and close the panel on click on open panel button
     cy.get('@firstCard').find('button').eq(1).click({ force: true })
     cy.get('gn-ui-record-api-form').should('be.visible')
-    cy.screenshot({ capture: 'fullPage' })
     cy.get('@firstCard').find('button').eq(1).click()
     cy.get('gn-ui-record-api-form').should('not.be.visible')
   })
@@ -627,8 +624,6 @@ it('record with file distributions', () => {
     .children('button')
     .then((options) => options.toArray().map((el) => el.innerText.trim()))
     .should('deep.eq', ['csv (csv)', 'json (json)', 'geojson (geojson)'])
-
-  cy.screenshot({ capture: 'viewport' })
 })
 
 it('API query form', () => {
@@ -729,7 +724,6 @@ it('When the metadata does not exists', () => {
 
   // it should display an error message
   cy.get('gn-ui-error').should('exist')
-  cy.screenshot({ capture: 'viewport' })
 
   cy.get('meta[name="robots"]').should('have.attr', 'content', 'noindex')
 })

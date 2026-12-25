@@ -21,7 +21,6 @@ describe('home', () => {
       cy.get('[data-cy="addMoreBtn"]').should('be.visible')
       cy.get('body').then((body$) => {
         cy.viewport(body$.width(), body$.height())
-        cy.screenshot({ capture: 'viewport' })
       })
     })
     it('should display the orga and dataset link buttons', () => {
@@ -117,6 +116,5 @@ describe('home: my favorites button', () => {
       .then(function (resultTitle) {
         expect(resultTitle).to.eql(this.favoriteTitle)
       })
-    cy.screenshot({ capture: 'viewport' })
   })
 })
