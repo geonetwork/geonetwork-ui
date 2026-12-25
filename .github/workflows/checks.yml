@@ -265,6 +265,7 @@ jobs:
           path: |
             apps/datahub-e2e/cypress/screenshots/**/*
             apps/metadata-editor-e2e/cypress/screenshots/**/*
+            apps/webcomponents/cypress/screenshots/**/*
 
       - uses: thollander/actions-comment-pull-request@v3
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && steps.upload-screenshots.outputs.artifact-url
