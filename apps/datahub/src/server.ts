@@ -4,6 +4,7 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node'
+import compression from 'compression'
 import express from 'express'
 import { join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
@@ -54,6 +55,11 @@ if (devProxyTarget) {
     req.pipe(proxyReq)
   })
 }
+
+/**
+ * Compress the responses, as the nginx image does
+ */
+app.use(compression())
 
 /**
  * Serve static files from /browser
