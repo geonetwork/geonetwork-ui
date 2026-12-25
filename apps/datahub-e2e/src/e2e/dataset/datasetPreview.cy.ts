@@ -1,3 +1,5 @@
+import { stubInseeServices } from '../../../../../tools/e2e/stubs'
+
 const TMS_RECORD = 'zzz_nl_test_wfs_syth_la_ciotat'
 const INSEE_RECORD = '04bcec79-5b25-4b16-b635-73115f7456e4'
 
@@ -16,79 +18,20 @@ beforeEach(() => {
       statusCode: 400,
     }
   )
-  cy.intercept('GET', 'https://data.geopf.fr/tms/1.0.0/PLAN.IGN', {
-    fixture: 'PLAN_IGN.xml',
-  })
+  cy.intercept(
+    { hostname: 'data.geopf.fr', pathname: '/tms/1.0.0' },
+    {
+      fixture: 'geopf-tms-capabilities.xml',
+    }
+  )
+  cy.intercept(
+    { hostname: 'data.geopf.fr', pathname: '/tms/1.0.0/PLAN.IGN' },
+    {
+      fixture: 'PLAN_IGN.xml',
+    }
+  )
 
-  // GEOSERVER stubs
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/ows?SERVICE=WMS&REQUEST=GetCapabilities',
-    {
-      fixture: 'insee-wms-getcapabilities.xml',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/ows?SERVICE=WFS&REQUEST=GetCapabilities',
-    {
-      fixture: 'insee-wfs-getcapabilities.xml',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&RESULTTYPE=hits&COUNT=1',
-    {
-      fixture: 'insee-wfs-table-hits.xml',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=application%2Fjson&PROPERTYNAME=oid%2Cidk%2Cmen%2Cmen_occ5%2Cpt_men_occ5&COUNT=10&SRSNAME=EPSG%3A4326',
-    {
-      fixture: 'insee-wfs-table-data.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=application%2Fjson&SRSNAME=EPSG%3A4326',
-    {
-      fixture: 'insee-wfs-table-data.json',
-    }
-  )
-  //Note: The real WFS of this example responds with an error to this request due to a missing primary key in the table
-  cy.intercept(
-    'GET',
-    'geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=application%2Fjson&PROPERTYNAME=oid%2Cidk%2Cmen%2Cmen_occ5%2Cpt_men_occ5&COUNT=10&SRSNAME=EPSG%3A4326&STARTINDEX=10',
-    {
-      fixture: 'insee-wfs-table-data-page2.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    'geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=application%2Fjson&PROPERTYNAME=oid%2Cidk%2Cmen%2Cmen_occ5%2Cpt_men_occ5&COUNT=10&SRSNAME=EPSG%3A4326&SORTBY=idk+D',
-    {
-      fixture: 'insee-wfs-table-data-sort-idk.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/ows?REQUEST=GetMap&SERVICE=WMS&VERSION=1.3.0&FORMAT=image%2Fpng&STYLES=&TRANSPARENT=true&LAYERS=rectangles_200m_menage_erbm*',
-    {
-      fixture: 'insee-rectangles_200m_menage_erbm.png',
-    }
-  )
-  cy.intercept(
-    { pathname: '/geoserver/insee/ows', query: { REQUEST: 'GetFeatureInfo' } },
-    { fixture: 'insee-wms-getfeatureinfo.json' }
-  )
-  cy.intercept(
-    'GET',
-    '/geoserver/insee/wfs?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=insee%3Arectangles_200m_menage_erbm&OUTPUTFORMAT=csv',
-    {
-      fixture: 'insee-rectangles_200m_menage_erbm.csv',
-    }
-  )
+  stubInseeServices()
 
   // OPENDATASOFT stub
   cy.intercept(
@@ -99,50 +42,27 @@ beforeEach(() => {
     }
   )
 
-  // STAC stubs
-  // no date filter; declared first so that the stubs below take precedence
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*',
-    {
-      fixture: 'stac-items-no-date.json',
-    }
+  // STAC stubs; the last matching stub is used
+  const stubStacItems = (query: Record<string, RegExp>, fixture: string) =>
+    cy.intercept(
+      { pathname: '/collections/sentinel2-l2a-sen2cor/items', query },
+      { fixture }
+    )
+  const recordExtent = /^2016-01-02T10.*\/2025-10-29T07/
+  stubStacItems({}, 'stac-items-no-date.json')
+  stubStacItems({ datetime: recordExtent }, 'stac-items-page-1.json')
+  stubStacItems(
+    { datetime: recordExtent, token: /^next:/ },
+    'stac-items-page-2.json'
   )
-  // "limit=12*": a bbox is added once the filters have been reset
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z',
-    {
-      fixture: 'stac-items-page-1.json',
-    }
+  // the dates are in the timezone of the browser
+  stubStacItems(
+    { datetime: /^2016-01-02T10.*\/(2019-12-31|2020-01-01)/ },
+    'stac-items-date-modified.json'
   )
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z&token=next%3Asentinel2-l2a-sen2cor%3AS2C_20251024T074011025000Z_37MCT_0511_204a05c2af',
-    {
-      fixture: 'stac-items-page-2.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z&token=prev%3Asentinel2-l2a-sen2cor%3AS2A_20251024T072221024000Z_38LNH_0511_c4fba6046c',
-    {
-      fixture: 'stac-items-page-1.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime=2016-01-02T10%3A54%3A42.030Z%2F{2019-12-31T23,2020-01-01T00}%3A00%3A00.000Z',
-    {
-      fixture: 'stac-items-date-modified.json',
-    }
-  )
-  cy.intercept(
-    'GET',
-    'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12*&datetime={1989-12-31T23,1990-01-01T00}%3A00%3A00.000Z%2F{1994-12-31T23,1995-01-01T00}%3A00%3A00.000Z',
-    {
-      fixture: 'stac-items-empty.json',
-    }
+  stubStacItems(
+    { datetime: /^(1989-12-31|1990-01-01).*\/(1994-12-31|1995-01-01)/ },
+    'stac-items-empty.json'
   )
 })
 

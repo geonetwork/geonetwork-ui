@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TileMapService version="1.0.0" services="https://data.geopf.fr/tms">
+  <Title>API Géoplateforme - Diffusion de tuiles vectorielles TMS</Title>
+  <Abstract/>
+  <TileMaps>
+    <TileMap title="Plan IGN" srs="EPSG:3857" profile="none" extension="pbf" href="https://data.geopf.fr/tms/1.0.0/PLAN.IGN"/>
+  </TileMaps>
+</TileMapService>
