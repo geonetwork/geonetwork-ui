@@ -8,13 +8,17 @@
 // https://on.cypress.io/custom-commands
 // ***********************************************
 
-// eslint-disable-next-line @typescript-eslint/no-namespace
-declare namespace Cypress {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface Chainable<Subject> {
-    // interaction with gn-ui-dropdown-selector
-    openDropdown(): Chainable<JQuery<HTMLElement>>
-    selectDropdownOption(value: string): void
+import '../../../../tools/e2e/step'
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Cypress {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface Chainable<Subject> {
+      // interaction with gn-ui-dropdown-selector
+      openDropdown(): Chainable<JQuery<HTMLElement>>
+      selectDropdownOption(value: string): void
+    }
   }
 }
 

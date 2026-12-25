@@ -1,23 +1,4 @@
-const fakeUser = {
-  username: 'e2e_specific_user',
-  password: 'Abcde12!',
-  email: 'jitewaboh@lagify.com',
-  name: 'Homer',
-  surname: 'Simpson',
-}
-
-before(() => {
-  cy.login('admin', 'admin', false)
-  cy.addUser(
-    fakeUser.username,
-    fakeUser.password,
-    fakeUser.email,
-    fakeUser.name,
-    fakeUser.surname
-  )
-})
-
-describe('dashboard (landing page)', () => {
+describe('dashboard', () => {
   let newRecordUuid: string
 
   // delete the new record to not leak to other tests
@@ -32,30 +13,32 @@ describe('dashboard (landing page)', () => {
     cy.visit('/')
   })
 
-  it('home page', () => {
-    // it redirects to search
+  it('should list, sort, select and paginate the catalog records', () => {
+    cy.step('should redirect to search')
     cy.url().should('include', '/catalog/search')
 
-    // it should display default avatar (monsterid)
+    cy.step('should display default avatar (monsterid)')
     cy.get('gn-ui-avatar')
       .children('img')
       .should('have.attr', 'src')
       .should('eq', 'https://www.gravatar.com/avatar/?d=monsterid')
 
-    // it should display the correct amount of records
+    cy.step('should display the correct amount of records')
     cy.get('gn-ui-results-table')
       .find('[data-cy="table-row"]')
       .should('have.length', '15')
 
     // MULTILINGUAL
 
-    // it should show a multilingual icon when the record is multilingual
+    cy.step('should show a multilingual icon when the record is multilingual')
     cy.get('gn-ui-results-table')
       .find('[data-cy-title="Leitungskataster Fernwärme AEW Energie AG"]')
       .find('[data-cy="multilingual-indicator"]')
       .should('exist')
 
-    // it should NOT show a multilingual icon when the record is NOT multilingual
+    cy.step(
+      'should NOT show a multilingual icon when the record is NOT multilingual'
+    )
     cy.get('gn-ui-results-table')
       .find(
         '[data-cy-title="Zones de collecte de déchets en porte à porte - par flux de collecte, jour et horaire de tournée"]'
@@ -65,25 +48,13 @@ describe('dashboard (landing page)', () => {
 
     // PAGINATION
 
-    // it should display different results on click on arrow
+    cy.step('should display different results on click on arrow')
     cy.get('gn-ui-results-table')
       .find('.table-row-cell')
       .eq(1)
       .invoke('text')
       .invoke('trim')
       .as('pageOneFirstRecord')
-
-    // go to page 2 (url): first record is different!
-    // FIXME: this test passes but it's a false positive: the page parameter is actually not taken correctly into account!
-    // cy.visit('/catalog/search?_page=2')
-    // cy.then(function () {
-    //   cy.get('gn-ui-results-table')
-    //     .find('.table-row-cell')
-    //     .eq(1)
-    //     .invoke('text')
-    //     .invoke('trim')
-    //     .should('not.equal', this.pageOneFirstRecord)
-    // })
 
     // go to page 2 (click)
     cy.get('gn-ui-pagination-buttons').find('[data-test="page-2"]').click()
@@ -116,7 +87,9 @@ describe('dashboard (landing page)', () => {
       .find('[data-cy="resultItemTitle"]')
       .should('exist')
 
-    // it should show the correct amount of selected records when they are selected
+    cy.step(
+      'should show the correct amount of selected records when they are selected'
+    )
     cy.get('gn-ui-results-table')
       .find('.table-row-cell gn-ui-checkbox')
       .as('checkboxes')
@@ -134,7 +107,7 @@ describe('dashboard (landing page)', () => {
         }
       })
 
-    // it should show nothing when none are selected
+    cy.step('should show nothing when none are selected')
     cy.get('[data-cy=records-information]').should(
       'not.have.descendants',
       '[data-test=selected-count]'
@@ -142,7 +115,7 @@ describe('dashboard (landing page)', () => {
 
     // SORTING
 
-    // it should order the result list on click
+    cy.step('should order the result list on click')
     const firstTitleShouldContain = (title: string) =>
       cy
         .get('gn-ui-results-table [data-cy="resultItemTitle"]')
@@ -156,8 +129,8 @@ describe('dashboard (landing page)', () => {
     firstTitleShouldContain('Zones de collecte de déchets')
   })
 
-  it('Account settings access', () => {
-    // it should navigate to the account settings page
+  it('should open the account settings', () => {
+    cy.step('should navigate to the account settings page')
     cy.get('md-editor-sidebar')
       .find('[data-cy=account-link]')
       .invoke('removeAttr', 'target')
@@ -165,7 +138,7 @@ describe('dashboard (landing page)', () => {
     cy.url().should('include', '/admin.console')
   })
 
-  it('author and publishing status', () => {
+  it('should display the author and the publication status', () => {
     // wait for results
     cy.get('gn-ui-results-table')
       .find('[data-cy="resultItemTitle"]')
@@ -195,7 +168,7 @@ describe('dashboard (landing page)', () => {
       .invoke('text')
       .should('eq', 'My dataset')
 
-    // it should display the right info for unpublished records
+    cy.step('should display the right info for unpublished records')
     cy.get('@record')
       .children('div')
       .eq(4)
@@ -208,7 +181,7 @@ describe('dashboard (landing page)', () => {
       .should('include.text', 'Not published')
     cy.get('@record').children('div').eq(6).should('contain', ' - ')
 
-    // it should display the right info for published records
+    cy.step('should display the right info for published records')
     cy.get('md-editor-dashboard-menu').find('a').eq(1).click()
     // sort by title, as the default order depends on the indexing
     cy.get('md-editor-my-records').find('.table-header-cell').eq(1).click()
@@ -229,18 +202,18 @@ describe('dashboard (landing page)', () => {
     cy.get('@record').children('div').eq(6).should('not.contain', ' - ')
   })
 
-  it('my records', () => {
+  it('should only list the records of the user in "my records"', () => {
     // navigate
     cy.get('md-editor-dashboard-menu').find('a').eq(1).click()
 
-    // it should only display records I own
+    cy.step('should only display records I own')
     cy.get('gn-ui-results-table')
       .find('[data-cy="table-row"]')
       .find('ng-icon')
       .next()
       .should('contain', 'admin admin')
 
-    // it should display the correct amount of records
+    cy.step('should display the correct amount of records')
     cy.get('gn-ui-results-table')
       .find('[data-cy="table-row"]')
       .should('have.length', '15')
@@ -251,7 +224,7 @@ describe('dashboard (landing page)', () => {
       .invoke('text')
       .as('firstRecordTitle')
 
-    // it should sort the records by title
+    cy.step('should sort the records by title')
     cy.get('gn-ui-results-table').find('.table-header-cell').eq(1).click()
     cy.then(function () {
       cy.get('gn-ui-results-table')
@@ -262,7 +235,7 @@ describe('dashboard (landing page)', () => {
     })
   })
 
-  it('search', () => {
+  it('should search all the records and the records of the user', () => {
     function checkDashboardFiltered() {
       cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type(
         '{selectall}{del}velo{enter}'
@@ -282,13 +255,13 @@ describe('dashboard (landing page)', () => {
     }
 
     // allRecords search input
-    // it should filter the dashboard based on the search input
+    cy.step('should filter the dashboard based on the search input')
     checkDashboardFiltered()
 
-    // it should navigate to the record selected in the autocomplete
+    cy.step('should navigate to the record selected in the autocomplete')
     checkAutocompleteSelected()
 
-    // it should clear the search input when navigating to my records
+    cy.step('should clear the search input when navigating to my records')
     cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('velo')
     cy.get('md-editor-dashboard-menu').find('a').eq(1).click()
     cy.url().should('include', '/my-space/my-records')
@@ -300,19 +273,19 @@ describe('dashboard (landing page)', () => {
     // myRecords search input
     cy.visit('/my-space/my-records')
 
-    // it should filter the dashboard based on the search input
+    cy.step('should filter the dashboard based on the search input')
     checkDashboardFiltered()
 
-    // it should navigate to the record selected in the autocomplete
+    cy.step('should navigate to the record selected in the autocomplete')
     checkAutocompleteSelected()
 
-    // it should clear the search input when navigating to all records
+    cy.step('should clear the search input when navigating to all records')
     cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('velo')
     cy.get('md-editor-dashboard-menu').find('a').first().click()
     cy.url().should('include', '/catalog/search')
     cy.get('gn-ui-autocomplete input').should('have.value', '')
 
-    // it should allow to search in the entire catalog
+    cy.step('should allow to search in the entire catalog')
     cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('mat{enter}')
     cy.get('gn-ui-interactive-table')
       .find('[data-cy="table-row"]')
@@ -320,7 +293,7 @@ describe('dashboard (landing page)', () => {
     cy.url().should('include', '/search?q=mat')
     cy.url().should('not.include', 'owner')
 
-    // it should not show the feature catalog
+    cy.step('should not show the feature catalog')
     cy.get('gn-ui-autocomplete').type('{selectall}{del}catalog')
     cy.get('mat-option').should('not.contain.text', 'Feature Catalog')
   })
@@ -388,13 +361,13 @@ describe('dashboard (landing page)', () => {
             .should('eq', 'Accroches vélos MEL')
         })
     }
-    it('allRecords search filter', () => {
-      // it should contain filter component with three search filters
+    it('should filter all the records by editor and by date', () => {
+      cy.step('should contain filter component with three search filters')
       cy.get('md-editor-search-filters')
         .find('gn-ui-button')
         .should('have.length', 3)
 
-      // it should filter the record list by user (Barbara Roberts)
+      cy.step('should filter the record list by user (Barbara Roberts)')
       selectUser(1)
       cy.get('gn-ui-interactive-table')
         .find('[data-cy="table-row"]')
@@ -405,14 +378,16 @@ describe('dashboard (landing page)', () => {
           cy.wrap($ownerInfo).invoke('text').should('eq', 'Barbara Roberts')
         })
 
-      // it should filter the record list by last update (changeDate)
+      cy.step('should filter the record list by last update (changeDate)')
       deselectUsers(false)
       cy.clickOnBody()
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(1).click()
       selectDateRange()
       checkFilterByChangeDate()
 
-      // it should display the expand icon for the date range dropdown correctly
+      cy.step(
+        'should display the expand icon for the date range dropdown correctly'
+      )
       cy.get('md-editor-search-filters')
         .find('gn-ui-date-range-dropdown [data-test="dropdown-toggle"]')
         .should('have.attr', 'ng-reflect-name', 'matExpandMore')
@@ -421,7 +396,7 @@ describe('dashboard (landing page)', () => {
         .find('gn-ui-date-range-dropdown [data-test="dropdown-toggle"]')
         .should('have.attr', 'ng-reflect-name', 'matExpandLess')
 
-      // it should clear both bounds at once
+      cy.step('should clear both bounds at once')
       cy.clickOnBody()
       cy.get('md-editor-search-filters')
         .find('gn-ui-date-range-dropdown [data-test="dropdown-clear"]')
@@ -430,12 +405,12 @@ describe('dashboard (landing page)', () => {
         .find('[data-cy="table-row"]')
         .should('have.length.greaterThan', 1)
 
-      // it should filter from a date range typed with the keyboard
+      cy.step('should filter from a date range typed with the keyboard')
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(1).click()
       typeDateRange('08/01/2024', '08/30/2024')
       checkFilterByChangeDate()
 
-      // it should filter on an open interval with only a start date
+      cy.step('should filter on an open interval with only a start date')
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(1).click()
       cy.get('[data-test="end-date-input"]').clear()
       cy.get('[data-test="end-date-input"]').type('{enter}')
@@ -451,33 +426,33 @@ describe('dashboard (landing page)', () => {
         .invoke('text')
         .should('eq', ' 1 ')
     })
-    it('myRecords search filters', () => {
+    it('should filter the records of the user by date', () => {
       cy.visit('/my-space/my-records')
 
-      // it should contain filter component with two search filters
+      cy.step('should contain filter component with two search filters')
       cy.get('md-editor-search-filters')
         .find('gn-ui-button')
         .should('have.length', 2)
 
-      // it should filter the record list by last update (changeDate)
+      cy.step('should filter the record list by last update (changeDate)')
       cy.get('md-editor-search-filters').find('gn-ui-button').first().click()
       selectDateRange()
       checkFilterByChangeDate()
     })
-    it('allRecord search filters summary', () => {
-      // it should not display anything without selected filters
+    it('should summarize the active filters on all the records', () => {
+      cy.step('should not display anything without selected filters')
       cy.get('gn-ui-search-filters-summary-item').should('not.exist')
 
       // SELECTING USERS
       selectUser(1)
 
-      // it should display a label for badges of selected users
+      cy.step('should display a label for badges of selected users')
       cy.get('gn-ui-search-filters-summary')
         .find('[data-cy="filterSummaryLabel"]')
         .invoke('text')
         .should('eq', 'Editor: ')
 
-      // it should display the badge for a selected user
+      cy.step('should display the badge for a selected user')
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
         .should('have.length', 1)
@@ -486,7 +461,7 @@ describe('dashboard (landing page)', () => {
         .invoke('text')
         .should('eq', 'Barbara Roberts')
 
-      // it should display a second badge for a second selected user
+      cy.step('should display a second badge for a second selected user')
       selectUser(0, false)
       cy.clickOnBody()
       cy.get('gn-ui-search-filters-summary')
@@ -498,7 +473,7 @@ describe('dashboard (landing page)', () => {
         .invoke('text')
         .should('eq', 'admin admin')
 
-      // it should remove one of two badges when a badge cross is clicked
+      cy.step('should remove one of two badges when a badge cross is clicked')
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
         .eq(0)
@@ -514,19 +489,19 @@ describe('dashboard (landing page)', () => {
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(1).click()
       selectDateRange()
 
-      // it should display a label for the date range
+      cy.step('should display a label for the date range')
       cy.get('gn-ui-search-filters-summary')
         .find('[data-cy="filterSummaryLabel"]')
         .invoke('text')
         .should('eq', 'Updated: ')
 
-      // it should display the badge for the selected date range
+      cy.step('should display the badge for the selected date range')
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
         .invoke('text')
         .should('eq', '08/01/2024 - 08/30/2024')
 
-      // it should remove the badge when the badge cross is clicked
+      cy.step('should remove the badge when the badge cross is clicked')
       cy.clickOnBody()
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
@@ -536,28 +511,28 @@ describe('dashboard (landing page)', () => {
         .find('gn-ui-badge')
         .should('not.exist')
 
-      // SELECTING MULTIPLE FILTERS (users and date range)', () => {
+      // SELECTING MULTIPLE FILTERS (users and date range)
       selectUser(0)
       cy.clickOnBody()
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(1).click()
       selectDateRange()
 
-      // it should display both badges
+      cy.step('should display both badges')
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
         .should('have.length', 2)
 
-      // it should clear all filters when the clear button is clicked
+      cy.step('should clear all filters when the clear button is clicked')
       cy.get('gn-ui-search-filters-summary').find('button').last().click()
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
         .should('have.length', 0)
       cy.get('gn-ui-search-filters-summary-item').should('not.exist')
     })
-    it('myRecords search filters summary', () => {
+    it('should summarize the active filters on the records of the user', () => {
       cy.visit('/my-space/my-records')
 
-      // it should not display anything without selected filters
+      cy.step('should not display anything without selected filters')
       cy.get('gn-ui-search-filters-summary-item').should('not.exist')
 
       // SELECTING DATE RANGE
@@ -565,19 +540,19 @@ describe('dashboard (landing page)', () => {
       cy.get('md-editor-search-filters').find('gn-ui-button').eq(0).click()
       selectDateRange()
 
-      // it should display a label for the date range
+      cy.step('should display a label for the date range')
       cy.get('gn-ui-search-filters-summary')
         .find('[data-cy="filterSummaryLabel"]')
         .invoke('text')
         .should('eq', 'Updated: ')
 
-      // it should display the badge for the selected date range
+      cy.step('should display the badge for the selected date range')
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
         .invoke('text')
         .should('eq', '08/01/2024 - 08/30/2024')
 
-      // it should remove the badge when the badge cross is clicked
+      cy.step('should remove the badge when the badge cross is clicked')
       cy.clickOnBody()
       cy.get('gn-ui-search-filters-summary')
         .find('gn-ui-badge')
@@ -590,17 +565,17 @@ describe('dashboard (landing page)', () => {
   })
 })
 
-describe('editing restrictions as non admin', () => {
+describe('dashboard of a user who is not admin', () => {
   beforeEach(() => {
     cy.login('barbie', 'p4ssworD_', false)
     cy.visit('/')
   })
 
-  it('editing access restrictions', () => {
+  it('should only let the user edit the records of their organization', () => {
     // sort by title, so that the record is on the first page
     cy.get('gn-ui-results-table').find('.table-header-cell').eq(1).click()
 
-    // it should not have edit rights on other organization records
+    cy.step('should not have edit rights on other organization records')
     cy.get('gn-ui-results-table')
       .find('[data-cy-title="Accroches vélos MEL"]')
       .as('otherOrgRecord')
@@ -626,7 +601,7 @@ describe('editing restrictions as non admin', () => {
     // sort by owner
     cy.get('gn-ui-results-table').find('.table-header-cell').eq(3).click()
 
-    // it should have edit rights on their organization records
+    cy.step('should have edit rights on their organization records')
     cy.get('gn-ui-results-table')
       .find('[data-cy="table-row"]')
       .first()
@@ -640,7 +615,9 @@ describe('editing restrictions as non admin', () => {
     cy.get('@firstRecord').children('div').eq(2).click()
     cy.url().should('include', '/edit/')
 
-    // it should not allow the user to directly access other organization records and let them go back to the catalog
+    cy.step(
+      'should not allow the user to directly access other organization records and let them go back to the catalog'
+    )
     cy.visit('/edit/accroche_velos')
     cy.get('md-editor-page-error').should('be.visible')
     cy.get('md-editor-page-error').find('a').click()
@@ -648,14 +625,14 @@ describe('editing restrictions as non admin', () => {
   })
 })
 
-describe('Logging in and out', () => {
-  it('when the user is not logged in', () => {
-    // it redirects to the login page
+describe('authentication', () => {
+  it('should redirect an anonymous user to the login page', () => {
+    cy.step('should redirect to the login page')
     cy.visit('/')
     cy.url().should('include', '/catalog.signin?redirect=')
   })
 
-  it('logging out', () => {
+  it('should log out', () => {
     cy.login('admin', 'admin', false)
     cy.visit('/catalog/search')
 
@@ -664,7 +641,7 @@ describe('Logging in and out', () => {
       .find('[data-cy=table-row]')
       .should('have.length.above', 1)
 
-    // it logs out the user
+    cy.step('should log out the user')
     cy.get('gn-ui-avatar').should('be.visible')
     cy.get('md-editor-sidebar').find('[data-cy=logout-button]').click()
     cy.url().should('include', '/catalog.signin?redirect=')

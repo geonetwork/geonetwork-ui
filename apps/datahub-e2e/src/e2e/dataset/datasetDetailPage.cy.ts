@@ -48,15 +48,17 @@ beforeEach(() => {
   })
 })
 
-describe('Sections', () => {
-  it('About section', () => {
+describe('dataset page', () => {
+  it('should display the description, details and producer of the dataset', () => {
     cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
 
-    //it should not display a meta tag with name="robots" and content="noindex"
+    cy.step(
+      'should not display a meta tag with name="robots" and content="noindex"'
+    )
     cy.get('datahub-record-metadata').find('[id="about"]').should('exist')
     cy.get('meta[name="robots"]').should('not.exist')
 
-    // it should display the description
+    cy.step('should display the description')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-markdown-parser')
@@ -64,7 +66,7 @@ describe('Sections', () => {
       .invoke('trim')
       .should('not.eql', '')
 
-    // it should display the read more button and expand description
+    cy.step('should display the read more button and expand description')
     cy.visit('/dataset/01491630-78ce-49f3-b479-4b30dabc4c69')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
@@ -76,7 +78,7 @@ describe('Sections', () => {
     cy.get('@maxLines').find('.ease-in').should('exist')
     cy.go('back')
 
-    // it should display the contact details
+    cy.step('should display the contact details')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-metadata-contact')
@@ -87,7 +89,7 @@ describe('Sections', () => {
       .find('gn-ui-metadata-catalog')
       .should('have.length', 1)
 
-    // it should display the catalog details
+    cy.step('should display the catalog details')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-metadata-catalog')
@@ -98,17 +100,17 @@ describe('Sections', () => {
       .invoke('trim')
       .should('not.eql', '')
 
-    // it should display the keywords
+    cy.step('should display the keywords')
     cy.get('.metadata-info-keywords')
       .find('gn-ui-badge')
       .should('have.length.gt', 0)
 
-    // it should display four expandable panels
+    cy.step('should display four expandable panels')
     cy.get('datahub-record-metadata')
       .find('gn-ui-expandable-panel')
       .should('have.length', 4)
 
-    // it should display the lineage
+    cy.step('should display the lineage')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-markdown-parser')
@@ -116,7 +118,7 @@ describe('Sections', () => {
       .invoke('trim')
       .should('not.eq', '')
 
-    // it should display one contact pill in the contacts panel
+    cy.step('should display one contact pill in the contacts panel')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-expandable-panel')
@@ -129,7 +131,7 @@ describe('Sections', () => {
       .find('[data-test="contact-pill"]')
       .should('have.length', 1)
 
-    // it should display the data producer elements
+    cy.step('should display the data producer elements')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-thumbnail')
@@ -140,7 +142,9 @@ describe('Sections', () => {
       .children('div')
       .should('have.length', 4)
 
-    // it should display the resource creation date (for resource), the publication date (for resource), the frequency, the languages and the temporal extent
+    cy.step(
+      'should display the resource creation date (for resource), the publication date (for resource), the frequency, the languages and the temporal extent'
+    )
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-expandable-panel')
@@ -169,7 +173,7 @@ describe('Sections', () => {
       .invoke('attr', 'title')
       .should('contain', '3/17/2024')
 
-    // it should not display the same text twice in the constraints
+    cy.step('should not display the same text twice in the constraints')
 
     // this dataset has the same text for the license and the legal constraints
     cy.visit('/dataset/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
@@ -188,7 +192,7 @@ describe('Sections', () => {
 
     cy.go('back')
 
-    // it should go to provider website on click
+    cy.step('should go to provider website on click')
     cy.get('datahub-record-metadata')
       .find('[id="about"]')
       .find('gn-ui-metadata-contact')
@@ -202,7 +206,9 @@ describe('Sections', () => {
       .invoke('attr', 'href')
       .should('eq', 'https://www.geo2france.fr/')
 
-    // it should go to dataset search page when clicking on keyword and filter by keyword
+    cy.step(
+      'should go to dataset search page when clicking on keyword and filter by keyword'
+    )
     cy.get('.metadata-info-keywords')
       .find('gn-ui-badge')
       .should('have.length.gt', 0)
@@ -219,16 +225,18 @@ describe('Sections', () => {
       })
     cy.go('back')
 
-    // it should go to dataset search page when clicking on org name and filter by org
+    cy.step(
+      'should go to dataset search page when clicking on org name and filter by org'
+    )
     cy.get('[data-cy="organization-name-link"]').eq(0).click()
     cy.url().should('include', '/search?organization=')
 
     cy.go('back')
 
-    // it should not display DOI when not available
+    cy.step('should not display DOI when not available')
     cy.get('gn-ui-metadata-doi').should('not.exist')
 
-    // it should display DOI when available
+    cy.step('should display DOI when available')
     cy.visit('/dataset/9e1ea778-d0ce-4b49-90b7-37bc0e448300')
     cy.get('gn-ui-metadata-doi').should('be.visible')
     cy.get('gn-ui-metadata-doi')
@@ -243,7 +251,7 @@ describe('Sections', () => {
       .and('have.attr', 'href')
       .and('include', 'doi.org')
 
-    // it should copy DOI to clipboard
+    cy.step('should copy DOI to clipboard')
     cy.window().then((win) =>
       cy.stub(win.navigator.clipboard, 'writeText').as('copyDoi')
     )
@@ -251,7 +259,7 @@ describe('Sections', () => {
     cy.get('@copyDoi').should('have.been.calledWithMatch', '10.')
   })
 
-  it('Contact details overlay', () => {
+  it('should open and close the details of a contact', () => {
     cy.visit('/dataset/01491630-78ce-49f3-b479-4b30dabc4c69')
 
     // open the contacts panel
@@ -262,11 +270,11 @@ describe('Sections', () => {
       .click()
     cy.get('[data-test="contact-pill"]').first().as('contactPill')
 
-    // it should open the contact details overlay when clicking the pill
+    cy.step('should open the contact details overlay when clicking the pill')
     cy.get('@contactPill').click()
     cy.get('[data-test="contact-details"]').should('be.visible')
 
-    // it should display the contact name matching the pill label
+    cy.step('should display the contact name matching the pill label')
     cy.get('@contactPill')
       .find('span[title]')
       .invoke('text')
@@ -279,7 +287,7 @@ describe('Sections', () => {
           .should('eql', pillLabel)
       })
 
-    // it should display the contact email as a mailto link
+    cy.step('should display the contact email as a mailto link')
     cy.get('[data-test="contact-details-email"]')
       .invoke('text')
       .should('include', '@')
@@ -287,11 +295,11 @@ describe('Sections', () => {
       .invoke('attr', 'href')
       .should('match', /^mailto:/)
 
-    // it should close the overlay when clicking the pill again
+    cy.step('should close the overlay when clicking the pill again')
     cy.get('@contactPill').click()
     cy.get('[data-test="contact-details"]').should('not.exist')
 
-    // it should close the overlay when clicking outside of it
+    cy.step('should close the overlay when clicking outside of it')
     cy.get('@contactPill').click()
     cy.get('[data-test="contact-details"]').should('be.visible')
     // click the page title, which sits above the overlay and is not covered by it
@@ -299,9 +307,9 @@ describe('Sections', () => {
     cy.get('[data-test="contact-details"]').should('not.exist')
   })
 
-  it('Metadata quality widget', () => {
+  it('should display the metadata quality when enabled', () => {
     function scoreIs100Percent() {
-      // it should display the score
+      cy.step('should display the score')
       cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
         .eq(0)
         .find('[data-cy=progressPercentage]')
@@ -328,7 +336,7 @@ describe('Sections', () => {
     // Score is less than 100%
     cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
 
-    // it should display the score
+    cy.step('should display the score')
     cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
       .eq(0)
       .find('[data-cy=progressPercentage]')
@@ -336,7 +344,7 @@ describe('Sections', () => {
       .invoke('trim')
       .should('eql', '87%')
 
-    // it should not check all the criteria
+    cy.step('should not check all the criteria')
     cy.get('gn-ui-metadata-quality')
       .find('gn-ui-popover')
       .first()
@@ -362,10 +370,10 @@ describe('Sections', () => {
     scoreIs100Percent()
   })
 
-  it('Downloads section', () => {
+  it('should list and filter the downloads', () => {
     cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
 
-    // it should have a list of downloads based on the WFS capabilities
+    cy.step('should have a list of downloads based on the WFS capabilities')
     cy.get('datahub-record-downloads')
       .find('gn-ui-block-list gn-ui-download-item [data-cy="download-format"]')
       .then((formatBadges) => {
@@ -385,7 +393,9 @@ describe('Sections', () => {
         ])
       })
 
-    // it should have filter buttons for each download types + all and others
+    cy.step(
+      'should have filter buttons for each download types + all and others'
+    )
     cy.get('[data-cy="download-format-filters"]')
       .find('gn-ui-button')
       .should('have.length', 6)
@@ -398,7 +408,7 @@ describe('Sections', () => {
         expect(formats).to.eql(['all', 'csv', 'excel', 'json', 'shp', 'others'])
       })
 
-    // it filters the download list on format filter click
+    cy.step('should filter the download list on format filter click')
     cy.get('[data-cy="download-format-filters"]')
       .find('gn-ui-button')
       .children('button')
@@ -415,7 +425,7 @@ describe('Sections', () => {
         .should('eq', filterFormat)
     })
 
-    // it downloads a file on click
+    cy.step('should download a file on click')
     cy.get('datahub-record-downloads')
       .find('gn-ui-download-item')
       .first()
@@ -430,7 +440,9 @@ describe('Sections', () => {
       )
     // note: we're not trying to download the file anymore as there's no way to intercept the request
 
-    // it displays the full list after clicking two times on one filter
+    cy.step(
+      'should display the full list after clicking two times on one filter'
+    )
     cy.get('datahub-record-downloads')
       .find('gn-ui-button')
       .children('button')
@@ -451,33 +463,33 @@ describe('Sections', () => {
       })
   })
 
-  it('Links section', () => {
+  it('should list the links and APIs', () => {
     cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
     cy.get('datahub-record-otherlinks').as('otherLinks')
 
     // display on desktop
-    //it should display links in a grid layout
+    cy.step('should display links in a grid layout')
     cy.viewport(1200, 800)
     cy.get('@otherLinks').find('gn-ui-block-list').should('be.visible')
     cy.get('@otherLinks').find('gn-ui-carousel').should('not.exist')
 
-    //it should not show pagination when 4 links or less
+    cy.step('should not show pagination when 4 links or less')
     cy.viewport(1200, 800)
     cy.get('@otherLinks').find('gn-ui-pagination-dots').should('not.be.visible')
     cy.get('@otherLinks')
       .find('gn-ui-previous-next-buttons')
       .should('not.exist')
 
-    //it should display links in a carousel
+    cy.step('should display links in a carousel')
     cy.viewport(375, 667)
     cy.get('@otherLinks').find('gn-ui-carousel').should('be.visible')
     cy.get('@otherLinks').find('gn-ui-block-list').should('not.exist')
-    //it should show pagination dots in carousel
+    cy.step('should show pagination dots in carousel')
     cy.get('@otherLinks')
       .find('gn-ui-carousel gn-ui-pagination-dots > div')
       .should('be.visible')
 
-    //it should maintain link functionality in both layoutss
+    cy.step('should maintain link functionality in both layouts')
     // Test on mobile
     cy.viewport(375, 667)
     cy.get('@otherLinks')
@@ -496,7 +508,7 @@ describe('Sections', () => {
       .should('have.attr', 'href')
       .and('not.be.empty')
 
-    // it should have external, API and internal links with one option
+    cy.step('should have external, API and internal links with one option')
     cy.get('datahub-record-otherlinks')
       .find('gn-ui-external-link-card')
       .should('have.length.gt', 0)
@@ -504,15 +516,15 @@ describe('Sections', () => {
       .find('gn-ui-api-card')
       .should('have.length.gt', 0)
 
-    // it should not display carousel dot button for 4 link cards
+    cy.step('should not display carousel dot button for 4 link cards')
     cy.get('datahub-record-otherlinks')
       .find('.pagination-dot')
       .should('not.exist')
 
-    // it should not display carousel dot button for 2 API cards
+    cy.step('should not display carousel dot button for 2 API cards')
     cy.get('datahub-record-apis').find('.pagination-dot').should('not.exist')
 
-    // it goes to external link on click
+    cy.step('should go to external link on click')
     cy.get('datahub-record-otherlinks')
       .find('gn-ui-external-link-card')
       .first()
@@ -526,7 +538,7 @@ describe('Sections', () => {
         'https://www.data.gouv.fr/fr/datasets/donnees-carroyees-a-200-m-sur-la-population/'
       )
 
-    // it copies the API path on click
+    cy.step('should copy the API path on click')
     cy.window().then((win) =>
       cy.stub(win.navigator.clipboard, 'writeText').as('copyApiPath')
     )
@@ -544,7 +556,7 @@ describe('Sections', () => {
     // API cards
     cy.get('gn-ui-block-list gn-ui-api-card').eq(1).as('firstCard')
 
-    // it should display the open panel button
+    cy.step('should display the open panel button')
     cy.get('@firstCard')
       .find('button')
       .children('ng-icon')
@@ -552,22 +564,22 @@ describe('Sections', () => {
       .invoke('attr', 'name')
       .should('equal', 'iconoirSettings')
 
-    // it should open and close the panel on click on open panel button
+    cy.step('should open and close the panel on click on open panel button')
     cy.get('@firstCard').find('button').eq(1).click({ force: true })
     cy.get('gn-ui-record-api-form').should('be.visible')
     cy.get('@firstCard').find('button').eq(1).click()
     cy.get('gn-ui-record-api-form').should('not.be.visible')
   })
 
-  it('Related records section', () => {
+  it('should list the related records', () => {
     cy.visit('/dataset/a3774ef6-809d-4dd1-984f-9254f49cbd0a')
 
-    // it should display the related records
+    cy.step('should display the related records')
     cy.get('datahub-record-internal-links')
       .find('gn-ui-internal-link-card')
       .should('have.length.gt', 0)
 
-    // it should display a similar related record
+    cy.step('should display a similar related record')
     cy.get('datahub-record-internal-links')
       .find('gn-ui-internal-link-card')
       .first()
@@ -577,7 +589,7 @@ describe('Sections', () => {
         ` Metadata for E2E testing purpose. (this title is too long and should be cut, this title is too long and should be cut, this title is too long and should be cut, this title is too long and should be cut, this title is too long and should be cut) `
       )
 
-    // it goes to dataset on click
+    cy.step('should go to dataset on click')
     cy.get('datahub-record-internal-links')
       .find('gn-ui-internal-link-card')
       .first()
@@ -594,7 +606,7 @@ describe('Sections', () => {
     // When there is no link
     cy.visit('/dataset/a3774ef6-809d-4dd1-984f-9254f49cbd0a')
 
-    // it does not display the no-link-error warning initially, only after loading
+    cy.step('should only display the no-link-error warning after loading')
     // wait for metadata info to show up
     cy.get('gn-ui-metadata-info').should('exist')
     // first, the block is not visible
@@ -604,7 +616,7 @@ describe('Sections', () => {
   })
 })
 
-it('record with file distributions', () => {
+it('should preview the file distributions by priority', () => {
   cy.visit('/dataset/n_tri_lill_inondable_s_059')
   cy.get('datahub-record-metadata')
     .find('[id="preview"]')
@@ -616,7 +628,7 @@ it('record with file distributions', () => {
     .eq(2)
     .click()
 
-  // it should display the onlineResources by priority
+  cy.step('should display the onlineResources by priority')
   cy.get('@previewSection')
     .find('gn-ui-dropdown-selector')
     .last()
@@ -626,14 +638,14 @@ it('record with file distributions', () => {
     .should('deep.eq', ['csv (csv)', 'json (json)', 'geojson (geojson)'])
 })
 
-it('API query form', () => {
+it('should build a custom API request', () => {
   cy.visit('/dataset/accroche_velos')
   cy.get('gn-ui-block-list gn-ui-api-card').first().find('button').eq(1).click()
   cy.get('gn-ui-record-api-form').children('div').as('apiForm')
   cy.get('@apiForm').find('gn-ui-text-input').first().as('firstInput')
   cy.get('@apiForm').find('gn-ui-text-input').eq(1).as('secondInput')
 
-  // it should have request inputs
+  cy.step('should have request inputs')
   cy.get('@apiForm').find('gn-ui-text-input').should('have.length', 2)
   cy.get('@apiForm').find('gn-ui-dropdown-selector').should('have.length', 1)
   cy.get('@apiForm')
@@ -645,7 +657,7 @@ it('API query form', () => {
     .should('have.length', 1)
   cy.get('@apiForm').find('gn-ui-copy-text-button').should('have.length', 1)
 
-  // it should change url on input change
+  cy.step('should change url on input change')
   cy.get('@apiForm')
     .find('gn-ui-copy-text-button')
     .find('input')
@@ -660,12 +672,12 @@ it('API query form', () => {
         .and('include', '54')
     })
 
-  // it should set limit to zero on click on "All" button
+  cy.step('should set limit to zero on click on "All" button')
   cy.get('@firstInput').type('{selectAll}{backspace}54')
   cy.get('@apiForm').find('input[type="checkbox"]').check()
   cy.get('@firstInput').find('input').should('have.value', '')
 
-  // it should reset all 3 inputs and link on click
+  cy.step('should reset all 3 inputs and link on click')
   cy.get('@apiForm').find('input[type="checkbox"]').uncheck()
   cy.get('@firstInput').type('{selectAll}{backspace}54')
 
@@ -695,7 +707,7 @@ it('API query form', () => {
     .invoke('val')
     .should('include', 'f=application%2Fjson&limit=-1')
 
-  // it should switch to other card url if card already open
+  cy.step('should switch to other card url if card already open')
   cy.get('@apiForm')
     .find('gn-ui-copy-text-button')
     .find('input')
@@ -714,15 +726,15 @@ it('API query form', () => {
         .should('not.eq', url)
     })
 
-  // it should close the panel on click
+  cy.step('should close the panel on click')
   cy.get('gn-ui-record-api-form').prev().find('button').click()
   cy.get('gn-ui-record-api-form').should('not.be.visible')
 })
 
-it('When the metadata does not exists', () => {
+it('should display an error when the record does not exist', () => {
   cy.visit('/dataset/xyz')
 
-  // it should display an error message
+  cy.step('should display an error message')
   cy.get('gn-ui-error').should('exist')
 
   cy.get('meta[name="robots"]').should('have.attr', 'content', 'noindex')

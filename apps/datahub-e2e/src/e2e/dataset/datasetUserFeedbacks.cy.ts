@@ -1,5 +1,3 @@
-import 'cypress-real-events'
-
 const RECORD = 'accroche_velos'
 
 const setUserFeedbacksEnabled = (enabled: boolean) => {
@@ -8,17 +6,17 @@ const setUserFeedbacksEnabled = (enabled: boolean) => {
   cy.signOut()
 }
 
-describe('User feedback', () => {
+describe('dataset: user feedbacks', () => {
   after(() => setUserFeedbacksEnabled(true))
 
-  describe('When userFeedbacks are enabled', () => {
+  describe('when enabled', () => {
     beforeEach(() => setUserFeedbacksEnabled(true))
 
-    it('when not logged in', () => {
+    it('should sort the comments and ask an anonymous user to log in', () => {
       cy.visit(`/dataset/${RECORD}`)
       cy.get('datahub-record-user-feedbacks').as('userFeedback')
 
-      // it should sort comments
+      cy.step('should sort comments')
       cy.get('gn-ui-user-feedback-item')
         .find('[data-cy="commentText"]')
         .first()
@@ -39,17 +37,17 @@ describe('User feedback', () => {
             .should('not.eq', firstCommentBeforeSort)
         })
 
-      // it shouldn't be able to comment
+      cy.step("shouldn't be able to comment")
       cy.get('datahub-record-user-feedbacks')
         .find('gn-ui-text-area')
         .should('not.exist')
     })
 
-    it('when logged in', () => {
+    it('should let a logged in user comment and answer', () => {
       cy.login()
       cy.visit(`/dataset/${RECORD}`)
 
-      // it should publish a comment
+      cy.step('should publish a comment')
       cy.get('datahub-record-user-feedbacks')
         .find('gn-ui-text-area')
         .first()
@@ -61,7 +59,7 @@ describe('User feedback', () => {
         .eq(1)
         .should('exist')
 
-      // it should answer to a comment
+      cy.step('should answer to a comment')
       cy.get('gn-ui-user-feedback-item')
         .find('gn-ui-text-area')
         .first()
@@ -74,10 +72,10 @@ describe('User feedback', () => {
         .should('exist')
     })
   })
-  describe('When userFeedbacks are not enabled', () => {
+  describe('when disabled', () => {
     beforeEach(() => setUserFeedbacksEnabled(false))
 
-    it('should not display the userFeedbacks section', () => {
+    it('should not display the section', () => {
       cy.visit(`/dataset/${RECORD}`)
       cy.get('datahub-record-user-feedbacks').should('not.exist')
     })

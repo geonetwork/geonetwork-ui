@@ -1,10 +1,8 @@
-import 'cypress-real-events'
-
-describe('reuse pages', () => {
-  it('reuse detail page tests', () => {
+describe('reuse page', () => {
+  it('should display a reuse with its sources and links', () => {
     cy.visit('/reuse/7eb795c2-d612-4b5e-b15e-d985b0f4e697')
     // Header
-    // should display a link to the reuse
+    cy.step('should display a link to the reuse')
     cy.get('datahub-record-header')
       .find('header')
       .find('a')
@@ -18,30 +16,21 @@ describe('reuse pages', () => {
       .and('have.attr', 'target', '_blank')
 
     // Navigation bar
-    // should not display navigation bar on unscrollable page
+    cy.step('should not display navigation bar on unscrollable page')
     cy.get('datahub-record-page')
       .find('datahub-navigation-bar')
       .should('not.be.visible')
 
-    // skip as the page currently does not contain enough content to scroll
-    // should only display the reuse sections buttons
-    // cy.get('datahub-navigation-bar')
-    //   .find('[data-cy="capabilities"]')
-    //   .should('not.be.visible')
-    // cy.get('datahub-navigation-bar')
-    //   .find('[data-cy="data-preview"]')
-    //   .should('not.be.visible')
-
     // About
-    // should display the spatial extent
+    cy.step('should display the spatial extent')
     cy.get('gn-ui-expandable-panel').eq(3).click()
     cy.get('gn-ui-map-container').should('be.visible')
 
     // Links
-    // should not display the API links
+    cy.step('should not display the API links')
     cy.get('datahub-record-apis').should('not.exist')
 
-    // should not display the download links
+    cy.step('should not display the download links')
     cy.get('datahub-record-downloads').should('not.exist')
 
     // Routing
@@ -56,7 +45,7 @@ describe('reuse pages', () => {
 
     //Metadata quality widget
     function scoreIs87Percent() {
-      // it should display the score
+      cy.step('should display the score')
       cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
         .eq(0)
         .find('[data-cy=progressPercentage]')
@@ -84,7 +73,7 @@ describe('reuse pages', () => {
     // Score is 75% (for a reuse)
     cy.visit('/reuse/7eb795c2-d612-4b5e-b15e-d985b0f4e697')
 
-    // it should display the score
+    cy.step('should display the score')
     cy.get('gn-ui-metadata-quality gn-ui-progress-bar')
       .eq(0)
       .find('[data-cy=progressPercentage]')

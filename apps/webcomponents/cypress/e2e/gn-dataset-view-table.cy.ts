@@ -11,10 +11,10 @@ it('gn-dataset-view-table', () => {
   cy.get('gn-ui-data-table').should('be.visible')
   cy.get('gn-ui-data-table').find('table').as('table')
 
-  // should display the table with 10 rows
+  cy.step('should display the table with 10 rows')
   cy.get('@table').find('tbody').children('tr').should('have.length', 10)
 
-  // should sort the table on column click
+  cy.step('should sort the table on column click')
   cy.get('@table').find('th').eq(1).click()
   cy.get('@table')
     .find('td')
@@ -29,7 +29,7 @@ it('gn-dataset-view-table', () => {
         .should('not.eq', firstValue)
     })
 
-  // should display 10 rows with different data when clicking next page
+  cy.step('should display 10 rows with different data when clicking next page')
   cy.get('mat-paginator').as('pagination')
   cy.get('@table')
     .find('td')

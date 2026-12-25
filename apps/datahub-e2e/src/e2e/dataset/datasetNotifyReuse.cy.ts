@@ -1,6 +1,4 @@
-import 'cypress-real-events'
-
-describe('Declare a reuse', () => {
+describe('dataset: declare a reuse', () => {
   before(function () {
     // declaring a reuse persists a record through saveRecord(), which requires
     // the GeoNetwork publication API v4.2.5+; skip the suite on older backends.
@@ -20,31 +18,31 @@ describe('Declare a reuse', () => {
   })
 
   describe('when not logged in', () => {
-    it('hides the reuse feature', () => {
+    it('should not be possible to declare a reuse', () => {
       cy.visit('/dataset/accroche_velos')
       cy.get('datahub-record-metadata').should('exist')
 
-      // it should not display the reuse button
+      cy.step('should not display the reuse button')
       cy.get('gn-ui-notify-reuse-form').should('not.exist')
     })
   })
 
   describe('when logged in', () => {
-    it('declares a reuse', () => {
+    it('should declare a reuse from a url or a form', () => {
       cy.login('barbie', 'p4ssworD_')
       cy.visit('/dataset/accroche_velos')
       // stub window.open so navigating to the editor doesn't leave the page
       cy.window().then((win) => cy.stub(win, 'open').as('windowOpen'))
       cy.get('gn-ui-notify-reuse-form').as('reuseForm')
 
-      // it should display the reuse button
+      cy.step('should display the reuse button')
       cy.get('@reuseForm').should('be.visible')
       cy.get('@reuseForm')
         .find('gn-ui-button')
         .first()
         .should('contain.text', 'Declare a reuse')
 
-      // it should open and close the overlay with the reuse button
+      cy.step('should open and close the overlay with the reuse button')
       cy.get('@reuseForm').find('gn-ui-button').first().click()
       cy.get('.cdk-overlay-container').as('overlay')
       cy.get('@overlay').should('contain.text', 'Declare a reuse')
@@ -54,18 +52,20 @@ describe('Declare a reuse', () => {
         'Declare a reuse'
       )
 
-      // it should open the form with a title and three fields
+      cy.step('should open the form with a title and three fields')
       cy.get('@reuseForm').find('gn-ui-button').first().click()
       cy.get('@overlay').find('gn-ui-text-input').should('have.length', 3)
 
-      // it should pre-fill the email with the logged-in user's email
+      cy.step("should pre-fill the email with the logged-in user's email")
       cy.get('@overlay')
         .find('gn-ui-text-input input')
         .eq(2)
         .invoke('val')
         .should('eq', 'barbie@email.org')
 
-      // it should keep submit disabled until the required fields are filled
+      cy.step(
+        'should keep submit disabled until the required fields are filled'
+      )
       cy.get('@overlay')
         .find('gn-ui-button')
         .last()
@@ -95,7 +95,9 @@ describe('Declare a reuse', () => {
         .find('button')
         .should('not.be.disabled')
 
-      // it should show an error toast and not open the editor when saving fails
+      cy.step(
+        'should show an error toast and not open the editor when saving fails'
+      )
       cy.intercept(
         { method: 'PUT', pathname: '**/records' },
         { statusCode: 500, body: {} }
@@ -109,14 +111,14 @@ describe('Declare a reuse', () => {
       cy.get('gn-ui-notification').find('gn-ui-button').first().click()
       cy.get('@windowOpen').should('not.have.been.called')
 
-      // it should close the overlay with the close button
+      cy.step('should close the overlay with the close button')
       cy.get('.cdk-overlay-container').find('gn-ui-button').first().click()
       cy.get('.cdk-overlay-container').should(
         'not.contain.text',
         'Declare a reuse'
       )
 
-      // it should submit the reuse, close the overlay and open the editor
+      cy.step('should submit the reuse, close the overlay and open the editor')
       cy.intercept(
         { method: 'PUT', pathname: '**/records' },
         {

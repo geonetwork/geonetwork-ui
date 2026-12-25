@@ -1,14 +1,5 @@
-// ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-
 import { satisfies } from 'semver'
+import './step'
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -17,13 +8,6 @@ declare global {
     interface Chainable<Subject> {
       login(username?: string, password?: string, redirect?: boolean): void
       signOut(): void
-      addUser(
-        username: string,
-        password: string,
-        email: string,
-        name: string,
-        surname: string
-      ): void
       clearFavorites(): void
       clearRecordDrafts(): void
       deleteRecord(uuid: string): void
@@ -125,47 +109,6 @@ Cypress.Commands.add(
 Cypress.Commands.add('signOut', () => {
   cy.clearCookie('XSRF-TOKEN')
   cy.clearCookie('JSESSIONID')
-})
-
-Cypress.Commands.add('addUser', (username, password, email, name, surname) => {
-  cy.getCookie('XSRF-TOKEN')
-    .its('value')
-    .then(function (token) {
-      cy.request({
-        url: `/geonetwork/srv/api/users`,
-        method: 'PUT',
-        body: JSON.stringify({
-          id: '',
-          username: username,
-          password: password,
-          name: name,
-          surname: surname,
-          profile: 'RegisteredUser',
-          addresses: [
-            { address: '', city: '', state: '', zip: '', country: '' },
-          ],
-          emailAddresses: [email],
-          organisation: '',
-          enabled: true,
-          groupsRegisteredUser: [],
-          groupsEditor: [],
-          groupsReviewer: [],
-          groupsUserAdmin: [],
-        }),
-        failOnStatusCode: false, // it will fail if the user is already there
-        headers: {
-          accept: 'application/json',
-          'Content-Type': 'application/json',
-          'X-XSRF-TOKEN': token,
-        },
-      }).then((response) => {
-        if (!response.isOkStatusCode) {
-          cy.log(`User ${username} was not created (probably already there)`)
-          return
-        }
-        cy.log(`User ${username} created successfully!`)
-      })
-    })
 })
 
 /**
@@ -373,7 +316,7 @@ Cypress.Commands.add('editor_findDraftInLocalStorage', () => {
           key.startsWith('geonetwork-ui-draft-')
         )
 
-        expect(matchingKey).to.not.be.undefined
+        expect(matchingKey).to.not.equal(undefined)
       })
       .then(() => {
         const keys = Object.keys(win.localStorage)
@@ -438,7 +381,7 @@ Cypress.Commands.add('editor_addLanguages', (uuid) => {
   cy.get('[data-test="langAvailable"]').eq(3).click()
   cy.get('[data-test="langAvailable"]').eq(7).click()
   cy.editor_wrapPreviousDraft(uuid)
-  cy.get('[data-test="validateSelection"').click()
+  cy.get('[data-test="validateSelection"]').click()
 
   cy.editor_publishAndReload(uuid)
 
@@ -517,18 +460,3 @@ Cypress.Commands.add(
       })
   }
 )
-
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })

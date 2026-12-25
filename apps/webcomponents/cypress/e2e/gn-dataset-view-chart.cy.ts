@@ -9,7 +9,7 @@ beforeEach(() => {
 it('gn-dataset-view-chart', () => {
   cy.visit('/webcomponents/gn-dataset-view-chart.html')
 
-  // should display the chart & dropdowns
+  cy.step('should display the chart & dropdowns')
   cy.get('gn-ui-chart').should('not.match', ':empty')
   cy.get('gn-ui-chart-view')
     .find('gn-ui-dropdown-selector')
@@ -17,7 +17,7 @@ it('gn-dataset-view-chart', () => {
     .as('drop')
   cy.get('@drop').should('have.length', 4)
 
-  // should change the chart on options change
+  cy.step('should change the chart on options change')
   cy.get('gn-ui-chart-view')
     .find('gn-ui-dropdown-selector')
     .filter(':visible')
