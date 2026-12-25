@@ -9,6 +9,11 @@ export default defineConfig({
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
     includeShadowDom: true,
+    async setupNodeEvents(on) {
+      const { reportRetriedTests } =
+        await import('../../tools/e2e/retried-tests.js')
+      reportRetriedTests(on)
+    },
     retries: process.env.CI
       ? {
           experimentalStrategy: 'detect-flake-and-pass-on-threshold',

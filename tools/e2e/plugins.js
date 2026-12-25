@@ -1,8 +1,10 @@
+import { reportRetriedTests } from './retried-tests.js'
 import { VIEWPORT_SIZE } from './settings.js'
 import installLogsPrinter from 'cypress-terminal-report/src/installLogsPrinter.js'
 
 export function configureCommonPlugins(on, config) {
   installLogsPrinter(on)
+  reportRetriedTests(on)
 
   on('before:browser:launch', (browser, launchOptions) => {
     // DEFAULT LANGUAGE
