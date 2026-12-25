@@ -8,7 +8,7 @@ import { PlatformLocation } from '@angular/common'
 import { setServerBaseUrl } from '@geonetwork-ui/api/metadata-converter'
 import { provideServerRendering, withRoutes } from '@angular/ssr'
 import { FetchBackend, HttpBackend } from '@angular/common/http'
-import { appConfig } from './app.config'
+import { appConfig, hydrationConfig } from './app.config'
 import { serverRoutes } from './app.routes.server'
 import { InternalApiUrlBackend } from './server/internal-api-url.backend'
 
@@ -28,4 +28,8 @@ const serverConfig: ApplicationConfig = {
   ],
 }
 
-export const config = mergeApplicationConfig(appConfig, serverConfig)
+export const config = mergeApplicationConfig(
+  appConfig,
+  hydrationConfig,
+  serverConfig
+)

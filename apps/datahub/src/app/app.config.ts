@@ -126,6 +126,15 @@ export const appConfig: ApplicationConfig = {
     },
     provideGn4(),
     provideAnimations(),
+  ],
+}
+
+/**
+ * Reuse of the pages rendered by the server: always on the server, and in the
+ * browser when the page is in the language of the app (see main.ts)
+ */
+export const hydrationConfig: ApplicationConfig = {
+  providers: [
     provideClientHydration(
       withEventReplay(),
       withHttpTransferCacheOptions({

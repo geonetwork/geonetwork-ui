@@ -4,7 +4,7 @@ import {
   InjectionToken,
   ChangeDetectionStrategy,
 } from '@angular/core'
-import { LANGUAGE_STORAGE_KEY } from '@geonetwork-ui/util/i18n'
+import { persistLanguage } from '@geonetwork-ui/util/i18n'
 import { TranslateService } from '@ngx-translate/core'
 import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
 
@@ -37,7 +37,7 @@ export class LanguageSwitcherComponent {
 
   changeLanguage(value: unknown) {
     try {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, value as string)
+      persistLanguage(value as string)
       location.reload()
     } catch (error) {
       console.warn(`Language choice could not be persisted`, error)
