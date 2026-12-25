@@ -41,7 +41,8 @@ declare global {
       addTranslationKey(): void
       removeTranslationKey(): void
       editor_addLanguages(uuid: string): void
-      disableUserFeedbacks(): void
+      setUserFeedbacksEnabled(enabled: boolean): void
+      deleteAttachment(recordUuid: string, fileName: string): void
 
       // interaction with gn-ui-dropdown-selector
       openDropdown(): Chainable<JQuery<HTMLElement>>
@@ -57,6 +58,28 @@ declare global {
       geonetworkVersionMatches(versionDescriptor: string): Chainable<boolean>
     }
   }
+}
+
+/**
+ * Sends a request to the GeoNetwork API with the session of the current user
+ */
+function requestGeonetworkApi(
+  options: Partial<Cypress.RequestOptions>
+): Cypress.Chainable<Cypress.Response<any>> {
+  return cy
+    .getCookie('XSRF-TOKEN')
+    .its('value')
+    .then((token) =>
+      cy.request({
+        ...options,
+        url: `/geonetwork/srv/api/${options.url}`,
+        headers: {
+          accept: 'application/json',
+          'X-XSRF-TOKEN': token,
+          ...options.headers,
+        },
+      })
+    )
 }
 
 Cypress.Commands.add(
@@ -266,18 +289,11 @@ Cypress.Commands.add('deleteRecord', (uuid: string) => {
 })
 
 function searchRecords(query: object) {
-  return cy
-    .getCookie('XSRF-TOKEN')
-    .its('value')
-    .then((token) =>
-      cy.request({
-        url: '/geonetwork/srv/api/search/records/_search',
-        method: 'POST',
-        headers: { accept: 'application/json', 'X-XSRF-TOKEN': token },
-        body: { _source: ['uuid', 'resourceTitleObject.default'], query },
-      })
-    )
-    .then((response) => response.body.hits.hits.map((hit) => hit._source))
+  return requestGeonetworkApi({
+    url: 'search/records/_search',
+    method: 'POST',
+    body: { _source: ['uuid', 'resourceTitleObject.default'], query },
+  }).then((response) => response.body.hits.hits.map((hit) => hit._source))
 }
 
 // the copies are named after the original: "Copy of record <title> …"
@@ -436,16 +452,31 @@ Cypress.Commands.add('removeTranslationKey', () => {
       cy.request({
         url: `/geonetwork/srv/api/i18n/db/translations/application-banner`,
         method: 'DELETE',
+        failOnStatusCode: false, // it will fail if the translation does not exist
         headers: { accept: 'application/json', 'X-XSRF-TOKEN': token },
       })
     })
 })
 
-Cypress.Commands.add('disableUserFeedbacks', () => {
-  cy.visit('/geonetwork/srv/eng/admin.console#/settings')
-  cy.get('[id="system/userFeedback/enable"]').click()
-  cy.get('[id="gn-btn-settings-save"]').click()
+Cypress.Commands.add('setUserFeedbacksEnabled', (enabled: boolean) => {
+  requestGeonetworkApi({
+    url: 'site/settings',
+    method: 'POST',
+    form: true,
+    body: { 'system/userFeedback/enable': enabled },
+  })
 })
+
+Cypress.Commands.add(
+  'deleteAttachment',
+  (recordUuid: string, fileName: string) => {
+    requestGeonetworkApi({
+      url: `records/${recordUuid}/attachments/${fileName}`,
+      method: 'DELETE',
+      failOnStatusCode: false, // it will fail if the file does not exist
+    })
+  }
+)
 
 Cypress.Commands.add(
   'geonetworkVersionMatches',

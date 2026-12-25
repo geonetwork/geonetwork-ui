@@ -1,4 +1,13 @@
+const TMS_RECORD = 'zzz_nl_test_wfs_syth_la_ciotat'
+const INSEE_RECORD = '04bcec79-5b25-4b16-b635-73115f7456e4'
+
 beforeEach(() => {
+  // delete the dataviz configs which may have been saved by a previous run
+  cy.login()
+  cy.deleteAttachment(TMS_RECORD, 'datavizConfig.json')
+  cy.deleteAttachment(INSEE_RECORD, 'datavizConfig.json')
+  cy.signOut()
+
   // TMS stubs
   cy.intercept(
     'GET',
@@ -140,7 +149,7 @@ beforeEach(() => {
 describe('Preview section', () => {
   it('display & functions', () => {
     // Testing a dataset with TMS endpoint in error
-    cy.visit('/dataset/zzz_nl_test_wfs_syth_la_ciotat')
+    cy.visit(`/dataset/${TMS_RECORD}`)
 
     cy.get('datahub-record-metadata')
       .find('[id="preview"]')
@@ -166,7 +175,7 @@ describe('Preview section', () => {
       .should('have.length.gt', 0)
 
     // Testing a dataset for default behavior on preview section
-    cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
+    cy.visit(`/dataset/${INSEE_RECORD}`)
 
     cy.get('datahub-record-metadata')
       .find('[id="preview"]')
@@ -316,7 +325,7 @@ describe('Preview section', () => {
     cy.intercept('GET', '/assets/configuration/default.toml', {
       fixture: 'config-with-max-features.toml',
     })
-    cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
+    cy.visit(`/dataset/${INSEE_RECORD}`)
 
     // it should not show the map and chart previews and display an error message
     cy.get('@previewSection')
@@ -544,34 +553,17 @@ describe('Preview section', () => {
   })
 
   describe('Dataviz configuration', () => {
-    before(() => {
-      // delete existing dataviz config
-      cy.login()
-      cy.getCookie('XSRF-TOKEN')
-        .its('value')
-        .then(function (token) {
-          cy.request({
-            url: `/geonetwork/srv/api/records/zzz_nl_test_wfs_syth_la_ciotat/attachments/datavizConfig.json`,
-            method: 'DELETE',
-            headers: {
-              'X-XSRF-TOKEN': token,
-            },
-            failOnStatusCode: false, // the request will return a 404 if no dataviz config saved; simply ignore it
-          })
-          cy.request({
-            url: `/geonetwork/srv/api/records/04bcec79-5b25-4b16-b635-73115f7456e4/attachments/datavizConfig.json`,
-            method: 'DELETE',
-            headers: {
-              'X-XSRF-TOKEN': token,
-            },
-            failOnStatusCode: false,
-          })
-        })
-      cy.signOut()
-    })
+    const saveConfig = () => {
+      cy.intercept({
+        method: 'POST',
+        pathname: '**/records/*/attachments',
+      }).as('saveConfig')
+      cy.get('@configTab').find('gn-ui-button').click()
+      cy.wait('@saveConfig')
+    }
 
     it('should allow saving and using a dataviz config', () => {
-      cy.visit('/dataset/zzz_nl_test_wfs_syth_la_ciotat')
+      cy.visit(`/dataset/${TMS_RECORD}`)
 
       cy.get('datahub-record-metadata')
         .find('[id="preview"]')
@@ -613,7 +605,7 @@ describe('Preview section', () => {
       )
 
       cy.login()
-      cy.visit('/dataset/zzz_nl_test_wfs_syth_la_ciotat')
+      cy.visit(`/dataset/${TMS_RECORD}`)
 
       // it should show the config saving btn
       cy.get('@configTab')
@@ -638,12 +630,7 @@ describe('Preview section', () => {
         'true'
       )
       cy.get('@styleDropdown').selectDropdownOption('4')
-      cy.intercept({
-        method: 'POST',
-        pathname: '**/records/*/attachments',
-      }).as('saveConfig')
-      cy.get('@configTab').find('gn-ui-button').click()
-      cy.wait('@saveConfig')
+      saveConfig()
       cy.reload()
 
       cy.get('@mapTab').invoke('attr', 'aria-selected').should('eq', 'true')
@@ -659,10 +646,10 @@ describe('Preview section', () => {
         .should('eq', '4')
 
       // it should save and use a table config
-      cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
+      cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@tableTab').click()
-      cy.get('@configTab').find('gn-ui-button').click()
-      cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
+      saveConfig()
+      cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@tableTab').invoke('attr', 'aria-selected').should('eq', 'true')
 
       // it should save and use a chart config with custom props
@@ -680,8 +667,8 @@ describe('Preview section', () => {
       cy.get('@chartXDropdown').selectDropdownOption('men')
       cy.get('@drop').eq(3).as('chartAggDropdown')
       cy.get('@chartAggDropdown').selectDropdownOption('average')
-      cy.get('@configTab').find('gn-ui-button').click()
-      cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
+      saveConfig()
+      cy.visit(`/dataset/${INSEE_RECORD}`)
       cy.get('@chartTab').invoke('attr', 'aria-selected').should('eq', 'true')
       cy.get('@previewSection')
         .find('gn-ui-chart')
@@ -700,7 +687,7 @@ describe('Preview section', () => {
           fixture: 'tms-record-source-removed.json',
         }
       )
-      cy.visit('/dataset/zzz_nl_test_wfs_syth_la_ciotat')
+      cy.visit(`/dataset/${TMS_RECORD}`)
 
       cy.get('@previewSection')
         .find('gn-ui-dropdown-selector')

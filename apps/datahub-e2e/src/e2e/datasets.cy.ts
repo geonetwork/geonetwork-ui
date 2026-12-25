@@ -143,17 +143,13 @@ describe('datasets', () => {
 
   it('should toggle the favorite star of a dataset when logged in', () => {
     cy.login()
+    cy.clearFavorites()
     cy.visit('/search')
 
     cy.get('@sampleResult').find('gn-ui-favorite-star').eq(0).as('favoriteStar')
-    cy.get('@favoriteStar').find('span').invoke('text').as('initialCount')
+    cy.get('@favoriteStar').find('span').should('have.text', '0')
     cy.get('@favoriteStar').click()
-    cy.get('@favoriteStar')
-      .find('span')
-      .invoke('text')
-      .then((text) => {
-        cy.get('@initialCount').should('not.eq', text)
-      })
+    cy.get('@favoriteStar').find('span').should('have.text', '1')
     cy.screenshot({ capture: 'viewport' })
   })
 
