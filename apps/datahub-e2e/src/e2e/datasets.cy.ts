@@ -1,5 +1,3 @@
-import 'cypress-real-events'
-
 describe('datasets', () => {
   const getFilterOptions = () => {
     cy.get('[id^=dropdown-multiselect-] label').as('options')
@@ -61,43 +59,46 @@ describe('datasets', () => {
 
   it('should display the search results and the dataset previews', () => {
     // General display
-    // it should only display two filters initially and an expand button
+    cy.step('should only display two filters initially and an expand button')
     cy.get('@filters').filter(':visible').should('have.length', 2)
     cy.get('datahub-search-filters')
       .find('[data-cy=filters-expand]')
       .filter(':visible')
       .should('have.length', 1)
 
-    // it should select the right tab
+    cy.step('should select the right tab')
     cy.get('datahub-navigation-menu')
       .find('button')
       .eq(1)
-      .invoke('attr', 'ng-reflect-ng-class')
-      .should('eq', 'decoration-primary')
+      .should('have.class', 'decoration-primary')
 
-    // it should display the results as rows
+    cy.step('should display the results as rows')
     cy.get('gn-ui-results-list-item')
       .first()
       .find('gn-ui-record-preview-row')
       .should('have.length', 1)
 
-    // it should display more than 10 results
+    cy.step('should display more than 10 results')
     cy.get('@addMoreBtn').click() // show all results
     cy.get('@results').should('have.length.above', 10)
 
     // Sorting
-    // it should sort by resource dates initially
+    cy.step('should sort by resource dates initially')
     cy.get('@sortBy')
       .getActiveDropdownOption()
       .invoke('attr', 'data-cy-value')
       .should('equal', 'desc,resourceDate.date')
 
-    // it should not offer the quality score sorting when the widget is not enabled
+    cy.step(
+      'should not offer the quality score sorting when the widget is not enabled'
+    )
     cy.get('@sortBy').openDropdown().find('button').should('have.length', 3)
     closeDropdown()
 
     // Display of dataset previews
-    // it should display a placeholder for sampleResult and a logo for inseeResult
+    cy.step(
+      'should display a placeholder for sampleResult and a logo for inseeResult'
+    )
     cy.get('@sampleResult')
       .find('gn-ui-thumbnail')
       .find('img')
@@ -117,7 +118,9 @@ describe('datasets', () => {
       .invoke('attr', 'data-cy-is-placeholder')
       .should('equal', 'false')
 
-    // it should display the title, the summary, the organization and the star and like count
+    cy.step(
+      'should display the title, the summary, the organization and the star and like count'
+    )
     cy.get('@sampleResult').find('[data-cy="recordTitle"]').should('be.visible')
     cy.get('@sampleResult')
       .find('[data-cy="recordAbstract"]')
@@ -126,7 +129,9 @@ describe('datasets', () => {
     cy.get('@sampleResult').find('[data-cy="recordFav"]').should('be.visible')
 
     // Interactions with dataset
-    // it should show a popover with login link when hovering the favorite star while not logged in
+    cy.step(
+      'should show a popover with login link when hovering the favorite star while not logged in'
+    )
     cy.get('@sampleResult').find('gn-ui-favorite-star').eq(0).as('favoriteStar')
     cy.get('@favoriteStar').trigger('mouseenter')
     cy.get('[id^="tippy-"]', { timeout: 10000 })
@@ -134,7 +139,7 @@ describe('datasets', () => {
       .invoke('attr', 'href')
       .should('include', 'catalog.signin')
 
-    // it should open the dataset page in the same application on click
+    cy.step('should open the dataset page in the same application on click')
     cy.get('@sampleResult').click()
     cy.url().should('match', /^http:\/\/localhost:[0-9]+\/dataset\/.+/)
   })
@@ -151,6 +156,21 @@ describe('datasets', () => {
   })
 
   it('should filter the results with the advanced filters', () => {
+    const fields = [
+      'organization',
+      'format',
+      'publicationYear',
+      'topic',
+      'isSpatial',
+      'license',
+      'inspireKeyword',
+      'keyword',
+      'resourceType',
+      'representationType',
+      'producerOrg',
+      'publisherOrg',
+      'spatialExtent',
+    ]
     // this will enable all available filters
     cy.intercept('GET', '/assets/configuration/default.toml', {
       fixture: 'config-with-all-filters.toml',
@@ -163,7 +183,7 @@ describe('datasets', () => {
       .find('button')
       .click()
 
-    // it should display all filters
+    cy.step('should display all filters')
     cy.get('@filters').filter(':visible').should('have.length', 13)
     cy.get('@filters')
       .children()
@@ -172,29 +192,26 @@ describe('datasets', () => {
           .toArray()
           .map((dropdown) => dropdown.getAttribute('data-cy-field'))
       )
-      .should('eql', [
-        'organization',
-        'format',
-        'publicationYear',
-        'topic',
-        'isSpatial',
-        'license',
-        'inspireKeyword',
-        'keyword',
-        'resourceType',
-        'representationType',
-        'producerOrg',
-        'publisherOrg',
+      .should('eql', fields)
+
+    cy.geonetworkVersionMatches('<4.2.5').then((orgRolesNotIndexed) => {
+      const fieldsWithoutOptions = [
         'spatialExtent',
-      ])
+        ...(orgRolesNotIndexed ? ['producerOrg', 'publisherOrg'] : []),
+      ]
+      fields.forEach((field, index) => {
+        if (fieldsWithoutOptions.includes(field)) return
+        cy.step(`should have options and no duplicates (${field})`)
+        openFilter(index)
+        cy.get('@options').should('have.length.above', 0)
+        cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
+      })
+    })
 
     // Organization filter
-    // it should have options and no duplicates
     openFilter(0)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
 
-    // it should have an accurate count of data per org
+    cy.step('should have an accurate count of data per org')
     cy.get('@optionsLabel').should('eql', [
       'Agence wallonne du Patrimoine (SPW - Territoire, Logement, Patrimoine, Énergie - Agence wallonne du Patrimoine) (1)',
       'atmo Hauts-de-France (1)',
@@ -222,7 +239,7 @@ describe('datasets', () => {
       "Société Publique de Gestion de l'Eau (SPGE) (1)",
     ])
 
-    // it should filter by owner org and give the correct results count
+    cy.step('should filter by owner org and give the correct results count')
     cy.get('@options').eq(14).click()
     cy.get('@resultsCount').then((resultsCount) => {
       cy.get('@results').should('have.length.below', resultsCount) // wait for results change
@@ -248,60 +265,28 @@ describe('datasets', () => {
       }
     )
 
-    // it shows all results if another click on option
+    cy.step('should show all results if another click on option')
     cy.get('@options').eq(14).click()
     cy.get('@resultsCount').then((resultsCount) => {
       cy.get('@results').should('have.length', resultsCount)
     })
 
-    // it increases the result count when adding another option
+    cy.step('should increase the result count when adding another option')
     cy.get('@options').eq(14).click()
     cy.get('@options').eq(10).click()
     cy.get<[string, number]>('@nameAndCount').then(([, resultsCount]) => {
       cy.get('@results').should('have.length.above', resultsCount) // wait for results change
     })
 
-    // it shows all results again when clearing the filter
+    cy.step('should show all results again when clearing the filter')
     closeDropdown()
     cy.get('@filters').eq(0).find('[data-test="dropdown-clear"]').click()
     cy.get('@resultsCount').then((resultsCount) => {
       cy.get('@results').should('have.length', resultsCount)
     })
 
-    // Format filter
-    // it should have options and no duplicates
-    openFilter(1)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // createDate filter
-    // it should have options and no duplicates
-    openFilter(2)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // Theme filter
-    // it should have options and no duplicates
-    openFilter(3)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // isSpatial filter
-    // it should have options and no duplicates
-    openFilter(4)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // Licence filter
-    // it should have options and no duplicates
-    openFilter(5)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // Inspire keyword filter
-    // it should have options and no duplicates
+    cy.step('should show the most used INSPIRE keywords first')
     openFilter(6)
-    cy.get('@options').should('have.length.above', 0)
     cy.get('@optionsLabel')
       .invoke('slice', 0, 3)
       .should('eql', [
@@ -309,12 +294,9 @@ describe('datasets', () => {
         'Environmental monitoring facilities (2)',
         'Land use (1)',
       ])
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
 
-    // Keyword filter
-    // it should have options and no duplicates
+    cy.step('should show the most used keywords first')
     openFilter(7)
-    cy.get('@options').should('have.length.above', 0)
     cy.get('@optionsLabel')
       .invoke('slice', 0, 8)
       .should('eql', [
@@ -327,22 +309,9 @@ describe('datasets', () => {
         'Aménagement du territoire (3)',
         'DONNEE OUVERTE (3)',
       ])
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // Resource type filter
-    // it should have options and no duplicates
-    openFilter(8)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
-
-    // Representation type filter
-    // it should have options and no duplicates
-    openFilter(9)
-    cy.get('@options').should('have.length.above', 0)
-    cy.get<string[]>('@optionsLabelWithoutCount').then(checkHasDuplicates)
 
     // Multiple filters
-    // it shows only one result when combining an org and a theme
+    cy.step('should show only one result when combining an org and a theme')
     openFilter(0)
     cy.get('@options').eq(1).click()
     closeDropdown()
@@ -353,7 +322,7 @@ describe('datasets', () => {
       cy.get('@results').should('have.length.below', resultsCount)
     })
 
-    // it shows all results again when clearing all filters
+    cy.step('should show all results again when clearing all filters')
     cy.get('[data-cy="clearFilters"]').click()
     cy.get('@resultsCount').then((resultsCount) => {
       cy.get('@results').should('have.length', resultsCount)
@@ -385,7 +354,7 @@ describe('datasets', () => {
     })
     cy.visit('/search?_sort=-_score')
 
-    // it boosts records in the provided geometry
+    cy.step('should boost records in the provided geometry')
     cy.get('gn-ui-results-list-item')
       .eq(0)
       .find('[data-cy=recordTitle]')
@@ -403,7 +372,7 @@ describe('datasets', () => {
     )
     cy.get('[data-cy="resultsHitsFound"]').as('hits')
 
-    // it filters the search on the bbox of an imported GeoJSON file
+    cy.step('should filter the search on the bbox of an imported GeoJSON file')
     cy.get('@hits').should('contain.text', '33 ')
     openSpatialExtentDropdown()
     importFile(geojsonFile)
@@ -413,20 +382,24 @@ describe('datasets', () => {
     cy.get('@hits').should('contain.text', '7 ')
     cy.get(`[data-cy="${rhoneRecordUuid}"]`).should('exist')
 
-    // it labels the selection after the imported file
+    cy.step('should label the selection after the imported file')
     cy.get('[data-test="spatial-extent-selected-item"]').should(
       'contain.text',
       'Extent from spatial-extent-rhone-valley.geojson'
     )
     cy.get('@spatialExtentFilter').should('contain.text', '1')
 
-    // it clears the filter and restores all results when removing the selection
+    cy.step(
+      'should clear the filter and restores all results when removing the selection'
+    )
     cy.get('[data-test="spatial-extent-selected-item"]').click()
     cy.get('[data-test="spatial-extent-selected-item"]').should('not.exist')
     expectNoSpatialExtentInUrl()
     cy.get('@hits').should('contain.text', '33 ')
 
-    // it restores the filter from the URL and labels it as pre-selected
+    cy.step(
+      'should restore the filter from the URL and labels it as pre-selected'
+    )
     cy.visit(`/search?${bboxSearchParam}`)
     cy.get('@hits').should('contain.text', '7 ')
     cy.get(`[data-cy="${rhoneRecordUuid}"]`).should('exist')
@@ -437,12 +410,12 @@ describe('datasets', () => {
       'Pre-selected extent'
     )
 
-    // it can be removed like a bbox imported from a file
+    cy.step('should be removable like a bbox imported from a file')
     cy.get('[data-test="spatial-extent-selected-item"]').click()
     expectNoSpatialExtentInUrl()
     cy.get('@hits').should('contain.text', '33 ')
 
-    // it notifies the user when the file has an unsupported extension
+    cy.step('should notify the user when the file has an unsupported extension')
     importFile({
       contents: Cypress.Buffer.from('{}'),
       fileName: 'area-of-interest.txt',
@@ -452,7 +425,7 @@ describe('datasets', () => {
       .should('contain.text', 'GeoJSON import error')
       .and('contain.text', 'could not be read as a valid GeoJSON')
 
-    // it notifies the user when the file is not valid JSON
+    cy.step('should notify the user when the file is not valid JSON')
     importFile({
       contents: Cypress.Buffer.from('not json at all'),
       fileName: 'broken.geojson',
@@ -462,7 +435,7 @@ describe('datasets', () => {
       .should('have.length', 1) // the previous notification was replaced
       .and('contain.text', 'could not be read as a valid GeoJSON')
 
-    // it notifies the user when the file holds no geometry
+    cy.step('should notify the user when the file holds no geometry')
     importFile({
       contents: Cypress.Buffer.from(
         '{"type":"FeatureCollection","features":[]}'
@@ -475,7 +448,9 @@ describe('datasets', () => {
       'No geometry could be found in the file'
     )
 
-    // it notifies the user when the file is above the maximum size given in the configuration
+    cy.step(
+      'should notify the user when the file is above the maximum size given in the configuration'
+    )
     importFile({
       contents: Cypress.Buffer.alloc(2 * 1048576, '0'),
       fileName: 'too-large.geojson',
@@ -491,7 +466,9 @@ describe('datasets', () => {
     expectNoSpatialExtentInUrl()
     cy.get('@hits').should('contain.text', '33 ')
 
-    // it dismisses the error notification when a valid file is imported
+    cy.step(
+      'should dismiss the error notification when a valid file is imported'
+    )
     importFile(geojsonFile)
     cy.get('gn-ui-notification').should('not.exist')
     cy.get('@hits').should('contain.text', '7 ')
@@ -510,7 +487,9 @@ describe('datasets', () => {
 
     cy.get('[data-cy="resultsHitsFound"]').should('contain.text', '33 ')
 
-    // it filters when only a start date is typed (bounds are typeable; e2e runs in English, so MM/DD/YYYY)
+    cy.step(
+      'should filter when only a start date is typed (bounds are typeable; e2e runs in English, so MM/DD/YYYY)'
+    )
     cy.get('[data-test="start-date-input"]').clear()
     cy.get('[data-test="start-date-input"]').type('01/01/1900{enter}')
     cy.url().should('contain', 'resourceCreationRevisionDate=1900-01-01..')
@@ -518,7 +497,7 @@ describe('datasets', () => {
       .invoke('text')
       .should('not.contain', '33 ')
 
-    // it filters further when an end date is added too
+    cy.step('should filter further when an end date is added too')
     cy.get('[data-test="end-date-input"]').clear()
     cy.get('[data-test="end-date-input"]').type('01/02/1900{enter}')
     cy.url().should(
@@ -539,7 +518,9 @@ describe('datasets', () => {
 
     cy.get('[data-cy="resultsHitsFound"]').should('contain.text', '33 ')
 
-    // it filters when only a start date is typed (bounds are typeable; e2e runs in English, so MM/DD/YYYY)
+    cy.step(
+      'should filter when only a start date is typed (bounds are typeable; e2e runs in English, so MM/DD/YYYY)'
+    )
     cy.get('[data-test="start-date-input"]').clear()
     cy.get('[data-test="start-date-input"]').type('01/01/2100{enter}')
     cy.url().should('contain', 'temporalExtent=2100-01-01..')
@@ -547,7 +528,9 @@ describe('datasets', () => {
       .invoke('text')
       .should('not.contain', '33 ')
 
-    // it filters further when an end date is added too, and the end date is inclusive
+    cy.step(
+      'should filter further when an end date is added too, and the end date is inclusive'
+    )
     cy.get('[data-test="end-date-input"]').clear()
     cy.get('[data-test="end-date-input"]').type('01/02/2100{enter}')
     cy.url().should('contain', 'temporalExtent=2100-01-01..2100-01-02')
@@ -574,7 +557,9 @@ describe('datasets', () => {
     const selectedCountOf = (filter: string) =>
       cy.get(filter).find('.gn-ui-multiselect-counter')
 
-    // it labels every custom filter with the translation of its label_key
+    cy.step(
+      'should label every custom filter with the translation of its label_key'
+    )
     cy.get('@withoutSomeKeywords').should(
       'contain.text',
       'Keywords without the most common ones'
@@ -584,13 +569,15 @@ describe('datasets', () => {
       'Only pollution and agriculture'
     )
 
-    // it only offers the values listed in include_values
+    cy.step('should only offer the values listed in include_values')
     cy.get('@onlySomeKeywords').click()
     getFilterOptions()
     cy.get('@optionsLabel').should('eql', ['pollution (4)', 'Agriculture (3)'])
     closeDropdown()
 
-    // it leaves out the values listed in exclude_values, and keeps all others
+    cy.step(
+      'should leave out the values listed in exclude_values, and keeps all others'
+    )
     cy.get('@withoutSomeKeywords').click()
     getFilterOptions()
     cy.get('@optionsLabel').should('not.contain', 'Région wallonne (12)')
@@ -600,7 +587,9 @@ describe('datasets', () => {
       .should('eql', ['Nature et environnement (7)', 'Sol et sous-sol (6)'])
     closeDropdown()
 
-    // it leaves the values offered by the filter it is based on untouched
+    cy.step(
+      'should leave the values offered by the filter it is based on untouched'
+    )
     cy.get('@keyword').click()
     getFilterOptions()
     cy.get('@optionsLabel')
@@ -608,7 +597,7 @@ describe('datasets', () => {
       .should('eql', ['Région wallonne (12)', 'Reporting INSPIRENO (8)'])
     closeDropdown()
 
-    // it filters the results under its own URL parameter
+    cy.step('should filter the results under its own URL parameter')
     cy.get('@onlySomeKeywords').click()
     getFilterOptions()
     cy.get('@options').contains('pollution').click()
@@ -620,14 +609,18 @@ describe('datasets', () => {
     cy.get('@hits').should('contain.text', '4 ')
     closeDropdown()
 
-    // it holds its own selection, leaving the filter it is based on unselected
+    cy.step(
+      'should hold its own selection, leaving the filter it is based on unselected'
+    )
     selectedCountOf('@onlySomeKeywords').should('contain.text', '1')
     selectedCountOf('@keyword').should('not.exist')
     cy.location('search').should((search) =>
       expect(decodeURIComponent(search)).not.to.contain('keyword=')
     )
 
-    // it narrows down the results further when the base filter is used too
+    cy.step(
+      'should narrow down the results further when the base filter is used too'
+    )
     cy.get('@keyword').click()
     getFilterOptions()
     cy.get('@options').contains('Sol et sous-sol').click()
@@ -636,7 +629,7 @@ describe('datasets', () => {
     selectedCountOf('@onlySomeKeywords').should('contain.text', '1')
     selectedCountOf('@keyword').should('contain.text', '1')
 
-    // it restores both selections from the URL
+    cy.step('should restore both selections from the URL')
     cy.visit('/search?keyword=Sol et sous-sol&myOrg:onlySomeKeywords=pollution')
     cy.get('[data-cy=filters-expand]').click({ force: true })
     cy.get('@hits').should('contain.text', '3 ')
@@ -651,13 +644,13 @@ describe('datasets', () => {
     })
     cy.visit('/search')
 
-    // it should display quality widget
+    cy.step('should display quality widget')
     cy.get('@sortBy').selectDropdownOption('desc,resourceDate.date')
     cy.get(
       '[data-cy="ed34db28-5dd4-480f-bf29-dc08f0086131"] gn-ui-progress-bar'
     ).should('have.attr', 'ng-reflect-value', 100)
 
-    // it should display results sorted by quality score
+    cy.step('should display results sorted by quality score')
     cy.get('@sortBy').selectDropdownOption('desc,qualityScore')
     cy.get('gn-ui-progress-bar')
       .eq(0)
