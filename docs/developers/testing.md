@@ -197,6 +197,12 @@ Follow these simple rules when writing end-to-end tests:
    - calls to external servers are blocked during the tests (see `tools/e2e/network.ts`); the ones which should be intercepted appear as `blocked` in the Cypress log
    - only match the path and the query parameters which make a difference, using `cy.intercept({ pathname, query })`; an interception matching a full URL is silently ignored as soon as the application changes one parameter
 
+### Accessibility
+
+`cy.checkAccessibility()` checks the current page with [axe-core](https://github.com/dequelabs/axe-core) against the WCAG 2.1 AA rules. Only the main pages are checked, in the `accessibility.cy.ts` specs.
+
+The rules which are already broken are given as known issues: these are logged, and do not make the test fail. When you fix one, remove it from the list so that it cannot come back.
+
 ### Targeting nodes in the DOM
 
 Similarly to unit tests, a `data-cy` attribute can be used to target elements in the DOM:
