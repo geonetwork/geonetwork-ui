@@ -1,0 +1,99 @@
+name: E2E tests
+
+# Runs the given e2e suites; this is only called by other workflows
+on:
+  workflow_call:
+    inputs:
+      jobs:
+        description: The jobs to run, as printed by tools/e2e/ci-matrix.mjs
+        type: string
+        required: true
+      browser:
+        description: The browser to use; the web components are always tested in Chrome
+        type: string
+        default: chrome
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  run:
+    name: ${{ matrix.app }} (${{ matrix.part }}) / GN v${{ matrix.geonetwork_version }} / ${{ inputs.browser }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.jobs) }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Use Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - id: npm-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            ~/.cache/Cypress
+            .nx
+          key: ${{ runner.os }}-npm-nx-cypress-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-nx-cypress-${{ hashFiles('**/package-lock.json') }}
+            ${{ runner.os }}-npm-nx-cypress-
+
+      - run: npm ci
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+
+      - name: Create pipeline docker image
+        if: ${{ matrix.geonetwork_version != 'none' }}
+        working-directory: tools
+        run: docker build . -f pipelines/Dockerfile -t geonetwork/geonetwork-ui-tools-pipelines:latest
+
+      - name: Start up backend support services
+        if: ${{ matrix.geonetwork_version != 'none' }}
+        env:
+          GN_VERSION: ${{ matrix.geonetwork_version }}
+        working-directory: support-services
+        run: |
+          docker compose -f docker-compose.yml -f "versions/gn-$GN_VERSION.yml" up --quiet-pull init
+          # "up" succeeds even when the init script failed, so check its exit code
+          docker compose -f docker-compose.yml -f "versions/gn-$GN_VERSION.yml" wait init
+
+      - name: Run e2e tests for ${{ matrix.app }}
+        if: ${{ (matrix.app != 'webcomponents') }}
+        env:
+          APP: ${{ matrix.app }}
+          SPECS: ${{ matrix.specs }}
+          BROWSER: ${{ inputs.browser }}
+        run: npx nx e2e "$APP-e2e" --configuration=production --browser="$BROWSER" --spec="$SPECS"
+
+        # web components require a different command for the tests since we need to start the docs server first
+      - name: Run e2e tests for ${{ matrix.app }}
+        if: ${{ (matrix.app == 'webcomponents') }}
+        env:
+          APP: ${{ matrix.app }}
+        run: npm run webcomponents:e2e:ci
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        id: upload-screenshots
+        with:
+          name: cypress-screenshots-app-${{ matrix.app }}-${{ matrix.part }}-gn-${{ matrix.geonetwork_version }}
+          path: |
+            apps/datahub-e2e/cypress/screenshots/**/*
+            apps/metadata-editor-e2e/cypress/screenshots/**/*
+            apps/metadata-converter-e2e/cypress/screenshots/**/*
+            apps/webcomponents/cypress/screenshots/**/*
+
+      - uses: thollander/actions-comment-pull-request@v3
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && steps.upload-screenshots.outputs.artifact-url
+        with:
+          message: '📷 Screenshots are [here](${{ steps.upload-screenshots.outputs.artifact-url }})!'
+          comment-tag: screenshots-url

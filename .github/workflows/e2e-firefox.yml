@@ -1,0 +1,43 @@
+name: E2E tests in Firefox
+run-name: 🦊 E2E tests of the datahub in Firefox
+
+# The pull requests are only tested in Chrome, to save time
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  compute-jobs:
+    name: List the jobs
+    if: github.repository == 'geonetwork/geonetwork-ui'
+    runs-on: ubuntu-latest
+    outputs:
+      e2e_jobs: ${{ steps.jobs.outputs.e2e_jobs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - id: jobs
+        run: echo "e2e_jobs=$(node tools/e2e/ci-matrix.mjs datahub-e2e)" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    name: E2E tests
+    needs:
+      - compute-jobs
+    permissions:
+      contents: read
+      pull-requests: write # required by the called workflow, not used here
+    uses: ./.github/workflows/e2e.yml
+    with:
+      jobs: ${{ needs.compute-jobs.outputs.e2e_jobs }}
+      browser: firefox

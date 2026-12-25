@@ -113,6 +113,7 @@
     "sharedGlobals": [],
     "e2eEnvironment": [
       "{workspaceRoot}/.github/workflows/checks.yml",
+      "{workspaceRoot}/.github/workflows/e2e.yml",
       "{workspaceRoot}/conf/**/*",
       "{workspaceRoot}/proxy-config.js",
       "{workspaceRoot}/support-services/**/*",
