@@ -59,6 +59,9 @@ describe('LanguageSwitcherComponent', () => {
       it('persists the language in local storage', () => {
         expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('de')
       })
+      it('persists the language in a cookie, for the pages rendered by a server', () => {
+        expect(document.cookie).toContain(`${LANGUAGE_STORAGE_KEY}=de`)
+      })
     })
 
     describe('local storage fails', () => {

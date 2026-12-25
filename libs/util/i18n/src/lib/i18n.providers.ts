@@ -27,30 +27,77 @@ import {
 import { I18nInterceptor } from './i18n.interceptor'
 import { isPlatformBrowser } from '@angular/common'
 
+const LANGUAGE_PATTERN = /^[a-z]{2,3}$/
+
+/**
+ * Remembers the language chosen by the user: in the local storage for the
+ * browser, and in a cookie of the same name for a server rendering the pages
+ */
+export function persistLanguage(lang: string) {
+  localStorage.setItem(LANGUAGE_STORAGE_KEY, lang)
+  writeLanguageCookie(lang)
+}
+
+function writeLanguageCookie(lang: string) {
+  document.cookie = `${LANGUAGE_STORAGE_KEY}=${encodeURIComponent(lang)}; path=/; max-age=31536000; samesite=lax`
+}
+
+/**
+ * Language of a request to a server rendering the pages: the language chosen
+ * by the user (cookie), otherwise the first one asked by the browser, as
+ * `getBrowserLang()` does in the browser
+ */
+function getRequestLanguage(headers?: Headers): string | null {
+  const cookieLang = headers
+    ?.get('cookie')
+    ?.split(';')
+    .map((cookie) => cookie.trim().split('='))
+    .find(([name]) => name === LANGUAGE_STORAGE_KEY)?.[1]
+  const acceptLang = headers
+    ?.get('accept-language')
+    ?.split(',')[0]
+    .split(/[-_;]/)[0]
+    .trim()
+    .toLowerCase()
+  return (
+    [cookieLang, acceptLang].find((lang) =>
+      LANGUAGE_PATTERN.test(lang ?? '')
+    ) ?? null
+  )
+}
+
+function readStoredLanguage(): string | null {
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY)
+  } catch (error) {
+    console.warn(error)
+    return null
+  }
+}
+
+/**
+ * Language of the app in a browser: the language chosen by the user, otherwise
+ * the first one of the browser
+ */
+export function getClientLanguage(): string {
+  return (
+    readStoredLanguage() || TranslateService.getBrowserLang() || DEFAULT_LANG
+  )
+}
+
 function i18nInitializerFromLocalStorageFactory() {
   const translate = inject(TranslateService)
   translate.setFallbackLang(DEFAULT_LANG)
-  let storageLang = null
-  // no local storage on the server: the first language asked by the browser is
-  // used, as `getBrowserLang()` would do in the browser
   if (!isPlatformBrowser(inject(PLATFORM_ID))) {
-    const acceptLanguage = inject(REQUEST, { optional: true })?.headers.get(
-      'accept-language'
-    )
-    const requestLang = acceptLanguage
-      ?.split(',')[0]
-      .split(/[-_;]/)[0]
-      .trim()
-      .toLowerCase()
-    translate.use(requestLang || DEFAULT_LANG)
+    const headers = inject(REQUEST, { optional: true })?.headers
+    translate.use(getRequestLanguage(headers) || DEFAULT_LANG)
     return
   }
-  try {
-    storageLang = localStorage.getItem(LANGUAGE_STORAGE_KEY)
-  } catch (error) {
-    console.warn(error)
-  }
-  translate.use(storageLang || translate.getBrowserLang() || DEFAULT_LANG)
+  // a language chosen before the cookie existed: the next pages rendered by a
+  // server will use it too
+  const storageLang = readStoredLanguage()
+  if (storageLang) writeLanguageCookie(storageLang)
+  translate.use(getClientLanguage())
 }
 
 export function provideI18n(

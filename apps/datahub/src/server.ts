@@ -95,8 +95,9 @@ app.use((req, res, next) => {
       if (process.env['GN_UI_DEBUG_HTTP'])
         console.log('[render] done', Date.now() % 100000, req.url)
       if (!response) return next()
-      // the language of the rendered page depends on the request
-      res.setHeader('Vary', 'Accept-Language')
+      // the language of the rendered page depends on the request: the language
+      // chosen by the user (cookie), otherwise the one asked by the browser
+      res.setHeader('Vary', 'Accept-Language, Cookie')
       return writeResponseToNodeResponse(response, res)
     })
     .catch(next)
