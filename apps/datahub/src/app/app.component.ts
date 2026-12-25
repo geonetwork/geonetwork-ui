@@ -11,7 +11,7 @@ import {
 } from '@geonetwork-ui/util/shared'
 import { SearchRouterContainerDirective } from '@geonetwork-ui/feature/router'
 import { Router, RouterOutlet } from '@angular/router'
-import { ViewportScroller } from '@angular/common'
+import { DOCUMENT, ViewportScroller } from '@angular/common'
 
 @Component({
   selector: 'datahub-root',
@@ -24,6 +24,7 @@ import { ViewportScroller } from '@angular/common'
 export class AppComponent implements OnInit {
   private router = inject(Router)
   private viewportScroller = inject(ViewportScroller)
+  private document = inject(DOCUMENT)
 
   ngOnInit(): void {
     // Disable automatic scroll restoration to avoid race conditions
@@ -36,10 +37,11 @@ export class AppComponent implements OnInit {
       getThemeConfig().BACKGROUND_COLOR,
       getThemeConfig().MAIN_FONT || "'Rubik', sans-serif",
       getThemeConfig().TITLE_FONT || "'Readex Pro', sans-serif",
-      getThemeConfig().FONTS_STYLESHEET_URL || 'assets/css/default-fonts.css'
+      getThemeConfig().FONTS_STYLESHEET_URL || 'assets/css/default-fonts.css',
+      this.document
     )
 
     const favicon = getThemeConfig().FAVICON
-    if (favicon) ThemeService.setFavicon(favicon)
+    if (favicon) ThemeService.setFavicon(favicon, this.document)
   }
 }

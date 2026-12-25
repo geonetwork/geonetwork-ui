@@ -33,8 +33,11 @@
   }
 </div>
 
+<!-- the size of the cards is only known after the first rendering of the list:
+     the browser renders it again instead of hydrating it (NG0500) -->
 <gn-ui-block-list
   #blockList
+  ngSkipHydration
   containerClass="mb-4 grid gap-4 w-full md:grid-cols-2 pt-5 pb-7"
 >
   @for (record of records; track record) {
