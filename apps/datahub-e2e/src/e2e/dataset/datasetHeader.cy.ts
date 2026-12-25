@@ -48,9 +48,8 @@ describe('dataset: header', () => {
       .should('have.length', 1)
     cy.get('@overlay').find('gn-ui-button').click()
     cy.get('[data-test=lightbox-image]').as('lightbox')
-    cy.get('@lightbox').should('have.length', 1)
-    cy.get('body').click()
-    cy.get('@lightbox').should('have.length', 0)
+    cy.get('@lightbox').click()
+    cy.get('@lightbox').should('not.exist')
 
     // NAVIGATION BAR
     cy.visit('/dataset/04bcec79-5b25-4b16-b635-73115f7456e4')
@@ -123,6 +122,7 @@ describe('dataset: header', () => {
       .find('datahub-record-downloads')
       .should('exist')
     cy.get('datahub-record-downloads').should('be.visible')
+    cy.get('datahub-record-internal-links').should('be.visible')
     cy.window()
       .its('scrollY')
       .then((initialScroll) => {
