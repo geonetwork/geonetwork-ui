@@ -134,6 +134,7 @@
     "@vendure/ngx-translate-extract": "~10.3.2",
     "angular-eslint": "22.8.0",
     "autoprefixer": "^10.7.1",
+    "axe-core": "^4.14.1",
     "concurrently": "~10.1.0",
     "cypress": "16.5.0",
     "cypress-terminal-report": "^7.5.0",
