@@ -12,10 +12,15 @@ services:
       POSTGRES_PASSWORD: geonetwork
       POSTGRES_DB: geonetwork
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
-      interval: 10s
+      # "-h" is needed: without it, the database looks ready while the dump is still being loaded
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h localhost -U $$POSTGRES_USER -d $$POSTGRES_DB',
+        ]
+      interval: 5s
       timeout: 3s
-      retries: 3
+      retries: 30
     volumes:
       - postgresql_data:/var/lib/postgresql/data
       - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
@@ -38,9 +43,9 @@ services:
           'CMD-SHELL',
           'curl -s -f http://localhost:9200/_cat/health >/dev/null || exit 1',
         ]
-      interval: 30s
+      interval: 5s
       timeout: 10s
-      retries: 10
+      retries: 60
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
     ports:
@@ -114,9 +119,9 @@ services:
           'CMD-SHELL',
           'curl -s -f http://localhost:8080/geonetwork/srv/eng/catalog.search >/dev/null || exit 1',
         ]
-      interval: 30s
+      interval: 5s
       timeout: 10s
-      retries: 10
+      retries: 60
     volumes:
       - geonetwork_data:/catalogue-data/
     ports:
