@@ -76,16 +76,13 @@
 
 /** Links **/
 
-:host ::ng-deep .markdown-body p > a {
-  margin-top: 0;
-  margin-bottom: 10px;
+:host ::ng-deep .markdown-body a {
   color: var(--color-primary) !important;
-  text-decoration: none;
+  @apply underline;
 }
 
-:host ::ng-deep .markdown-body p > a:hover {
+:host ::ng-deep .markdown-body a:hover {
   color: var(--color-primary-darker) !important;
-  @apply underline;
 }
 
 /** Blockquotes **/
