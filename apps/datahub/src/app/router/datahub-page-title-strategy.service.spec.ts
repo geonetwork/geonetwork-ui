@@ -95,6 +95,24 @@ describe('DatahubTemplatePageTitleStrategy', () => {
       })
     })
 
+    describe('after several navigations', () => {
+      beforeEach(() => {
+        jest.spyOn(service as any, 'buildTitle').mockReturnValue('entityTitle')
+        jest.spyOn(platformService, 'translateKey').mockReturnValue(of(null))
+        jest.spyOn(translateService, 'get').mockReturnValue(of(''))
+        for (let i = 0; i < 5; i++) {
+          service.updateTitle(RouterStateSnapshotMock as RouterStateSnapshot)
+        }
+        jest.mocked(titleService.setTitle).mockClear()
+      })
+      it('should set the title only once when the entity changes', () => {
+        titleSubject.next('My Entity')
+        expect(jest.mocked(titleService.setTitle).mock.calls).toEqual([
+          ['My Entity | Datahub'],
+        ])
+      })
+    })
+
     describe('when pageTitle is defined (not "entityTitle")', () => {
       beforeEach(() => {
         jest.spyOn(service as any, 'buildTitle').mockReturnValue('home.title')

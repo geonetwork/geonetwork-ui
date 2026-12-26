@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core'
 import { Title } from '@angular/platform-browser'
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
-import { catchError, combineLatest, of } from 'rxjs'
+import { catchError, combineLatest, of, Subscription } from 'rxjs'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { TitleService } from './datahub-title.service'
 
@@ -12,6 +12,7 @@ export class DatahubTemplatePageTitleStrategy extends TitleStrategy {
   private translateService = inject(TranslateService)
   private platformService = inject(PlatformServiceInterface)
   private titleService = inject(TitleService)
+  private titleSubscription?: Subscription
 
   constructor() {
     super()
@@ -19,13 +20,14 @@ export class DatahubTemplatePageTitleStrategy extends TitleStrategy {
 
   override updateTitle(routerState: RouterStateSnapshot) {
     const pageTitle = this.buildTitle(routerState)
+    this.titleSubscription?.unsubscribe()
 
     if (!(pageTitle === 'entityTitle')) {
       this.titleService.setTitle(null)
     }
 
     if (pageTitle !== undefined) {
-      combineLatest({
+      this.titleSubscription = combineLatest({
         titlePattern: this.platformService
           .translateKey('datahub-page-title-pattern')
           .pipe(catchError(() => of(null))),
