@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y'
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -69,10 +70,13 @@ export interface SpatialExtentDropdownError {
   params?: Record<string, string | number>
 }
 
+let nextPanelId = 0
+
 @Component({
   selector: 'gn-ui-spatial-extent-dropdown',
   standalone: true,
   imports: [
+    CdkTrapFocus,
     ButtonComponent,
     NgIcon,
     OverlayModule,
@@ -95,6 +99,7 @@ export interface SpatialExtentDropdownError {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpatialExtentDropdownComponent {
+  readonly panelId = `gn-ui-spatial-extent-dropdown-panel-${nextPanelId++}`
   private cd = inject(ChangeDetectorRef)
   private scrollStrategies = inject(ScrollStrategyOptions)
 
@@ -169,6 +174,10 @@ export class SpatialExtentDropdownComponent {
 
   closeOverlay() {
     this.overlayOpen = false
+  }
+
+  focusTrigger() {
+    this.overlayOrigin.elementRef.nativeElement.querySelector('button')?.focus()
   }
 
   toggleOverlay() {

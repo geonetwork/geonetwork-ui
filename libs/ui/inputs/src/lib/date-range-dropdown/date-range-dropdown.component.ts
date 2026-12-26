@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y'
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -41,10 +42,13 @@ import { provideLocalizedDateAdapter } from '../date-adapter.providers'
 
 export type DateRangeBound = 'start' | 'end'
 
+let nextPanelId = 0
+
 @Component({
   selector: 'gn-ui-date-range-dropdown',
   standalone: true,
   imports: [
+    CdkTrapFocus,
     AutofocusDirective,
     ButtonComponent,
     MatDatepickerModule,
@@ -71,6 +75,7 @@ export type DateRangeBound = 'start' | 'end'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateRangeDropdownComponent {
+  readonly panelId = `gn-ui-date-range-dropdown-panel-${nextPanelId++}`
   private scrollStrategies = inject(ScrollStrategyOptions)
   private dateAdapter = inject<DateAdapter<Date, Locale>>(DateAdapter)
   private dateFormats = inject<MatDateFormats>(MAT_DATE_FORMATS)
@@ -129,6 +134,10 @@ export class DateRangeDropdownComponent {
 
   closeOverlay() {
     this.overlayOpen = false
+  }
+
+  focusTrigger() {
+    this.overlayOrigin.elementRef.nativeElement.querySelector('button')?.focus()
   }
 
   toggleBound(bound: DateRangeBound) {

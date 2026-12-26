@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,7 +40,14 @@ import {
   templateUrl: './dropdown-multiselect.component.html',
   styleUrls: ['./dropdown-multiselect.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonComponent, NgIcon, OverlayModule, FormsModule, TranslatePipe],
+  imports: [
+    ButtonComponent,
+    NgIcon,
+    OverlayModule,
+    FormsModule,
+    TranslatePipe,
+    CdkTrapFocus,
+  ],
   providers: [
     provideIcons({
       matClose,
@@ -143,6 +151,15 @@ export class DropdownMultiselectComponent<T = unknown> {
     this.overlayOpen = false
   }
 
+  closeOverlayAndFocusTrigger() {
+    this.closeOverlay()
+    this.focusTrigger()
+  }
+
+  focusTrigger() {
+    this.overlayOrigin.elementRef.nativeElement.querySelector('button')?.focus()
+  }
+
   async handleTriggerKeydown(event: KeyboardEvent) {
     const keyCode = event.code
     const isOpenKey =
@@ -176,7 +193,8 @@ export class DropdownMultiselectComponent<T = unknown> {
       event.preventDefault()
       this.shiftItemFocus(-1)
     } else if (keyCode === 'Escape') {
-      this.closeOverlay()
+      event.preventDefault()
+      this.closeOverlayAndFocusTrigger()
     }
   }
 

@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { DropdownSelectorComponent } from './dropdown-selector.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
@@ -135,6 +136,84 @@ describe('DropdownSelectorComponent', () => {
       it('sets the max height according to the max rows input', () => {
         // we don't need the exact measurement, just to make sure it's an actual value
         expect(component.overlayMaxHeight).toBe('none')
+      })
+    })
+  })
+
+  describe('accessibility', () => {
+    const trigger = () =>
+      fixture.nativeElement.querySelector(
+        'gn-ui-button button'
+      ) as HTMLButtonElement
+    const refresh = () => {
+      fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck()
+      fixture.detectChanges()
+    }
+    const open = async () => {
+      const opened = component.openOverlay()
+      refresh()
+      await opened
+    }
+    afterEach(() => {
+      component.closeOverlay()
+      refresh()
+    })
+
+    it('names the trigger after the title and the visible choice', () => {
+      expect(trigger().getAttribute('aria-label')).toBe(
+        `Title, ${trigger().textContent.trim()}`
+      )
+    })
+    it('drops the final punctuation of the title in the name', () => {
+      component.title = 'Sort by:'
+      refresh()
+      expect(trigger().getAttribute('aria-label')).toBe(
+        `Sort by, ${trigger().textContent.trim()}`
+      )
+    })
+    it('uses the visible choice alone without a title', () => {
+      component.title = ''
+      refresh()
+      expect(trigger().getAttribute('aria-label')).toBeNull()
+      expect(trigger().getAttribute('aria-haspopup')).toBe('listbox')
+      expect(trigger().getAttribute('aria-expanded')).toBe('false')
+      expect(trigger().getAttribute('aria-controls')).toBeNull()
+    })
+    it('has no invalid aria-owns', () => {
+      expect(
+        fixture.nativeElement.querySelector('gn-ui-button[aria-owns]')
+      ).toBeNull()
+    })
+    describe('when open', () => {
+      beforeEach(open)
+      it('tells which listbox the trigger controls', () => {
+        const listbox = document.querySelector('[role=listbox]')
+        expect(trigger().getAttribute('aria-expanded')).toBe('true')
+        expect(trigger().getAttribute('aria-controls')).toBe(listbox.id)
+        expect(listbox.getAttribute('aria-multiselectable')).toBeNull()
+      })
+      it('renders the choices as options', () => {
+        const options = Array.from(document.querySelectorAll('[role=option]'))
+        expect(options.length).toBe(5)
+        expect(options.map((o) => o.getAttribute('aria-selected'))).toEqual([
+          'true',
+          'false',
+          'false',
+          'false',
+          'false',
+        ])
+      })
+      it('gives the focus back to the trigger on Escape', () => {
+        document
+          .querySelector('[role=listbox]')
+          .dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }))
+        expect(component.overlayOpen).toBe(false)
+        expect(document.activeElement).toBe(trigger())
+      })
+      it('gives the focus back to the trigger after a choice', () => {
+        ;(document.querySelectorAll('[role=option]')[1] as HTMLElement).click()
+        expect(component.overlayOpen).toBe(false)
+        expect(document.activeElement).toBe(trigger())
       })
     })
   })

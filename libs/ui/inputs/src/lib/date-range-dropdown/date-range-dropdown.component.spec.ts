@@ -318,4 +318,46 @@ describe('DateRangeDropdownComponent', () => {
       DateFnsAdapter
     )
   })
+
+  describe('accessibility', () => {
+    const trigger = () =>
+      fixture.nativeElement.querySelector(
+        'gn-ui-button button'
+      ) as HTMLButtonElement
+    beforeEach(() => {
+      fixture.componentRef.setInput('title', 'Dates')
+      component.setStartDate(new Date(2024, 0, 15))
+      fixture.detectChanges()
+    })
+    afterEach(() => {
+      component.closeOverlay()
+      fixture.detectChanges()
+    })
+
+    it('does not nest the clear button in the trigger', () => {
+      const clear = fixture.nativeElement.querySelector(
+        '[data-test="dropdown-clear"]'
+      )
+      expect(clear.tagName).toBe('BUTTON')
+      expect(clear.closest('gn-ui-button')).toBeNull()
+      expect(clear.getAttribute('aria-label')).toContain('Dates')
+    })
+    it('opens a labelled dialog controlled by the trigger', () => {
+      expect(trigger().getAttribute('aria-haspopup')).toBe('dialog')
+      expect(trigger().getAttribute('aria-expanded')).toBe('false')
+      trigger().click()
+      fixture.detectChanges()
+      const panel = document.getElementById(component.panelId)
+      expect(panel.getAttribute('role')).toBe('dialog')
+      expect(panel.getAttribute('aria-label')).toBe('Dates')
+      expect(trigger().getAttribute('aria-expanded')).toBe('true')
+      expect(trigger().getAttribute('aria-controls')).toBe(component.panelId)
+    })
+    it('closes on Escape', () => {
+      trigger().click()
+      fixture.detectChanges()
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 27 }))
+      expect(component.overlayOpen).toBe(false)
+    })
+  })
 })

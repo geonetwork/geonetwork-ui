@@ -1,38 +1,50 @@
-<gn-ui-button
-  type="outline"
-  extraClass="bg-background w-full !p-[8px] !pl-[16px]"
-  [title]="title"
-  (buttonClick)="toggleOverlay()"
-  cdkOverlayOrigin
-  #overlayOrigin="cdkOverlayOrigin"
->
-  <div class="grow flex items-center mr-2 gap-2 overflow-hidden">
-    <div class="text-left font-medium truncate py-1">
-      {{ title }}
-    </div>
-    @if (hasSelection) {
-      <div
-        class="bg-primary-lighter text-white shrink-0 rounded-full font-bold text-[12px] w-[22px] h-[22px] flex items-center justify-center"
-      >
-        1
+<div class="relative">
+  <gn-ui-button
+    type="outline"
+    extraClass="bg-background w-full !p-[8px] !pl-[16px]"
+    [title]="title"
+    aria-haspopup="dialog"
+    [aria-expanded]="overlayOpen"
+    [aria-controls]="overlayOpen ? panelId : undefined"
+    (buttonClick)="toggleOverlay()"
+    cdkOverlayOrigin
+    #overlayOrigin="cdkOverlayOrigin"
+  >
+    <div class="grow flex items-center mr-2 gap-2 overflow-hidden">
+      <div class="text-left font-medium truncate py-1">
+        {{ title }}
       </div>
-    }
-  </div>
-  <button class="h-6 w-6 flex items-center" data-cy="clearSelection">
-    @if (hasSelection && !overlayOpen) {
+      @if (hasSelection) {
+        <div
+          class="bg-primary-lighter text-white shrink-0 rounded-full font-bold text-[12px] w-[22px] h-[22px] flex items-center justify-center"
+        >
+          1
+        </div>
+      }
+    </div>
+    <span class="h-6 w-6 shrink-0"></span>
+    <ng-icon
+      [name]="overlayOpen ? 'matExpandLess' : 'matExpandMore'"
+      class="shrink-0 opacity-40"
+      aria-hidden="true"
+    >
+    </ng-icon>
+  </gn-ui-button>
+  @if (hasSelection && !overlayOpen) {
+    <button
+      type="button"
+      class="absolute z-20 right-[33px] top-1/2 -translate-y-1/2 h-6 w-6 flex items-center group"
+      data-cy="clearSelection"
+      [attr.aria-label]="('ui.clear' | translate) + ', ' + title"
+      (click)="removeSelection($event); focusTrigger()"
+    >
       <ng-icon
-        class="shrink-0 opacity-40 mr-1.5 hover:opacity-80 transition-colors clear-btn"
-        (click)="removeSelection($event)"
+        class="shrink-0 opacity-40 mr-1.5 group-hover:opacity-80 transition-colors clear-btn"
         name="matClose"
       ></ng-icon>
-    }
-  </button>
-  <ng-icon
-    [name]="overlayOpen ? 'matExpandLess' : 'matExpandMore'"
-    class="shrink-0 opacity-40"
-  >
-  </ng-icon>
-</gn-ui-button>
+    </button>
+  }
+</div>
 
 <ng-template
   cdkConnectedOverlay
@@ -47,6 +59,11 @@
   (detach)="closeOverlay()"
 >
   <div
+    role="dialog"
+    [id]="panelId"
+    [attr.aria-label]="title"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
     class="bg-white border border-gray-400 rounded shadow-lg pt-[12px] px-[16px] overlay-container w-[280px] flex flex-col gap-2"
     [style.min-width]="overlayMinWidth"
   >

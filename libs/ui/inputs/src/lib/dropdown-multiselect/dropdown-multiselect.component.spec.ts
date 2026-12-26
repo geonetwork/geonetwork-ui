@@ -349,4 +349,61 @@ describe('DropdownMultiselectComponent', () => {
       })
     })
   })
+
+  describe('accessibility', () => {
+    const trigger = () =>
+      fixture.nativeElement.querySelector(
+        'gn-ui-button button'
+      ) as HTMLButtonElement
+    beforeEach(() => {
+      fixture.componentRef.setInput('title', 'Formats')
+      fixture.componentRef.setInput('choices', [
+        { label: 'First Choice', value: 'choice1' },
+        { label: 'Second Choice', value: 'choice2' },
+      ])
+      fixture.componentRef.setInput('selected', ['choice2'])
+      fixture.detectChanges()
+    })
+    afterEach(() => {
+      component.closeOverlay()
+      fixture.detectChanges()
+    })
+
+    it('does not nest the clear button in the trigger', () => {
+      const clear = fixture.nativeElement.querySelector(
+        '[data-test="dropdown-clear"]'
+      )
+      expect(clear.tagName).toBe('BUTTON')
+      expect(clear.closest('gn-ui-button')).toBeNull()
+      expect(clear.getAttribute('aria-label')).toContain('Formats')
+    })
+    it('tells that the trigger opens a panel', () => {
+      expect(trigger().getAttribute('aria-haspopup')).toBe('dialog')
+      expect(trigger().getAttribute('aria-expanded')).toBe('false')
+      expect(
+        fixture.nativeElement.querySelector('gn-ui-button[aria-owns]')
+      ).toBeNull()
+    })
+    describe('when open', () => {
+      beforeEach(async () => {
+        trigger().click()
+        fixture.detectChanges()
+        await Promise.resolve() // this makes sure that the overlay was updated
+      })
+      it('opens a labelled dialog controlled by the trigger', () => {
+        const panel = document.getElementById(component.id)
+        expect(panel.getAttribute('role')).toBe('dialog')
+        expect(panel.getAttribute('aria-label')).toBe('Formats')
+        expect(trigger().getAttribute('aria-expanded')).toBe('true')
+        expect(trigger().getAttribute('aria-controls')).toBe(component.id)
+      })
+      it('gives the focus back to the trigger on Escape', () => {
+        document
+          .getElementById(component.id)
+          .dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }))
+        expect(component.overlayOpen).toBe(false)
+        expect(document.activeElement).toBe(trigger())
+      })
+    })
+  })
 })

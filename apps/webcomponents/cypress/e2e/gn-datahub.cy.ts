@@ -134,5 +134,5 @@ it('gn-datahub keyword filter', () => {
 
   cy.step('should list the keywords in the filter')
   cy.get('gn-ui-dropdown-multiselect[data-cy-field="keyword"]').click()
-  cy.get('[role=listbox] input[type=checkbox]').should('have.length.gt', 0)
+  cy.get('[role=dialog] input[type=checkbox]').should('have.length.gt', 0)
 })

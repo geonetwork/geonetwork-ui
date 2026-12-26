@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { SpatialExtentDropdownComponent } from './spatial-extent-dropdown.component'
@@ -271,6 +272,50 @@ describe('SpatialExtentDropdownComponent', () => {
           params: { maxSize: 10 },
         },
       ])
+    })
+  })
+
+  describe('accessibility', () => {
+    const trigger = () =>
+      fixture.nativeElement.querySelector(
+        'gn-ui-button button'
+      ) as HTMLButtonElement
+    const refresh = () => {
+      fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck()
+      fixture.detectChanges()
+    }
+    beforeEach(() => {
+      component.bbox = [1, 2, 3, 4]
+      refresh()
+    })
+    afterEach(() => {
+      component.closeOverlay()
+      refresh()
+    })
+
+    it('does not nest the clear button in the trigger', () => {
+      const clear = fixture.nativeElement.querySelector(
+        '[data-cy="clearSelection"]'
+      )
+      expect(clear.tagName).toBe('BUTTON')
+      expect(clear.closest('gn-ui-button')).toBeNull()
+      expect(clear.getAttribute('aria-label')).toContain('Spatial extent')
+    })
+    it('opens a labelled dialog controlled by the trigger', () => {
+      expect(trigger().getAttribute('aria-haspopup')).toBe('dialog')
+      component.openOverlay()
+      refresh()
+      const panel = document.getElementById(component.panelId)
+      expect(panel.getAttribute('role')).toBe('dialog')
+      expect(panel.getAttribute('aria-label')).toBe('Spatial extent')
+      expect(trigger().getAttribute('aria-expanded')).toBe('true')
+      expect(trigger().getAttribute('aria-controls')).toBe(component.panelId)
+    })
+    it('closes on Escape', () => {
+      component.openOverlay()
+      refresh()
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 27 }))
+      expect(component.overlayOpen).toBe(false)
     })
   })
 })
