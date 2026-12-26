@@ -46,15 +46,7 @@ loadAppConfig().then(() => {
     providers: [
       provideZoneChangeDetection(),
       importProvidersFrom([
-        StoreModule.forRoot(
-          {},
-          {
-            runtimeChecks: {
-              strictStateImmutability: false,
-              strictActionImmutability: false,
-            },
-          }
-        ),
+        StoreModule.forRoot({}),
         !environment.production
           ? StoreDevtoolsModule.instrument({ connectInZone: true })
           : [],

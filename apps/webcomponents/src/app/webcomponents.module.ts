@@ -102,15 +102,7 @@ const CUSTOM_ELEMENTS: [
       initialNavigation: 'disabled', // initial navigation is done after config is loaded
       scrollPositionRestoration: 'disabled',
     }),
-    StoreModule.forRoot(
-      {},
-      {
-        runtimeChecks: {
-          strictStateImmutability: false,
-          strictActionImmutability: false,
-        },
-      }
-    ),
+    StoreModule.forRoot({}),
   ],
   providers: [
     importProvidersFrom(

@@ -48,6 +48,7 @@ import { findConverterForStandard } from '@geonetwork-ui/api/metadata-converter'
     StoreModule.forRoot(
       {},
       {
+        // FIXME: saving a draft writes in the record of the store, see `EditorService.saveRecordAsDraft`
         runtimeChecks: {
           strictStateImmutability: false,
           strictActionImmutability: false,
