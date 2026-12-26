@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { of, Subscription, throwError } from 'rxjs'
+import { NEVER, of, Subject, Subscription, throwError } from 'rxjs'
 import {
   AutocompleteComponent,
   AutocompleteItem,
@@ -392,6 +392,46 @@ describe('AutocompleteComponent', () => {
     })
   })
 
+  describe('when a new text is written before the suggestions are loaded', () => {
+    it('is searching until the last suggestions are loaded', () => {
+      const lastAnswer = new Subject<string[]>()
+      component.action = (value) => (value === 'second' ? lastAnswer : NEVER)
+      fixture.detectChanges()
+      component.control.setValue('first')
+      jest.advanceTimersByTime(400)
+      component.control.setValue('second')
+      jest.advanceTimersByTime(400)
+      expect(component.searching).toBe(true)
+      lastAnswer.next(['suggestion'])
+      expect(component.searching).toBe(false)
+    })
+  })
+
+  describe('when autocomplete action succeeds after an error', () => {
+    function type(text: string) {
+      component.inputRef.nativeElement.value = text
+      component.inputRef.nativeElement.dispatchEvent(new InputEvent('input'))
+      jest.runOnlyPendingTimers()
+      fixture.detectChanges()
+    }
+    beforeEach(() => {
+      component.action = jest.fn((text) =>
+        text === 'fail'
+          ? throwError(() => new Error('Service Unavailable'))
+          : of(['aa', 'bb'])
+      )
+      fixture.detectChanges()
+      type('fail')
+    })
+    it('loads the suggestions again and hides the error', () => {
+      expect(component.error).toBe('Service Unavailable')
+      type('works')
+      expect(component.action).toHaveBeenLastCalledWith('works')
+      expect(component.error).toBeNull()
+      expect(component.searching).toBe(false)
+    })
+  })
+
   describe('when tracking is activated', () => {
     beforeEach(() => {
       component.inputRef = new ElementRef(document.createElement('input'))
@@ -415,6 +455,29 @@ describe('AutocompleteComponent', () => {
         expect.any(Function)
       )
       expect(component.triggerRef.updatePosition).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('when destroyed while tracking the position', () => {
+    beforeEach(() => {
+      jest
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback) => setTimeout(callback, 16) as never)
+      jest
+        .spyOn(window, 'cancelAnimationFrame')
+        .mockImplementation((id) => clearTimeout(id))
+      component.forceTrackPosition = true
+      fixture.detectChanges()
+      jest.advanceTimersByTime(100)
+    })
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+    it('stops tracking', () => {
+      fixture.destroy()
+      jest.mocked(window.requestAnimationFrame).mockClear()
+      jest.advanceTimersByTime(1000)
+      expect(window.requestAnimationFrame).not.toHaveBeenCalled()
     })
   })
 
