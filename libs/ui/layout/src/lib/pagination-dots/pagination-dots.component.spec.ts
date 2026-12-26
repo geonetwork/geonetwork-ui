@@ -1,21 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { PaginationDotsComponent } from './pagination-dots.component'
 import { By } from '@angular/platform-browser'
-import { Paginable } from '../paginable.interface'
-
-class MockPaginable implements Paginable {
-  currentPage = 4
-  pagesCount = 5
-  isFirstPage = false
-  isLastPage = false
-  goToPage = jest.fn()
-  goToPrevPage = jest.fn()
-  goToNextPage = jest.fn()
-}
 
 describe('PaginationDotsComponent', () => {
   let component: PaginationDotsComponent
   let fixture: ComponentFixture<PaginationDotsComponent>
+  let requestedPage: number
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -24,7 +14,9 @@ describe('PaginationDotsComponent', () => {
 
     fixture = TestBed.createComponent(PaginationDotsComponent)
     component = fixture.componentInstance
-    component.listComponent = new MockPaginable()
+    fixture.componentRef.setInput('currentPage', 4)
+    fixture.componentRef.setInput('pagesCount', 5)
+    component.pageChange.subscribe((page) => (requestedPage = page))
     fixture.detectChanges()
   })
 
@@ -40,16 +32,22 @@ describe('PaginationDotsComponent', () => {
         .map((dot) => dot.nativeElement)
     })
     it('has 1 dot per page', () => {
-      expect(dots.length).toBe(component.listComponent.pagesCount)
+      expect(dots.length).toBe(5)
     })
     it('switches to a page on click', () => {
       dots[2].click()
-      expect(component.listComponent.goToPage).toHaveBeenCalledWith(3) // page index is 1-based
+      expect(requestedPage).toBe(3) // page index is 1-based
     })
     it('shows selected page as active', () => {
       expect(dots[2].classList).not.toContain('bg-primary')
       expect(dots[3].classList).toContain('bg-primary')
       expect(dots[4].classList).not.toContain('bg-primary')
+    })
+    it('follows the current page', () => {
+      fixture.componentRef.setInput('currentPage', 1)
+      fixture.detectChanges()
+      expect(dots[0].classList).toContain('bg-primary')
+      expect(dots[3].classList).not.toContain('bg-primary')
     })
   })
 })

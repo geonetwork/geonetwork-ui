@@ -20,7 +20,7 @@ export default {
 export const Primary: StoryObj<PreviousNextButtonsComponent> = {
   render: () => ({
     template: `
-<gn-ui-previous-next-buttons [listComponent]="list"></gn-ui-previous-next-buttons>
+<gn-ui-previous-next-buttons [isFirstPage]="list.isFirstPage" [isLastPage]="list.isLastPage" (previousPage)="list.goToPrevPage()" (nextPage)="list.goToNextPage()"></gn-ui-previous-next-buttons>
 <gn-ui-mock-list #list></gn-ui-mock-list>`,
   }),
 }

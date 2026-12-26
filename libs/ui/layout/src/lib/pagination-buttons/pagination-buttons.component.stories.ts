@@ -15,7 +15,7 @@ export default {
 export const Primary: StoryObj<PaginationButtonsComponent> = {
   render: () => ({
     template: `
-<gn-ui-pagination-buttons [listComponent]="list"></gn-ui-pagination-buttons>
+<gn-ui-pagination-buttons [currentPage]="list.currentPage" [pagesCount]="list.pagesCount" (pageChange)="list.goToPage($event)"></gn-ui-pagination-buttons>
 <gn-ui-mock-list #list></gn-ui-mock-list>`,
   }),
 }

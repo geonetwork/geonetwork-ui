@@ -10,12 +10,18 @@
   </div>
   @if ((isMobile$ | async) === true && carousel?.pagesCount > 1) {
     <gn-ui-previous-next-buttons
-      [listComponent]="carousel"
+      [isFirstPage]="carousel.isFirstPage"
+      [isLastPage]="carousel.isLastPage"
+      (previousPage)="carousel.goToPrevPage()"
+      (nextPage)="carousel.goToNextPage()"
     ></gn-ui-previous-next-buttons>
   }
   @if ((isMobile$ | async) === false && list?.pagesCount > 1) {
     <gn-ui-previous-next-buttons
-      [listComponent]="list"
+      [isFirstPage]="list.isFirstPage"
+      [isLastPage]="list.isLastPage"
+      (previousPage)="list.goToPrevPage()"
+      (nextPage)="list.goToNextPage()"
     ></gn-ui-previous-next-buttons>
   }
 </div>

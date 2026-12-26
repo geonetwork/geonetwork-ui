@@ -9,15 +9,15 @@
   >
     <gn-ui-button
       type="light"
-      [disabled]="listComponent.isFirstPage"
-      (buttonClick)="listComponent.goToPrevPage()"
+      [disabled]="isFirstPage"
+      (buttonClick)="pageChange.emit(currentPage - 1)"
       extraClass="text-gray-950"
     >
       <ng-icon name="iconoirNavArrowLeft" [strokeWidth]="3"></ng-icon>
     </gn-ui-button>
     @for (page of visiblePages; track page) {
       @switch (page) {
-        @case (listComponent.currentPage) {
+        @case (currentPage) {
           <div
             class="gn-ui-btn-black bg-gray-950 border-gray-950 pointer-events-none select-none"
             [attr.data-test]="'page-' + page"
@@ -34,7 +34,7 @@
           <gn-ui-button
             type="light"
             extraClass="text-gray-950"
-            (buttonClick)="listComponent.goToPage(page)"
+            (buttonClick)="pageChange.emit(page)"
             [attr.data-test]="'page-' + page"
             >{{ page }}</gn-ui-button
           >
@@ -43,8 +43,8 @@
     }
     <gn-ui-button
       type="light"
-      [disabled]="listComponent.isLastPage"
-      (buttonClick)="listComponent.goToNextPage()"
+      [disabled]="isLastPage"
+      (buttonClick)="pageChange.emit(currentPage + 1)"
       extraClass="text-gray-950"
     >
       <ng-icon name="iconoirNavArrowRight" [strokeWidth]="3"></ng-icon>

@@ -1,4 +1,10 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+} from '@angular/core'
 import {
   NgIconComponent,
   provideIcons,
@@ -8,7 +14,6 @@ import {
   matArrowBackIos,
   matArrowForwardIos,
 } from '@ng-icons/material-icons/baseline'
-import { Paginable } from '../paginable.interface'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 
 import { TranslateDirective } from '@ngx-translate/core'
@@ -19,7 +24,7 @@ import { TranslateDirective } from '@ngx-translate/core'
   styleUrls: ['./previous-next-buttons.component.css'],
   standalone: true,
   imports: [ButtonComponent, NgIconComponent, TranslateDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({ matArrowBackIos, matArrowForwardIos }),
     provideNgIconsConfig({
@@ -28,6 +33,9 @@ import { TranslateDirective } from '@ngx-translate/core'
   ],
 })
 export class PreviousNextButtonsComponent {
-  @Input() listComponent: Paginable
+  @Input({ required: true }) isFirstPage: boolean
+  @Input({ required: true }) isLastPage: boolean
   @Input() displayLabels = false
+  @Output() previousPage = new EventEmitter<void>()
+  @Output() nextPage = new EventEmitter<void>()
 }

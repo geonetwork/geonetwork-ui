@@ -2,18 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { PreviousNextButtonsComponent } from './previous-next-buttons.component'
 import { By } from '@angular/platform-browser'
 import { DebugElement, provideNgReflectAttributes } from '@angular/core'
-import { Paginable } from '../paginable.interface'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
-
-class MockPaginable implements Paginable {
-  currentPage = 1
-  pagesCount = 5
-  isFirstPage = true
-  isLastPage = false
-  goToPage = jest.fn()
-  goToPrevPage = jest.fn()
-  goToNextPage = jest.fn()
-}
 
 describe('PreviousNextButtonsComponent', () => {
   let component: PreviousNextButtonsComponent
@@ -29,7 +18,8 @@ describe('PreviousNextButtonsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(PreviousNextButtonsComponent)
     component = fixture.componentInstance
-    component.listComponent = new MockPaginable()
+    fixture.componentRef.setInput('isFirstPage', false)
+    fixture.componentRef.setInput('isLastPage', false)
     compiled = fixture.debugElement
   })
 
@@ -39,8 +29,8 @@ describe('PreviousNextButtonsComponent', () => {
 
   describe('onFirstElement', () => {
     beforeEach(() => {
-      component.listComponent.isFirstPage = true
-      component.listComponent.isLastPage = false
+      fixture.componentRef.setInput('isFirstPage', true)
+      fixture.componentRef.setInput('isLastPage', false)
       fixture.detectChanges()
     })
 
@@ -59,8 +49,8 @@ describe('PreviousNextButtonsComponent', () => {
 
   describe('onLastElement', () => {
     beforeEach(() => {
-      component.listComponent.isFirstPage = false
-      component.listComponent.isLastPage = true
+      fixture.componentRef.setInput('isFirstPage', false)
+      fixture.componentRef.setInput('isLastPage', true)
       fixture.detectChanges()
     })
 
@@ -74,6 +64,27 @@ describe('PreviousNextButtonsComponent', () => {
     it("next button shouldn't be disabled", () => {
       const nextButton = compiled.query(By.css('[data-test="nextButton"]'))
       expect(nextButton.attributes['ng-reflect-disabled']).toEqual('true')
+    })
+  })
+
+  describe('clicks', () => {
+    const click = (name: string) => {
+      fixture.detectChanges()
+      compiled
+        .query(By.css(`[data-test="${name}"]`))
+        .componentInstance.buttonClick.emit()
+    }
+    it('asks for the previous page', () => {
+      const previousPage = jest.fn()
+      component.previousPage.subscribe(previousPage)
+      click('previousButton')
+      expect(previousPage).toHaveBeenCalledTimes(1)
+    })
+    it('asks for the next page', () => {
+      const nextPage = jest.fn()
+      component.nextPage.subscribe(nextPage)
+      click('nextButton')
+      expect(nextPage).toHaveBeenCalledTimes(1)
     })
   })
 })

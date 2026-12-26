@@ -28,5 +28,9 @@
   }
 </div>
 <div class="py-20">
-  <gn-ui-pagination [listComponent]="this"></gn-ui-pagination>
+  <gn-ui-pagination
+    [currentPage]="currentPage"
+    [pagesCount]="pagesCount"
+    (pageChange)="goToPage($event)"
+  ></gn-ui-pagination>
 </div>

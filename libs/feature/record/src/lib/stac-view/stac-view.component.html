@@ -56,7 +56,10 @@
     @if ((items$ | async)?.length > 0) {
       <div class="mt-[20px] mx-auto flex justify-center">
         <gn-ui-previous-next-buttons
-          [listComponent]="this"
+          [isFirstPage]="isFirstPage"
+          [isLastPage]="isLastPage"
+          (previousPage)="goToPrevPage()"
+          (nextPage)="goToNextPage()"
           [displayLabels]="true"
         ></gn-ui-previous-next-buttons>
       </div>

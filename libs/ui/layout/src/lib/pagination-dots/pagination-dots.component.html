@@ -1,4 +1,4 @@
-@if (listComponent.pagesCount > 1) {
+@if (pagesCount > 1) {
   <div
     class="overflow-hidden flex flex-row justify-center gap-[14px] p-1"
     [ngClass]="containerClass"
@@ -7,10 +7,8 @@
       <button
         type="button"
         class="pagination-dot"
-        (click)="listComponent.goToPage(step)"
-        [ngClass]="
-          listComponent.currentPage === step ? 'bg-primary' : 'bg-gray-400'
-        "
+        (click)="pageChange.emit(step)"
+        [ngClass]="currentPage === step ? 'bg-primary' : 'bg-gray-400'"
       ></button>
     }
   </div>

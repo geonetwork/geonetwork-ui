@@ -91,6 +91,7 @@ function sidebarGuides() {
         { text: 'Web components', link: '/guide/webcomponents' },
         { text: 'Standalone Search', link: '/guide/standalone-search' },
         { text: 'Custom Applications', link: '/guide/custom-app' },
+        { text: 'Migration', link: '/guide/migration' },
         { text: 'Troubleshooting', link: '/guide/troubleshooting' },
         { text: 'FAQ', link: '/guide/faq' },
       ],
