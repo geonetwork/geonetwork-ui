@@ -100,7 +100,7 @@ export class RecordUserFeedbacksComponent implements OnInit, OnDestroy {
     return this.platformServiceInterface.supportsAuthentication()
   }
 
-  sortingStrategyList: Array<DropdownChoice> = [
+  sortingStrategyList: Array<DropdownChoice<UserFeedbackSortingFunction>> = [
     {
       value: this.sortByDateFromNewestToOldest,
       label: this.translate.instant(
@@ -236,7 +236,7 @@ export class RecordUserFeedbacksComponent implements OnInit, OnDestroy {
     this.isNewCommentEmpty = this.newComment.length === 0
   }
 
-  onNewUserFeedbackAnswer(newUserFeedback: UserFeedbackViewModel) {
+  onNewUserFeedbackAnswer(newUserFeedback: UserFeedback) {
     const userFeedBack = this.mapper.userFeedbacksFromApi(newUserFeedback)
     this.newUserFeedback(userFeedBack)
   }

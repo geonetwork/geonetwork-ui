@@ -85,7 +85,7 @@ export class OrganizationDetailsComponent implements OnInit, OnDestroy {
   }
   @Input() paginationContainerClass = 'w-full bottom-0 top-auto'
 
-  lastPublishedDatasets$: Observable<Partial<CatalogRecord>[]> =
+  lastPublishedDatasets$: Observable<CatalogRecord[]> =
     this.currentOrganization$.pipe(
       switchMap((organization) =>
         this.organizationsService.getFiltersForOrgs([organization])
@@ -100,7 +100,7 @@ export class OrganizationDetailsComponent implements OnInit, OnDestroy {
       map((records) =>
         records.map((record) => {
           const { ownerOrganization, ...rest } = record
-          return rest
+          return rest as CatalogRecord
         })
       ),
       startWith([])

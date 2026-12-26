@@ -15,12 +15,12 @@ import { FormsModule } from '@angular/forms'
   standalone: true,
   imports: [FormsModule],
 })
-export class FormFieldSimpleComponent {
+export class FormFieldSimpleComponent<T = unknown> {
   @Input() type: 'text' | 'number'
   @Input() readonly = false
   @Input() invalid = false
   @Input() placeholder = ''
-  @Input() value: unknown
+  @Input() value: T
 
-  @Output() valueChange: EventEmitter<unknown> = new EventEmitter()
+  @Output() valueChange: EventEmitter<T> = new EventEmitter()
 }

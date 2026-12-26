@@ -11,7 +11,7 @@
       [field]="aggregationField"
       [count]="aggregationMaxCount"
       [attr.queryString]="aggregationQueryString || undefined"
-      (metricSelect)="setFilter($event.value)"
+      (metricSelect)="setFilter($event.term)"
     ></gn-ui-records-metrics>
   </div>
   <div>

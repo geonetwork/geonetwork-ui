@@ -36,7 +36,7 @@ export class AppComponent {
   onRecordNativeReceived(record: CatalogRecord) {
     this.formComponent.record = record
   }
-  onFileSelect(event: InputEvent) {
+  onFileSelect(event: Event) {
     const files = (event.target as HTMLInputElement).files
     if (files.length === 0) {
       console.warn('no file selected')

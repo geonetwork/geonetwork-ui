@@ -11,6 +11,8 @@ import { SearchService } from '@geonetwork-ui/feature/search'
 import { BaseComponent, DefaultProviders } from '../base.component'
 import { LinkUsage } from '@geonetwork-ui/util/shared'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
+import { InputChartType } from '@geonetwork-ui/common/domain/model/dataviz/dataviz-configuration.model'
+import { FieldAggregation } from '@geonetwork-ui/data-fetcher'
 
 @Component({
   selector: 'wc-gn-dataset-view-chart',
@@ -28,10 +30,10 @@ export class GnDatasetViewChartComponent
   private changeDetector = inject(ChangeDetectorRef)
 
   @Input() datasetId!: string
-  @Input() aggregation: string
+  @Input() aggregation: FieldAggregation[0]
   @Input() xProperty: string
   @Input() yProperty: string
-  @Input() chartType: string
+  @Input() chartType: InputChartType
   link: DatasetOnlineResource
 
   async init() {

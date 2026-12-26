@@ -8,6 +8,7 @@ import {
 } from '@angular/core'
 import {
   CatalogRecord,
+  DatasetRecord,
   OnlineResource,
   OnlineResourceType,
   RecordKind,
@@ -34,6 +35,10 @@ export class RecordFormComponent implements AfterViewInit {
   }
   get isServiceRecord() {
     return this.record.kind === 'service'
+  }
+
+  get datasetRecord() {
+    return this.record as DatasetRecord
   }
 
   constructor() {

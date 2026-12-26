@@ -32,12 +32,13 @@
     }
   </div>
   @for (item of items; track item) {
+    @let record = asRecord(item);
     <div
       class="contents text-gray-900 cursor-pointer group"
       (click)="handleRowClick(item)"
       data-cy="table-row"
-      [attr.data-cy-title]="item.title"
-      [title]="getItemTitle(item) | translate: { recordKind: item['kind'] }"
+      [attr.data-cy-title]="record.title"
+      [title]="getItemTitle(record) | translate: { recordKind: record.kind }"
     >
       <div
         class="relative h-0"

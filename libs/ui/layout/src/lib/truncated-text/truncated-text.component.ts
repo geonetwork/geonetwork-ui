@@ -39,7 +39,7 @@ export class TruncatedTextComponent implements AfterViewInit, OnDestroy {
 
   @Input() text = ''
   @Input() extraClass = ''
-  @Input() scrollContainer!: ElementRef
+  @Input() scrollContainer!: ElementRef | HTMLElement
   @Input() cdkScrollContainer!: CdkScrollable
 
   @ViewChild('textElement') textElement: ElementRef<HTMLElement>

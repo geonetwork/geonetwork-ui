@@ -39,7 +39,11 @@ export class CellPopinComponent implements AfterViewInit, OnDestroy {
 
   @Input() extraClass = ''
   @Input() cdkScrollContainer!: CdkScrollable
-  @Input() scrollContainer!: ElementRef
+  /**
+   * The popin is only shown while its anchor is visible in this container;
+   * with a DOM element, the visibility in the page is checked instead
+   */
+  @Input() scrollContainer!: ElementRef | HTMLElement
 
   @ViewChild('anchorRef') anchorRef!: ElementRef
 
@@ -118,7 +122,10 @@ export class CellPopinComponent implements AfterViewInit, OnDestroy {
         }
       },
       {
-        root: this.scrollContainer.nativeElement,
+        root:
+          this.scrollContainer instanceof ElementRef
+            ? this.scrollContainer.nativeElement
+            : null,
         threshold: 1.0,
       }
     )

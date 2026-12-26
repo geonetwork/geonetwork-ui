@@ -80,7 +80,7 @@ export class RecordApisComponent implements OnInit {
         return Promise.resolve(link)
       })
       const processedLinks = await Promise.all(linksPromises)
-      return processedLinks.flat()
+      return processedLinks.flat() as DatasetServiceDistribution[]
     }),
     map((links) =>
       (links || []).sort((a, b) => {

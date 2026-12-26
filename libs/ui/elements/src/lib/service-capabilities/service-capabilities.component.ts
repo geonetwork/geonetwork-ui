@@ -109,8 +109,8 @@ export class ServiceCapabilitiesComponent implements OnInit {
     }
   }
 
-  onSearchEnter(event: KeyboardEvent) {
-    if (event.key === 'Enter') {
+  onSearchEnter(event: Event) {
+    if ((event as KeyboardEvent).key === 'Enter') {
       this.searchActive = true
       this.searchLayers()
     }

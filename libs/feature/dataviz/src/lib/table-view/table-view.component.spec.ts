@@ -236,6 +236,13 @@ describe('TableViewComponent', () => {
       fixture.detectChanges()
       expect(component.error).toEqual('dataset.error.restrictedAccess')
     })
+    it('does not try to show data', async () => {
+      component.link = {
+        ...aSetOfLinksFixture().dataCsv(),
+        accessRestricted: true,
+      }
+      expect(await firstValueFrom(component.tableData$)).toBeUndefined()
+    })
   })
   describe('setProperties', () => {
     beforeEach(() => {
