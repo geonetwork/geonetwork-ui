@@ -1143,21 +1143,27 @@ describe('Gn4PlatformService', () => {
         })
       })
       describe('When GN version is higher than 4.2.5', () => {
-        it('should directly return parsed JSON', async () => {
-          const directJsonResponse = { name: 'Test Config', values: [1, 2, 3] }
+        it.each(['4.2.6', '4.2.10', '4.3.0', '4.4.13', '4.10.0'])(
+          'should directly return parsed JSON (version %s)',
+          async (version) => {
+            const directJsonResponse = {
+              name: 'Test Config',
+              values: [1, 2, 3],
+            }
 
-          jest
-            .spyOn(httpClient, 'get')
-            .mockReturnValue(of(JSON.stringify(directJsonResponse)))
+            jest
+              .spyOn(httpClient, 'get')
+              .mockReturnValue(of(JSON.stringify(directJsonResponse)))
 
-          jest.spyOn(service, 'getApiVersion').mockReturnValue(of('4.3.0'))
+            jest.spyOn(service, 'getApiVersion').mockReturnValue(of(version))
 
-          const result = await firstValueFrom(
-            service.getFileContent('http://example.com/direct-config.json')
-          )
+            const result = await firstValueFrom(
+              service.getFileContent('http://example.com/direct-config.json')
+            )
 
-          expect(result).toEqual(directJsonResponse)
-        })
+            expect(result).toEqual(directJsonResponse)
+          }
+        )
       })
 
       it('should handle content with accents when decoding base64', async () => {
