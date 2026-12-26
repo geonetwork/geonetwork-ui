@@ -2,6 +2,8 @@
   type="outline"
   extraClass="w-full flex flex-row justify-between"
   [style.--gn-ui-button-rounded]="'10px'"
+  aria-haspopup="dialog"
+  [aria-expanded]="isOpen()"
   (buttonClick)="toggleOverlay()"
 >
   <span translate>notify.reuse.record.action.declare</span>
@@ -10,12 +12,18 @@
 <ng-template #notifyReuseForm>
   <div
     class="w-[400px] max-w-[90vw] flex flex-col gap-3 bg-gray-50 rounded-l overflow-clip px-4 py-5 shadow-[0px_9px_12px_0px_rgba(9,30,66,0.15),0px_0px_1px_0px_rgba(9,30,66,0.31)]"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="titleId"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (keydown)="handleFormKeydown($event)"
   >
     <div class="flex flex-col gap-3 pb-3">
       <div class="flex items-start justify-between pb-3">
-        <p class="text-xl font-medium text-black" translate>
+        <h2 class="text-xl font-medium text-black" [id]="titleId" translate>
           notify.reuse.form.title
-        </p>
+        </h2>
         <gn-ui-button
           type="gray-light"
           class="shrink-0"
@@ -35,13 +43,18 @@
       <div class="flex flex-col gap-[10px]">
         <div class="flex flex-col gap-2">
           <div class="flex items-center">
-            <label class="font-bold text-base text-main leading-6">
+            <label
+              class="font-bold text-base text-main leading-6"
+              [for]="titleFieldId"
+            >
               <span translate>notify.reuse.form.field.title</span>
-              <span class="text-red-500">*</span>
+              <span class="text-red-700">*</span>
             </label>
           </div>
           <gn-ui-text-input
             #titleInput
+            [inputId]="titleFieldId"
+            cdkFocusInitial
             [(value)]="title"
             [placeholder]="
               'notify.reuse.form.field.title.placeholder' | translate
@@ -52,13 +65,17 @@
 
         <div class="flex flex-col gap-2 pt-3">
           <div class="flex items-center">
-            <label class="font-bold text-base text-main leading-6">
+            <label
+              class="font-bold text-base text-main leading-6"
+              [for]="urlFieldId"
+            >
               <span translate>notify.reuse.form.field.url</span>
-              <span class="text-red-500">*</span>
+              <span class="text-red-700">*</span>
             </label>
           </div>
           <gn-ui-text-input
             #urlInput
+            [inputId]="urlFieldId"
             [(value)]="url"
             [type]="'url'"
             [placeholder]="
@@ -70,13 +87,17 @@
 
         <div class="flex flex-col gap-2 pt-3">
           <div class="flex items-center">
-            <label class="font-bold text-base text-main leading-6">
+            <label
+              class="font-bold text-base text-main leading-6"
+              [for]="emailFieldId"
+            >
               <span translate>notify.reuse.form.field.email</span>
-              <span class="text-red-500">*</span>
+              <span class="text-red-700">*</span>
             </label>
           </div>
           <gn-ui-text-input
             #emailInput
+            [inputId]="emailFieldId"
             [(value)]="email"
             [type]="'email'"
             [placeholder]="

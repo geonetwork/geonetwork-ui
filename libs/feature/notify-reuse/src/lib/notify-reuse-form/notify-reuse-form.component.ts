@@ -4,6 +4,7 @@ import {
   OverlayRef,
   ScrollStrategyOptions,
 } from '@angular/cdk/overlay'
+import { CdkTrapFocus } from '@angular/cdk/a11y'
 import { TemplatePortal } from '@angular/cdk/portal'
 import { LocationStrategy } from '@angular/common'
 import {
@@ -52,11 +53,14 @@ export const NEW_RECORD_DEFAULT_LANGUAGE = new InjectionToken<string>(
   'newRecordDefaultLanguage'
 )
 
+let nextFormId = 0
+
 @Component({
   selector: 'gn-ui-notify-reuse-form',
   standalone: true,
   imports: [
     OverlayModule,
+    CdkTrapFocus,
     TextInputComponent,
     ButtonComponent,
     TranslatePipe,
@@ -108,6 +112,13 @@ export class NotifyReuseFormComponent implements OnDestroy {
   emailInput = viewChild<TextInputComponent>('emailInput')
 
   loading = signal(false)
+  isOpen = signal(false)
+
+  private readonly formId = `gn-ui-notify-reuse-form-${nextFormId++}`
+  readonly titleId = `${this.formId}-title`
+  readonly titleFieldId = `${this.formId}-title-field`
+  readonly urlFieldId = `${this.formId}-url-field`
+  readonly emailFieldId = `${this.formId}-email-field`
 
   isFormValid = computed(
     () =>
@@ -148,12 +159,21 @@ export class NotifyReuseFormComponent implements OnDestroy {
       new TemplatePortal(this.templateRef(), this.viewContainerRef)
     )
     this.overlayRef.backdropClick().subscribe(() => this.closeOverlay())
+    this.isOpen.set(true)
   }
 
   closeOverlay() {
     this.clearInputs()
     this.overlayRef?.dispose()
     this.overlayRef = null
+    this.isOpen.set(false)
+  }
+
+  handleFormKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      this.closeOverlay()
+    }
   }
 
   ngOnDestroy() {

@@ -17,7 +17,7 @@ import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { TranslateService } from '@ngx-translate/core'
 import { Observable, of, throwError } from 'rxjs'
-import { MockBuilder } from 'ng-mocks'
+import { MockBuilder, ngMocks } from 'ng-mocks'
 import { TextInputComponent } from '@geonetwork-ui/ui/inputs'
 
 const REUSE_RECORD: ReuseRecord = {
@@ -203,6 +203,51 @@ describe('NotifyReuseFormComponent', () => {
       expect(component.title()).toBe('')
       expect(component.url()).toBe('')
       expect(component.email()).toBe('logged-user@example.com')
+    })
+  })
+
+  describe('accessibility', () => {
+    const trigger = (name: string) =>
+      ngMocks.input(ngMocks.find(fixture, 'gn-ui-button'), name)
+    const dialog = (): HTMLElement =>
+      overlayContainerElement.querySelector('[role=dialog]')
+
+    it('tells that the button opens a dialog, and whether it is open', () => {
+      expect(trigger('aria-haspopup')).toBe('dialog')
+      expect(trigger('aria-expanded')).toBe(false)
+      component.openOverlay()
+      fixture.detectChanges()
+      expect(trigger('aria-expanded')).toBe(true)
+    })
+    it('opens a modal dialog named by its title', () => {
+      component.openOverlay()
+      fixture.detectChanges()
+      expect(dialog().getAttribute('aria-modal')).toBe('true')
+      const title = overlayContainerElement.querySelector(
+        `#${dialog().getAttribute('aria-labelledby')}`
+      )
+      expect(title.textContent).toContain('notify.reuse.form.title')
+    })
+    it('names each field with its label', () => {
+      component.openOverlay()
+      fixture.detectChanges()
+      const labels = Array.from(dialog().querySelectorAll('label'))
+      expect(labels.length).toBe(3)
+      for (const label of labels) {
+        const field = dialog().querySelector(`#${label.htmlFor}`)
+        expect(field.tagName).toBe('INPUT')
+        expect(field.hasAttribute('aria-label')).toBe(false)
+      }
+    })
+    it('closes with Escape', () => {
+      component.openOverlay()
+      fixture.detectChanges()
+      dialog().dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      )
+      fixture.detectChanges()
+      expect(dialog()).toBeNull()
+      expect(trigger('aria-expanded')).toBe(false)
     })
   })
 
