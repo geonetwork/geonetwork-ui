@@ -469,8 +469,8 @@ export const TRANSLATE_WITH_OVERRIDES_CONFIG: TranslateModuleConfig = {
     },
     {
       provide: TranslateLoader,
-      useClass: FileWithOverridesTranslateLoader,
-      deps: [HttpClient, TRANSLATE_HTTP_LOADER_CONFIG],
+      useFactory: () =>
+        new FileWithOverridesTranslateLoader(getCustomTranslations),
     },
   ],
 }

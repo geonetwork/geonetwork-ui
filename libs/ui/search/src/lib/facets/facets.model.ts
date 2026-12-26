@@ -29,3 +29,8 @@ export interface FacetSelectEvent {
   item: ModelItem
   block: ModelBlock
 }
+
+export interface FacetFilterEvent {
+  field: string
+  include: string
+}

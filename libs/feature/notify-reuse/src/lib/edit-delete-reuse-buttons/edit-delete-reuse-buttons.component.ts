@@ -14,8 +14,8 @@ import {
   TranslatePipe,
   TranslateService,
 } from '@ngx-translate/core'
-import { filter, map, take } from 'rxjs/operators'
-import { REUSE_FORM_URL } from '../../index'
+import { filter, map, switchMap, take } from 'rxjs/operators'
+import { REUSE_FORM_URL } from '../notify-reuse-form/notify-reuse-form.component'
 import { navigateToLightEdit } from '../utils/url'
 
 @Component({
@@ -88,8 +88,12 @@ export class EditDeleteReuseButtonsComponent {
   }
 
   private performReuseDeletion() {
-    this.metadataUuid$.pipe(take(1)).subscribe((uuid) =>
-      this.recordsRepository.deleteRecord(uuid).subscribe({
+    this.metadataUuid$
+      .pipe(
+        take(1),
+        switchMap((uuid) => this.recordsRepository.deleteRecord(uuid))
+      )
+      .subscribe({
         next: () => {
           this.routerFacade.setSearch()
         },
@@ -109,6 +113,5 @@ export class EditDeleteReuseButtonsComponent {
           )
         },
       })
-    )
   }
 }

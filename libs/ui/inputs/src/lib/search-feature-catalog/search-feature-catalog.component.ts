@@ -10,8 +10,6 @@ import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { DatasetFeatureCatalog } from '@geonetwork-ui/common/domain/model/record'
 import { FormsModule } from '@angular/forms'
-import { of } from 'rxjs'
-import { debounceTime, distinctUntilChanged, tap } from 'rxjs/operators'
 import { createFuzzyFilter, getIsMobile } from '@geonetwork-ui/util/shared'
 import { iconoirSearch } from '@ng-icons/iconoir'
 
@@ -53,29 +51,13 @@ export class SearchFeatureCatalogComponent {
   filteredFeatureCatalog: DatasetFeatureCatalog
 
   filterAction = (searchTerm: string): void => {
-    of(searchTerm)
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        tap(() => {
-          const filtered = (this.featureCatalog?.featureTypes || []).filter(
-            (featureType) => {
-              const fuzzyFilter = createFuzzyFilter(searchTerm)
-              return (
-                fuzzyFilter(featureType.name) ||
-                (featureType.description &&
-                  fuzzyFilter(featureType.description))
-              )
-            }
-          )
-          this.filteredFeatureCatalog = {
-            ...this.featureCatalog,
-            featureTypes: filtered,
-          }
-          this.filteredFeatureCatalogChange.emit(this.filteredFeatureCatalog)
-        })
-      )
-      .subscribe()
+    const fuzzyFilter = createFuzzyFilter(searchTerm)
+    const featureTypes = (this.featureCatalog?.featureTypes || []).filter(
+      ({ name, description }) =>
+        fuzzyFilter(name) || (description && fuzzyFilter(description))
+    )
+    this.filteredFeatureCatalog = { ...this.featureCatalog, featureTypes }
+    this.filteredFeatureCatalogChange.emit(this.filteredFeatureCatalog)
   }
 
   get totalObjects(): number {

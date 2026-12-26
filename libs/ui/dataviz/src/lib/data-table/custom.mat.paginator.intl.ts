@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { MatPaginatorIntl } from '@angular/material/paginator'
 import { TranslateService } from '@ngx-translate/core'
 import { Subject } from 'rxjs'
@@ -12,7 +13,7 @@ export class CustomMatPaginatorIntl extends MatPaginatorIntl {
   constructor() {
     super()
     this.setLabels()
-    this.translate.onLangChange.subscribe(() => {
+    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => {
       this.setLabels()
       this.changes.next()
     })

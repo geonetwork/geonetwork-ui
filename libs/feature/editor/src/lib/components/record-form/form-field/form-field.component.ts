@@ -30,12 +30,10 @@ import {
   matHelpOutline,
 } from '@ng-icons/material-icons/outline'
 import { TranslatePipe } from '@ngx-translate/core'
-import {
-  FieldFocusDirective,
-  FormFieldDateComponent,
-  FormFieldLicenseComponent,
-  FormFieldTemporalExtentsComponent,
-} from '.'
+import { FieldFocusDirective } from './field-focus.directive'
+import { FormFieldDateComponent } from './form-field-date/form-field-date.component'
+import { FormFieldLicenseComponent } from './form-field-license/form-field-license.component'
+import { FormFieldTemporalExtentsComponent } from './form-field-temporal-extents/form-field-temporal-extents.component'
 import {
   EditorFieldValue,
   FormFieldComponentName,

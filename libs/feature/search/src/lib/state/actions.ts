@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store'
-import { SearchStateParams } from './reducer'
+import type { SearchStateParams } from './reducer'
 import {
   Aggregation,
   Aggregations,

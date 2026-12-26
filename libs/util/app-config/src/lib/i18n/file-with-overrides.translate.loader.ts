@@ -1,5 +1,4 @@
 import { map } from 'rxjs/operators'
-import { getCustomTranslations } from '../app-config'
 import { FileTranslateLoader } from '@geonetwork-ui/util/i18n'
 
 /**
@@ -8,12 +7,18 @@ import { FileTranslateLoader } from '@geonetwork-ui/util/i18n'
  * Implements a fallback on default lang if translated labels are empty
  */
 export class FileWithOverridesTranslateLoader extends FileTranslateLoader {
+  constructor(
+    private getCustomTranslations: (lang: string) => Record<string, string>
+  ) {
+    super()
+  }
+
   getTranslation(lang: string) {
     const baseLang = lang.substring(0, 2) // removing the right part of e.g. en_EN
     return super.getTranslation(baseLang).pipe(
       map((translations) => ({
         ...translations,
-        ...getCustomTranslations(baseLang),
+        ...this.getCustomTranslations(baseLang),
       }))
     )
   }

@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   inject,
   Input,
   ViewEncapsulation,
 } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import {
   ResultsListShowMoreStrategy,
   SearchStateParams,
@@ -25,6 +27,7 @@ import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 })
 export class GnResultsListComponent extends BaseComponent {
   private changeDetector = inject(ChangeDetectorRef)
+  private destroyRef = inject(DestroyRef)
 
   @Input() layout = 'CARD'
   @Input() size = '10' // will be converted to number later
@@ -64,9 +67,12 @@ export class GnResultsListComponent extends BaseComponent {
     setTimeout(() => {
       // Be sure to update the source page when the state is updated
       // timeout cause must be the last subscriber to the change
-      this.facade.isLoading$.subscribe(() => {
-        this.changeDetector.detectChanges()
-      })
+      if (this.destroyRef.destroyed) return
+      this.facade.isLoading$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.changeDetector.detectChanges()
+        })
     })
     this.setSearch_()
   }

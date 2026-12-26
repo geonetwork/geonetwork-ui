@@ -1,6 +1,6 @@
 import { DatasetTemporalExtent } from '@geonetwork-ui/common/domain/model/record'
 import { Extent } from '@geospatial-sdk/core/dist/model'
-import { StacFilterState } from './stac-view.component'
+import type { StacFilterState } from './stac-view.component'
 
 export function areTemporalExtentsEqual(
   previous: DatasetTemporalExtent | null,

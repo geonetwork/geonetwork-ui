@@ -5,10 +5,7 @@ import {
   Output,
   ChangeDetectionStrategy,
 } from '@angular/core'
-import { FacetSelectEvent, ModelBlock } from '../facets.model'
-// Revisit facets: these should not use the ES formats!
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import { EsRequestAggTerm } from '@geonetwork-ui/api/metadata-converter'
+import { FacetFilterEvent, FacetSelectEvent, ModelBlock } from '../facets.model'
 import { FacetBlockComponent } from '../facet-block/facet-block.component'
 
 import { FormsModule } from '@angular/forms'
@@ -29,7 +26,7 @@ export class FacetListComponent {
   @Output() itemChange = new EventEmitter<FacetSelectEvent>()
 
   @Output() more = new EventEmitter<string>()
-  @Output() filterChange = new EventEmitter<EsRequestAggTerm>()
+  @Output() filterChange = new EventEmitter<FacetFilterEvent>()
 
   getBlockSelectedPaths(model: ModelBlock) {
     return this.selectedPaths.filter((path) => {
