@@ -29,11 +29,26 @@
 </gn-ui-content-ghost>
 
 <ng-template #imageTemplate>
-  <img
-    data-test="lightbox-image"
-    class="lightbox-image bg-white max-h-[90vh] max-w-[90vw]"
-    [src]="imageUrl()"
-    alt="Preview image"
-    (click)="closeLightbox()"
-  />
+  <div
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'ui.image.enlarged' | translate"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <button
+      type="button"
+      class="block"
+      [attr.aria-label]="'ui.close' | translate"
+      (click)="closeLightbox()"
+      data-test="lightbox-close"
+    >
+      <img
+        data-test="lightbox-image"
+        class="lightbox-image bg-white max-h-[90vh] max-w-[90vw]"
+        [src]="imageUrl()"
+        alt=""
+      />
+    </button>
+  </div>
 </ng-template>

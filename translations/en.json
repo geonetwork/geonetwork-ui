@@ -779,6 +779,7 @@
   "ui.clear": "Clear",
   "ui.close": "Close",
   "ui.image.enlarge": "Enlarge the image",
+  "ui.image.enlarged": "Enlarged image",
   "ui.loading": "Loading…",
   "ui.moreInfo": "More information",
   "ui.readLess": "Read less",

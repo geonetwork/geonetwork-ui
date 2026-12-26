@@ -14,8 +14,10 @@ import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { matZoomOutMap } from '@ng-icons/material-icons/baseline'
 import { Overlay, OverlayRef } from '@angular/cdk/overlay'
+import { A11yModule } from '@angular/cdk/a11y'
 import { TemplatePortal } from '@angular/cdk/portal'
 import { TranslatePipe } from '@ngx-translate/core'
+import { filter } from 'rxjs/operators'
 
 @Component({
   selector: 'gn-ui-image-overlay-preview',
@@ -28,6 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core'
     ThumbnailComponent,
     ButtonComponent,
     NgIcon,
+    A11yModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
@@ -61,6 +64,10 @@ export class ImageOverlayPreviewComponent {
       scrollStrategy,
     })
     this.overlayRef.backdropClick().subscribe(() => this.overlayRef.dispose())
+    this.overlayRef
+      .keydownEvents()
+      .pipe(filter((event) => event.key === 'Escape'))
+      .subscribe(() => this.overlayRef.dispose())
     const portal = new TemplatePortal(
       this.imageTemplate(),
       this.viewContainerRef
