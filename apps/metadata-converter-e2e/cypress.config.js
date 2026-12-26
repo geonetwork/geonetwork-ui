@@ -17,6 +17,8 @@ export default defineConfig({
     video: false,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
+    // Nothing here prevents the display in a frame, so do not rewrite each JavaScript file
+    modifyObstructiveCode: false,
     async setupNodeEvents(on, config) {
       configureCommonPlugins(on, config)
       return preset.setupNodeEvents(on, config)

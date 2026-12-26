@@ -8,6 +8,8 @@ export default defineConfig({
     video: false,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
+    // Nothing here prevents the display in a frame, so do not rewrite each JavaScript file
+    modifyObstructiveCode: false,
     includeShadowDom: true,
     async setupNodeEvents(on) {
       const { reportRetriedTests } =
