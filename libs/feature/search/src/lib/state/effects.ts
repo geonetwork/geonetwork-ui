@@ -1,7 +1,14 @@
 import { Injectable, inject } from '@angular/core'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 import { select, Store } from '@ngrx/store'
-import { buffer, combineLatestWith, debounceTime, from, of, tap } from 'rxjs'
+import {
+  buffer,
+  combineLatestWith,
+  debounceTime,
+  from,
+  Observable,
+  of,
+} from 'rxjs'
 import {
   catchError,
   map,
@@ -45,6 +52,18 @@ import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/reposit
 import { FavoritesService } from '@geonetwork-ui/api/repository'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { valid as validGeoJson } from 'geojson-validation'
+
+function isValidGeometry(geometry: Geometry | undefined): boolean {
+  if (!geometry) return true
+  try {
+    const errors = validGeoJson(geometry, true) as string[]
+    if (errors?.length > 0) throw new Error(errors.join('\n'))
+    return true
+  } catch (error) {
+    console.warn('Error while parsing the geometry filter\n', error)
+    return false
+  }
+}
 
 @Injectable()
 export class SearchEffects {
@@ -97,95 +116,65 @@ export class SearchEffects {
           withLatestFrom(
             this.store$.pipe(select(getSearchStateSearch, action.id))
           ),
-          // Note: this could have been integrated in withLatestFrom above but
-          // I could not get this to work (maybe a bug in rxjs?)
           switchMap(([, state]) =>
             this.favoritesService.myFavoritesUuid$.pipe(
               take(1),
-              map(
-                (favorites) =>
-                  [state, favorites] as [SearchStateSearch, string[]]
-              )
+              switchMap((favorites) => this.search(state, favorites))
             )
           ),
-          switchMap(([state, favorites]) => {
-            if (!state.params.useSpatialFilter || !this.filterGeometry$) {
-              return of([state, favorites, undefined])
-            }
-            return this.filterGeometry$.pipe(
-              tap((geom) => {
-                if (!geom) return
-                try {
-                  const trace = validGeoJson(geom, true) as string[]
-                  if (trace?.length > 0) {
-                    throw new Error(trace.join('\n'))
-                  }
-                } catch (error) {
-                  console.warn(
-                    'Error while parsing the geometry filter\n',
-                    error
-                  )
-                  throw new Error()
-                }
-              }),
-              map((geom) => [state, favorites, geom]),
-              catchError((e) => {
-                return of([state, favorites, undefined])
-              })
-            )
-          }),
-          switchMap(
-            ([state, favorites, geometry]: [
-              SearchStateSearch,
-              string[],
-              Geometry | undefined,
-            ]) => {
-              const { currentPage, pageSize, sort } = state.params
-              const filters = {
-                ...state.config.filters,
-                ...state.params.filters,
-              }
-              const results$ = this.recordsRepository.search({
-                filters,
-                offset: currentPage * pageSize,
-                limit: pageSize,
-                sort,
-                fields: state.config.source,
-                filterIds:
-                  state.params.favoritesOnly && favorites
-                    ? favorites
-                    : undefined,
-                filterGeometry: geometry ?? undefined,
-              })
-              const aggregations$ = this.recordsRepository.aggregate(
-                state.config.aggregations
-              )
-              return results$.pipe(combineLatestWith(aggregations$))
-            }
-          ),
-          switchMap(([results, aggregations]) => {
-            const actions: SearchActions[] = [
-              new ClearError(action.id),
-              new AddResults(results.records, action.id),
-              new SetResultsAggregations(aggregations, action.id),
-              new SetResultsHits(results.count, action.id),
-            ]
-            if (action.type === REQUEST_NEW_RESULTS) {
-              actions.unshift(new ClearResults(action.id))
-            }
-            return of(...actions)
-          }),
+          switchMap(([results, aggregations]) => [
+            ...(action.type === REQUEST_NEW_RESULTS
+              ? [new ClearResults(action.id)]
+              : []),
+            new ClearError(action.id),
+            new AddResults(results.records, action.id),
+            new SetResultsAggregations(aggregations, action.id),
+            new SetResultsHits(results.count, action.id),
+          ]),
           catchError((error: HttpErrorResponse | Error) => {
-            if ('status' in error) {
-              return of(new SetError(error.status, error.message, action.id))
-            } else {
-              return of(new SetError(0, error.message, action.id))
-            }
+            const status = 'status' in error ? error.status : 0
+            return of(new SetError(status, error.message, action.id))
           })
         )
       )
     )
   )
+
+  private search(state: SearchStateSearch, favorites: string[]) {
+    const { currentPage, pageSize, sort, favoritesOnly } = state.params
+    return this.getFilterGeometry(state).pipe(
+      switchMap((filterGeometry) =>
+        this.recordsRepository
+          .search({
+            filters: { ...state.config.filters, ...state.params.filters },
+            offset: currentPage * pageSize,
+            limit: pageSize,
+            sort,
+            fields: state.config.source,
+            filterIds: favoritesOnly && favorites ? favorites : undefined,
+            filterGeometry: filterGeometry ?? undefined,
+          })
+          .pipe(
+            combineLatestWith(
+              this.recordsRepository.aggregate(state.config.aggregations)
+            )
+          )
+      )
+    )
+  }
+
+  /** the search goes on without the geometry if it cannot be read */
+  private getFilterGeometry(
+    state: SearchStateSearch
+  ): Observable<Geometry | undefined> {
+    if (!state.params.useSpatialFilter || !this.filterGeometry$) {
+      return of(undefined)
+    }
+    return this.filterGeometry$.pipe(
+      map((geometry) => (isValidGeometry(geometry) ? geometry : undefined)),
+      catchError(() => of(undefined))
+    )
+  }
 
   updateRequestAggregation$ = createEffect(() => {
     return this.actions$.pipe(

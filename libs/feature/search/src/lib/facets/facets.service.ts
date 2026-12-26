@@ -6,6 +6,12 @@ import {
   FieldFilters,
 } from '@geonetwork-ui/common/domain/model/search'
 
+interface AggEntry {
+  key: string
+  meta: Record<string, unknown>
+  doc_count: number
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -18,124 +24,113 @@ export class FacetsService {
     isNested: boolean,
     path: string[] = []
   ): ModelBlock[] {
-    const listModel = []
-    if (requestAggregations !== undefined) {
-      interface AggEntry {
-        key: string
-        meta: Record<string, unknown>
-        doc_count: number
-      }
-
-      for (const key in requestAggregations) {
-        if (key in responseAggregations) {
-          const requestAgg = requestAggregations[key]
-          const responseAgg = responseAggregations[key]
-
-          let blockModel: any = {
-            key,
-            items: [],
-            path: [...path, responseAgg.meta?.field || key],
-            meta: responseAgg.meta,
-          }
-          if ('terms' in requestAgg) {
-            blockModel = {
-              ...blockModel,
-              type: 'terms',
-              size: requestAgg['terms'].size,
-              more: responseAgg.sum_other_doc_count > 0,
-              includeFilter: requestAgg.terms.include !== undefined,
-              excludeFilter: requestAgg.terms.exclude !== undefined,
-            }
-
-            responseAgg.buckets.forEach((bucket) => {
-              if (bucket.key) {
-                const value = bucket.key_as_string || bucket.key
-                const itemPath = [...blockModel.path, String(value)]
-                const itemModel = {
-                  value,
-                  meta: bucket.meta,
-                  count: bucket.doc_count,
-                  path: itemPath,
-                }
-                blockModel.items.push(itemModel)
-              }
-            })
-          } else if ('histogram' in requestAgg) {
-            blockModel = {
-              ...blockModel,
-              type: 'histogram',
-              size: requestAgg['histogram'].size,
-            }
-
-            if (requestAgg['histogram'].keyed) {
-              const entries = Object.entries(responseAgg.buckets)
-              for (let p = 0; p < entries.length; p++) {
-                const entry: [string, AggEntry] = entries[p] as [
-                  string,
-                  AggEntry,
-                ]
-                const nextEntry: [string, AggEntry] = entries[p + 1] as [
-                  string,
-                  AggEntry,
-                ]
-                const lowerBound = entry[1].key
-                const onlyOneBucket = entries.length === 1
-                const upperBound = onlyOneBucket
-                  ? lowerBound + Number(requestAgg['histogram'].interval)
-                  : nextEntry
-                    ? nextEntry[1].key
-                    : '*'
-                const value = lowerBound + '-' + upperBound
-                const itemPath = [...blockModel.path, lowerBound + '']
-                const itemModel = {
-                  value,
-                  meta: entry[1].meta,
-                  count: entry[1].doc_count,
-                  query_string: `+${requestAgg.histogram.field}:[${lowerBound} TO ${upperBound}}`,
-                  path: itemPath,
-                }
-                blockModel.items.push(itemModel)
-              }
-            } else {
-              this.logger.warn(
-                'Facet configuration error. Histogram are only supported with keyed mode.' +
-                  'eg. creationYearForResource: {histogram: { ' +
-                  'field: "creationYearForResource",' +
-                  'interval: 5,' +
-                  'keyed: true,' +
-                  'min_doc_count: 1}}'
-              )
-            }
-          } else if ('filters' in requestAgg) {
-            const type = 'filters'
-            blockModel = {
-              ...blockModel,
-              type,
-              size: requestAgg[type].size,
-            }
-
-            Object.entries(responseAgg.buckets).forEach((entry) => {
-              const itemValue = entry[0]
-              const bucket = entry[1] as AggEntry
-              const itemPath = [...blockModel.path, itemValue]
-              const itemModel = {
-                value: itemValue,
-                meta: bucket.meta,
-                count: bucket.doc_count,
-                path: itemPath,
-                query_string:
-                  requestAgg.filters.filters[itemValue].query_string.query,
-              }
-              blockModel.items.push(itemModel)
-            })
-          } else {
-            this.logger.warn('Unsupported aggregation config.', requestAgg)
-          }
-          listModel.push(blockModel)
+    return Object.keys(requestAggregations ?? {})
+      .filter((key) => key in responseAggregations)
+      .map((key) => {
+        const response = responseAggregations[key]
+        const block = {
+          key,
+          items: [],
+          path: [...path, response.meta?.field || key],
+          meta: response.meta,
         }
-      }
+        return {
+          ...block,
+          ...this.readAggregation(
+            requestAggregations[key],
+            response,
+            block.path
+          ),
+        } as ModelBlock
+      })
+  }
+
+  private readAggregation(
+    request,
+    response,
+    path: string[]
+  ): Partial<ModelBlock> {
+    if ('terms' in request) return this.readTerms(request, response, path)
+    if ('histogram' in request)
+      return this.readHistogram(request, response, path)
+    if ('filters' in request) return this.readFilters(request, response, path)
+    this.logger.warn('Unsupported aggregation config.', request)
+    return {}
+  }
+
+  private readTerms(request, response, path: string[]): Partial<ModelBlock> {
+    return {
+      type: 'terms',
+      size: request.terms.size,
+      more: response.sum_other_doc_count > 0,
+      includeFilter: request.terms.include !== undefined,
+      excludeFilter: request.terms.exclude !== undefined,
+      items: response.buckets
+        .filter((bucket) => bucket.key)
+        .map((bucket) => {
+          const value = bucket.key_as_string || bucket.key
+          return {
+            value,
+            meta: bucket.meta,
+            count: bucket.doc_count,
+            path: [...path, String(value)],
+          }
+        }),
     }
-    return listModel
+  }
+
+  private readHistogram(
+    request,
+    response,
+    path: string[]
+  ): Partial<ModelBlock> {
+    const { size, keyed, interval, field } = request.histogram
+    if (!keyed) {
+      this.logger.warn(
+        'Facet configuration error. Histogram are only supported with keyed mode.' +
+          'eg. creationYearForResource: {histogram: { ' +
+          'field: "creationYearForResource",' +
+          'interval: 5,' +
+          'keyed: true,' +
+          'min_doc_count: 1}}'
+      )
+      return { type: 'histogram', size }
+    }
+    const buckets = Object.values<AggEntry>(response.buckets)
+    return {
+      type: 'histogram',
+      size,
+      items: buckets.map((bucket, i) => {
+        const lowerBound = bucket.key
+        const upperBound =
+          buckets.length === 1
+            ? lowerBound + Number(interval)
+            : (buckets[i + 1]?.key ?? '*')
+        return {
+          value: `${lowerBound}-${upperBound}`,
+          meta: bucket.meta,
+          count: bucket.doc_count,
+          query_string: `+${field}:[${lowerBound} TO ${upperBound}}`,
+          path: [...path, String(lowerBound)],
+        }
+      }),
+    }
+  }
+
+  private readFilters(request, response, path: string[]): Partial<ModelBlock> {
+    return {
+      type: 'filters',
+      size: request.filters.size,
+      items: Object.entries<AggEntry>(response.buckets).map(
+        ([value, bucket]) => ({
+          value,
+          meta: bucket.meta,
+          count: bucket.doc_count,
+          path: [...path, value],
+          query_string: request.filters.filters[value].query_string.query,
+        })
+      ),
+    }
   }
 
   /**

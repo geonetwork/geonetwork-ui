@@ -102,54 +102,19 @@ export class ElasticsearchService {
 
   // payload object will be mutated
   private processRuntimeFields(payload: EsSearchParams): EsSearchParams {
-    const addMapping = (fieldName: string) => {
-      if (!payload.runtime_mappings) payload.runtime_mappings = {}
-      payload.runtime_mappings[fieldName] = {
-        type: this.runtimeFields[fieldName].type,
-        script: this.runtimeFields[fieldName].script,
+    const visit = (node: unknown) => {
+      if (typeof node !== 'object' || node === null) return
+      for (const name in this.runtimeFields) {
+        if (usesField(node, name)) {
+          payload.runtime_mappings ??= {}
+          payload.runtime_mappings[name] = { ...this.runtimeFields[name] }
+        }
       }
+      Object.values(node).forEach(visit)
     }
-    const lookForField = (node: unknown) => {
-      if (Array.isArray(node)) {
-        node.forEach(lookForField)
-        return
-      }
-      if (typeof node !== 'object') return
-      if ('field' in node && typeof node.field === 'string') {
-        if (node.field in this.runtimeFields) {
-          addMapping(node.field)
-        }
-      }
-      for (const runtimeField in this.runtimeFields) {
-        if (
-          runtimeField in node &&
-          (node[runtimeField] === 'asc' || node[runtimeField] === 'desc')
-        ) {
-          addMapping(runtimeField)
-        }
-        if (
-          runtimeField in node &&
-          typeof node[runtimeField] === 'object' &&
-          node[runtimeField] !== null &&
-          ('gte' in node[runtimeField] || 'lte' in node[runtimeField])
-        ) {
-          addMapping(runtimeField)
-        }
-        if (
-          'query' in node &&
-          typeof node.query === 'string' &&
-          node.query.indexOf(runtimeField + ':') > -1
-        ) {
-          addMapping(runtimeField)
-        }
-      }
-      for (const key in node) {
-        if (typeof node[key] === 'object') lookForField(node[key])
-      }
-    }
-    lookForField(payload.aggregations)
-    lookForField(payload.sort)
-    lookForField(payload.query)
+    visit(payload.aggregations)
+    visit(payload.sort)
+    visit(payload.query)
     return payload
   }
 
@@ -657,8 +622,9 @@ export class ElasticsearchService {
    *     'dataset': true
    *   }
    * }
+   *
+   * @deprecated this is not used anymore
    */
-  // FIXME: this is not used anymore
   stateFiltersToQueryString(facetsState) {
     const query = []
     for (const indexKey in facetsState) {
@@ -676,7 +642,6 @@ export class ElasticsearchService {
     return this.combineQueryGroups(query)
   }
 
-  // FIXME: this is not used anymore
   private parseStateNode(nodeName, node, indexKey) {
     let queryString = ''
     if (node && typeof node === 'object') {
@@ -819,4 +784,20 @@ export class ElasticsearchService {
       }
     }
   }
+}
+
+/** tells whether a part of a request aggregates, sorts or filters on the given field */
+function usesField(node: object, name: string): boolean {
+  const value = node[name]
+  const isRange =
+    typeof value === 'object' &&
+    value !== null &&
+    ('gte' in value || 'lte' in value)
+  return (
+    node['field'] === name ||
+    value === 'asc' ||
+    value === 'desc' ||
+    isRange ||
+    (typeof node['query'] === 'string' && node['query'].includes(name + ':'))
+  )
 }

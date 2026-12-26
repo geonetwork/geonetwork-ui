@@ -19,22 +19,6 @@
       "count": 1
     }
   },
-  "libs/api/metadata-converter/src/lib/dcat-ap/dcat-ap.converter.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
-  "libs/api/metadata-converter/src/lib/dcat-ap/utils/role.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "libs/api/metadata-converter/src/lib/fixtures/eu.dcat-ap.records.ts": {
     "max-lines": {
       "count": 1
@@ -65,50 +49,27 @@
       "count": 1
     }
   },
-  "libs/api/metadata-converter/src/lib/iso19115-3/write-parts.ts": {
-    "max-lines": {
-      "count": 1
-    },
+  "libs/api/metadata-converter/src/lib/iso19115-3/write-parts/contacts.ts": {
     "max-lines-per-function": {
       "count": 1
     }
   },
-  "libs/api/metadata-converter/src/lib/iso19139/iso19139.converter.ts": {
-    "complexity": {
-      "count": 1
-    },
+  "libs/api/metadata-converter/src/lib/iso19139/read-parts/distributions.ts": {
     "max-lines-per-function": {
       "count": 1
     }
   },
-  "libs/api/metadata-converter/src/lib/iso19139/read-parts.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "libs/api/metadata-converter/src/lib/iso19139/utils/role.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "libs/api/metadata-converter/src/lib/iso19139/write-parts.ts": {
+  "libs/api/metadata-converter/src/lib/iso19139/write-parts/codelists.ts": {
     "complexity": {
       "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
+    }
+  },
+  "libs/api/metadata-converter/src/lib/iso19139/write-parts/contacts.ts": {
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     }
   },
   "libs/api/repository/src/lib/gn4/elasticsearch/elasticsearch.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines": {
       "count": 1
     },
@@ -142,16 +103,6 @@
   "libs/feature/record/src/lib/map-view/map-view.component.ts": {
     "max-lines": {
       "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/facets/facets.service.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/state/effects.ts": {
-    "max-lines-per-function": {
-      "count": 2
     }
   },
   "libs/feature/search/src/lib/state/reducer.ts": {
