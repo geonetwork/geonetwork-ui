@@ -26,6 +26,7 @@ export const EmailField: StoryObj<TextInputComponent> = {
     value: '',
     type: 'email',
     placeholder: 'This only accepts an email and should not be empty',
+    errorMessage: 'Enter an email address, for example name@example.com',
     required: true,
     disabled: false,
   },

@@ -146,6 +146,9 @@
         [placeholder]="'daterange.filter.datePlaceholder' | translate"
         [attr.aria-label]="label | translate"
         [attr.aria-invalid]="invalidBounds[bound] || null"
+        [attr.aria-describedby]="
+          invalidBounds[bound] ? panelId + '-' + bound + '-error' : null
+        "
         [attr.data-test]="bound + '-date-input'"
         (change)="onDateInput(bound, $event)"
         (blur)="normalizeDateInput(bound, $event)"
@@ -169,4 +172,23 @@
       </gn-ui-button>
     </div>
   </div>
+  @if (invalidBounds[bound]) {
+    <p
+      [id]="panelId + '-' + bound + '-error'"
+      class="flex items-start gap-1 mt-1 text-sm text-red-800"
+      [attr.data-test]="bound + '-date-error'"
+    >
+      <ng-icon
+        name="iconoirWarningCircle"
+        class="shrink-0 mt-px"
+        size="1.1em"
+        aria-hidden="true"
+      ></ng-icon>
+      <span>{{
+        'daterange.filter.invalidDate'
+          | translate
+            : { format: 'daterange.filter.datePlaceholder' | translate }
+      }}</span>
+    </p>
+  }
 </ng-template>

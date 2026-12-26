@@ -39,6 +39,56 @@ describe('TextInputComponent', () => {
     })
   })
 
+  describe('error reporting', () => {
+    const input = (): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input')
+    const error = (): HTMLElement =>
+      fixture.nativeElement.querySelector('[data-test="textInputError"]')
+    const type = (value: string) => {
+      input().value = value
+      input().dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+    beforeEach(() => {
+      fixture.componentRef.setInput('type', 'url')
+      fixture.componentRef.setInput('required', true)
+      fixture.componentRef.setInput('errorMessage', 'Enter a full address')
+      fixture.detectChanges()
+    })
+    it('reports nothing before the user types', () => {
+      expect(input().hasAttribute('aria-invalid')).toBe(false)
+      expect(input().hasAttribute('aria-describedby')).toBe(false)
+      expect(error()).toBeNull()
+    })
+    it('shows the message and links it to the field when the value is not valid', () => {
+      type('not a url')
+      expect(input().getAttribute('aria-invalid')).toBe('true')
+      expect(error().textContent.trim()).toBe('Enter a full address')
+      expect(input().getAttribute('aria-describedby')).toBe(error().id)
+    })
+    it('reports an emptied required field', () => {
+      type('https://example.com')
+      expect(error()).toBeNull()
+      type('')
+      expect(input().getAttribute('aria-invalid')).toBe('true')
+      expect(error()).not.toBeNull()
+    })
+    it('removes the message once the value is valid', () => {
+      type('not a url')
+      type('https://example.com')
+      expect(input().hasAttribute('aria-invalid')).toBe(false)
+      expect(input().hasAttribute('aria-describedby')).toBe(false)
+      expect(error()).toBeNull()
+    })
+    it('marks the field invalid without a message when none is given', () => {
+      fixture.componentRef.setInput('errorMessage', undefined)
+      type('not a url')
+      expect(input().getAttribute('aria-invalid')).toBe('true')
+      expect(input().hasAttribute('aria-describedby')).toBe(false)
+      expect(error()).toBeNull()
+    })
+  })
+
   it('shows no placeholder when none is given', () => {
     const noPlaceholderFixture = TestBed.createComponent(TextInputComponent)
     noPlaceholderFixture.detectChanges()

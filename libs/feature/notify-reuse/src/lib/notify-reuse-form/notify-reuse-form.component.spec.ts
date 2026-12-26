@@ -15,7 +15,7 @@ import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
-import { TranslateService } from '@ngx-translate/core'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { Observable, of, throwError } from 'rxjs'
 import { MockBuilder, ngMocks } from 'ng-mocks'
 import { TextInputComponent } from '@geonetwork-ui/ui/inputs'
@@ -90,6 +90,7 @@ describe('NotifyReuseFormComponent', () => {
       .keep(OverlayPositionBuilder)
       .keep(ScrollStrategyOptions)
       .keep(LocationStrategy)
+      .mock(TranslatePipe, (key: string) => key)
   )
 
   beforeEach(async () => {
@@ -238,6 +239,22 @@ describe('NotifyReuseFormComponent', () => {
         expect(field.tagName).toBe('INPUT')
         expect(field.hasAttribute('aria-label')).toBe(false)
       }
+    })
+    it('tells in words what is wrong with a field', () => {
+      component.openOverlay()
+      fixture.detectChanges()
+      const email =
+        dialog().querySelector<HTMLInputElement>('input[type=email]')
+      email.value = 'not-an-email'
+      email.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      expect(email.getAttribute('aria-invalid')).toBe('true')
+      const message = dialog().querySelector(
+        `#${email.getAttribute('aria-describedby')}`
+      )
+      expect(message.textContent).toContain(
+        'notify.reuse.form.field.email.error'
+      )
     })
     it('closes with Escape', () => {
       component.openOverlay()

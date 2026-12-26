@@ -202,6 +202,19 @@ describe('DateRangeDropdownComponent', () => {
       fixture.detectChanges()
       expect(startInput().getAttribute('aria-invalid')).toBe('true')
     })
+    it('tells the error in words, linked to the field, until a valid date is typed', () => {
+      type(startInput(), 'not a date')
+      fixture.detectChanges()
+      const error = panel.querySelector('[data-test="start-date-error"]')
+      expect(error).toBeTruthy()
+      expect(startInput().getAttribute('aria-describedby')).toBe(error.id)
+      expect(panel.querySelector('[data-test="end-date-error"]')).toBeFalsy()
+
+      type(startInput(), asTyped(new Date(2024, 0, 20)))
+      fixture.detectChanges()
+      expect(panel.querySelector('[data-test="start-date-error"]')).toBeFalsy()
+      expect(startInput().hasAttribute('aria-describedby')).toBe(false)
+    })
     it('rejects a typed bound that would cross the other one', () => {
       fixture.componentRef.setInput('dateRange', {
         ...component.dateRange,

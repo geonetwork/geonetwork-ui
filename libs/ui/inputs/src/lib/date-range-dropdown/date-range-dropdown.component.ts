@@ -29,7 +29,7 @@ import {
   matExpandLess,
   matExpandMore,
 } from '@ng-icons/material-icons/baseline'
-import { iconoirCalendar } from '@ng-icons/iconoir'
+import { iconoirCalendar, iconoirWarningCircle } from '@ng-icons/iconoir'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { FieldFilterByRange } from '@geonetwork-ui/common/domain/model/search'
@@ -61,6 +61,7 @@ let nextPanelId = 0
   providers: [
     provideIcons({
       iconoirCalendar,
+      iconoirWarningCircle,
       matClose,
       matExpandLess,
       matExpandMore,

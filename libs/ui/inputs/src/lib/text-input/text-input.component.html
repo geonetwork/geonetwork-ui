@@ -14,10 +14,27 @@
   [attr.id]="inputId() || null"
   [attr.aria-label]="inputId() ? null : placeholder()"
   [attr.required]="required() || null"
+  [attr.aria-invalid]="showsError() || null"
+  [attr.aria-describedby]="showsError() && errorMessage() ? errorId : null"
   [disabled]="disabled()"
   [attr.list]="suggestions().length ? suggestionsId : null"
   [gnUiAutofocus]="autofocus()"
 />
+@if (showsError() && errorMessage()) {
+  <p
+    [id]="errorId"
+    class="mt-1 flex items-start gap-1 text-sm text-red-800"
+    data-test="textInputError"
+  >
+    <ng-icon
+      name="iconoirWarningCircle"
+      class="shrink-0 mt-px"
+      size="1.1em"
+      aria-hidden="true"
+    ></ng-icon>
+    <span>{{ errorMessage() }}</span>
+  </p>
+}
 @if (suggestions().length) {
   <datalist [id]="suggestionsId">
     @for (suggestion of suggestions(); track suggestion) {
