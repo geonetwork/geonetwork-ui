@@ -17,6 +17,7 @@ export default defineConfig({
     video: false,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
+    modifyObstructiveCode: false,
     async setupNodeEvents(on, config) {
       configureCommonPlugins(on, config)
       return preset.setupNodeEvents(on, config)

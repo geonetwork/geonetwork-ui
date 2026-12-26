@@ -8,6 +8,7 @@ export default defineConfig({
     video: false,
     downloadsFolder: 'cypress/downloads',
     screenshotsFolder: 'cypress/screenshots',
+    modifyObstructiveCode: false,
     includeShadowDom: true,
     async setupNodeEvents(on) {
       const { reportRetriedTests } =
