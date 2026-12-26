@@ -50,6 +50,12 @@ describe('BlockListComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  it('exposes the blocks as a list', () => {
+    const list: HTMLElement =
+      fixture.nativeElement.querySelector('[role="list"]')
+    expect(list.querySelectorAll(':scope > [role="listitem"]').length).toBe(24)
+  })
+
   describe('pages computation', () => {
     interface PaginationTestCase {
       elements: number

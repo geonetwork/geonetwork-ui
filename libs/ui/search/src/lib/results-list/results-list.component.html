@@ -1,7 +1,11 @@
 <ng-container>
-  <div [ngClass]="layoutConfig.containerClass">
+  <div [ngClass]="layoutConfig.containerClass" role="list">
     @for (record of records; track record) {
-      <div [ngClass]="layoutConfig.itemClass" [style]="layoutConfig.itemStyle">
+      <div
+        [ngClass]="layoutConfig.itemClass"
+        [style]="layoutConfig.itemStyle"
+        role="listitem"
+      >
         <gn-ui-results-list-item
           [attr.data-cy]="record.uniqueIdentifier"
           [record]="record"
