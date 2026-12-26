@@ -10,7 +10,7 @@ import {
   DatasetTemporalExtent,
   DatasetRecord,
 } from '@geonetwork-ui/common/domain/model/record'
-import { of } from 'rxjs'
+import { of, Subject } from 'rxjs'
 import { DataService } from '@geonetwork-ui/feature/dataviz'
 import { MdViewFacade } from '../state'
 import { TranslateService } from '@ngx-translate/core'
@@ -147,6 +147,7 @@ describe('StacViewComponent', () => {
         }),
         MockProvider(TranslateService, {
           instant: jest.fn().mockImplementation((key) => `translated:${key}`),
+          onLangChange: new Subject(),
         }),
       ],
     }).compileComponents()
