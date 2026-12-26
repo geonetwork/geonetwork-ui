@@ -85,6 +85,60 @@ import {
   writeUpdateFrequency,
 } from './write-parts'
 
+const COMMON_FIELDS: CatalogRecordKeys[] = [
+  'uniqueIdentifier',
+  'reuseType',
+  'kind',
+  'defaultLanguage',
+  'contacts',
+  'ownerOrganization',
+  'recordUpdated',
+  'recordCreated',
+  'recordPublished',
+  'title',
+  'abstract',
+  'resourceCreated',
+  'resourcePublished',
+  'resourceUpdated',
+  'contactsForResource',
+  'keywords',
+  'topics',
+  'legalConstraints',
+  'securityConstraints',
+  'licenses',
+  'otherConstraints',
+  'onlineResources',
+  'resourceIdentifiers',
+]
+const DATASET_FIELDS: CatalogRecordKeys[] = [
+  'status',
+  'featureTypeDescriptions',
+]
+const DATASET_AND_REUSE_FIELDS: CatalogRecordKeys[] = [
+  'updateFrequency',
+  'spatialRepresentation',
+  'overviews',
+  'temporalExtents',
+  'spatialExtents',
+  'lineage',
+  'sourceRecords',
+  'associatedRecords',
+]
+const FIELDS_WITH_TRANSLATIONS: CatalogRecordKeys[] = [
+  'title',
+  'abstract',
+  'lineage',
+]
+
+function getFieldsToWrite(kind: CatalogRecord['kind']): CatalogRecordKeys[] {
+  return [
+    ...COMMON_FIELDS,
+    ...(kind === 'dataset' ? DATASET_FIELDS : []),
+    ...(kind === 'dataset' || kind === 'reuse' ? DATASET_AND_REUSE_FIELDS : []),
+    'otherLanguages',
+  ]
+}
+
 export class Iso19139Converter extends BaseConverter<string> {
   protected readers: Record<
     CatalogRecordKeys,
@@ -375,77 +429,14 @@ export class Iso19139Converter extends BaseConverter<string> {
       fieldChanged = () => true
     }
 
-    fieldChanged('uniqueIdentifier') &&
-      this.writers['uniqueIdentifier'](record, rootEl)
-    fieldChanged('reuseType') && this.writers['reuseType'](record, rootEl)
-    fieldChanged('kind') && this.writers['kind'](record, rootEl)
-    fieldChanged('defaultLanguage') &&
-      this.writers['defaultLanguage'](record, rootEl)
-
-    fieldChanged('contacts') && this.writers['contacts'](record, rootEl)
-    fieldChanged('ownerOrganization') &&
-      this.writers['ownerOrganization'](record, rootEl)
-
-    fieldChanged('recordUpdated') &&
-      this.writers['recordUpdated'](record, rootEl)
-    fieldChanged('recordCreated') &&
-      this.writers['recordCreated'](record, rootEl)
-    fieldChanged('recordPublished') &&
-      this.writers['recordPublished'](record, rootEl)
-    ;(fieldChanged('title') || fieldChanged('translations')) &&
-      this.writers['title'](record, rootEl)
-    ;(fieldChanged('abstract') || fieldChanged('translations')) &&
-      this.writers['abstract'](record, rootEl)
-
-    fieldChanged('resourceCreated') &&
-      this.writers['resourceCreated'](record, rootEl)
-    fieldChanged('resourcePublished') &&
-      this.writers['resourcePublished'](record, rootEl)
-    fieldChanged('resourceUpdated') &&
-      this.writers['resourceUpdated'](record, rootEl)
-
-    fieldChanged('contactsForResource') &&
-      this.writers['contactsForResource'](record, rootEl)
-
-    fieldChanged('keywords') && this.writers['keywords'](record, rootEl)
-    fieldChanged('topics') && this.writers['topics'](record, rootEl)
-    fieldChanged('legalConstraints') &&
-      this.writers['legalConstraints'](record, rootEl)
-    fieldChanged('securityConstraints') &&
-      this.writers['securityConstraints'](record, rootEl)
-    fieldChanged('licenses') && this.writers['licenses'](record, rootEl)
-    fieldChanged('otherConstraints') &&
-      this.writers['otherConstraints'](record, rootEl)
-    fieldChanged('onlineResources') &&
-      this.writers['onlineResources'](record, rootEl)
-    fieldChanged('resourceIdentifiers') &&
-      this.writers['resourceIdentifiers'](record, rootEl)
-
-    if (record.kind === 'dataset') {
-      fieldChanged('status') && this.writers['status'](record, rootEl)
-      fieldChanged('featureTypeDescriptions') &&
-        this.writers['featureTypeDescriptions'](record, rootEl)
-    }
-    if (record.kind === 'dataset' || record.kind === 'reuse') {
-      fieldChanged('updateFrequency') &&
-        this.writers['updateFrequency'](record, rootEl)
-      fieldChanged('spatialRepresentation') &&
-        this.writers['spatialRepresentation'](record, rootEl)
-      fieldChanged('overviews') && this.writers['overviews'](record, rootEl)
-      fieldChanged('temporalExtents') &&
-        this.writers['temporalExtents'](record, rootEl)
-      fieldChanged('spatialExtents') &&
-        this.writers['spatialExtents'](record, rootEl)
-      ;(fieldChanged('lineage') || fieldChanged('translations')) &&
-        this.writers['lineage'](record, rootEl)
-      fieldChanged('sourceRecords') &&
-        this.writers['sourceRecords'](record, rootEl)
-      fieldChanged('associatedRecords') &&
-        this.writers['associatedRecords'](record, rootEl)
-    }
-
-    fieldChanged('otherLanguages') &&
-      this.writers['otherLanguages'](record, rootEl)
+    getFieldsToWrite(record.kind)
+      .filter(
+        (name) =>
+          fieldChanged(name) ||
+          (FIELDS_WITH_TRANSLATIONS.includes(name) &&
+            fieldChanged('translations'))
+      )
+      .forEach((name) => this.writers[name](record, rootEl))
 
     this.beforeDocumentCreation(rootEl)
 
