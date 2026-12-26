@@ -5,13 +5,7 @@ import { CopyTextButtonComponent } from './copy-text-button.component'
 const clipboardMock = {
   writeText: jest.fn(),
 }
-const elementMock = {
-  blur: jest.fn(),
-}
-const eventMock = {
-  target: elementMock,
-  preventDefault: jest.fn(),
-}
+
 Object.defineProperty(window, 'navigator', {
   value: { clipboard: clipboardMock },
   writable: true,
@@ -37,13 +31,10 @@ describe('CopyTextButtonComponent', () => {
 
   describe('copyText', () => {
     beforeEach(() => {
-      component.copyText(eventMock)
+      component.copyText()
     })
     it('should copy text to clipboard', () => {
       expect(clipboardMock.writeText).toHaveBeenCalledWith(component.text)
-    })
-    it('should blur the target element', () => {
-      expect(eventMock.target.blur).toHaveBeenCalled()
     })
   })
 })

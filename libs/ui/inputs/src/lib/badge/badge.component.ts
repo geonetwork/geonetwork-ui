@@ -44,7 +44,6 @@ export class BadgeComponent {
   handleClick(event: MouseEvent) {
     this.badgeClicked.emit()
     event.preventDefault()
-    ;(event.currentTarget as HTMLElement).blur()
     propagateToDocumentOnly(event)
   }
 }

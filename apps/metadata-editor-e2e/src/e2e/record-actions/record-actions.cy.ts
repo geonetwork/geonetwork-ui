@@ -569,6 +569,7 @@ describe('record actions', () => {
       .eq(1)
       .click()
     attributeCell(1, 1)
+      .find('button')
       .should('have.attr', 'aria-expanded', 'true')
       .and('contain.text', 'Values')
 

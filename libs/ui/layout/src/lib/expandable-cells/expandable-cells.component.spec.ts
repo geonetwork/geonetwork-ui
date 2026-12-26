@@ -33,7 +33,9 @@ describe('ExpandableCellsComponent', () => {
       index
     ]
   const isExpanded = (index: number) =>
-    cell(index).nativeElement.getAttribute('aria-expanded') === 'true'
+    cell(index)
+      .nativeElement.querySelector('button')
+      .getAttribute('aria-expanded') === 'true'
   const click = (index: number) => {
     cell(index).triggerEventHandler('buttonClick')
     fixture.detectChanges()

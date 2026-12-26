@@ -82,7 +82,7 @@
       text-[color:--color]
       p-[--padding] rounded-[--rounded] w-[--width] h-[--height] overflow-hidden
       border-[length:--border-width] bg-[--background] transition-all duration-100
-      hover:bg-[--bg-hover] focus:bg-[--bg-hover] active:bg-[--background]
+      hover:bg-[--bg-hover] focus-visible:bg-[--bg-hover] active:bg-[--background]
       outline-none
       relative
       disabled:opacity-[--disabled-opacity] disabled:pointer-events-none
@@ -98,54 +98,54 @@
   .gn-ui-btn-default {
     @apply gn-ui-btn text-white
       bg-gray-700 hover:bg-gray-800 hover:!text-white active:bg-gray-900
-      border-gray-700 focus:ring-4 focus:ring-gray-200 focus:text-gray-900;
+      border-gray-700 focus-visible:ring-4 focus-visible:ring-gray-200 focus-visible:text-gray-900;
   }
 
   .gn-ui-btn-primary {
     @apply gn-ui-btn text-white
-      bg-primary hover:bg-primary-darker focus:bg-primary-darker active:bg-primary-darkest
-      border-primary focus:ring-4 focus:ring-primary-lightest;
+      bg-primary hover:bg-primary-darker focus-visible:bg-primary-darker active:bg-primary-darkest
+      border-primary focus-visible:ring-4 focus-visible:ring-primary-lightest;
   }
 
   .gn-ui-btn-secondary {
     @apply gn-ui-btn text-white
-      bg-secondary hover:bg-secondary-darker focus:bg-secondary-darker active:bg-secondary-darkest
-      border-secondary focus:ring-4 focus:ring-secondary-lightest;
+      bg-secondary hover:bg-secondary-darker focus-visible:bg-secondary-darker active:bg-secondary-darkest
+      border-secondary focus-visible:ring-4 focus-visible:ring-secondary-lightest;
   }
 
   .gn-ui-btn-gray {
     @apply gn-ui-btn text-black
-    bg-gray-100 hover:bg-gray-200 focus:bg-gray-200 active:bg-gray-300
-    border-gray-100 focus:ring-4 focus:ring-gray-50;
+    bg-gray-100 hover:bg-gray-200 focus-visible:bg-gray-200 active:bg-gray-300
+    border-gray-100 focus-visible:ring-4 focus-visible:ring-gray-50;
   }
 
   .gn-ui-btn-gray-light {
     @apply gn-ui-btn text-black
-    bg-gray-50 hover:bg-gray-100 focus:bg-gray-100 active:bg-gray-200
-    border-gray-50 focus:ring-4 focus:ring-gray-100;
+    bg-gray-50 hover:bg-gray-100 focus-visible:bg-gray-100 active:bg-gray-200
+    border-gray-50 focus-visible:ring-4 focus-visible:ring-gray-100;
   }
 
   .gn-ui-btn-black {
     @apply gn-ui-btn text-white
-    bg-black hover:bg-gray-950 focus:bg-gray-950 active:bg-gray-900
-    border-black focus:ring-4 focus:ring-gray-300;
+    bg-black hover:bg-gray-950 focus-visible:bg-gray-950 active:bg-gray-900
+    border-black focus-visible:ring-4 focus-visible:ring-gray-300;
   }
 
   .gn-ui-btn-outline {
     @apply gn-ui-btn
-    hover:text-primary-darker focus:text-primary-darker active:text-primary-black
-    border-gray-300 hover:border-primary-lighter focus:border-primary-lighter focus:ring-4 focus:ring-primary-lightest active:border-primary-darker;
+    hover:text-primary-darker focus-visible:text-primary-darker active:text-primary-black
+    border-gray-300 hover:border-primary-lighter focus-visible:border-primary-lighter focus-visible:ring-4 focus-visible:ring-primary-lightest active:border-primary-darker;
   }
 
   .gn-ui-btn-light {
     @apply gn-ui-btn
-      hover:bg-gray-50 focus:bg-gray-50 active:bg-gray-100
-      bg-white border-white focus:ring-4 focus:ring-gray-300;
+      hover:bg-gray-50 focus-visible:bg-gray-50 active:bg-gray-100
+      bg-white border-white focus-visible:ring-4 focus-visible:ring-gray-300;
   }
 
   .gn-ui-btn-primary-light {
     @apply gn-ui-btn text-primary-darkest
-      bg-primary-white hover:bg-primary focus:bg-primary hover:text-white focus:text-white active:bg-primary-darker
+      bg-primary-white hover:bg-primary focus-visible:bg-primary hover:text-white focus-visible:text-white active:bg-primary-darker
       border-transparent;
   }
 
@@ -189,8 +189,8 @@
       font-[--font-weight] text-[length:--text-size] text-[color:--text-color] bg-[color:--background-color] flex justify-center items-center content-center;
   }
   .gn-ui-badge-clickable {
-    @apply gn-ui-badge hover:bg-primary focus:bg-primary active:bg-primary-darker
-    hover:text-white active:text-white focus:text-white
+    @apply gn-ui-badge hover:bg-primary focus-visible:bg-primary active:bg-primary-darker
+    hover:text-white active:text-white focus-visible:text-white
     transition-all duration-100
     outline-none
     relative

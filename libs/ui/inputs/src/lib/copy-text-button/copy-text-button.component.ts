@@ -19,8 +19,7 @@ export class CopyTextButtonComponent {
   @Input() displayText = true
   @Input() rows = 1
 
-  copyText(event: MouseEvent) {
+  copyText() {
     navigator.clipboard.writeText(this.text)
-    ;(event.target as HTMLElement).blur()
   }
 }

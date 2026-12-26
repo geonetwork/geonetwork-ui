@@ -16,9 +16,9 @@
   }
   <button
     type="button"
-    (click)="copyText($event)"
+    (click)="copyText()"
     [ngClass]="{
-      'py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus:bg-gray-800 text-white':
+      'py-2 px-4 rounded-r-md bg-gray-400 hover:bg-gray-600 focus-visible:bg-gray-800 text-white':
         displayText,
     }"
     [matTooltip]="tooltipText"

@@ -2,6 +2,11 @@
   type="button"
   [class]="classList"
   [disabled]="disabled"
+  [attr.aria-label]="ariaLabel || null"
+  [attr.aria-expanded]="ariaExpanded ?? null"
+  [attr.aria-pressed]="ariaPressed ?? null"
+  [attr.aria-controls]="ariaControls || null"
+  [attr.aria-haspopup]="ariaHaspopup ?? null"
   (click)="handleClick($event)"
 >
   <ng-content></ng-content>

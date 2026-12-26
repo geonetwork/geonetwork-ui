@@ -198,9 +198,9 @@ describe('FormFieldFeatureCatalogComponent', () => {
     const expandedStates = (column: keyof typeof columns) =>
       queryAll('feature-catalog-attribute-cells').map(
         (_, row) =>
-          cellButton(column, row).nativeElement.getAttribute(
-            'aria-expanded'
-          ) === 'true'
+          cellButton(column, row)
+            .nativeElement.querySelector('button')
+            .getAttribute('aria-expanded') === 'true'
       )
     const previews = (column: keyof typeof columns) =>
       queryAll('feature-catalog-attribute-cells').map((el) =>
