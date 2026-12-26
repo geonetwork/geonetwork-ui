@@ -10,6 +10,8 @@
       <div
         [style.background]="backgroundCss"
         [style.opacity]="-1 + (1 - expandRatio) * 2 < 1 ? '1' : '0'"
+        [attr.inert]="-1 + (1 - expandRatio) * 2 < 1 ? null : ''"
+        data-test="expandedHeader"
       >
         <div class="h-full w-full container-lg mx-auto px-4">
           <div

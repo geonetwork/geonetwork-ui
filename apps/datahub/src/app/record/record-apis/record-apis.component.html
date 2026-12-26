@@ -62,6 +62,8 @@
   [ngClass]="selectedApiLink ? 'ease-in' : 'ease-out'"
   [style.maxHeight]="maxHeight"
   [style.opacity]="opacity"
+  [attr.inert]="selectedApiLink ? null : ''"
+  data-test="apiFormPanel"
 >
   @if (hasBeenOpened) {
     <div class="bg-primary/10 py-8">

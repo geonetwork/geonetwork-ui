@@ -35,6 +35,8 @@
       <div
         class="flex flex-wrap h-0 py-5 gap-3"
         [style.opacity]="-0.6 + expandRatio * 2"
+        [attr.inert]="-0.6 + expandRatio * 2 <= 0 ? '' : null"
+        data-test="headerShortcuts"
       >
         @if (showFavoritesButton$ | async) {
           <datahub-header-badge-button
@@ -92,7 +94,11 @@
       ></datahub-header-badge-button>
     </div>
     -->
-    <div [style.opacity]="-0.6 + expandRatio * 5">
+    <div
+      [style.opacity]="-0.6 + expandRatio * 5"
+      [attr.inert]="-0.6 + expandRatio * 5 <= 0 ? '' : null"
+      data-test="headerNavigation"
+    >
       <datahub-navigation-menu
         class="tabs flex justify-between font-medium -mx-5 sm:mx-0 sm:mt-32 inset-x-0 bottom-0 z-50"
       ></datahub-navigation-menu>

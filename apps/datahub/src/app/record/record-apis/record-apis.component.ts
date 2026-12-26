@@ -17,7 +17,7 @@ import {
   ApiCardComponent,
   RecordApiFormComponent,
 } from '@geonetwork-ui/ui/elements'
-import { CommonModule } from '@angular/common'
+import { CommonModule, DOCUMENT } from '@angular/common'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { matCloseOutline } from '@ng-icons/material-icons/outline'
 import { TranslateDirective } from '@ngx-translate/core'
@@ -57,6 +57,7 @@ export class RecordApisComponent implements OnInit {
   private facade = inject(MdViewFacade)
   private changeDetector = inject(ChangeDetectorRef)
   private dataService = inject(DataService)
+  private document = inject(DOCUMENT)
 
   @ViewChild(CarouselComponent) carousel: CarouselComponent
   @ViewChild(BlockListComponent) list: BlockListComponent
@@ -112,7 +113,12 @@ export class RecordApisComponent implements OnInit {
     this.changeDetector.detectChanges()
   }
 
+  private openedFrom: HTMLElement | null = null
+
   openRecordApiForm(link: DatasetServiceDistribution) {
+    if (!this.selectedApiLink) {
+      this.openedFrom = this.document.activeElement as HTMLElement
+    }
     this.selectedApiLink = link
     this.hasBeenOpened = true
     this.setStyle(link)
@@ -121,6 +127,8 @@ export class RecordApisComponent implements OnInit {
   closeRecordApiForm() {
     this.selectedApiLink = undefined
     this.setStyle(undefined)
+    this.openedFrom?.focus()
+    this.openedFrom = null
   }
 
   setStyle(link: DatasetServiceDistribution) {

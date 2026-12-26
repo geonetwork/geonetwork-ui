@@ -140,6 +140,25 @@ describe('HomeHeaderComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  describe('collapsed header', () => {
+    const inert = (name: string) =>
+      fixture.nativeElement
+        .querySelector(`[data-test="${name}"]`)
+        .hasAttribute('inert')
+    it('keeps the shortcuts and the navigation reachable when expanded', () => {
+      fixture.componentRef.setInput('expandRatio', 1)
+      fixture.detectChanges()
+      expect(inert('headerShortcuts')).toBe(false)
+      expect(inert('headerNavigation')).toBe(false)
+    })
+    it('makes them inert once faded out', () => {
+      fixture.componentRef.setInput('expandRatio', 0)
+      fixture.detectChanges()
+      expect(inert('headerShortcuts')).toBe(true)
+      expect(inert('headerNavigation')).toBe(true)
+    })
+  })
+
   describe('favorites badge', () => {
     describe('isAuthenticated$', () => {
       describe('user is authenticated', () => {
