@@ -21,4 +21,13 @@ describe('HeaderBadgeButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+
+  it('tells whether it is toggled', () => {
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('button')
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+    button.click()
+    fixture.detectChanges()
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  })
 })

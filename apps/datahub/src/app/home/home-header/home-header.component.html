@@ -42,6 +42,7 @@
         @if (showFavoritesButton$ | async) {
           <datahub-header-badge-button
             [routerLink]="ROUTE_SEARCH"
+            tabindex="-1"
             icon="matStarOutline"
             label="datahub.header.myfavorites"
             [toggled]="searchFacade.favoritesOnly$ | async"

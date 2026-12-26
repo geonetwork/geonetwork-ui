@@ -171,6 +171,13 @@ describe('HomeHeaderComponent', () => {
           )
           expect(isAuthenticated).toEqual(true)
         })
+        it('makes only the inner button of the favorites badge a tab stop', () => {
+          fixture.detectChanges()
+          const badge: HTMLElement = fixture.nativeElement.querySelector(
+            'datahub-header-badge-button'
+          )
+          expect(badge.getAttribute('tabindex')).toBe('-1')
+        })
       })
       describe('user is NOT authenticated', () => {
         beforeEach(() => {
