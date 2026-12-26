@@ -324,16 +324,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
   }
 
   canDelete(record: CatalogRecord): Observable<boolean> {
-    return this.settingsService.allowEditHarvested$.pipe(
-      map((allowEditHarvested) => {
-        return (
-          (this.platformService.supportsAuthentication() &&
-            record.extras?.['edit'] &&
-            (!record.extras?.['isHarvested'] || allowEditHarvested)) ??
-          false
-        )
-      })
-    )
+    return this.canEditIndexedRecord(record)
   }
 
   private canEdit(record: CatalogRecord, allowEditHarvested: boolean): boolean {

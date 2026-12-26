@@ -10,7 +10,7 @@ import { barbieUserFixture } from '@geonetwork-ui/common/fixtures'
 import { EditorRouterService } from '../../router.service'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { MockBuilder, MockInstance, MockProviders } from 'ng-mocks'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('MyRecordsComponent', () => {
@@ -23,7 +23,6 @@ describe('MyRecordsComponent', () => {
   let component: MyRecordsComponent
   let fixture: ComponentFixture<MyRecordsComponent>
 
-  let router: Router
   let searchFacade: SearchFacade
   let platformService: PlatformServiceInterface
   let fieldsService: FieldsService
@@ -64,11 +63,8 @@ describe('MyRecordsComponent', () => {
     fixture = TestBed.createComponent(MyRecordsComponent)
 
     searchFacade = TestBed.inject(SearchFacade)
-    router = TestBed.inject(Router)
     platformService = TestBed.inject(PlatformServiceInterface)
     fieldsService = TestBed.inject(FieldsService)
-
-    router.navigate = jest.fn().mockReturnValue(Promise.resolve(true))
 
     platformService.getMe = jest.fn(
       () => new BehaviorSubject(barbieUserFixture())

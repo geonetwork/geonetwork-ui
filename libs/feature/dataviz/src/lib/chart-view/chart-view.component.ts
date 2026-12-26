@@ -10,6 +10,7 @@ import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import {
   BaseReader,
   FetchError,
+  readDatasetError,
   FieldAggregation,
   getJsonDataItemsProxy,
   PropertyInfo,
@@ -290,21 +291,8 @@ export class ChartViewComponent {
       })
   }
   handleError(error: FetchError | Error | string) {
-    if (error instanceof FetchError) {
-      this.error = this.translateService.instant(
-        `dataset.error.${error.type}`,
-        {
-          info: error.info,
-        }
-      )
-      console.warn(error.message)
-    } else if (error instanceof Error) {
-      this.error = this.translateService.instant(error.message)
-      console.warn(error.stack || error)
-    } else {
-      this.error = this.translateService.instant(error)
-      console.warn(error)
-    }
+    const { key, params } = readDatasetError(error)
+    this.error = this.translateService.instant(key, params)
     this.loading = false
     this.changeDetector.detectChanges()
   }

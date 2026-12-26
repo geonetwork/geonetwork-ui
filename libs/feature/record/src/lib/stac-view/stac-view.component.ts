@@ -53,7 +53,7 @@ import {
 } from './utils'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { PreviousNextButtonsComponent } from '@geonetwork-ui/ui/layout'
-import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { FetchError, readDatasetError } from '@geonetwork-ui/data-fetcher'
 import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
 
 const STAC_ITEMS_PER_PAGE = 12
@@ -300,20 +300,8 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   }
 
   handleError(error: FetchError | Error | string) {
-    if (error instanceof FetchError) {
-      this.error$.next(
-        this.translateService.instant(`dataset.error.${error.type}`, {
-          info: error.info,
-        })
-      )
-      console.warn(error.message)
-    } else if (error instanceof Error) {
-      this.error$.next(this.translateService.instant(error.message))
-      console.warn(error.stack || error)
-    } else {
-      this.error$.next(this.translateService.instant(error))
-      console.warn(error)
-    }
+    const { key, params } = readDatasetError(error)
+    this.error$.next(this.translateService.instant(key, params))
   }
 
   // Paginable API

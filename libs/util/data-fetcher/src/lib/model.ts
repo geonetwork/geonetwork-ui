@@ -44,6 +44,26 @@ ${body}`
   }
 }
 
+/**
+ * Logs an error met while reading a dataset, and gives the translation key (and its
+ * parameters) of the message to show to the user
+ */
+export function readDatasetError(error: FetchError | Error | string): {
+  key: string
+  params?: { info: string }
+} {
+  if (error instanceof FetchError) {
+    console.warn(error.message)
+    return { key: `dataset.error.${error.type}`, params: { info: error.info } }
+  }
+  if (error instanceof Error) {
+    console.warn(error.stack || error)
+    return { key: error.message }
+  }
+  console.warn(error)
+  return { key: error }
+}
+
 // Useful reference: https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types
 
 export const CsvMimeTypes = [

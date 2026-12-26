@@ -73,7 +73,7 @@ import {
   PopupAlertComponent,
 } from '@geonetwork-ui/ui/widgets'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
-import { FetchError } from '@geonetwork-ui/data-fetcher'
+import { FetchError, readDatasetError } from '@geonetwork-ui/data-fetcher'
 import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model'
 import { MdViewService } from '../service/mdview.service'
 
@@ -546,21 +546,8 @@ export class MapViewComponent implements AfterViewInit {
     return throwError(() => 'protocol not supported')
   }
   handleError(error: FetchError | Error | string) {
-    if (error instanceof FetchError) {
-      this.error = this.translateService.instant(
-        `dataset.error.${error.type}`,
-        {
-          info: error.info,
-        }
-      )
-      console.warn(error.message)
-    } else if (error instanceof Error) {
-      this.error = this.translateService.instant(error.message)
-      console.warn(error.stack || error)
-    } else {
-      this.error = this.translateService.instant(error)
-      console.warn(error)
-    }
+    const { key, params } = readDatasetError(error)
+    this.error = this.translateService.instant(key, params)
     this.loading = false
     this.changeRef.detectChanges()
   }

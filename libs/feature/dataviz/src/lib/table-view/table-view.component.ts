@@ -13,7 +13,11 @@ import {
   switchMap,
   tap,
 } from 'rxjs/operators'
-import { BaseReader, FetchError } from '@geonetwork-ui/data-fetcher'
+import {
+  BaseReader,
+  FetchError,
+  readDatasetError,
+} from '@geonetwork-ui/data-fetcher'
 import { DataService } from '../service/data.service'
 import { DataTableComponent } from '@geonetwork-ui/ui/dataviz'
 import {
@@ -89,21 +93,8 @@ export class TableViewComponent {
   }
 
   handleError(error: FetchError | Error | string) {
-    if (error instanceof FetchError) {
-      this.error = this.translateService.instant(
-        `dataset.error.${error.type}`,
-        {
-          info: error.info,
-        }
-      )
-      console.warn(error.message)
-    } else if (error instanceof Error) {
-      this.error = this.translateService.instant(error.message)
-      console.warn(error.stack || error)
-    } else {
-      this.error = this.translateService.instant(error)
-      console.warn(error)
-    }
+    const { key, params } = readDatasetError(error)
+    this.error = this.translateService.instant(key, params)
     this.loading = false
   }
 

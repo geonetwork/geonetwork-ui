@@ -21,7 +21,11 @@ import {
   TranslateService,
 } from '@ngx-translate/core'
 import { DataTableDataSource } from './data-table.data.source'
-import { BaseReader, FetchError } from '@geonetwork-ui/data-fetcher'
+import {
+  BaseReader,
+  FetchError,
+  readDatasetError,
+} from '@geonetwork-ui/data-fetcher'
 import {
   MatPaginator,
   MatPaginatorIntl,
@@ -174,17 +178,7 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges {
 
   handleError(error: FetchError | Error) {
     this.dataSource.clearData()
-    if (error instanceof FetchError) {
-      this.error = this.translateService.instant(
-        `dataset.error.${error.type}`,
-        {
-          info: error.info,
-        }
-      )
-      console.warn(error.message)
-    } else {
-      this.error = this.translateService.instant(error.message)
-      console.warn(error.stack || error)
-    }
+    const { key, params } = readDatasetError(error)
+    this.error = this.translateService.instant(key, params)
   }
 }

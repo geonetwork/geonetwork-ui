@@ -92,14 +92,6 @@
       "count": 2
     }
   },
-  "libs/feature/editor/src/lib/expressions.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "libs/feature/record/src/lib/map-view/map-view.component.ts": {
     "max-lines": {
       "count": 1

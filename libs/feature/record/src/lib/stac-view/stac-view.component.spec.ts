@@ -557,7 +557,8 @@ describe('StacViewComponent', () => {
 
       const translateService = ngMocks.findInstance(TranslateService)
       expect(translateService.instant).toHaveBeenCalledWith(
-        'Test error message'
+        'Test error message',
+        undefined
       )
       expect(component.error$.value).toBe('translated:Test error message')
     })
@@ -569,7 +570,10 @@ describe('StacViewComponent', () => {
       component.handleError(stringError)
 
       const translateService = ngMocks.findInstance(TranslateService)
-      expect(translateService.instant).toHaveBeenCalledWith(stringError)
+      expect(translateService.instant).toHaveBeenCalledWith(
+        stringError,
+        undefined
+      )
       expect(component.error$.value).toBe('translated:String error message')
     })
 
