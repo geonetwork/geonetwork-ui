@@ -29,85 +29,97 @@
           @if (expanel && !expanel.collapsed) {
             <div
               class="grid gap-0"
+              role="table"
+              [attr.aria-label]="featureType.name"
               [style.grid-template-columns]="
                 getGridTemplateColumns(featureType.attributes)
               "
               data-cy="feature-type-content"
             >
-              @for (
-                col of getColumnsDefinition(featureType.attributes);
-                track trackByColumn(i, col);
-                let i = $index
-              ) {
-                <div
-                  class="py-1 px-2 text-sm font-bold text-left border-t break-all"
-                  [class.border-l]="i > 0"
-                  [class.border-gray-300]="i > 0"
-                  [ngClass]="col.class || ''"
-                  data-test="column-label"
-                >
-                  {{ 'feature.catalog.attribute.' + col.key | translate }}
-                </div>
-              }
+              <div role="row" class="contents">
+                @for (
+                  col of getColumnsDefinition(featureType.attributes);
+                  track trackByColumn(i, col);
+                  let i = $index
+                ) {
+                  <div
+                    role="columnheader"
+                    class="py-1 px-2 text-sm font-bold text-left border-t break-all"
+                    [class.border-l]="i > 0"
+                    [class.border-gray-300]="i > 0"
+                    [ngClass]="col.class || ''"
+                    data-test="column-label"
+                  >
+                    {{ 'feature.catalog.attribute.' + col.key | translate }}
+                  </div>
+                }
+              </div>
               @if (expanel && !expanel.collapsed) {
                 @for (row of featureType.attributes; track row) {
-                  @for (
-                    col of getColumnsDefinition(featureType.attributes);
-                    track trackByColumn(i, col);
-                    let i = $index
-                  ) {
-                    <div
-                      class="bg-white text-sm font-normal text-left border-t"
-                      [class.border-l]="i > 0"
-                      [class.border-gray-300]="i > 0"
-                      data-test="cell-content"
-                    >
-                      @if (col.key === 'values') {
-                        @if (row.values?.length > 0) {
-                          <gn-ui-cell-popin
-                            #popinRef
+                  <div role="row" class="contents">
+                    @for (
+                      col of getColumnsDefinition(featureType.attributes);
+                      track trackByColumn(i, col);
+                      let i = $index
+                    ) {
+                      <div
+                        role="cell"
+                        class="bg-white text-sm font-normal text-left border-t"
+                        [class.border-l]="i > 0"
+                        [class.border-gray-300]="i > 0"
+                        data-test="cell-content"
+                      >
+                        @if (col.key === 'values') {
+                          @if (row.values?.length > 0) {
+                            <gn-ui-cell-popin
+                              #popinRef
+                              [scrollContainer]="scrollContainer"
+                              [cdkScrollContainer]="scrollable"
+                            >
+                              <div
+                                cellContent
+                                data-cy="values-cell-popin-trigger"
+                              >
+                                <gn-ui-button
+                                  type="light"
+                                  extraClass="bg-transparent border-none"
+                                  (buttonClick)="popinRef.openOverlay()"
+                                  [aria-label]="
+                                    'feature.catalog.attribute.values'
+                                      | translate
+                                  "
+                                >
+                                  <ng-icon
+                                    name="iconoirList"
+                                    size="24"
+                                  ></ng-icon>
+                                </gn-ui-button>
+                              </div>
+                              <div
+                                popinContent
+                                class="max-h-60 overflow-y-auto min-w-64 py-4 px-6"
+                                style="scrollbar-width: thin"
+                              >
+                                <ul class="list-disc list-inside mr-4">
+                                  @for (v of row.values; track v) {
+                                    <li>
+                                      {{ v.label || v.value }}
+                                    </li>
+                                  }
+                                </ul>
+                              </div>
+                            </gn-ui-cell-popin>
+                          }
+                        } @else {
+                          <gn-ui-truncated-text
                             [scrollContainer]="scrollContainer"
                             [cdkScrollContainer]="scrollable"
-                          >
-                            <div
-                              cellContent
-                              data-cy="values-cell-popin-trigger"
-                            >
-                              <gn-ui-button
-                                type="light"
-                                extraClass="bg-transparent border-none"
-                                (buttonClick)="popinRef.openOverlay()"
-                                [aria-label]="
-                                  'feature.catalog.attribute.values' | translate
-                                "
-                              >
-                                <ng-icon name="iconoirList" size="24"></ng-icon>
-                              </gn-ui-button>
-                            </div>
-                            <div
-                              popinContent
-                              class="max-h-60 overflow-y-auto min-w-64 py-4 px-6"
-                              style="scrollbar-width: thin"
-                            >
-                              <ul class="list-disc list-inside mr-4">
-                                @for (v of row.values; track v) {
-                                  <li>
-                                    {{ v.label || v.value }}
-                                  </li>
-                                }
-                              </ul>
-                            </div>
-                          </gn-ui-cell-popin>
+                            [text]="row[col.key]"
+                          ></gn-ui-truncated-text>
                         }
-                      } @else {
-                        <gn-ui-truncated-text
-                          [scrollContainer]="scrollContainer"
-                          [cdkScrollContainer]="scrollable"
-                          [text]="row[col.key]"
-                        ></gn-ui-truncated-text>
-                      }
-                    </div>
-                  }
+                      </div>
+                    }
+                  </div>
                 }
               }
             </div>

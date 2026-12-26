@@ -11,6 +11,7 @@ setupZoneTestEnv({ teardown: { destroyAfterEach: false } })
 class ResizeObserverMock {
   observe = jest.fn()
   unobserve = jest.fn()
+  disconnect = jest.fn()
 }
 
 ;(window as any).ResizeObserver = ResizeObserverMock

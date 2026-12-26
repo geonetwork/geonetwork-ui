@@ -80,4 +80,34 @@ describe('FeatureCatalogListComponent', () => {
       )
     })
   })
+
+  describe('table semantics', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('filteredFeatureCatalog', {
+        featureTypes: [
+          {
+            name: 'Roads',
+            definition: 'Road segments',
+            attributes: [
+              { name: 'ID', code: 'id', type: 'integer', description: 'Id' },
+              { name: 'NAME', code: 'name', type: 'text', description: 'Name' },
+            ],
+          },
+        ],
+      })
+      fixture.detectChanges()
+    })
+    it('exposes each feature type as a table of rows, headers and cells', () => {
+      const table: HTMLElement =
+        fixture.nativeElement.querySelector('[role="table"]')
+      expect(table.getAttribute('aria-label')).toBe('Roads')
+      const rows = Array.from(table.querySelectorAll(':scope > [role="row"]'))
+      expect(rows.length).toBe(3)
+      const headers = rows[0].querySelectorAll(':scope > [role="columnheader"]')
+      expect(headers.length).toBe(3)
+      for (const row of rows.slice(1)) {
+        expect(row.querySelectorAll(':scope > [role="cell"]').length).toBe(3)
+      }
+    })
+  })
 })
