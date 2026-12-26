@@ -240,6 +240,13 @@ describe('NotifyReuseFormComponent', () => {
         expect(field.hasAttribute('aria-label')).toBe(false)
       }
     })
+    it('lets the browser fill in the email address', () => {
+      component.openOverlay()
+      fixture.detectChanges()
+      expect(
+        dialog().querySelector('input[type=email]').getAttribute('autocomplete')
+      ).toBe('email')
+    })
     it('tells in words what is wrong with a field', () => {
       component.openOverlay()
       fixture.detectChanges()

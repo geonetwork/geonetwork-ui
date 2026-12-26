@@ -103,7 +103,7 @@
                   }
                   @if (metadata.kind === 'dataset' && metadata.status) {
                     <div class="flex flex-row gap-4 text-sm">
-                      <p>•</p>
+                      <span aria-hidden="true">•</span>
                       <p
                         [innerHTML]="
                           'domain.record.status.' + metadata.status | translate

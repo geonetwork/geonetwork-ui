@@ -46,6 +46,7 @@ export class TextInputComponent {
   autofocus = input(false)
   /** To name the field with a `<label for>`; it is named by its placeholder otherwise */
   inputId = input<string>()
+  autocomplete = input<string>()
   errorMessage = input<string>()
   type = input('text', {
     transform: (type: string) => {

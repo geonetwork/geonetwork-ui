@@ -39,6 +39,19 @@ describe('TextInputComponent', () => {
     })
   })
 
+  describe('autocomplete', () => {
+    const input = (): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input')
+    it('is not set by default', () => {
+      expect(input().hasAttribute('autocomplete')).toBe(false)
+    })
+    it('tells the purpose of the field when given', () => {
+      fixture.componentRef.setInput('autocomplete', 'email')
+      fixture.detectChanges()
+      expect(input().getAttribute('autocomplete')).toBe('email')
+    })
+  })
+
   describe('error reporting', () => {
     const input = (): HTMLInputElement =>
       fixture.nativeElement.querySelector('input')

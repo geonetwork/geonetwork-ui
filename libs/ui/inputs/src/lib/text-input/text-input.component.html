@@ -14,6 +14,7 @@
   [attr.id]="inputId() || null"
   [attr.aria-label]="inputId() ? null : placeholder()"
   [attr.required]="required() || null"
+  [attr.autocomplete]="autocomplete() || null"
   [attr.aria-invalid]="showsError() || null"
   [attr.aria-describedby]="showsError() && errorMessage() ? errorId : null"
   [disabled]="disabled()"

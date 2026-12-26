@@ -2,6 +2,7 @@ html,
 body {
   height: 100%;
   color: var(--color-main);
+  background-color: white;
 }
 
 body {
