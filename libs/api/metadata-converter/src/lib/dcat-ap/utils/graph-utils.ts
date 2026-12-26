@@ -1,4 +1,4 @@
-import { lit, Literal, parse, Statement, Store } from 'rdflib'
+import { lit, Literal, parse, Store } from 'rdflib'
 import { Quad_Object, Quad_Predicate, Quad_Subject } from 'rdflib/lib/tf-types'
 import { ContentType } from 'rdflib/lib/types'
 import { BASE_URI } from './uri'
@@ -51,19 +51,6 @@ export function readLocalizedValue<T extends ModelTranslations>(
   }
 
   return [defaultValue, translationsSafe]
-}
-
-export function getOrAddStatement(
-  dataStore: Store,
-  subject: Quad_Subject,
-  predicate: Quad_Predicate,
-  object: Quad_Object
-): Statement {
-  let statement = dataStore.statementsMatching(subject, predicate, object)[0]
-  if (!statement) {
-    statement = dataStore.add(subject, predicate, object) as Statement
-  }
-  return statement
 }
 
 export function writeLiteral(

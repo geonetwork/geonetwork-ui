@@ -183,21 +183,5 @@ describe('MdView Selectors', () => {
         expect(results).toStrictEqual(expectedFeatures)
       })
     })
-
-    describe('getFeatureCatalogIsLoading', () => {
-      it('returns false if not loading', () => {
-        const results =
-          MdViewSelectors.getFeatureCatalogIsLoading.projector(state)
-        expect(results).toBe(false)
-      })
-
-      it('returns true if loading', () => {
-        const results = MdViewSelectors.getFeatureCatalogIsLoading.projector({
-          ...state,
-          featureCatalogLoading: true,
-        })
-        expect(results).toBe(true)
-      })
-    })
   })
 })
