@@ -59,6 +59,7 @@
         <gn-ui-button
           type="light"
           (buttonClick)="resetSelection()"
+          [aria-label]="'ui.close' | translate"
           style="
             --gn-ui-button-padding: 0px;
             --gn-ui-button-width: 24px;
@@ -83,6 +84,7 @@
           <gn-ui-button
             type="light"
             (buttonClick)="toggleLegend()"
+            [aria-label]="'ui.close' | translate"
             style="
               --gn-ui-button-padding: 0px;
               --gn-ui-button-width: 24px;

@@ -145,6 +145,7 @@
         [style.--gn-ui-button-width]="'24px'"
         [style.--gn-ui-button-height]="'24px'"
         [aria-expanded]="expandedBound === bound"
+        [aria-label]="'ui.calendar' | translate"
         [attr.data-test]="bound + '-date-toggle'"
         (buttonClick)="toggleBound(bound)"
       >

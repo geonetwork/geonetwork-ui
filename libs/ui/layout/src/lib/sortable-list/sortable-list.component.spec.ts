@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { CdkDragDrop } from '@angular/cdk/drag-drop'
 import { SortableListComponent } from './sortable-list.component'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('SortableListComponent', () => {
   let component: SortableListComponent
@@ -9,6 +10,7 @@ describe('SortableListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18n()],
       imports: [SortableListComponent],
     }).compileComponents()
 

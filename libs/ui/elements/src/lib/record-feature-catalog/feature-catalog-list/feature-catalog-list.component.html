@@ -75,6 +75,9 @@
                                 type="light"
                                 extraClass="bg-transparent border-none"
                                 (buttonClick)="popinRef.openOverlay()"
+                                [aria-label]="
+                                  'feature.catalog.attribute.values' | translate
+                                "
                               >
                                 <ng-icon name="iconoirList" size="24"></ng-icon>
                               </gn-ui-button>

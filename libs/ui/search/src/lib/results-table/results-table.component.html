@@ -150,6 +150,8 @@
           cdkOverlayOrigin
           #actionMenuButton
           (buttonClick)="openActionMenu(item, template)"
+          [aria-label]="'ui.actions' | translate"
+          aria-haspopup="menu"
           type="light"
           data-test="record-menu-button"
         >

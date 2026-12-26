@@ -11,11 +11,12 @@ import {
   matWarningAmberOutline,
 } from '@ng-icons/material-icons/outline'
 import { matWarning } from '@ng-icons/material-icons/baseline'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-application-banner',
   standalone: true,
-  imports: [CommonModule, NgIconComponent],
+  imports: [TranslatePipe, CommonModule, NgIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './application-banner.component.html',
   styleUrl: './application-banner.component.css',

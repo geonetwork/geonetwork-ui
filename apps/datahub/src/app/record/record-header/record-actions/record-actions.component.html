@@ -6,6 +6,9 @@
       [style.--gn-ui-button-color]="color"
       [style.--gn-ui-button-background]="'none'"
       data-cy="editButton"
+      [aria-label]="
+        showLabel ? null : ('datahub.header.edit.url.open' | translate)
+      "
     >
       <ng-icon name="matEditNote"></ng-icon>
       @if (showLabel) {

@@ -45,7 +45,7 @@
       type="primary"
       [extraClass]="getExtraClass()"
       data-test="clear-btn"
-      aria-label="Clear"
+      [aria-label]="'ui.clear' | translate"
       (buttonClick)="clear()"
     >
       <ng-icon class="text-white" name="matClose"></ng-icon>
@@ -55,7 +55,7 @@
     <gn-ui-button
       type="light"
       extraClass="border-0 border-l-[1px] border-gray-300 hover:border-gray-500 text-primary hover:text-primary-darkest focus-visible:text-primary-darkest absolute inset-y-[--icon-padding] right-[--icon-padding]"
-      aria-label="Trigger search"
+      [aria-label]="'ui.search' | translate"
       data-test="autocomplete-submit-btn"
       (buttonClick)="handleSearch()"
     >

@@ -14,6 +14,7 @@ import {
 } from '@ng-icons/core'
 import { iconoirCalendar } from '@ng-icons/iconoir'
 import { provideLocalizedDateAdapter } from '../date-adapter.providers'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-date-range-picker',
@@ -21,7 +22,12 @@ import { provideLocalizedDateAdapter } from '../date-adapter.providers'
   styleUrls: ['./date-range-picker.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatDatepickerModule, ButtonComponent, NgIconComponent],
+  imports: [
+    TranslatePipe,
+    MatDatepickerModule,
+    ButtonComponent,
+    NgIconComponent,
+  ],
   providers: [
     provideIcons({ iconoirCalendar }),
     provideNgIconsConfig({

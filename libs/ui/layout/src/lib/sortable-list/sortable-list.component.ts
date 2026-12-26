@@ -22,6 +22,7 @@ import {
   matCloseOutline,
   matDragHandleOutline,
 } from '@ng-icons/material-icons/outline'
+import { TranslatePipe } from '@ngx-translate/core'
 
 let nextKey = 0
 
@@ -32,6 +33,7 @@ let nextKey = 0
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     CdkDropList,
     CdkDrag,

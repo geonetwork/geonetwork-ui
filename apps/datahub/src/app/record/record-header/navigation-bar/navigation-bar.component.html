@@ -19,6 +19,7 @@
         data-cy="backButton"
         (buttonClick)="back()"
         type="outline"
+        [aria-label]="'datahub.search.back' | translate"
       >
         <ng-icon name="matArrowBack"></ng-icon>
       </gn-ui-button>
@@ -47,6 +48,8 @@
         <button
           type="button"
           class="h-[60px] z-50 inline-flex items-center justify-center p-2 rounded-md shrink-0"
+          [attr.aria-label]="'navbar.mobile.menuTitle' | translate"
+          [attr.aria-expanded]="displayMobileMenu"
         >
           <ng-icon name="iconoirMenu" size="24px"></ng-icon>
         </button>

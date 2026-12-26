@@ -16,7 +16,7 @@ import { getIsMobile } from '@geonetwork-ui/util/shared'
 import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { iconoirMenu } from '@ng-icons/iconoir'
 import { matArrowBack } from '@ng-icons/material-icons/baseline'
-import { TranslateDirective } from '@ngx-translate/core'
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { RecordActionsComponent } from '../record-actions/record-actions.component'
 import { RecordService } from '../../record.service'
 
@@ -34,6 +34,7 @@ marker('record.metadata.userFeedbacks')
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    TranslatePipe,
     NgIcon,
     CommonModule,
     TranslateDirective,

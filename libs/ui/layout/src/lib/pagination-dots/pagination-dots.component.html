@@ -9,6 +9,8 @@
         class="pagination-dot"
         (click)="pageChange.emit(step)"
         [ngClass]="currentPage === step ? 'bg-primary' : 'bg-gray-400'"
+        [attr.aria-label]="('pagination.page' | translate) + ' ' + step"
+        [attr.aria-current]="currentPage === step ? 'true' : null"
       ></button>
     }
   </div>

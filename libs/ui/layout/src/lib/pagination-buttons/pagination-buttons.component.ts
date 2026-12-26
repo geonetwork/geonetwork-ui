@@ -9,13 +9,14 @@ import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 
 import { iconoirNavArrowLeft, iconoirNavArrowRight } from '@ng-icons/iconoir'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-pagination-buttons',
   templateUrl: './pagination-buttons.component.html',
   styleUrls: ['./pagination-buttons.component.css'],
   standalone: true,
-  imports: [ButtonComponent, NgIcon],
+  imports: [TranslatePipe, ButtonComponent, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({

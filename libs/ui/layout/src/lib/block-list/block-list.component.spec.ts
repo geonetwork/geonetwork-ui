@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { BlockListComponent } from './block-list.component'
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
 import { By } from '@angular/platform-browser'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -23,6 +24,7 @@ describe('BlockListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18n()],
       declarations: [BlockListWrapperComponent],
       imports: [BlockListComponent],
     }).compileComponents()

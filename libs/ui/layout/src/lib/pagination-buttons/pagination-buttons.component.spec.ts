@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { PaginationButtonsComponent } from './pagination-buttons.component'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('PaginationButtonsComponent', () => {
   let component: PaginationButtonsComponent
@@ -10,6 +11,7 @@ describe('PaginationButtonsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18n()],
       imports: [PaginationButtonsComponent],
     }).compileComponents()
 

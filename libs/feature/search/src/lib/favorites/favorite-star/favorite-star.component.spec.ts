@@ -53,6 +53,9 @@ describe('FavoriteStarComponent', () => {
             lang: string
             translations: object
           }>(),
+          stream: jest.fn((key: string) => of(key)),
+          onTranslationChange: new EventEmitter(),
+          onFallbackLangChange: new EventEmitter(),
         }),
         MockProvider(Location, {
           path: () => '/',

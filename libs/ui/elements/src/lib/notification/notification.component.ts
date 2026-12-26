@@ -19,11 +19,12 @@ import {
   matInfoOutline,
   matCloseOutline,
 } from '@ng-icons/material-icons/outline'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-notification',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, NgIconComponent],
+  imports: [TranslatePipe, CommonModule, ButtonComponent, NgIconComponent],
   providers: [
     provideIcons({
       matCheckCircleOutline,

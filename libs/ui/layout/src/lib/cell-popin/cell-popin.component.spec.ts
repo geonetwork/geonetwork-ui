@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { CellPopinComponent } from './cell-popin.component'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 @Component({
   template: `<gn-ui-cell-popin #popin>
@@ -26,6 +27,7 @@ describe('CellPopinComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CellPopinComponent],
+      providers: [provideI18n()],
     }).compileComponents()
 
     fixture = TestBed.createComponent(CellPopinComponent)

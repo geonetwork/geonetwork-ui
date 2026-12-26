@@ -14,6 +14,7 @@ import {
 } from '@ng-icons/core'
 import { matClose } from '@ng-icons/material-icons/baseline'
 import { propagateToDocumentOnly } from '@geonetwork-ui/util/shared'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-badge',
@@ -21,7 +22,7 @@ import { propagateToDocumentOnly } from '@geonetwork-ui/util/shared'
   styleUrls: ['./badge.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, ButtonComponent, NgIconComponent],
+  imports: [TranslatePipe, CommonModule, ButtonComponent, NgIconComponent],
   providers: [
     provideIcons({
       matClose,

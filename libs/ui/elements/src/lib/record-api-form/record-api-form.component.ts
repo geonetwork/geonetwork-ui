@@ -13,7 +13,7 @@ import {
   TextInputComponent,
 } from '@geonetwork-ui/ui/inputs'
 import { CommonModule } from '@angular/common'
-import { TranslateDirective } from '@ngx-translate/core'
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { NgIconComponent, provideIcons } from '@ng-icons/core'
 import { matWarningOutline } from '@ng-icons/material-icons/outline'
@@ -31,6 +31,7 @@ const DEFAULT_PARAMS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     TextInputComponent,
     DropdownSelectorComponent,

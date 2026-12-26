@@ -10,6 +10,9 @@
     "
     [disabled]="isFirstPage"
     (buttonClick)="previousPage.emit()"
+    [aria-label]="
+      displayLabels ? null : ('pagination.previousPage' | translate)
+    "
   >
     <ng-icon name="matArrowBackIos"></ng-icon>
     @if (displayLabels) {
@@ -27,6 +30,7 @@
     "
     [disabled]="isLastPage"
     (buttonClick)="nextPage.emit()"
+    [aria-label]="displayLabels ? null : ('pagination.nextPage' | translate)"
   >
     @if (displayLabels) {
       <span class="mr-2" translate>pagination.nextPage</span>

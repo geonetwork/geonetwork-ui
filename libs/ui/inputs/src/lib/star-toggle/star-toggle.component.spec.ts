@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { StarToggleComponent } from './star-toggle.component'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('StarToggleComponent', () => {
   let component: StarToggleComponent
@@ -8,6 +9,7 @@ describe('StarToggleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18n()],
       imports: [StarToggleComponent],
     }).compileComponents()
 

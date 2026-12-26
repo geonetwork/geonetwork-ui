@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { PaginationDotsComponent } from './pagination-dots.component'
 import { By } from '@angular/platform-browser'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('PaginationDotsComponent', () => {
   let component: PaginationDotsComponent
@@ -9,6 +10,7 @@ describe('PaginationDotsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18n()],
       imports: [PaginationDotsComponent],
     }).compileComponents()
 

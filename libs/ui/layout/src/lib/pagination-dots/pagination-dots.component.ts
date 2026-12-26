@@ -8,13 +8,14 @@ import {
 import { provideIcons } from '@ng-icons/core'
 import { CommonModule } from '@angular/common'
 import { iconoirNavArrowLeft, iconoirNavArrowRight } from '@ng-icons/iconoir'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-pagination-dots',
   templateUrl: './pagination-dots.component.html',
   styleUrls: ['./pagination-dots.component.css'],
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslatePipe, CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({

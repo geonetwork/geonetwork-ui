@@ -18,6 +18,7 @@
           class="absolute top-2 right-2"
           type="button"
           (click)="closeMessage()"
+          [attr.aria-label]="'ui.close' | translate"
         >
           <ng-icon name="matCloseOutline"> </ng-icon>
         </button>

@@ -20,11 +20,13 @@ import { MatButtonModule } from '@angular/material/button'
 import { CdkScrollable, OverlayModule } from '@angular/cdk/overlay'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { CellPopinComponent } from '../cell-popin/cell-popin.component'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-truncated-text',
   standalone: true,
   imports: [
+    TranslatePipe,
     MatButtonModule,
     OverlayModule,
     ButtonComponent,

@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser'
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import { _triggerEvent } from 'embla-carousel'
+import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 jest.mock('embla-carousel', () => {
   let _callback = null
@@ -52,6 +53,7 @@ describe('CarouselComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: [provideI18n()],
       declarations: [CarouselWrapperComponent],
       imports: [CarouselComponent],
     }).compileComponents()

@@ -12,13 +12,14 @@ import {
   provideNgIconsConfig,
 } from '@ng-icons/core'
 import { matClose, matSearch } from '@ng-icons/material-icons/baseline'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-search-input',
   templateUrl: './search-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, NgIconComponent],
+  imports: [TranslatePipe, CommonModule, NgIconComponent],
   providers: [
     provideIcons({ matSearch, matClose }),
     provideNgIconsConfig({

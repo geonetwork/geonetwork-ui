@@ -13,14 +13,20 @@ import {
   matChevronRight,
 } from '@ng-icons/material-icons/baseline'
 
-import { TranslateDirective } from '@ngx-translate/core'
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-pagination',
   templateUrl: './pagination.component.html',
   styleUrls: ['./pagination.component.css'],
   standalone: true,
-  imports: [ButtonComponent, NgIcon, FormsModule, TranslateDirective],
+  imports: [
+    TranslatePipe,
+    ButtonComponent,
+    NgIcon,
+    FormsModule,
+    TranslateDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({

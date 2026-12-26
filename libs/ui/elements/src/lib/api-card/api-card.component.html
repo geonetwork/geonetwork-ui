@@ -27,6 +27,12 @@
       <button
         type="button"
         class="gn-ui-card-icon"
+        [attr.aria-label]="
+          !currentlyActive
+            ? ('record.metadata.api.form.openForm' | translate)
+            : ('record.metadata.api.form.closeForm' | translate)
+        "
+        [attr.aria-expanded]="currentlyActive"
         [matTooltip]="
           !currentlyActive
             ? ('record.metadata.api.form.openForm' | translate)

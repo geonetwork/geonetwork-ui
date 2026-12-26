@@ -24,10 +24,17 @@ import {
   OverlayContainer,
 } from '@angular/cdk/overlay'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
+import { TranslatePipe } from '@ngx-translate/core'
 @Component({
   selector: 'gn-ui-cell-popin',
   standalone: true,
-  imports: [MatButtonModule, OverlayModule, ButtonComponent, NgIconComponent],
+  imports: [
+    TranslatePipe,
+    MatButtonModule,
+    OverlayModule,
+    ButtonComponent,
+    NgIconComponent,
+  ],
   providers: [provideIcons({ iconoirReduce })],
   templateUrl: './cell-popin.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

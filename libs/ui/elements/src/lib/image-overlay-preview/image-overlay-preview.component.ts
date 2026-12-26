@@ -15,13 +15,20 @@ import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { matZoomOutMap } from '@ng-icons/material-icons/baseline'
 import { Overlay, OverlayRef } from '@angular/cdk/overlay'
 import { TemplatePortal } from '@angular/cdk/portal'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-image-overlay-preview',
   templateUrl: './image-overlay-preview.component.html',
   styleUrls: ['./image-overlay-preview.component.css'],
   standalone: true,
-  imports: [ContentGhostComponent, ThumbnailComponent, ButtonComponent, NgIcon],
+  imports: [
+    TranslatePipe,
+    ContentGhostComponent,
+    ThumbnailComponent,
+    ButtonComponent,
+    NgIcon,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({ matZoomOutMap }),

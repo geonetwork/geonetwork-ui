@@ -18,6 +18,8 @@
     type="light"
     class="absolute inset-y-[var(--side-padding)] right-[var(--side-padding)] z-10"
     (buttonClick)="picker.open()"
+    [aria-label]="'ui.calendar' | translate"
+    aria-haspopup="dialog"
     extraClass="h-full"
     data-cy="date-picker-button"
   >

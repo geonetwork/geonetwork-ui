@@ -16,14 +16,19 @@ import {
 } from '@ng-icons/material-icons/baseline'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 
-import { TranslateDirective } from '@ngx-translate/core'
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-previous-next-buttons',
   templateUrl: './previous-next-buttons.component.html',
   styleUrls: ['./previous-next-buttons.component.css'],
   standalone: true,
-  imports: [ButtonComponent, NgIconComponent, TranslateDirective],
+  imports: [
+    TranslatePipe,
+    ButtonComponent,
+    NgIconComponent,
+    TranslateDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({ matArrowBackIos, matArrowForwardIos }),

@@ -11,6 +11,7 @@
       type="light"
       [disabled]="isFirstPage"
       (buttonClick)="pageChange.emit(currentPage - 1)"
+      [aria-label]="'pagination.previousPage' | translate"
       extraClass="text-gray-950"
     >
       <ng-icon name="iconoirNavArrowLeft" [strokeWidth]="3"></ng-icon>
@@ -45,6 +46,7 @@
       type="light"
       [disabled]="isLastPage"
       (buttonClick)="pageChange.emit(currentPage + 1)"
+      [aria-label]="'pagination.nextPage' | translate"
       extraClass="text-gray-950"
     >
       <ng-icon name="iconoirNavArrowRight" [strokeWidth]="3"></ng-icon>

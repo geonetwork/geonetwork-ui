@@ -33,6 +33,7 @@
       >
       <gn-ui-button
         (buttonClick)="pageChange.emit(currentPage - 1)"
+        [aria-label]="'pagination.previousPage' | translate"
         class="mr-2"
         [disabled]="isFirstPage"
         [type]="'light'"
@@ -44,6 +45,7 @@
       <gn-ui-button
         (buttonClick)="pageChange.emit(currentPage + 1)"
         [disabled]="isLastPage"
+        [aria-label]="'pagination.nextPage' | translate"
         [type]="'light'"
         extraClass="!px-[3px]"
         data-cy="next-page"

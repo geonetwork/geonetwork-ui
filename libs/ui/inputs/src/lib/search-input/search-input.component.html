@@ -17,7 +17,7 @@
     <button
       type="button"
       class="text-primary-lightest hover:text-primary absolute transition-all duration-100 inset-y-0 right-0 pr-2.5"
-      aria-label="Clear"
+      [attr.aria-label]="'ui.clear' | translate"
       (click)="clear()"
     >
       <ng-icon name="matClose" class="align-middle"></ng-icon>
