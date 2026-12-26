@@ -131,6 +131,33 @@ describe('InternalLinkCardComponent', () => {
     })
   })
 
+  describe('link', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('linkHref', '/dataset/test')
+      component.size = 'M'
+      fixture.detectChanges()
+    })
+    const link = (): HTMLAnchorElement =>
+      fixture.nativeElement.querySelector('[data-test=recordLink]')
+
+    it('is a direct child of the component, named by the title only', () => {
+      expect(link().parentElement).toBe(fixture.nativeElement)
+      expect(link().getAttribute('href')).toBe('/dataset/test')
+      expect(link().textContent.trim()).toBe('Test Record')
+    })
+    it('contains no other control nor content of the card', () => {
+      expect(
+        link().querySelectorAll('a, button, input, [tabindex], h4').length
+      ).toBe(0)
+      expect(
+        fixture.nativeElement.querySelector('[data-cy=recordFav]').closest('a')
+      ).toBeNull()
+    })
+    it('gives the size class to the component, whose width the link covers', () => {
+      expect(fixture.nativeElement.classList).toContain('size-M')
+    })
+  })
+
   describe('content rendering', () => {
     beforeEach(() => {
       fixture.detectChanges()
