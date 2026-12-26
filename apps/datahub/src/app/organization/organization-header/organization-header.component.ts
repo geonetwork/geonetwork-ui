@@ -51,7 +51,7 @@ export class OrganizationHeaderComponent {
     getThemeConfig().HEADER_BACKGROUND ||
     `center /cover url('assets/img/header_bg.webp')`
   foregroundColor = getThemeConfig().HEADER_FOREGROUND_COLOR || '#ffffff'
-  showLanguageSwitcher = getGlobalConfig().LANGUAGES?.length > 0
+  showLanguageSwitcher = (getGlobalConfig().LANGUAGES?.length ?? 0) > 0
 
   back() {
     this.routerFacade.back(`/${ROUTER_ROUTE_ORGANIZATIONS}`)

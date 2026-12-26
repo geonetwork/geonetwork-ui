@@ -85,7 +85,7 @@ export class ThumbnailComponent implements OnInit, OnChanges {
   }
 
   private setNewSrcImage(image: ThumbnailImageObject) {
-    this.imgFit = image.fit
+    this.imgFit = image.fit as FitOptions
     this.imgUrl = image.url
     this.placeholderShown.emit(this.isPlaceholder)
   }

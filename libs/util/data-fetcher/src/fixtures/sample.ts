@@ -1,9 +1,10 @@
+import type { Geometry } from 'geojson'
 import { DataItem } from '../lib/model'
 
 export const SAMPLE_DATA: DataItem[] = [
   {
     type: 'Feature',
-    geometry: null,
+    geometry: null as unknown as Geometry,
     properties: {
       myNumber: 100,
       myOtherNumber: 1005,
@@ -16,7 +17,7 @@ export const SAMPLE_DATA: DataItem[] = [
   },
   {
     type: 'Feature',
-    geometry: null,
+    geometry: null as unknown as Geometry,
     properties: {
       myNumber: 100,
       myOtherNumber: 1003,
@@ -29,7 +30,7 @@ export const SAMPLE_DATA: DataItem[] = [
   },
   {
     type: 'Feature',
-    geometry: null,
+    geometry: null as unknown as Geometry,
     properties: {
       myNumber: 200,
       myOtherNumber: 1003,
@@ -42,7 +43,7 @@ export const SAMPLE_DATA: DataItem[] = [
   },
   {
     type: 'Feature',
-    geometry: null,
+    geometry: null as unknown as Geometry,
     properties: {
       myNumber: 300,
       myOtherNumber: 1002,
@@ -54,7 +55,7 @@ export const SAMPLE_DATA: DataItem[] = [
   },
   {
     type: 'Feature',
-    geometry: null,
+    geometry: null as unknown as Geometry,
     properties: {
       myNumber: 200,
       myOtherNumber: 1000,
@@ -67,7 +68,7 @@ export const SAMPLE_DATA: DataItem[] = [
   },
   {
     type: 'Feature',
-    geometry: null,
+    geometry: null as unknown as Geometry,
     properties: {
       myNumber: 400,
       myOtherNumber: 1001,

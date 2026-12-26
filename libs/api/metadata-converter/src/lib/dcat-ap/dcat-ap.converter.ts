@@ -136,7 +136,7 @@ export class DcatApConverter extends BaseConverter<string> {
       dataStore: Store,
       catalogRecord: NamedNode,
       translations: RecordTranslations,
-      defaultLanguage: LanguageCode
+      defaultLanguage: LanguageCode | null
     ) => unknown
   > = {
     uniqueIdentifier: readUniqueIdentifier,
@@ -241,7 +241,7 @@ export class DcatApConverter extends BaseConverter<string> {
     ) as NamedNode
 
     const tr: RecordTranslations = {}
-    let defaultLanguage: LanguageCode = null
+    let defaultLanguage: LanguageCode | null = null
     const read = (field: CatalogRecordKeys) =>
       this.readers[field](dataStore, catalogRecord, tr, defaultLanguage)
 
@@ -300,6 +300,6 @@ export class DcatApConverter extends BaseConverter<string> {
       return exportGraphToXml(dataStore)
     }
 
-    return dataStore.serialize(undefined, this.contentType, null, {})
+    return dataStore.serialize(undefined, this.contentType, null, {}) as string
   }
 }

@@ -33,7 +33,7 @@ import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay'
 export class RecordFeatureCatalogComponent implements OnInit {
   readonly metadataViewFacade = inject(MdViewFacade)
 
-  filteredFeatureCatalog: DatasetFeatureCatalog
+  filteredFeatureCatalog: DatasetFeatureCatalog | null | undefined
 
   protected overlayPositions: ConnectedPosition[] = [
     {

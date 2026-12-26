@@ -12,17 +12,20 @@ export class SearchRouteReuseStrategy implements RouteReuseStrategy {
   }
 
   store(route: ActivatedRouteSnapshot, handle: DetachedRouteHandle): void {
-    this.storedRoutes.set(route.routeConfig.path, handle)
+    this.storedRoutes.set(route.routeConfig!.path as string, handle)
   }
 
   shouldAttach(route: ActivatedRouteSnapshot): boolean {
     return (
-      !!route.routeConfig && !!this.storedRoutes.get(route.routeConfig.path)
+      !!route.routeConfig &&
+      !!this.storedRoutes.get(route.routeConfig.path as string)
     )
   }
 
   retrieve(route: ActivatedRouteSnapshot): DetachedRouteHandle {
-    return this.storedRoutes.get(route.routeConfig.path)
+    return this.storedRoutes.get(
+      route.routeConfig!.path as string
+    ) as DetachedRouteHandle
   }
 
   shouldReuseRoute(

@@ -23,7 +23,7 @@ const ROLES = new Map<string, Role>([
   ['mediator', 'mediator'],
 ])
 
-export function getRoleFromRoleCode(roleCode: string): Role {
+export function getRoleFromRoleCode(roleCode: string | null): Role {
   if (!roleCode) return 'unspecified'
-  return ROLES.get(roleCode) ?? 'other'
+  return ROLES.get(roleCode as string) ?? 'other'
 }

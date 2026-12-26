@@ -15,20 +15,21 @@ const geometryKeys = ['geometry', 'the_geom']
 })
 export class FeatureDetailComponent {
   @Input() feature: Feature
-  _featureAttributes = []
+  _featureAttributes: DatasetFeatureCatalog['featureTypes'][number]['attributes'] =
+    []
   @Input() set featureCatalog(value: DatasetFeatureCatalog) {
     if (value) this._featureAttributes = value.featureTypes[0].attributes
   }
 
-  get properties() {
+  get properties(): Record<string, unknown> | unknown[] {
     if (!this.feature) return []
     return this.setProperties()
   }
 
   setProperties() {
-    const properties = Object.keys(this.feature.properties)
+    const properties = Object.keys(this.feature.properties as object)
       .filter((p) => !geometryKeys.includes(p))
-      .reduce((acc, p) => {
+      .reduce<Record<string, unknown>>((acc, p) => {
         let key = p
         if (this._featureAttributes.length) {
           const matchingAttribute = this._featureAttributes.find(
@@ -39,7 +40,7 @@ export class FeatureDetailComponent {
             key = matchingAttribute.code
           }
         }
-        acc[key] = this.feature.properties[p]
+        acc[key] = this.feature.properties![p]
         return acc
       }, {})
 

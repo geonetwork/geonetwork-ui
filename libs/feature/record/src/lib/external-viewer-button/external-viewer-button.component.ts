@@ -74,7 +74,7 @@ export class ExternalViewerButtonComponent {
     const layerName = this.link.name
       ? this.link.name
       : this.translateService.instant('externalviewer.dataset.unnamed')
-    const url = templateUrl
+    const url = templateUrl!
       .replace('${layer_name}', `${layerName}`)
       .replace(
         '${service_url}',
@@ -82,6 +82,6 @@ export class ExternalViewerButtonComponent {
       )
       .replace('${service_type}', `${this.supportedLinkLayerType}`)
       .replace('${mime_type}', `${encodeURIComponent(this.mimeType)}`)
-    window.open(url, this.openinNewTab ? '_blank' : '_self').focus()
+    window.open(url, this.openinNewTab ? '_blank' : '_self')!.focus()
   }
 }

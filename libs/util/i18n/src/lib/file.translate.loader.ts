@@ -9,6 +9,12 @@ import { dropEmptyTranslations } from './translate.loader.utils'
 export class FileTranslateLoader extends TranslateHttpLoader {
   getTranslation(lang: string) {
     const baseLang = lang.substring(0, 2) // removing the right part of e.g. en_EN
-    return super.getTranslation(baseLang).pipe(map(dropEmptyTranslations))
+    return super
+      .getTranslation(baseLang)
+      .pipe(
+        map((translations) =>
+          dropEmptyTranslations(translations as Record<string, string>)
+        )
+      )
   }
 }

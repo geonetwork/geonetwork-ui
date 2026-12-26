@@ -65,7 +65,7 @@ export class ExternalLinkCardComponent {
   }
 
   getLinkFormat(link: DatasetOnlineResource): string {
-    return getFileFormat(link)
+    return getFileFormat(link) as string
   }
 
   getLinkColor(link: DatasetOnlineResource): string {

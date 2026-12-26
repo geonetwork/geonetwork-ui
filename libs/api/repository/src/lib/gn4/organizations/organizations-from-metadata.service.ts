@@ -69,17 +69,17 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
       switchMap((version) =>
         this.searchApiService.search(
           'bucket',
-          null,
+          undefined,
           JSON.stringify(this.getAggregationSearchRequest(version))
         )
       ),
       filter((response) => !!response.aggregations.contact.org),
       tap((response) =>
         response.aggregations.contact.org.buckets.forEach(
-          (r) =>
+          (r: OrganizationAggsBucket) =>
             (r.doc_count =
               response.aggregations.orgForResource.buckets.find(
-                (org) => org.key === r.key
+                (org: ESBucket) => org.key === r.key
               )?.doc_count || r.doc_count)
         )
       ),
@@ -178,7 +178,7 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
                 terms: {
                   size: 50,
                   exclude: '',
-                  field: satisfies(semVersion, '4.2.2 - 4.2.4')
+                  field: satisfies(semVersion as string, '4.2.2 - 4.2.4')
                     ? 'contactForResource.email.keyword'
                     : 'contactForResource.email',
                 },
@@ -218,7 +218,7 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
       const group =
         groups.find((group) =>
           this.equalsNormalizedStrings(
-            group.label['eng'] ? group.label['eng'] : group.name,
+            (group.label!['eng'] ? group.label!['eng'] : group.name) as string,
             organisation.name
           )
         ) ??
@@ -227,7 +227,7 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
           .find((group) =>
             organisation.emails
               .map((mail) => this.normalizeString(mail, false))
-              .includes(this.normalizeString(group.email, false))
+              .includes(this.normalizeString(group.email as string, false))
           )
       const { emails, ...fullOrg } = organisation
       if (!group) return fullOrg
@@ -272,8 +272,11 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
             const orgNames = Object.keys(
               filters[fieldName] as FieldFilterByValues
             )
-            return orgNames.map((name) =>
-              (orgs as Organization[]).find((org) => org.name === name)
+            return orgNames.map(
+              (name) =>
+                (orgs as Organization[]).find(
+                  (org) => org.name === name
+                ) as Organization
             )
           })
         )
@@ -322,8 +325,8 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
     return this.organisations$.pipe(
       takeLast(1),
       withLatestFrom(group$),
-      map(([organisations, group]: [Organization[], GroupApiModel]) => {
-        const recordOrganisation = organisations.filter(
+      map(([organisations, group]) => {
+        const recordOrganisation = (organisations as Organization[]).filter(
           (org) => org.name === ownerOrganization.name
         )[0]
         const logoUrl = group?.logo && getAsUrl(`${IMAGE_URL}${group.logo}`)
@@ -334,7 +337,7 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
             ...ownerOrganization,
             ...recordOrganisation,
           },
-        }
+        } as CatalogRecord
       })
     )
   }

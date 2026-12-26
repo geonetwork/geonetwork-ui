@@ -109,7 +109,7 @@ export class FilterDropdownComponent implements OnInit {
   onBboxChange(bbox: BoundingBox | null) {
     this.fieldsService
       .buildFiltersFromFieldValues({
-        [this.fieldName]: bbox,
+        [this.fieldName]: bbox as BoundingBox,
       })
       .subscribe((filters) => this.searchService.updateFilters(filters))
     this.clearSpatialExtentErrorNotification()
@@ -146,7 +146,7 @@ export class FilterDropdownComponent implements OnInit {
       switchMap(() => this.fieldsService.getAvailableValues(this.fieldName)),
       startWith([] as FieldAvailableValue[]),
       map((values) =>
-        values.map((v) => ({
+        (values as FieldAvailableValue[]).map((v) => ({
           ...v,
           value: v.value.toString(), // converting to string for the dropdown
         }))

@@ -47,7 +47,7 @@
                 </div>
               }
               @if (
-                (kind$ | async) === 'dataset' && sourceLabel$ | async;
+                ((kind$ | async) === 'dataset' ? sourceLabel$ : null) | async;
                 as sourceLabel
               ) {
                 <div class="border border-gray-300 rounded-lg py-4 px-5">
@@ -184,7 +184,7 @@
     @if (error.notFound) {
       <gn-ui-error
         [type]="errorTypes.RECORD_NOT_FOUND"
-        [recordId]="(metadataViewFacade.metadata$ | async).uniqueIdentifier"
+        [recordId]="(metadataViewFacade.metadata$ | async)!.uniqueIdentifier"
       ></gn-ui-error>
     }
     @if (error.otherError) {

@@ -10,7 +10,10 @@ export class MetadataUrlService {
   private translate = inject(TranslateService)
   private apiConfiguration = inject<Configuration>(Configuration)
 
-  getUrl(uuid: string, apiPath: string = this.apiConfiguration.basePath) {
+  getUrl(
+    uuid: string,
+    apiPath: string | undefined = this.apiConfiguration.basePath
+  ) {
     const prefix = `${apiPath}/../`
     return `${prefix}${toLang3(
       this.translate.getCurrentLang()

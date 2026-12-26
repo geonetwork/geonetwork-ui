@@ -2,7 +2,7 @@ import { DataSource } from '@angular/cdk/collections'
 import { BehaviorSubject, Observable } from 'rxjs'
 import { DataItem } from '@geonetwork-ui/data-fetcher'
 import { map } from 'rxjs/operators'
-import { TableItemModel } from './data-table.component'
+import { TableItemId, TableItemModel } from './data-table.component'
 
 export class DataTableDataSource implements DataSource<TableItemModel> {
   private dataItems$ = new BehaviorSubject<DataItem[]>([])
@@ -11,7 +11,7 @@ export class DataTableDataSource implements DataSource<TableItemModel> {
     return this.dataItems$.asObservable().pipe(
       map((items) =>
         items.map((item) => ({
-          id: item.id,
+          id: item.id as TableItemId,
           ...item.properties,
         }))
       )

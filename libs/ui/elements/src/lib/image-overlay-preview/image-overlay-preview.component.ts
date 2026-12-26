@@ -69,7 +69,7 @@ export class ImageOverlayPreviewComponent {
       .pipe(filter((event) => event.key === 'Escape'))
       .subscribe(() => this.overlayRef.dispose())
     const portal = new TemplatePortal(
-      this.imageTemplate(),
+      this.imageTemplate() as TemplateRef<HTMLElement>,
       this.viewContainerRef
     )
     this.overlayRef.attach(portal)

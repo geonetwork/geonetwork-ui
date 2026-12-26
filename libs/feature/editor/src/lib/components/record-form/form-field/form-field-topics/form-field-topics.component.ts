@@ -25,7 +25,7 @@ import { ISO_TOPICS } from '../../../../fields.config'
 export class FormFieldTopicsComponent {
   private translateService = inject(TranslateService)
 
-  topics = []
+  topics: string[] = []
   @Input() set value(topics: string[]) {
     this.topics = topics
   }

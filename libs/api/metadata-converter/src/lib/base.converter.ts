@@ -1,7 +1,7 @@
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 
 export class MetadataMapperContext {
-  readonly location?
+  readonly location?: string
 }
 
 export abstract class BaseConverter<F> {

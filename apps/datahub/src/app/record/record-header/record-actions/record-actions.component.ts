@@ -46,7 +46,7 @@ export class RecordActionsComponent {
 
   isMobile$ = getIsMobile()
 
-  showLanguageSwitcher = getGlobalConfig().LANGUAGES?.length > 0
+  showLanguageSwitcher = (getGlobalConfig().LANGUAGES?.length ?? 0) > 0
 
   get isAuthDisabled(): boolean {
     return !this.platformServiceInterface.supportsAuthentication()

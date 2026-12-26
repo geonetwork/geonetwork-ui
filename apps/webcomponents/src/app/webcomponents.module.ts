@@ -54,7 +54,7 @@ import { DATAHUB_ROUTER_PROVIDERS } from '@geonetwork-ui/apps/datahub/app.provid
 import { NoopTitleStrategy } from './noop-title-strategy.service'
 
 const CUSTOM_ELEMENTS: [
-  new (...args) => BaseComponent | GnDatahubComponent,
+  new (...args: any[]) => BaseComponent | GnDatahubComponent,
   string,
 ][] = [
   [GnFacetsComponent, 'gn-facets'],

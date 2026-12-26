@@ -32,7 +32,7 @@ export class SwitchToggleComponent {
   onChange(selectedOption: SwitchToggleOption) {
     this.options.find(
       (option) => option.label === selectedOption.label
-    ).checked = true
+    )!.checked = true
 
     this.selectedValue.emit(selectedOption)
   }

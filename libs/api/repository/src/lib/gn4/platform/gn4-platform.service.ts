@@ -116,7 +116,9 @@ export class Gn4PlatformService implements PlatformServiceInterface {
     )
 
     this.users$ = this.usersApi.getUsers().pipe(
-      map((users) => users.map((user) => this.mapper.userFromApi(user))),
+      map((users) =>
+        users.map((user) => this.mapper.userFromApi(user) as UserModel)
+      ),
       shareReplay()
     )
   }
@@ -145,7 +147,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
     )
   }
 
-  getMe(): Observable<UserModel> {
+  getMe(): Observable<UserModel | null> {
     return this.me$
   }
 
@@ -158,11 +160,11 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   }
 
   getOrganizations(): Observable<Organization[]> {
-    return undefined
+    return undefined as unknown as Observable<Organization[]>
   }
 
   getUsersByOrganization(organisation: Organization): Observable<UserModel[]> {
-    return undefined
+    return undefined as unknown as Observable<UserModel[]>
   }
 
   getUsers(): Observable<UserModel[]> {
@@ -176,8 +178,8 @@ export class Gn4PlatformService implements PlatformServiceInterface {
         if (!meResponse) return []
         if (meResponse.admin) {
           return groups.map((group) => ({
-            groupId: group.id,
-            groupName: group.name,
+            groupId: group.id as number,
+            groupName: group.name as string,
             isMember: true,
             canEdit: true,
             canApprove: true,
@@ -189,14 +191,17 @@ export class Gn4PlatformService implements PlatformServiceInterface {
         const memberIds = meResponse.groupsWithRegisteredUser ?? []
         const adminIds = meResponse.groupsWithUserAdmin ?? []
 
-        return groups.map((group) => ({
-          groupId: group.id,
-          groupName: group.name,
-          isMember: memberIds.includes(group.id),
-          canEdit: editorIds.includes(group.id),
-          canApprove: reviewerIds.includes(group.id),
-          canAdministrate: adminIds.includes(group.id),
-        }))
+        return groups.map((group) => {
+          const groupId = group.id as number
+          return {
+            groupId,
+            groupName: group.name as string,
+            isMember: memberIds.includes(groupId),
+            canEdit: editorIds.includes(groupId),
+            canApprove: reviewerIds.includes(groupId),
+            canAdministrate: adminIds.includes(groupId),
+          }
+        })
       })
     )
   }
@@ -216,16 +221,18 @@ export class Gn4PlatformService implements PlatformServiceInterface {
         })
       )
     }
-    return this.keyTranslations$.pipe(map((translations) => translations[key]))
+    return this.keyTranslations$.pipe(
+      map((translations: Record<string, string>) => translations[key])
+    )
   }
 
   private allThesaurus$ = this.httpClient
-    .get(
+    .get<ThesaurusApiResponse[][]>(
       `${this.registriesApiService.configuration.basePath}/thesaurus?_content_type=json`
     )
     .pipe(
       map((thesaurus) => {
-        return thesaurus[0] as ThesaurusApiResponse[]
+        return thesaurus[0]
       }),
       shareReplay(1)
     )
@@ -236,7 +243,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   ): Observable<Keyword[]> {
     const keywords$: Observable<KeywordApiResponse[]> = this.allThesaurus$.pipe(
       switchMap((thesaurus) => {
-        const selectedThesauri = []
+        const selectedThesauri: ThesaurusApiResponse[] = []
         keywordTypes.map((keywordType) => {
           selectedThesauri.push(
             ...thesaurus.filter((thes) => thes.dname === keywordType)
@@ -248,9 +255,9 @@ export class Gn4PlatformService implements PlatformServiceInterface {
           this.lang3,
           10,
           0,
-          null,
-          selectedThesauri.map((thes) => thes.key),
-          null,
+          undefined,
+          selectedThesauri.map((thes) => thes.key as string),
+          undefined,
           `*${query}*`
         ) as Observable<KeywordApiResponse[]>
       })
@@ -268,13 +275,13 @@ export class Gn4PlatformService implements PlatformServiceInterface {
       return this.keywordsByThesauri[uri]
     }
     const keywords$ = this.registriesApiService.searchKeywords(
-      null,
+      undefined,
       this.lang3,
       1000,
       0,
-      null,
-      null,
-      null,
+      undefined,
+      undefined,
+      undefined,
       `${uri}*`
     ) as Observable<KeywordApiResponse[]>
 
@@ -306,9 +313,9 @@ export class Gn4PlatformService implements PlatformServiceInterface {
             this.lang3,
             100,
             0,
-            null,
+            undefined,
             [strippedThesaurusId],
-            null
+            undefined
           )
           .pipe(
             map((keywords) =>
@@ -330,7 +337,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
       ),
       catchError((error) => {
         console.error('Error fetching user feedbacks:', error)
-        return of(undefined)
+        return of(undefined as unknown as UserFeedback[])
       })
     )
   }
@@ -338,7 +345,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   postUserFeedbacks(userFeedback: UserFeedback): Observable<void> {
     const mappedUserFeedBack = this.mapper.userFeedbacksToApi(userFeedback)
     return this.userfeedbackApiService.newUserFeedback(mappedUserFeedBack).pipe(
-      map(() => undefined),
+      map((): void => undefined),
       catchError((error) => {
         console.error('Error posting user feedback:', error)
         return of(undefined)
@@ -350,8 +357,8 @@ export class Gn4PlatformService implements PlatformServiceInterface {
     return this.recordsApiService.getAllResources(recordUuid).pipe(
       map((resources) =>
         resources.map((r) => ({
-          url: new URL(r.url),
-          fileName: r.filename,
+          url: new URL(r.url as string),
+          fileName: r.filename as string,
         }))
       )
     )
@@ -363,7 +370,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
       this.recordsApiService.getAllResources(record.uniqueIdentifier),
     ]).pipe(
       map(([associated, attachments]) => {
-        const { onlines = [], thumbnails = [] } = associated
+        const { onlines, thumbnails } = associated
 
         const urlsToKeep = [
           ...(Array.isArray(onlines) ? onlines : []),
@@ -374,7 +381,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
             !urlsToKeep.includes(attachment.url) &&
             attachment.filename !== 'datavizConfig.json'
           ) {
-            acc.push(attachment.filename)
+            acc.push(attachment.filename as string)
           }
           return acc
         }, [])
@@ -390,7 +397,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
                   filename
                 )
               )
-            ).pipe(map(() => undefined))
+            ).pipe(map((): void => undefined))
           : of(undefined)
       ),
       catchError((error) => {
@@ -407,7 +414,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
       .pipe(
         map((event) => {
           if (event.type === HttpEventType.UploadProgress) {
-            sizeBytes = event.total
+            sizeBytes = event.total as number
             return {
               type: 'progress',
               progress: event.total
@@ -416,11 +423,12 @@ export class Gn4PlatformService implements PlatformServiceInterface {
             } as UploadEvent
           }
           if (event.type === HttpEventType.Response) {
+            const { url, filename } = event.body!
             return {
               type: 'success',
               attachment: {
-                url: new URL(event.body.url),
-                fileName: event.body.filename,
+                url: new URL(url as string),
+                fileName: filename,
               },
               sizeBytes,
             } as UploadEvent
@@ -453,7 +461,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
     )
   }
 
-  decodeBase64(base64) {
+  decodeBase64(base64: string) {
     const text = atob(base64)
     const length = text.length
     const bytes = new Uint8Array(length)
@@ -482,7 +490,10 @@ export class Gn4PlatformService implements PlatformServiceInterface {
             })
           )
         } else {
-          const finalFileName = noDuplicateFileName(fileName, fileNames)
+          const finalFileName = noDuplicateFileName(
+            fileName,
+            fileNames as string[]
+          )
           const fileCopy = new File([file], finalFileName, { type: file.type })
           return this.uploadFile(recordUuid, fileCopy)
         }

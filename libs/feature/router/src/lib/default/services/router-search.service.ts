@@ -61,7 +61,7 @@ export class RouterSearchService implements SearchServiceI {
     this.facade.updateSearch({
       ...newParams,
       [ROUTE_PARAMS.PAGE]: undefined,
-    } as SearchRouteParams)
+    })
   }
 
   setSortBy(sortBy: SortByField) {

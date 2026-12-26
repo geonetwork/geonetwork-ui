@@ -9,7 +9,11 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
-import { NgxDropzoneComponent, NgxDropzoneModule } from 'ngx-dropzone'
+import {
+  type NgxDropzoneChangeEvent,
+  NgxDropzoneComponent,
+  NgxDropzoneModule,
+} from 'ngx-dropzone'
 import { NgIcon } from '@ng-icons/core'
 import { megabytesToBytes } from '@geonetwork-ui/util/shared'
 
@@ -41,7 +45,7 @@ export class DragAndDropFileInputComponent {
   @Output() fileChange = new EventEmitter<File>()
   @Output() errorChange = new EventEmitter<DragAndDropFileInputError>()
 
-  selectedFile: File = null
+  selectedFile: File | null = null
 
   @ViewChild(NgxDropzoneComponent) private dropzone: NgxDropzoneComponent
 
@@ -55,7 +59,7 @@ export class DragAndDropFileInputComponent {
       : null
   }
 
-  selectFile(event) {
+  selectFile(event: Partial<NgxDropzoneChangeEvent>) {
     if (event.rejectedFiles?.length) {
       const reason = event.rejectedFiles[0].reason
       this.errorChange.emit(
@@ -63,7 +67,7 @@ export class DragAndDropFileInputComponent {
       )
       return
     }
-    this.selectedFile = event.addedFiles[0]
+    this.selectedFile = event.addedFiles![0]
     this.fileChange.emit(this.selectedFile)
   }
 

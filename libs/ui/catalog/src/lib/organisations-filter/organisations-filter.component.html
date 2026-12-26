@@ -3,7 +3,7 @@
 >
   <span class="grow mb-4 mr-4 sm:mb-0 sm:mr-16 sm:max-w-sm">
     <gn-ui-search-input
-      (valueChange)="filterOrganisations($event)"
+      (valueChange)="filterOrganisations($event!)"
       [placeholder]="'organisation.filter.placeholder' | translate"
     ></gn-ui-search-input>
   </span>

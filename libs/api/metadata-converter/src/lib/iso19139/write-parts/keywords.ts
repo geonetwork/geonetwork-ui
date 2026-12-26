@@ -34,7 +34,7 @@ export function createThesaurus(thesaurus: ThesaurusModel) {
     appendChildren(
       pipe(
         createElement('gmd:title'),
-        writeCharacterString(thesaurus.name || thesaurus.id)
+        writeCharacterString((thesaurus.name || thesaurus.id) as string)
       ),
       pipe(
         createNestedElement('gmd:identifier', 'gmd:MD_Identifier'),
@@ -43,7 +43,7 @@ export function createThesaurus(thesaurus: ThesaurusModel) {
             createElement('gmd:code'),
             thesaurus.url
               ? writeAnchor(thesaurus.url, thesaurus.id)
-              : writeCharacterString(thesaurus.id)
+              : writeCharacterString(thesaurus.id as string)
           )
         )
       )
@@ -53,10 +53,10 @@ export function createThesaurus(thesaurus: ThesaurusModel) {
 
 export function appendKeywords(
   keywords: Keyword[],
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ) {
   // keywords are grouped by thesaurus if they have one, otherwise by type
-  const keywordsByThesaurus: Keyword[][] = keywords.reduce((acc, keyword) => {
+  const keywordsByThesaurus = keywords.reduce<Keyword[][]>((acc, keyword) => {
     const thesaurusId = keyword.thesaurus?.id
     const type = keyword.type
     let existingGroup = acc.find((group) =>

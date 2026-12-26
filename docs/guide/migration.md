@@ -15,6 +15,28 @@ These changes only concern the types, nothing changes when the application runs.
 - `InteractiveTableComponent` knows the type of its items: `(itemClick)="onClick($event)"` receives an item of `[items]` instead of `unknown`.
   The casts which were needed can be removed.
 
+The package is now compiled with the `strict` mode of TypeScript, so its types say when a value can be missing. They already could be
+missing before, the types just did not tell. Your application is only concerned if it uses `strict` or `strictNullChecks` itself:
+
+| Type                                                                                        | Change                                     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `CatalogRecord`: `ownerOrganization`, `recordUpdated`, `recordPublished`, `defaultLanguage` | can be `null`                              |
+| `CatalogRecord`: `status` (dataset), `lineage` (dataset and reuse)                          | can be `null`                              |
+| `DatasetTemporalExtent`: `start` and `end`                                                  | optional, and can be `null`                |
+| `PlatformServiceInterface.getMe()`                                                          | gives `null` when nobody is logged in      |
+| `RecordsRepositoryInterface.hasRecordChangedSinceDraft()`                                   | `user` and `date` can be `undefined`       |
+| `SearchFacade`: `layout$` and `sortBy$`                                                     | `undefined` until a value is set           |
+| `MapUtilsService.getRecordExtent()`                                                         | gives `null` when the record has no extent |
+
+```ts
+// before
+const owner = record.ownerOrganization.name
+this.platformService.getMe().subscribe((user) => (this.userName = user.name))
+// after
+const owner = record.ownerOrganization?.name ?? ''
+this.platformService.getMe().subscribe((user) => (this.userName = user?.name ?? ''))
+```
+
 ## 3.0
 
 ### Pagination components receive values instead of the list

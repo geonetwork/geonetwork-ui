@@ -1,6 +1,7 @@
 import {
   CatalogRecord,
   DatasetRecord,
+  UpdateFrequencyCode,
 } from '@geonetwork-ui/common/domain/model/record'
 import { format } from 'date-fns/format'
 import { filterArray, map, pipe } from '../../function-utils'
@@ -53,7 +54,9 @@ export function writeUpdateFrequency(
           ),
           writeAttribute(
             'codeListValue',
-            getMaintenanceFrequencyCode(record.updateFrequency)
+            getMaintenanceFrequencyCode(
+              record.updateFrequency as UpdateFrequencyCode
+            ) as string
           )
         )
   )(rootEl)
@@ -63,7 +66,7 @@ export function writeRecordUpdated(record: CatalogRecord, rootEl: XmlElement) {
   pipe(
     findChildOrCreate('gmd:dateStamp'),
     removeAllChildren(),
-    writeDateTime(record.recordUpdated)
+    writeDateTime(record.recordUpdated as Date)
   )(rootEl)
 }
 

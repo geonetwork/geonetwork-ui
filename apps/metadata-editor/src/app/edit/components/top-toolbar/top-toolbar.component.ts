@@ -1,3 +1,4 @@
+import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
@@ -109,13 +110,15 @@ export class TopToolbarComponent {
       })
     )
   isRecordMultilingual$ = this.editorFacade.record$.pipe(
-    map((record) => record.otherLanguages.length)
+    map((record) => record!.otherLanguages.length)
   )
   record$ = this.editorFacade.record$
-  recordKind$ = this.record$.pipe(map((record) => record.kind))
+  recordKind$ = this.record$.pipe(map((record) => record!.kind))
 
   async confirmUndo() {
-    const { kind: recordKind } = await firstValueFrom(this.record$)
+    const { kind: recordKind } = (await firstValueFrom(
+      this.record$
+    )) as CatalogRecord
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: {
         title: this.translateService.instant(

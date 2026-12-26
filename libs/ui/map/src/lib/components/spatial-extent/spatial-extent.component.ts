@@ -28,7 +28,7 @@ export class SpatialExtentComponent {
     this.spatialExtents$.next(value)
   }
   spatialExtents$ = new BehaviorSubject<DatasetSpatialExtent[]>([])
-  mapContext$: Observable<MapContext> = this.spatialExtents$.pipe(
+  mapContext$: Observable<MapContext | null> = this.spatialExtents$.pipe(
     switchMap((extents) => {
       const layer = createSpatialExtentLayer(extents)
       if (!layer) {

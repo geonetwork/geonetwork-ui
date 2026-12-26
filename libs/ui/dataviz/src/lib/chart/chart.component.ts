@@ -65,7 +65,7 @@ export class ChartComponent implements OnChanges, AfterViewInit {
 
   private dataRaw: object[] = []
 
-  chart: Chart<ChartType, unknown[]>
+  chart: Chart<ChartType, unknown[]> | null
   ready = new Promise((resolve) => (this.setReady = resolve))
   setReady: (v?: unknown) => void
 
@@ -184,7 +184,7 @@ export class ChartComponent implements OnChanges, AfterViewInit {
   }
 
   handlesSecondaryValue(): boolean {
-    return this.secondaryValueProperty && this.type === 'scatter'
+    return !!this.secondaryValueProperty && this.type === 'scatter'
   }
 
   private getDataProxy(

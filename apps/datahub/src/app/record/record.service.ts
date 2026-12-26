@@ -23,7 +23,7 @@ export class RecordService {
   private recordsRepository = inject(RecordsRepositoryInterface)
   private platformServiceInterface = inject(PlatformServiceInterface)
 
-  metadata$ = new BehaviorSubject<CatalogRecord>(null)
+  metadata$ = new BehaviorSubject<CatalogRecord | null>(null)
 
   back(): void {
     this.routerFacade.back(`/${ROUTER_ROUTE_SEARCH}`)
@@ -31,7 +31,7 @@ export class RecordService {
 
   canEditFromUrl$ = this.metadata$.pipe(
     switchMap((metadata) =>
-      getGlobalConfig().EDIT_URL_TEMPLATE
+      metadata && getGlobalConfig().EDIT_URL_TEMPLATE
         ? metadata.kind === 'reuse' && getGlobalConfig().REUSE_FORM_URL
           ? of(false)
           : this.recordsRepository.canEditIndexedRecord(metadata)
@@ -45,9 +45,10 @@ export class RecordService {
         take(1),
         tap((metadata) => {
           const template = getGlobalConfig().EDIT_URL_TEMPLATE
-          const url = template
-            ? template.replace('${record_id}', metadata.uniqueIdentifier)
-            : ''
+          const url =
+            metadata && template
+              ? template.replace('${record_id}', metadata.uniqueIdentifier)
+              : ''
           if (url) window.open(url, '_blank')
         })
       )
@@ -76,7 +77,7 @@ export class RecordService {
 
   showEditDeleteReuseButtons$ = this.metadata$.pipe(
     switchMap((metadata) =>
-      metadata.kind === 'reuse' && getGlobalConfig().REUSE_FORM_URL
+      metadata?.kind === 'reuse' && getGlobalConfig().REUSE_FORM_URL
         ? // keeping it simple here for now, as edit and delete use the same conditions
           this.recordsRepository.canEditIndexedRecord(metadata)
         : of(false)

@@ -1,4 +1,4 @@
-import type { FeatureCollection } from 'geojson'
+import type { FeatureCollection, Geometry } from 'geojson'
 
 export const polygonFeatureCollectionFixture = (): FeatureCollection => ({
   type: 'FeatureCollection',
@@ -1050,7 +1050,7 @@ export const polygonFeatureCollectionFixture = (): FeatureCollection => ({
     },
     {
       type: 'Feature',
-      geometry: null,
+      geometry: null as unknown as Geometry,
       properties: { code: '15', nom: 'Cantal' },
     },
     {
@@ -32217,7 +32217,7 @@ export const pointFeatureCollectionFixture = (): FeatureCollection => ({
         DATEMIN: '1975-11-04',
         DATEMAX: '2007-06-12',
       },
-      geometry: null,
+      geometry: null as unknown as Geometry,
     },
     {
       type: 'Feature',

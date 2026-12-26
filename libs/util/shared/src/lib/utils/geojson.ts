@@ -60,7 +60,12 @@ export function getGeometryBoundingBox(geometry: Geometry): BoundingBox {
   // use the bounding box if specified in the GeoJSON object
   if (geometry.bbox) {
     return geometry.bbox.length > 4
-      ? [geometry.bbox[0], geometry.bbox[1], geometry.bbox[3], geometry.bbox[4]]
+      ? ([
+          geometry.bbox[0],
+          geometry.bbox[1],
+          geometry.bbox[3],
+          geometry.bbox[4],
+        ] as BoundingBox)
       : (geometry.bbox as BoundingBox)
   }
 

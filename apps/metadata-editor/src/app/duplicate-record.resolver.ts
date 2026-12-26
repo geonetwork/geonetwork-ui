@@ -18,7 +18,7 @@ export class DuplicateRecordResolver {
     route: ActivatedRouteSnapshot
   ): Observable<[CatalogRecord, string, boolean]> {
     return this.recordsRepository
-      .openRecordForDuplication(route.paramMap.get('uuid'))
+      .openRecordForDuplication(route.paramMap.get('uuid') as string)
       .pipe(
         catchError((error) => {
           this.notificationsService.showNotification(
@@ -39,6 +39,6 @@ export class DuplicateRecordResolver {
           )
           return EMPTY
         })
-      )
+      ) as Observable<[CatalogRecord, string, boolean]>
   }
 }

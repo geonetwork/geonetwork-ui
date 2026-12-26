@@ -13,7 +13,7 @@ import {
   findConverterForDocument,
   Iso191153Converter,
 } from '@geonetwork-ui/api/metadata-converter'
-import { FORMATS, getFormatName } from '../../md-formats'
+import { FormatName, FORMATS, getFormatName } from '../../md-formats'
 
 @Component({
   selector: 'gn-ui-status',
@@ -53,7 +53,7 @@ export class StatusComponent {
   @Output() newRecordNative = new EventEmitter<CatalogRecord>()
   @Output() newMetadata = new EventEmitter<string>()
 
-  currentConverter: BaseConverter<string> = null
+  currentConverter: BaseConverter<string> | null = null
 
   private _status = 'Standing by.'
   get status() {
@@ -79,7 +79,7 @@ export class StatusComponent {
   }
 
   public changeFormat(format: string) {
-    const converterClass = FORMATS[format]
+    const converterClass = FORMATS[format as FormatName]
     if (!converterClass) {
       throw new Error(`Metadata format ${format} not supported`)
     }
@@ -92,7 +92,8 @@ export class StatusComponent {
     currentConverter?: BaseConverter<string>
   ) {
     const start = performance.now()
-    const converter = currentConverter ?? this.currentConverter
+    const converter = (currentConverter ??
+      this.currentConverter) as BaseConverter<string>
     const converterName = getFormatName(converter)
     this.status = `Converting to ${converterName}...`
     this.newMetadata.emit('')

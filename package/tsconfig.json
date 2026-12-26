@@ -4,6 +4,7 @@
     "../tsconfig.base.json"
   ],
   "compilerOptions": {
+    "strict": true,
     "useDefineForClassFields": false,
     "declarationMap": true
   },

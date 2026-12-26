@@ -68,7 +68,7 @@ export class AddLayerFromWmsComponent implements OnInit {
   async addLayer(layer: WmsLayerSummary) {
     const context = await firstValueFrom(this.mapFacade.context$)
     const layerToAdd: MapContextLayer = {
-      name: layer.name,
+      name: layer.name as string,
       url: this.wmsUrl.toString(),
       type: 'wms',
       label: layer.title,

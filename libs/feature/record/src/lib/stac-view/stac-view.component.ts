@@ -99,8 +99,8 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   initialSpatialExtent: Extent | null = null
   resolvedInitialSpatialExtent: Extent | null = null
   initialPageUrl: string
-  previousPageUrl: string
-  nextPageUrl: string
+  previousPageUrl: string | null
+  nextPageUrl: string | null
 
   error$ = new BehaviorSubject<string | null>(null)
   mapContext$ = new BehaviorSubject<MapContext>({
@@ -152,10 +152,11 @@ export class StacViewComponent implements OnInit, AfterViewInit {
       ).pipe(
         tap((stacDocument) => {
           this.previousPageUrl =
-            stacDocument.links.find((link) => link.rel === 'previous')?.href ||
+            stacDocument.links!.find((link) => link.rel === 'previous')?.href ||
             null
           this.nextPageUrl =
-            stacDocument.links.find((link) => link.rel === 'next')?.href || null
+            stacDocument.links!.find((link) => link.rel === 'next')?.href ||
+            null
         }),
         map((stacDocument) => stacDocument.features),
         catchError((err) => {
@@ -201,7 +202,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
         this.mapContext$.next({
           ...this.mapContext$.value,
           view: {
-            extent: spatialExtent,
+            extent: spatialExtent as Extent,
           },
         })
       })
@@ -259,7 +260,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
     this.mapContext$.next({
       ...this.mapContext$.value,
       view: {
-        extent: this.initialSpatialExtent,
+        extent: this.initialSpatialExtent as Extent,
       },
     })
 
@@ -289,7 +290,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
         ...(filterState.temporalExtent.end && {
           end: filterState.temporalExtent.end,
         }),
-      }
+      } as GetCollectionItemsOptions['datetime']
     }
 
     if (filterState.isSpatialExtentFilterEnabled && filterState.spatialExtent) {

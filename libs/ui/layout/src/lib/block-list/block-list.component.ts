@@ -98,7 +98,9 @@ export class BlockListComponent
     const { previousValue, currentValue, firstChange } = changes['items']
     if (
       previousValue?.length === currentValue?.length &&
-      previousValue?.every((item, index) => item === currentValue[index])
+      previousValue?.every(
+        (item: unknown, index: number) => item === currentValue[index]
+      )
     )
       return
     this.currentPage_ = 0
@@ -132,7 +134,7 @@ export class BlockListComponent
       block.nativeElement.style.display =
         index >= this.currentPage_ * this.pageSize &&
         index < (this.currentPage_ + 1) * this.pageSize
-          ? null
+          ? ''
           : 'none'
     })
   }

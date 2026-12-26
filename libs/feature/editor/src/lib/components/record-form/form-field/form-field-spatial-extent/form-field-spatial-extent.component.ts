@@ -45,7 +45,7 @@ export class FormFieldSpatialExtentComponent {
   private translateService = inject(TranslateService)
 
   spatialExtents$ = this.editorFacade.record$.pipe(
-    map((record) => ('spatialExtents' in record ? record?.spatialExtents : []))
+    map((record) => ('spatialExtents' in record! ? record?.spatialExtents : []))
   )
 
   allKeywords$ = this.editorFacade.record$.pipe(
@@ -57,12 +57,12 @@ export class FormFieldSpatialExtentComponent {
     // look for full keywords in the thesauri
     switchMap((keywords) =>
       Promise.all(
-        keywords.map(async (keyword) => {
+        keywords!.map(async (keyword) => {
           if (!keyword.thesaurus) return keyword
           const allKeywords = await firstValueFrom(
             this.platformService.searchKeywordsInThesaurus(
               keyword.label,
-              keyword.thesaurus.id
+              keyword.thesaurus.id as string
             )
           )
           const found = allKeywords.find((k) => k.label === keyword.label)
@@ -159,7 +159,7 @@ export class FormFieldSpatialExtentComponent {
     const notPlaceKwAndSpatialScopeKw = await firstValueFrom(
       this.editorFacade.record$.pipe(
         map((record) =>
-          record.keywords.filter(
+          record!.keywords.filter(
             (k) =>
               k.type !== 'place' ||
               SPATIAL_SCOPES.some(

@@ -11,6 +11,7 @@ import {
   AggregationsParams,
   FieldFilter,
   FieldFilterByExpression,
+  FieldFilterByValues,
   FieldFilters,
   TermBucket,
 } from '@geonetwork-ui/common/domain/model/search'
@@ -40,6 +41,13 @@ export interface FieldAvailableValue {
   value: FieldValue
   label: string
   count?: number
+}
+
+/** the keys which are selected in a filter by values */
+function getActiveValues(filter: FieldFilter): string[] {
+  return Object.entries(filter)
+    .filter(([, isActive]) => isActive)
+    .map(([value]) => value)
 }
 
 export abstract class AbstractSearchField {
@@ -152,8 +160,7 @@ export class SimpleSearchField implements AbstractSearchField {
       return of(filter)
     }
     // filter by values
-    const values = Object.keys(filter).filter((v) => filter[v])
-    return of(values)
+    return of(getActiveValues(filter))
   }
 
   getType(): FieldType {
@@ -281,7 +288,7 @@ emit(result);`
   }
 
   getFiltersForValues(values: FieldValue[]): Observable<FieldFilters> {
-    const isSpatial = {}
+    const isSpatial: FieldFilterByValues = {}
     if (values.length > 0) isSpatial[values[values.length - 1]] = true
     return of({
       isSpatial,
@@ -315,15 +322,16 @@ export class RecordFlagsSearchField extends SimpleSearchField {
   }
 
   getAvailableValues(): Observable<FieldAvailableValue[]> {
-    return super
-      .getAvailableValues()
-      .pipe(
-        map((values) =>
-          values
-            .map((v) => ({ ...v, value: categoryToFlag(v.value.toString()) }))
-            .filter((v) => v.value !== null)
-        )
+    return super.getAvailableValues().pipe(
+      map((values) =>
+        values
+          .map((v) => ({
+            ...v,
+            value: categoryToFlag(v.value.toString()) as string,
+          }))
+          .filter((v) => v.value !== null)
       )
+    )
   }
 
   getFiltersForValues(values: FieldValue[]): Observable<FieldFilters | string> {
@@ -492,7 +500,7 @@ export class UserSearchField extends SimpleSearchField {
       map((values) =>
         values.map((v) => ({
           ...v,
-          label: formatUserInfo(v.label, true),
+          label: formatUserInfo(v.label, true) as string,
         }))
       )
     )
@@ -608,7 +616,7 @@ export class AvailableServicesField extends SimpleSearchField {
   }
 
   getFiltersForValues(values: FieldValue[]): Observable<FieldFilters> {
-    const filters: FieldFilter = {}
+    const filters: FieldFilterByValues = {}
     if (values.includes('view')) filters[this.linkProtocolViewFilter] = true
     if (values.includes('download'))
       filters[this.linkProtocolDownloadFilter] = true
@@ -619,9 +627,9 @@ export class AvailableServicesField extends SimpleSearchField {
   }
 
   getValuesForFilter(filters: FieldFilters): Observable<FieldValue[]> {
-    const linkFilter = filters.linkProtocol
+    const linkFilter = filters.linkProtocol as FieldFilterByValues
     if (!linkFilter) return of([])
-    const values = []
+    const values: FieldValue[] = []
     if (linkFilter[this.linkProtocolViewFilter]) values.push('view')
     if (linkFilter[this.linkProtocolDownloadFilter]) values.push('download')
     return of(values)
@@ -647,7 +655,7 @@ export class ResourceTypeLegacyField extends TranslatedSearchField {
 }
 
 export class RecordKindField extends SimpleSearchField {
-  TYPE_MAPPING = {
+  TYPE_MAPPING: Record<string, string[]> = {
     dataset: [...PossibleResourceTypesDefinition.dataset, 'featureCatalog'],
     service: ['service'],
     reuse: [
@@ -683,17 +691,20 @@ export class RecordKindField extends SimpleSearchField {
 
   getFiltersForValues(values: FieldValue[]): Observable<FieldFilters | string> {
     const filters: FieldFilters = {
-      [this.fieldIdentifier]: values.reduce((acc, value) => {
-        if (value === '') return { ...acc, [value]: true }
+      [this.fieldIdentifier]: values.reduce<FieldFilterByValues>(
+        (acc, value) => {
+          if (value === '') return { ...acc, [value]: true }
 
-        const keysToAdd = this.TYPE_MAPPING[value] || [value]
-        keysToAdd.forEach((key: string) => (acc[key] = true))
+          const keysToAdd = this.TYPE_MAPPING[value] || [value]
+          keysToAdd.forEach((key) => (acc[key] = true))
 
-        return acc
-      }, {}),
+          return acc
+        },
+        {}
+      ),
     }
 
-    const presentationFormFilter = {}
+    const presentationFormFilter: FieldFilterByValues = {}
     if (values.includes('reuse') && !values.includes('dataset')) {
       filters['gn-ui-crossFieldFilter'] =
         `(resourceType:("dataset" OR "document") AND cl_presentationForm.key:("mapDigital" OR "mapHardcopy")) OR resourceType:("application" OR "interactiveMap" OR "map" OR "map/static" OR "map/interactive" OR "map-interactive" OR "map-static" OR "mapDigital" OR "mapHardcopy" OR "staticMap")`
@@ -713,13 +724,13 @@ export class RecordKindField extends SimpleSearchField {
     const filter = filters[this.fieldIdentifier]
     if (!filter) return of([])
 
-    const activeValues = Object.keys(filter).filter((v) => filter[v])
+    const activeValues = getActiveValues(filter)
     const activeTypes = Object.keys(this.TYPE_MAPPING).filter((type) =>
-      this.TYPE_MAPPING[type].every((t: string) => activeValues.includes(t))
+      this.TYPE_MAPPING[type].every((t) => activeValues.includes(t))
     )
 
     // Allow unknown values eg. 'type=somethingnotexist' (for UI to select none)
-    const allTypes = [].concat(...Object.values(this.TYPE_MAPPING))
+    const allTypes = Object.values(this.TYPE_MAPPING).flat()
     const unknownValues = activeValues.filter(
       (value) => !allTypes.includes(value)
     )

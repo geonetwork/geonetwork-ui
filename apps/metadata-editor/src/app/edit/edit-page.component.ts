@@ -1,3 +1,4 @@
+import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { CommonModule } from '@angular/common'
 import {
   Component,
@@ -85,7 +86,7 @@ export class EditPageComponent implements OnInit, OnDestroy {
   )
   hasRecordChanged$ = this.facade.hasRecordChanged$.pipe(skip(1))
 
-  recordKind$ = this.facade.record$.pipe(map((record) => record.kind))
+  recordKind$ = this.facade.record$.pipe(map((record) => record!.kind))
 
   newRecord = false
   isLoading = true
@@ -101,7 +102,7 @@ export class EditPageComponent implements OnInit, OnDestroy {
 
     this.subscription.add(
       this.facade.record$.pipe(take(1)).subscribe((record) => {
-        if (!record.uniqueIdentifier) {
+        if (!record!.uniqueIdentifier) {
           this.newRecord = true
           this.facade.saveRecord()
         } else {
@@ -181,12 +182,12 @@ export class EditPageComponent implements OnInit, OnDestroy {
 
     this.subscription.add(
       this.facade.record$.subscribe((record) => {
-        this.facade.checkHasRecordChanged(record)
+        this.facade.checkHasRecordChanged(record as CatalogRecord)
       })
     )
 
     // if we're on the /duplicate route, go to /edit/{uuid} to update the uuid
-    if (this.route.snapshot.routeConfig?.path.includes('duplicate')) {
+    if (this.route.snapshot.routeConfig?.path!.includes('duplicate')) {
       this.router.navigate(['edit', currentRecord.uniqueIdentifier], {
         replaceUrl: true,
       })
@@ -203,7 +204,7 @@ export class EditPageComponent implements OnInit, OnDestroy {
           take(1)
         )
         .subscribe((savedRecord) => {
-          this.router.navigate(['edit', savedRecord.uniqueIdentifier], {
+          this.router.navigate(['edit', savedRecord!.uniqueIdentifier], {
             replaceUrl: true,
           })
         })

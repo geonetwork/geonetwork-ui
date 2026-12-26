@@ -22,7 +22,7 @@ import {
 } from '@geonetwork-ui/ui/elements'
 import { SearchFacade } from '@geonetwork-ui/feature/search'
 import {
-  BehaviorSubject,
+  ReplaySubject,
   distinctUntilChanged,
   Observable,
   of,
@@ -79,7 +79,7 @@ export class OrganizationDetailsComponent implements OnInit, OnDestroy {
 
   isSearchFacadeLoading$ = of(true)
 
-  currentOrganization$ = new BehaviorSubject<Organization>(null)
+  currentOrganization$ = new ReplaySubject<Organization>(1)
   @Input() set organization(value: Organization) {
     this.currentOrganization$.next(value)
   }

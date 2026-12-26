@@ -36,39 +36,39 @@ This error might show up in case of an invalid/malformed configuration file.
 
 Note: make sure that you have called \`loadAppConfig\` from '@geonetwork-ui/util/app-config' before starting the Angular application.`
 
-let globalConfig: GlobalConfig = null
+let globalConfig: GlobalConfig | null = null
 
 export function getGlobalConfig(): GlobalConfig {
   if (globalConfig === null) throw new Error(MISSING_CONFIG_ERROR)
   return globalConfig
 }
 
-let themeConfig: ThemeConfig = null
+let themeConfig: ThemeConfig | null = null
 
 export function getThemeConfig(): ThemeConfig {
   if (themeConfig === null) throw new Error(MISSING_CONFIG_ERROR)
   return themeConfig
 }
 
-let mapConfig: MapConfig = null
+let mapConfig: MapConfig | null = null
 
 export function getOptionalMapConfig(): MapConfig | null {
   return mapConfig
 }
 
-let searchConfig: SearchConfig = null
+let searchConfig: SearchConfig | null = null
 
 export function getOptionalSearchConfig(): SearchConfig | null {
   return searchConfig
 }
 
-let editorConfig: EditorConfig = null
+let editorConfig: EditorConfig | null = null
 
 export function getOptionalEditorConfig(): EditorConfig | null {
   return editorConfig
 }
 
-let metadataQualityConfig: MetadataQualityConfig = null
+let metadataQualityConfig: MetadataQualityConfig | null = null
 export function getMetadataQualityConfig(): MetadataQualityConfig {
   return (
     metadataQualityConfig ||
@@ -78,7 +78,7 @@ export function getMetadataQualityConfig(): MetadataQualityConfig {
   )
 }
 
-let customTranslations: CustomTranslationsAllLanguages = null
+let customTranslations: CustomTranslationsAllLanguages | null = null
 
 export function getCustomTranslations(langCode: string): CustomTranslations {
   if (customTranslations === null) throw new Error(MISSING_CONFIG_ERROR)
@@ -279,7 +279,7 @@ function parseSearchSection(
         FILTER_GEOMETRY_URL: parsedSearchSection.filter_geometry_url,
         DO_NOT_USE_DEFAULT_SEARCH_PRESET:
           !!parsedSearchSection.do_not_use_default_search_preset,
-        SEARCH_PRESET: parsedSearchParams.map((param) => ({
+        SEARCH_PRESET: parsedSearchParams!.map((param) => ({
           sort: param.sort,
           name: param.name,
           filters: param.filters,

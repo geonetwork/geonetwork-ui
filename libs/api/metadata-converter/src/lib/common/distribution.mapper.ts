@@ -1,6 +1,9 @@
 import { ServiceProtocol } from '@geonetwork-ui/common/domain/model/record'
 
-export function matchProtocol(protocol: string): ServiceProtocol {
+export function matchProtocol(
+  nullableProtocol: string | null | undefined
+): ServiceProtocol {
+  const protocol = nullableProtocol as string
   if (/wms/i.test(protocol)) return 'wms'
   if (/wfs/i.test(protocol)) return 'wfs'
   if (/wmts/i.test(protocol)) return 'wmts'
@@ -14,8 +17,8 @@ export function matchProtocol(protocol: string): ServiceProtocol {
   return 'other'
 }
 
-export function matchMimeType(format: string): string {
-  if (/shp|shapefile/i.test(format)) return 'x-gis/x-shapefile'
+export function matchMimeType(format: string | null): string | null {
+  if (/shp|shapefile/i.test(format as string)) return 'x-gis/x-shapefile'
   // TODO: check whether the format is a valid mime type
   return format || null
 }

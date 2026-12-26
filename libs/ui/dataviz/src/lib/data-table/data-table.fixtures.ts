@@ -29,7 +29,7 @@ export const tableItemsFixture = {
         lastName: 'Gaga',
       },
     },
-  ] as DataItem[],
+  ] as unknown as DataItem[],
   properties: [
     { name: 'id', label: 'id', type: 'string' },
     { name: 'firstName', label: 'Firstname', type: 'string' },
@@ -75,7 +75,7 @@ export const someHabTableItemFixture = {
         pop: 3215448888,
       },
     },
-  ] as DataItem[],
+  ] as unknown as DataItem[],
   properties: [
     { name: 'id', label: 'ID', type: 'string' },
     { name: 'name', label: 'Name', type: 'string' },

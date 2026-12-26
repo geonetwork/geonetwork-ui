@@ -119,14 +119,15 @@ export class AutocompleteComponent<T = AutocompleteItem>
   enterBtnPosition = 0
   searchActive = false
 
-  @Input() displayWithFn: (item: T) => string = (item) => item.toString()
+  @Input() displayWithFn: (item: T) => string = (item) =>
+    (item as object).toString()
 
   get displayEnterBtn() {
     return this.enterButton && this.allowSubmit && !this.searchActive
   }
 
   displayWithFnInternal = (item?: T) => {
-    if (item === null || item === undefined) return null
+    if (item === null || item === undefined) return null as unknown as string
     return this.displayWithFn(item)
   }
 
@@ -180,7 +181,9 @@ export class AutocompleteComponent<T = AutocompleteItem>
     // this observable emits arrays of suggestions loaded using the given action
     const suggestionsFromAction = merge(
       newValue$.pipe(
-        filter((value: string) => value.length >= this.minCharacterCount)
+        filter(
+          (value: string) => value.length >= (this.minCharacterCount as number)
+        )
       ),
       externalValueChange$
     ).pipe(
@@ -210,8 +213,10 @@ export class AutocompleteComponent<T = AutocompleteItem>
       suggestionsFromAction,
       // if a new value is under the min char count, clear suggestions
       newValue$.pipe(
-        filter((value: string) => value.length < this.minCharacterCount),
-        map(() => [])
+        filter(
+          (value: string) => value.length < (this.minCharacterCount as number)
+        ),
+        map((): T[] => [])
       )
     )
 
@@ -343,6 +348,7 @@ export class AutocompleteComponent<T = AutocompleteItem>
   handleInput(event: InputEvent) {
     this.searchActive = false
     this.isSearchActive.emit(false)
-    this.enterBtnPosition = event.target['value'].length * 8 + 80
+    const { value } = event.target as HTMLInputElement
+    this.enterBtnPosition = value.length * 8 + 80
   }
 }

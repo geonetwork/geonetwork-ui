@@ -12,7 +12,16 @@ import sk from '../../../../../translations/sk.json'
 
 export class EmbeddedTranslateLoader implements TranslateLoader {
   getTranslation(lang: string): Observable<Record<string, string>> {
-    const langs = { de, en, es, fr, it, nl, pt, sk }
+    const langs: Record<string, Record<string, string>> = {
+      de,
+      en,
+      es,
+      fr,
+      it,
+      nl,
+      pt,
+      sk,
+    }
     const translations = langs[lang.substring(0, 2)]
     return of(translations).pipe(map(dropEmptyTranslations))
   }

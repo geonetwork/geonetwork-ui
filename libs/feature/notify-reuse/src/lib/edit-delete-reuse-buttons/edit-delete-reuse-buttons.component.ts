@@ -53,7 +53,7 @@ export class EditDeleteReuseButtonsComponent {
   editReuse() {
     this.metadataUuid$.pipe(take(1)).subscribe((uniqueIdentifier) => {
       navigateToLightEdit(
-        this.reuseFormUrl,
+        this.reuseFormUrl as string,
         this.locationStrategy.getBaseHref(),
         uniqueIdentifier
       )

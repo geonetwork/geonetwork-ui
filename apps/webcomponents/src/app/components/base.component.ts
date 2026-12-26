@@ -45,8 +45,8 @@ export const DefaultProviders = [
 export class BaseComponent implements OnChanges, OnInit {
   private injector = inject(Injector)
 
-  @Input() apiUrl = null
-  @Input() proxyPath = null
+  @Input() apiUrl: string | null = null
+  @Input() proxyPath: string | null = null
   @Input() searchId: string
   @Input() primaryColor = '#9a9a9a'
   @Input() secondaryColor = '#767676'
@@ -93,7 +93,8 @@ export class BaseComponent implements OnChanges, OnInit {
   }
 
   init() {
-    standaloneConfigurationObject.apiConfiguration.basePath = this.apiUrl
+    standaloneConfigurationObject.apiConfiguration.basePath = this
+      .apiUrl as string
     standaloneConfigurationObject.proxyPath ??= this.proxyPath
     standaloneConfigurationObject.metadataLanguage ??= this.metadataLanguage
     standaloneConfigurationObject.textLanguage ??= this.textLanguage
@@ -140,14 +141,14 @@ export function useTextLanguage(
   translate.use(
     textLanguage && textLanguage !== 'browser'
       ? textLanguage
-      : translate.getBrowserLang()
+      : (translate.getBrowserLang() as string)
   )
 }
 
 export function copyFontFacesToDocument(rootElement: HTMLElement) {
   // get the list of font face definitions in the Shadow DOM
-  const styles = rootElement.shadowRoot.styleSheets
-  const fontFaces = Array.from(styles).reduce(
+  const styles = rootElement.shadowRoot!.styleSheets
+  const fontFaces = Array.from(styles).reduce<string[]>(
     (prev, curr) => [
       ...prev,
       ...Array.from(curr.cssRules)

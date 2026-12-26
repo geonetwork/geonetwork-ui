@@ -24,10 +24,10 @@ export function downsizeImage(
       canvas.width = width
       canvas.height = height
 
-      const context = canvas.getContext('2d')
+      const context = canvas.getContext('2d') as CanvasRenderingContext2D
       context.drawImage(image, 0, 0, width, height)
 
-      canvas.toBlob(resolve, blob.type)
+      canvas.toBlob(resolve as BlobCallback, blob.type)
     }
     image.onerror = reject
   })
@@ -49,10 +49,10 @@ export function downgradeImage(
       canvas.width = width
       canvas.height = height
 
-      const context = canvas.getContext('2d')
+      const context = canvas.getContext('2d') as CanvasRenderingContext2D
       context.drawImage(image, 0, 0, width, height)
 
-      const compressAndResolveBlob = (blobToCompress: Blob) => {
+      const compressAndResolveBlob = ((blobToCompress: Blob) => {
         if (blobToCompress.size <= maxSizeBytes) {
           resolve(blobToCompress)
         } else {
@@ -63,7 +63,7 @@ export function downgradeImage(
             reject('Unable to compress image below max size')
           }
         }
-      }
+      }) as BlobCallback
 
       canvas.toBlob(compressAndResolveBlob, blob.type, quality)
     }

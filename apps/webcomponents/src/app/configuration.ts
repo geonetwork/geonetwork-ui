@@ -12,9 +12,9 @@ export interface StandaloneConfiguration {
 
 export const standaloneConfigurationObject = {
   apiConfiguration: new Configuration(),
-  proxyPath: null,
+  proxyPath: null as string | null,
   proxyPathFactory: () => standaloneConfigurationObject.proxyPath,
   textLanguage: 'browser',
-  metadataLanguage: null,
+  metadataLanguage: null as string | null,
   metadataLanguageFactory: () => standaloneConfigurationObject.metadataLanguage,
 }

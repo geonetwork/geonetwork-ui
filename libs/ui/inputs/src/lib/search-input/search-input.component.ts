@@ -28,13 +28,13 @@ import { TranslatePipe } from '@ngx-translate/core'
   ],
 })
 export class SearchInputComponent {
-  @Input() value = ''
+  @Input() value: string | null = ''
   @Input() placeholder = ''
-  rawChange = new Subject<string>()
+  rawChange = new Subject<string | null>()
   @Output() valueChange = this.rawChange.pipe(distinctUntilChanged())
 
-  handleChange($event) {
-    const value = $event.target.value
+  handleChange($event: Event) {
+    const { value } = $event.target as HTMLInputElement
     this.rawChange.next(value)
   }
 

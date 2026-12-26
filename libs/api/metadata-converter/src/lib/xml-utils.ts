@@ -13,8 +13,13 @@ import { ChainableFunction, fallback } from './function-utils'
 
 export { XmlDocument, XmlElement } from '@rgrove/parse-xml'
 
+type XmlChildNode = XmlElement['children'][number]
+
+/** the helpers accept a missing element, and give it back to the next one */
+export type MaybeElement = XmlElement | null
+
 export class XmlParseError extends Error {
-  constructor(message) {
+  constructor(message: string) {
     super(message)
   }
 }
@@ -27,7 +32,7 @@ export function parseXmlString(xmlString: string): XmlDocument {
   try {
     doc = parseXml(xmlString)
   } catch (e) {
-    throw new XmlParseError(e instanceof Error ? e.message : e)
+    throw new XmlParseError(e instanceof Error ? e.message : String(e))
   }
   return doc
 }
@@ -86,10 +91,11 @@ export function getRootElement(xmlDoc: XmlDocument): XmlElement {
 export function findChildrenElement(
   name: string,
   nested = true
-): ChainableFunction<XmlElement, Array<XmlElement>> {
+): ChainableFunction<MaybeElement, Array<XmlElement>> {
   return (el) => {
     const strippedName = stripNamespace(name)
-    function reducer(prev, curr) {
+    function reducer(prev: XmlElement[], node: XmlChildNode): XmlElement[] {
+      const curr = node as XmlElement
       if (stripNamespace(getElementName(curr)) === strippedName) {
         prev.push(curr)
       }
@@ -110,18 +116,18 @@ export function findChildrenElement(
 export function findChildElement(
   name: string,
   nested = true
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (el) => findChildrenElement(name, nested)(el)[0] || null
 }
 
-export function allChildrenElement(element: XmlElement): Array<XmlElement> {
+export function allChildrenElement(element: MaybeElement): Array<XmlElement> {
   if (!element || !Array.isArray(element.children)) return []
   return [
     ...element.children.filter((el) => el instanceof XmlElement),
   ] as Array<XmlElement>
 }
 
-export function firstChildElement(element: XmlElement): XmlElement {
+export function firstChildElement(element: MaybeElement): MaybeElement {
   return allChildrenElement(element)[0] ?? null
 }
 
@@ -132,11 +138,14 @@ export function firstChildElement(element: XmlElement): XmlElement {
  */
 export function findNestedElements(
   ...elementNames: string[]
-): ChainableFunction<XmlElement, Array<XmlElement>> {
+): ChainableFunction<MaybeElement, Array<XmlElement>> {
   return (el) => {
-    function lookFor(elNameIndex: number) {
+    function lookFor(
+      elNameIndex: number
+    ): (prev: XmlElement[], node: XmlChildNode) => XmlElement[] {
       const strippedName = stripNamespace(elementNames[elNameIndex])
-      return (prev, curr) => {
+      return (prev, node) => {
+        const curr = node as XmlElement
         if (stripNamespace(getElementName(curr)) !== strippedName) {
           return prev
         }
@@ -161,7 +170,7 @@ export function findNestedElements(
 
 export function findNestedElement(
   ...elementNames: string[]
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (el) => {
     const found = findNestedElements(...elementNames)(el)
     return found.length ? found[0] : null
@@ -171,9 +180,9 @@ export function findNestedElement(
 // Will look through all the parents; returns null if no matching parent found.
 export function findParent(
   parentName: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (el) => {
-    let parent: XmlElement | XmlDocument = el.parent as XmlElement
+    let parent = el!.parent
     while (parent && parent instanceof XmlElement) {
       if (stripNamespace(getElementName(parent)) === stripNamespace(parentName))
         return parent
@@ -183,7 +192,7 @@ export function findParent(
   }
 }
 
-export function readText(): ChainableFunction<XmlElement, string> {
+export function readText(): ChainableFunction<MaybeElement, string | null> {
   return (el) => {
     if (!el) return null
     const textNode = Array.isArray(el.children)
@@ -195,7 +204,7 @@ export function readText(): ChainableFunction<XmlElement, string> {
 
 export function readAttribute(
   attrName: string
-): ChainableFunction<XmlElement, string> {
+): ChainableFunction<MaybeElement, string | null> {
   return (el) => (el && el.attributes[attrName]) || null
 }
 
@@ -210,7 +219,7 @@ export function xmlToString(
     | XmlCdata
     | XmlText,
   indentationLevel = 0
-) {
+): string {
   const encodeEntities = (text: string) => {
     return text
       .replace(/&/g, '&amp;')
@@ -264,7 +273,7 @@ function extractNamespace(name: string): string | null {
   return colon > -1 ? name.substring(0, colon) : null
 }
 
-export const NAMESPACES = {
+export const NAMESPACES: Record<string, string> = {
   gmd: 'http://www.isotc211.org/2005/gmd',
   gco: 'http://www.isotc211.org/2005/gco',
   gfc: 'http://www.isotc211.org/2005/gfc',
@@ -333,9 +342,9 @@ export function createElement(
  */
 export function createNestedElement(
   ...elementNames: string[]
-): ChainableFunction<void, XmlElement> {
+): ChainableFunction<void, MaybeElement> {
   return () => {
-    let current = null
+    let current: MaybeElement = null
     for (const name of elementNames) {
       current = current ? createChild(name)(current) : createElement(name)()
     }
@@ -346,9 +355,9 @@ export function createNestedElement(
 export function writeAttribute(
   name: string,
   value: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
-    element.attributes[name] = value
+    element!.attributes[name] = value
     return element
   }
 }
@@ -368,11 +377,11 @@ function getTreeRoot(element: XmlElement): XmlElement {
  * @param childrenFn
  */
 export function appendChildTree(
-  childrenFn: ChainableFunction<void, XmlElement>
-): ChainableFunction<XmlElement, XmlElement> {
+  childrenFn: ChainableFunction<void, MaybeElement>
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     if (!element) return null
-    const treeTip = childrenFn()
+    const treeTip = childrenFn()!
     const treeRoot = getTreeRoot(treeTip)
     element.children.push(treeRoot)
     treeRoot.parent = element
@@ -389,11 +398,13 @@ export function appendChildTree(
  * falsy then it will be ignored
  */
 export function appendChildren(
-  ...childrenFns: Array<ChainableFunction<void, XmlElement>>
-): ChainableFunction<XmlElement, XmlElement> {
+  ...childrenFns: Array<ChainableFunction<void, MaybeElement> | null>
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     if (!element) return null
-    childrenFns.filter((fn) => fn).forEach((fn) => appendChildTree(fn)(element))
+    childrenFns
+      .filter((fn) => !!fn)
+      .forEach((fn) => appendChildTree(fn)(element))
     return element
   }
 }
@@ -405,7 +416,7 @@ export function appendChildren(
  */
 export function createChild(
   childName: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     if (!element) return null
     const child = createElement(childName)()
@@ -422,7 +433,7 @@ export function createChild(
  */
 export function createNestedChild(
   ...elementNames: string[]
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     let current = element
     for (const name of elementNames) {
@@ -439,7 +450,7 @@ export function createNestedChild(
  */
 export function findChildOrCreate(
   name: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return fallback(findChildElement(name, false), createChild(name))
 }
 
@@ -451,7 +462,7 @@ export function findChildOrCreate(
  */
 export function findNestedChildOrCreate(
   ...elementNames: string[]
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     let current = element
     for (const name of elementNames) {
@@ -463,7 +474,7 @@ export function findNestedChildOrCreate(
 
 export function setTextContent(
   text: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     if (!element) return null
     const textEl = element.children.find(
@@ -478,7 +489,10 @@ export function setTextContent(
   }
 }
 
-export function removeAllChildren(): ChainableFunction<XmlElement, XmlElement> {
+export function removeAllChildren(): ChainableFunction<
+  MaybeElement,
+  MaybeElement
+> {
   return (element) => {
     if (!element) return null
     element.children.forEach((el) => (el.parent = null))
@@ -490,7 +504,7 @@ export function removeAllChildren(): ChainableFunction<XmlElement, XmlElement> {
 // stays on the same element
 export function removeChildrenByName(
   name: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     if (!element) return null
     const strippedName = stripNamespace(name)
@@ -508,12 +522,12 @@ export function removeChildrenByName(
 }
 
 export function removeChildren(
-  childrenFn: ChainableFunction<XmlElement, Array<XmlElement>>
-): ChainableFunction<XmlElement, XmlElement> {
+  childrenFn: ChainableFunction<MaybeElement, Array<MaybeElement>>
+): ChainableFunction<MaybeElement, MaybeElement> {
   return (element) => {
     const childrenToRemove = childrenFn(element)
-    childrenToRemove.forEach((child) => (child.parent = null))
-    element.children = element.children.filter(
+    childrenToRemove.forEach((child) => (child!.parent = null))
+    element!.children = element!.children.filter(
       (child) =>
         child instanceof XmlElement && childrenToRemove.indexOf(child) === -1
     )

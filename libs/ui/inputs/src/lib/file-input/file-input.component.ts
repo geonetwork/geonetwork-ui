@@ -87,7 +87,9 @@ export class FileInputComponent {
   }
 
   handleFileInput(event: Event) {
-    this.handleDropFiles(Array.from((event.target as HTMLInputElement).files))
+    this.handleDropFiles(
+      Array.from((event.target as HTMLInputElement).files as FileList)
+    )
   }
 
   handleUrlChange(url: string | null) {

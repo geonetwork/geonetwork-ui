@@ -15,5 +15,5 @@ export enum ROUTE_PARAMS {
 }
 export type SearchRouteParams = Record<
   string,
-  string | string[] | number | DateRange
+  string | string[] | number | DateRange | undefined
 >

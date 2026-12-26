@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http'
 import { inject, Injectable, InjectionToken } from '@angular/core'
 import {
+  AggregationsResults,
   assertValidXml,
   BaseConverter,
   findConverterForDocument,
@@ -103,7 +104,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return this.gn4SearchApi
       .search(
         'bucket',
-        null,
+        undefined,
         JSON.stringify(
           this.gn4SearchHelper.getSearchRequestBody(
             {},
@@ -132,7 +133,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return this.gn4SearchApi
       .search(
         'records-count',
-        null,
+        undefined,
         JSON.stringify({
           ...this.gn4SearchHelper.getSearchRequestBody(
             {},
@@ -192,12 +193,12 @@ export class Gn4Repository implements RecordsRepositoryInterface {
   ): Observable<DatasetFeatureCatalog | null> {
     if (
       'featureTypeDescriptions' in record &&
-      record.featureTypeDescriptions?.length > 0
+      record.featureTypeDescriptions?.length
     ) {
       return of({ featureTypes: record.featureTypeDescriptions })
     }
 
-    const featureCatalogIdentifier = record.extras[
+    const featureCatalogIdentifier = record.extras![
       'featureCatalogIdentifier'
     ] as string
     if (featureCatalogIdentifier && !visited.has(featureCatalogIdentifier)) {
@@ -216,7 +217,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return this.gn4SearchApi
       .search(
         'bucket',
-        null,
+        undefined,
         JSON.stringify(
           this.gn4SearchHelper.getRelatedRecordPayload(similarTo, 3)
         )
@@ -275,16 +276,16 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return this.gn4SearchApi
       .search(
         'bucket',
-        null,
+        undefined,
         JSON.stringify(this.gn4SearchHelper.getSearchRequestBody(aggregations))
       )
       .pipe(
         map((response: Gn4SearchResults) =>
-          Object.keys(response.aggregations).reduce(
-            (prev, curr) => ({
+          Object.entries(response.aggregations as AggregationsResults).reduce(
+            (prev, [curr, result]) => ({
               ...prev,
               [curr]: this.gn4SearchHelper.parseAggregationResult(
-                response.aggregations[curr],
+                result,
                 params[curr]
               ),
             }),
@@ -298,7 +299,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return this.gn4SearchApi
       .search(
         'bucket',
-        null,
+        undefined,
         JSON.stringify(this.gn4SearchHelper.buildAutocompletePayload(query))
       )
       .pipe(
@@ -314,7 +315,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
   getRecordPublicationStatus(uniqueIdentifier: string): Observable<boolean> {
     return uniqueIdentifier
       ? this.getRecord(uniqueIdentifier).pipe(
-          map((record) => record.extras['isPublishedToAll'] as boolean)
+          map((record) => record!.extras!['isPublishedToAll'] as boolean)
         )
       : of(true)
   }
@@ -328,12 +329,10 @@ export class Gn4Repository implements RecordsRepositoryInterface {
   }
 
   private canEdit(record: CatalogRecord, allowEditHarvested: boolean): boolean {
-    return (
-      (this.platformService.supportsAuthentication() &&
-        record.extras?.['edit'] &&
-        (!record.extras?.['isHarvested'] || allowEditHarvested)) ??
-      false
-    )
+    return ((this.platformService.supportsAuthentication() &&
+      record.extras?.['edit'] &&
+      (!record.extras?.['isHarvested'] || allowEditHarvested)) ??
+      false) as boolean
   }
 
   canEditRecord(uniqueIdentifier: string): Observable<boolean> {
@@ -365,7 +364,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
 
     return combineLatest([draft$, recordAsXml$]).pipe(
       switchMap(([draft, recordAsXml]) => {
-        const xml = draft ?? recordAsXml
+        const xml = (draft ?? recordAsXml) as string
         const isSavedAlready = recordAsXml !== null
         return findConverterForDocument(xml)
           .readRecord(xml)
@@ -416,8 +415,8 @@ export class Gn4Repository implements RecordsRepositoryInterface {
             }),
             switchMap((xml) => {
               return from(
-                findConverterForDocument(xml)
-                  .readRecord(xml)
+                findConverterForDocument(xml as string)
+                  .readRecord(xml as string)
                   .then((record) => {
                     return [record, xml, true] as [CatalogRecord, string, true]
                   })
@@ -460,8 +459,10 @@ export class Gn4Repository implements RecordsRepositoryInterface {
         )
       ),
       map((response) => {
-        const metadataId = Object.keys(response.metadataInfos)[0]
-        return response.metadataInfos[metadataId][0].uuid
+        const [metadataInfo] = Object.values(
+          response.metadataInfos as NonNullable<typeof response.metadataInfos>
+        )
+        return metadataInfo[0].uuid as string
       })
     )
   }
@@ -546,7 +547,9 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return of(draftCount)
   }
 
-  hasRecordChangedSinceDraft(localRecord: CatalogRecord) {
+  hasRecordChangedSinceDraft(
+    localRecord: CatalogRecord
+  ): Observable<{ user: string | undefined; date: Date | undefined }> {
     return of({
       isUnsaved: !localRecord.uniqueIdentifier,
       hasDraft: this.recordHasDraft(localRecord.uniqueIdentifier),
@@ -568,13 +571,17 @@ export class Gn4Repository implements RecordsRepositoryInterface {
           this.getRecord(localRecord.uniqueIdentifier),
         ]).pipe(
           map(([draftRecordUpdated, recentRecord]) => {
-            if (recentRecord?.recordUpdated > draftRecordUpdated) {
+            if (
+              recentRecord &&
+              (recentRecord.recordUpdated as Date) >
+                (draftRecordUpdated as Date)
+            ) {
               const user = recentRecord.extras?.['ownerInfo']
                 ?.toString()
-                ?.split('|')
+                ?.split('|') as string[]
               return {
                 user: `${user[2]} ${user[1]}`,
-                date: recentRecord.recordUpdated,
+                date: recentRecord.recordUpdated as Date,
               }
             }
             return { user: undefined, date: undefined }
@@ -665,7 +672,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
   private getRecordFromLocalStorage(recordId: string): RecordAsXml {
     return window.localStorage.getItem(
       this.getLocalStorageKeyForRecord(recordId)
-    )
+    ) as RecordAsXml
   }
 
   private removeRecordFromLocalStorage(recordId: string): void {
@@ -682,8 +689,8 @@ export class Gn4Repository implements RecordsRepositoryInterface {
       map((categories) =>
         categories.reduce(
           (acc, category) => {
-            const flag = categoryToFlag(category.name)
-            if (flag !== null) acc[flag as RecordFlag] = category.id
+            const flag = categoryToFlag(category.name as string)
+            if (flag !== null) acc[flag as RecordFlag] = category.id as number
             return acc
           },
           {} as Record<RecordFlag, number>

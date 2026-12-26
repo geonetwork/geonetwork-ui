@@ -14,10 +14,12 @@ export const NOT_KNOWN_CONSTRAINT: Constraint = {
 }
 
 export function matchesNoApplicableConstraint(constraint: Constraint): boolean {
-  if (constraint.url?.toString() === NOT_APPLICABLE_CONSTRAINT.url.toString()) {
+  if (
+    constraint.url?.toString() === NOT_APPLICABLE_CONSTRAINT.url!.toString()
+  ) {
     return true
   }
-  const match = (text: string) => {
+  const match = (text: string | undefined) => {
     if (!text) return false
     const trimmed = text.toLowerCase().trim()
     return (
@@ -30,10 +32,10 @@ export function matchesNoApplicableConstraint(constraint: Constraint): boolean {
 }
 
 export function matchesNoKnownConstraint(constraint: Constraint): boolean {
-  if (constraint.url?.toString() === NOT_KNOWN_CONSTRAINT.url.toString()) {
+  if (constraint.url?.toString() === NOT_KNOWN_CONSTRAINT.url!.toString()) {
     return true
   }
-  const match = (text: string) => {
+  const match = (text: string | undefined) => {
     if (!text) return false
     const trimmed = text.toLowerCase().trim()
     return trimmed == 'conditions unknown' || trimmed == 'conditions inconnues'

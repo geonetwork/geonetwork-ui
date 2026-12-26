@@ -46,7 +46,7 @@ export class PaginationButtonsComponent {
     const endPage = Math.min(this.currentPage + halfVisible, this.pagesCount)
 
     const allPages = new Array(this.pagesCount).fill(0).map((_, i) => i + 1) // pages are 1-based
-    return allPages.reduce((pages, page) => {
+    return allPages.reduce<(number | '...')[]>((pages, page) => {
       if (page === 1 || page === this.pagesCount) {
         // first and last page
         pages.push(page)

@@ -67,10 +67,11 @@ export async function getWfsEndpoint(wfsUrl: string): Promise<WfsEndpoint> {
       if (error.isCrossOriginRelated === true) {
         throw new Error(`wfs.unreachable.cors`)
       }
-      if (error.httpStatus === 401 || error.httpStatus === 403) {
-        throw FetchError.forbidden(error.httpStatus)
-      } else if (error.httpStatus === 400 || error.httpStatus > 403) {
-        throw FetchError.http(error.httpStatus)
+      const httpStatus = error.httpStatus as number
+      if (httpStatus === 401 || httpStatus === 403) {
+        throw FetchError.forbidden(httpStatus)
+      } else if (httpStatus === 400 || httpStatus > 403) {
+        throw FetchError.http(httpStatus)
       } else {
         throw FetchError.unknownType()
       }
@@ -92,7 +93,7 @@ export class WfsReader extends BaseReader {
    */
   backupReader_: Promise<BaseReader>
 
-  constructor(url: string, featureTypeName: string) {
+  constructor(url: string, featureTypeName?: string) {
     super(url)
     this.endpoint = getWfsEndpoint(url)
 
@@ -102,7 +103,7 @@ export class WfsReader extends BaseReader {
         return endpoint.getFeatureTypeFull(
           featureTypes.length === 1 && !featureTypeName
             ? featureTypes[0].name
-            : featureTypeName
+            : (featureTypeName as string)
         )
       })
       .then((featureType) => {
@@ -120,7 +121,7 @@ export class WfsReader extends BaseReader {
 
     this.backupReader_ = Promise.all([this.endpoint, this.featureType]).then(
       ([endpoint, featureType]) => {
-        let reader: BaseReader
+        let reader!: BaseReader
         if (endpoint.supportsJson(featureType.name)) {
           reader = new GeojsonReader(
             endpoint.getFeatureUrl(featureType.name, {
@@ -217,9 +218,9 @@ export class WfsReader extends BaseReader {
 
     const asJson = endpoint.supportsJson(featureType.name)
     const attributes = this.selected ?? undefined
-    let sortBy = null
+    let sortBy: any = null
     if (this.sort) {
-      const mapSort = (s) => [s[0] === 'desc' ? 'D' : 'A', s[1]]
+      const mapSort = (s: any) => [s[0] === 'desc' ? 'D' : 'A', s[1]]
       sortBy = Array.isArray(this.sort[0])
         ? this.sort.map(mapSort)
         : mapSort(this.sort)

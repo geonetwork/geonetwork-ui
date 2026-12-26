@@ -186,7 +186,8 @@ export class DropdownMultiselectComponent<T = unknown> {
     const keyCode = event.code
     if (keyCode === 'ArrowDown' || keyCode === 'ArrowRight') {
       event.preventDefault()
-      if (document.activeElement['type'] !== 'checkbox') {
+      const { type } = document.activeElement as HTMLInputElement
+      if (type !== 'checkbox') {
         this.focusFirstItem()
       } else this.shiftItemFocus(1)
     } else if (keyCode === 'ArrowLeft' || keyCode === 'ArrowUp') {
@@ -199,11 +200,11 @@ export class DropdownMultiselectComponent<T = unknown> {
   }
 
   focusFirstItem() {
-    this.checkboxes.get(0).nativeElement.focus()
+    this.checkboxes.get(0)!.nativeElement.focus()
   }
 
   focusLastItem() {
-    this.checkboxes.get(this.checkboxes.length - 1).nativeElement.focus()
+    this.checkboxes.get(this.checkboxes.length - 1)!.nativeElement.focus()
   }
 
   shiftItemFocus(shift: number) {
@@ -212,7 +213,7 @@ export class DropdownMultiselectComponent<T = unknown> {
     const max = this.checkboxes.length
     // modulo, see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder
     const newIndex = (((index + shift) % max) + max) % max
-    this.checkboxes.get(newIndex).nativeElement.focus()
+    this.checkboxes.get(newIndex)!.nativeElement.focus()
   }
 
   isSelected(choice: Choice<T>) {

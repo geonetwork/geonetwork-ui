@@ -5,6 +5,7 @@ import {
 import { format } from 'date-fns/format'
 import { ChainableFunction, map, noop, pipe, tap } from '../../function-utils'
 import {
+  type MaybeElement,
   appendChildren,
   createChild,
   createNestedElement,
@@ -17,11 +18,11 @@ import {
 } from '../../xml-utils'
 
 function writeLocalizedElement(
-  writeFn: ChainableFunction<XmlElement, XmlElement>,
+  writeFn: ChainableFunction<MaybeElement, MaybeElement>,
   text: string,
-  translations: FieldTranslation,
-  defaultLanguage: LanguageCode
-): ChainableFunction<XmlElement, XmlElement> {
+  translations: FieldTranslation | undefined,
+  defaultLanguage: LanguageCode | null
+): ChainableFunction<MaybeElement, MaybeElement> {
   if (!translations)
     return pipe(writeFn, removeChildrenByName('gmd:PT_FreeText')) // If no translations, remove existing if any
   function createLocalized(lang: LanguageCode, translation: string) {
@@ -36,7 +37,7 @@ function writeLocalizedElement(
     removeChildrenByName('gmd:PT_FreeText'),
     createChild('gmd:PT_FreeText'),
     appendChildren(
-      createLocalized(defaultLanguage, text),
+      createLocalized(defaultLanguage as LanguageCode, text),
       ...Object.entries(translations).map(([lang, translation]) =>
         createLocalized(lang, translation)
       )
@@ -46,7 +47,7 @@ function writeLocalizedElement(
 
 export function writeCharacterString(
   text: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return tap(
     pipe(findChildOrCreate('gco:CharacterString'), setTextContent(text))
   )
@@ -54,9 +55,9 @@ export function writeCharacterString(
 
 export function writeLocalizedCharacterString(
   text: string,
-  translations: FieldTranslation,
-  defaultLanguage: LanguageCode
-): ChainableFunction<XmlElement, XmlElement> {
+  translations: FieldTranslation | undefined,
+  defaultLanguage: LanguageCode | null
+): ChainableFunction<MaybeElement, MaybeElement> {
   return writeLocalizedElement(
     writeCharacterString(text),
     text,
@@ -67,7 +68,7 @@ export function writeLocalizedCharacterString(
 
 export function writeLinkage(
   url: URL
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return tap(
     pipe(
       findNestedChildOrCreate('gmd:linkage', 'gmd:URL'),
@@ -79,7 +80,7 @@ export function writeLinkage(
 export function writeAnchor(
   url: URL,
   text?: string
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return tap(
     pipe(
       findChildOrCreate('gmx:Anchor'),
@@ -92,9 +93,9 @@ export function writeAnchor(
 export function writeLocalizedAnchor(
   url: URL,
   text: string,
-  translations: FieldTranslation,
-  defaultLanguage: LanguageCode
-): ChainableFunction<XmlElement, XmlElement> {
+  translations: FieldTranslation | undefined,
+  defaultLanguage: LanguageCode | null
+): ChainableFunction<MaybeElement, MaybeElement> {
   return writeLocalizedElement(
     writeAnchor(url, text),
     text,
@@ -105,7 +106,7 @@ export function writeLocalizedAnchor(
 
 export function writeDateTime(
   date: Date
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return pipe(
     findChildOrCreate('gco:DateTime'),
     setTextContent(format(date, "yyyy-MM-dd'T'HH:mm:ss"))
@@ -114,7 +115,7 @@ export function writeDateTime(
 
 export function writeDate(
   date: Date
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return tap(
     pipe(
       findChildOrCreate('gco:Date'),
@@ -125,7 +126,7 @@ export function writeDate(
 
 export function writeDecimal(
   decimal: number
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return tap(
     pipe(findChildOrCreate('gco:Decimal'), setTextContent(decimal.toString()))
   )

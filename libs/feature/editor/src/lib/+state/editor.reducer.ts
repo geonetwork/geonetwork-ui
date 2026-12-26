@@ -24,7 +24,10 @@ export interface EditorState {
   changedSinceSave: boolean
   editorConfig: EditorConfig
   currentPage: number
-  hasRecordChanged: { user: string; date: Date }
+  hasRecordChanged: {
+    user: string | undefined
+    date: Date | undefined
+  } | null
   isPublished: boolean
   canEditRecord: boolean
 }
@@ -75,7 +78,7 @@ const reducer = createReducer(
     record: {
       ...state.record,
       [field]: value,
-    },
+    } as CatalogRecord,
   })),
   on(EditorActions.markRecordAsChanged, (state) => ({
     ...state,
@@ -126,7 +129,11 @@ const reducer = createReducer(
     EditorActions.updateRecordLanguages,
     (state, { defaultLanguage, otherLanguages }) => ({
       ...state,
-      record: updateLanguages(state.record, defaultLanguage, otherLanguages),
+      record: updateLanguages(
+        state.record as CatalogRecord,
+        defaultLanguage,
+        otherLanguages
+      ),
     })
   )
 )

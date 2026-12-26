@@ -13,9 +13,7 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
-    "strictNullChecks": false,
     "strictPropertyInitialization": false,
-    "noImplicitAny": false,
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "paths": {
@@ -82,6 +80,9 @@
     "noUncheckedSideEffectImports": false,
     "types": ["*"],
     "ignoreDeprecations": "6.0"
+  },
+  "angularCompilerOptions": {
+    "strictNullInputTypes": false
   },
   "exclude": ["node_modules", "tmp"]
 }

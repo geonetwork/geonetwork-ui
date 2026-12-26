@@ -1,4 +1,4 @@
-@if ((fieldValues$ | async)?.length > 0) {
+@if ((fieldValues$ | async)?.length) {
   <div class="flex flex-row items-center gap-2">
     <span class="text-gray-900" data-cy="filterSummaryLabel">{{
       translatedLabel

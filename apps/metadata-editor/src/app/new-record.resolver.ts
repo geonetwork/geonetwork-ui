@@ -25,12 +25,12 @@ export class NewRecordResolver {
       getOptionalEditorConfig()?.NEW_RECORD_DEFAULT_LANGUAGE ??
       this.translateService.currentLang
     return this.getCurrentUserAsPointOfContact().pipe(
-      map((userContact) => {
+      map((userContact): [CatalogRecord, string, boolean] => {
         const recordKind = 'dataset'
         const catalogRecord: CatalogRecord = {
           kind: recordKind,
           status: 'ongoing',
-          uniqueIdentifier: null,
+          uniqueIdentifier: null as unknown as string,
           title: this.translateService.instant('editor.new.record.title', {
             recordKind,
           }),
@@ -58,7 +58,7 @@ export class NewRecordResolver {
           spatialExtents: [],
           temporalExtents: [],
         }
-        return [catalogRecord, null, false]
+        return [catalogRecord, null as unknown as string, false]
       })
     )
   }

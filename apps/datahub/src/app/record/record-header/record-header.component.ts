@@ -136,8 +136,8 @@ export class RecordHeaderComponent implements OnChanges {
     }
   }
 
-  get resourceDate(): { date: string; tooltip: string; label: string } | null {
-    let dateToDisplay = null
+  get resourceDate(): { date: Date; label: string } | null {
+    let dateToDisplay: { date: Date; label: string } | null = null
     if (this.metadata.resourceUpdated) {
       dateToDisplay = {
         date: this.metadata.resourceUpdated,

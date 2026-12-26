@@ -104,7 +104,7 @@ export abstract class RecordsRepositoryInterface {
   abstract draftsChanged$: Observable<void>
   abstract hasRecordChangedSinceDraft(
     localRecord: CatalogRecord
-  ): Observable<{ user: string; date: Date }>
+  ): Observable<{ user: string | undefined; date: Date | undefined }>
   abstract getRecordPublicationStatus(uuid: string): Observable<boolean>
   abstract getApplicationLanguages(): Observable<LanguageCode[]>
 

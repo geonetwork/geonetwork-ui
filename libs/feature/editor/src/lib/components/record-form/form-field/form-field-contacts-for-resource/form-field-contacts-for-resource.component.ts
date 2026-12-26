@@ -130,7 +130,7 @@ export class FormFieldContactsForResourceComponent
         acc.set(contact.role, [])
       }
 
-      acc.get(contact.role).push(updatedContact)
+      acc.get(contact.role)!.push(updatedContact)
 
       return acc
     }, new Map<Role, Individual[]>())
@@ -166,7 +166,7 @@ export class FormFieldContactsForResourceComponent
   }
 
   protected roleToLabel(role: string): string {
-    return RoleLabels.get(role)
+    return RoleLabels.get(role) as string
   }
 
   /**
@@ -200,7 +200,7 @@ export class FormFieldContactsForResourceComponent
       firstName: newContact.name ?? '',
       lastName: newContact.surname ?? '',
       organization:
-        this.allOrganizations.get(newContact.organisation) ??
+        this.allOrganizations.get(newContact.organisation as string) ??
         ({ name: newContact.organisation } as Organization),
       email: newContact.email ?? '',
       role,

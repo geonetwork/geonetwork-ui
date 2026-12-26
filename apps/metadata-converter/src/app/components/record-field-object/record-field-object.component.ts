@@ -32,7 +32,7 @@ export class RecordFieldObjectComponent {
     this.confirm.emit()
   }
   deleteObject() {
-    this.fieldValue = undefined
+    this.fieldValue = undefined as unknown as Record<string, unknown>
     this.fieldValueChange.emit(this.fieldValue)
     this.confirm.emit()
   }

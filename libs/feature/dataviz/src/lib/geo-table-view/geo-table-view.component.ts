@@ -57,10 +57,10 @@ export class GeoTableViewComponent implements OnInit, OnDestroy {
   }
 
   onMapFeatureSelect(features: Feature[]): void {
-    this.selection = features?.length > 0 && features[0]
+    this.selection = (features?.length > 0 && features[0]) as Feature
     if (this.selection) {
       // FIXME: show styling for selection
-      this.selectionId = this.selection.id
+      this.selectionId = this.selection.id as TableItemId
       this.changeRef.detectChanges()
       // this.vectorLayer.changed()
       this.uiTable.scrollToItem(this.selectionId)

@@ -46,7 +46,7 @@ export function getAllKeysValidator() {
   return Object.keys(ValidatorMapper)
 }
 
-function getMappersFromKind(kind: RecordKind) {
+function getMappersFromKind(kind: RecordKind | undefined) {
   let kindKeys: ValidatorMapperKeys[]
   const commonsKeys = <ValidatorMapperKeys[]>[
     'title',

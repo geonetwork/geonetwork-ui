@@ -42,8 +42,8 @@ export class RecordLinkedRecordsComponent {
         .filter(({ relation }) => relation === 'sibling')
         .reduce(
           (groups, { record, associationType }) => {
-            groups[associationType] ??= []
-            groups[associationType].push(record)
+            groups[associationType as AssociationType] ??= []
+            groups[associationType as AssociationType]!.push(record)
             return groups
           },
           {} as Partial<Record<AssociationType, CatalogRecord[]>>

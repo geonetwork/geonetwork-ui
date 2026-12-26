@@ -15,6 +15,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findNestedElement,
   findNestedElements,
@@ -41,8 +42,8 @@ const getMimeType = pipe(
  * @param getMimeTypeFn This function starts from a gmd:transferOptions element
  */
 export function extractDatasetOnlineResources(
-  getMimeTypeFn: ChainableFunction<XmlElement, string>
-): ChainableFunction<XmlElement, DatasetOnlineResource[]> {
+  getMimeTypeFn: ChainableFunction<MaybeElement, string | null>
+): ChainableFunction<MaybeElement, DatasetOnlineResource[]> {
   const getUrl = pipe(findChildElement('gmd:linkage'), extractMandatoryUrl())
   const getProtocolStr = pipe(
     findChildElement('gmd:protocol'),
@@ -62,7 +63,7 @@ export function extractDatasetOnlineResources(
     map(
       ([isService, onlineFunction, protocolStr]) =>
         (!isService && onlineFunction === 'download') ||
-        /download/i.test(protocolStr)
+        /download/i.test(protocolStr as string)
     )
   )
   const getName = pipe(
@@ -139,7 +140,7 @@ export function extractDatasetOnlineResources(
 }
 
 export function extractServiceOnlineResources(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   ServiceOnlineResource[]
 > {
   const getUrl = pipe(findChildElement('gmd:linkage'), extractMandatoryUrl())
@@ -210,7 +211,7 @@ export function extractServiceOnlineResources(): ChainableFunction<
 }
 
 export function extractReuseOnlineResources(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   OnlineLinkResource[]
 > {
   const getUrl = pipe(findChildElement('gmd:linkage'), extractMandatoryUrl())
@@ -256,7 +257,7 @@ export function extractReuseOnlineResources(): ChainableFunction<
 }
 
 export function readOnlineResources(rootEl: XmlElement): OnlineResource[] {
-  let getOnlineResources: ChainableFunction<XmlElement, OnlineResource[]>
+  let getOnlineResources: ChainableFunction<MaybeElement, OnlineResource[]>
   if (readKind(rootEl) === 'dataset') {
     getOnlineResources = (el) => extractDatasetOnlineResources(getMimeType)(el)
   } else if (readKind(rootEl) === 'service') {

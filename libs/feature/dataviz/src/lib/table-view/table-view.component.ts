@@ -49,16 +49,16 @@ export class TableViewComponent {
   private dataService = inject(DataService)
   private translateService = inject(TranslateService)
 
-  featureAttributes = []
+  featureAttributes: { value: string; label: string }[] = []
   @Input() featureCatalog: DatasetFeatureCatalog
   @Input() cacheActive = true
   @Input() set link(value: DatasetOnlineResource) {
     this.currentLink$.next(value)
   }
-  private currentLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
+  private currentLink$ = new BehaviorSubject<DatasetOnlineResource | null>(null)
 
   loading = false
-  error = null
+  error: string | null = null
 
   tableData$ = this.currentLink$.pipe(
     switchMap((link) => {
@@ -88,7 +88,7 @@ export class TableViewComponent {
     return this.dataService.getDataset(link, this.cacheActive)
   }
 
-  onTableSelect(event) {
+  onTableSelect(event: unknown) {
     console.log(event)
   }
 

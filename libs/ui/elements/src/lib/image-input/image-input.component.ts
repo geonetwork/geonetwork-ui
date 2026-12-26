@@ -150,7 +150,9 @@ export class ImageInputComponent {
 
   handleFileInput(event: Event) {
     this.resetErrors()
-    const inputFiles = Array.from((event.target as HTMLInputElement).files)
+    const inputFiles = Array.from(
+      (event.target as HTMLInputElement).files as FileList
+    )
     const validFiles = this.filterTypeImage(inputFiles)
     if (validFiles.length > 0) {
       this.resizeAndEmit(validFiles[0])
@@ -167,14 +169,14 @@ export class ImageInputComponent {
 
   async downloadUrl(url: string) {
     this.resetErrors()
-    const name = url.split('/').pop()
+    const name = url.split('/').pop() as string
     try {
       const response = await firstValueFrom(
         this.http.head(url, { observe: 'response' })
       )
       if (
         response.headers.get('content-type')?.startsWith('image/') &&
-        parseInt(response.headers.get('content-length')) <
+        parseInt(response.headers.get('content-length') as string) <
           megabytesToBytes(this.maxSizeMB)
       ) {
         this.http.get(url, { responseType: 'blob' }).subscribe({

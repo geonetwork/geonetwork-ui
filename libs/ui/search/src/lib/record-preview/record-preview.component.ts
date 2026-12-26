@@ -34,7 +34,7 @@ export class RecordPreviewComponent implements OnInit, OnDestroy {
   @Input() record: CatalogRecord
   @Input() linkTarget = '_blank'
   @Input() favoriteTemplate: TemplateRef<{ $implicit: CatalogRecord }>
-  @Input() linkHref: string = null
+  @Input() linkHref: string | null = null
   @Input() metadataQualityDisplay: boolean
   @Output() mdSelect = new EventEmitter<CatalogRecord>()
   subscription = new Subscription()
@@ -53,7 +53,7 @@ export class RecordPreviewComponent implements OnInit, OnDestroy {
     )
   }
   get organization(): Organization {
-    return this.record.ownerOrganization
+    return this.record.ownerOrganization as Organization
   }
 
   constructor(
@@ -62,7 +62,7 @@ export class RecordPreviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.abstract = removeWhitespace(stripHtml(this.record?.abstract))
+    this.abstract = removeWhitespace(stripHtml(this.record?.abstract) as string)
     this.subscription.add(
       fromEvent<Event>(this.elementRef.nativeElement, 'click').subscribe(
         (event) => {

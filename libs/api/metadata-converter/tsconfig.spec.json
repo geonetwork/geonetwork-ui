@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "strictNullChecks": false,
+    "noImplicitAny": false,
     "outDir": "../../../dist/out-tsc",
     "types": ["jest", "node"],
     "isolatedModules": true

@@ -1,7 +1,7 @@
 import { KeywordType } from '@geonetwork-ui/common/domain/model/thesaurus'
 
 export function getKeywordTypeFromKeywordTypeCode(
-  typeCode: string
+  typeCode: string | null | undefined
 ): KeywordType {
   if (!typeCode) return 'other'
   switch (typeCode) {

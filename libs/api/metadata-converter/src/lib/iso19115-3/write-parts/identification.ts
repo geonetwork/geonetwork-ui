@@ -2,6 +2,7 @@ import {
   CatalogRecord,
   DatasetRecord,
   LanguageCode,
+  RecordStatus,
 } from '@geonetwork-ui/common/domain/model/record'
 import {
   appendChildren,
@@ -76,12 +77,12 @@ export function writeLandingPage(record: DatasetRecord, rootEl: XmlElement) {
       'cit:CI_OnlineResource',
       'cit:linkage'
     ),
-    writeLinkage(record.landingPage)
+    writeLinkage(record.landingPage as URL)
   )(rootEl)
 }
 
 export function writeStatus(record: DatasetRecord, rootEl: XmlElement) {
-  const progressCode = getProgressCode(record.status)
+  const progressCode = getProgressCode(record.status as RecordStatus)
   pipe(
     findOrCreateIdentification(),
     findNestedChildOrCreate('mri:status', 'mcc:MD_ProgressCode'),
@@ -137,7 +138,7 @@ export function writeDefaultLanguage(
 ) {
   pipe(
     findChildOrCreate('mdb:defaultLocale'),
-    writeLocaleElement(record.defaultLanguage)
+    writeLocaleElement(record.defaultLanguage as LanguageCode)
   )(rootEl)
 }
 

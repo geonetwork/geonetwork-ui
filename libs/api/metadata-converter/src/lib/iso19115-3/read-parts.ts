@@ -1,4 +1,5 @@
 import {
+  type MaybeElement,
   findChildElement,
   findChildrenElement,
   findNestedElement,
@@ -72,7 +73,7 @@ export function findDistribution() {
 
 // from cit:CI_Organisation
 export function extractOrganization(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Organization
 > {
   const getUrl = pipe(
@@ -95,7 +96,7 @@ export function extractOrganization(): ChainableFunction<
       getUrl
     ),
     map(([[name, translations], website]) => ({
-      name,
+      name: name as string,
       ...(website && { website }),
       translations,
     }))
@@ -107,7 +108,7 @@ export function extractIndividual(
   role: Role,
   organization?: Organization,
   orgContact?: Individual
-): ChainableFunction<XmlElement, Individual> {
+): ChainableFunction<MaybeElement, Individual> {
   const getPosition = pipe(
     findChildElement('cit:positionName'),
     extractCharacterString()
@@ -115,7 +116,7 @@ export function extractIndividual(
   const getNameParts = pipe(
     findChildElement('cit:name'),
     extractCharacterString(),
-    map((fullName) => {
+    map((fullName): Array<string | null> => {
       if (!fullName) return []
       return fullNameToParts(fullName)
     })
@@ -183,7 +184,7 @@ export function extractIndividual(
 // from cit:CI_Organisation
 export function extractOrganizationIndividuals(
   role: Role
-): ChainableFunction<XmlElement, Array<Individual>> {
+): ChainableFunction<MaybeElement, Array<Individual>> {
   return pipe(
     combine(
       extractOrganization(),
@@ -209,7 +210,7 @@ export function extractOrganizationIndividuals(
 
 // from cit:CI_Responsibility
 export function extractIndividuals(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Array<Individual>
 > {
   const getRole = pipe(findChildElement('cit:role'), extractRole())
@@ -226,7 +227,7 @@ export function extractIndividuals(): ChainableFunction<
   return pipe(combine(getIndividuals, getOrgIndividuals), flattenArray())
 }
 
-export function readUniqueIdentifier(rootEl: XmlElement): string {
+export function readUniqueIdentifier(rootEl: XmlElement): string | null {
   return pipe(
     findNestedElement(
       'mdb:metadataIdentifier',
@@ -237,7 +238,9 @@ export function readUniqueIdentifier(rootEl: XmlElement): string {
   )(rootEl)
 }
 
-export function readOwnerOrganization(rootEl: XmlElement): Organization {
+export function readOwnerOrganization(
+  rootEl: XmlElement
+): Organization | undefined {
   const contacts = readContacts(rootEl)
   const contactsForResource = readContactsForResource(rootEl)
   const pointOfContact = contacts.filter(
@@ -278,7 +281,7 @@ export function readContactsForResource(rootEl: XmlElement): Individual[] {
   )(rootEl)
 }
 
-export function readLandingPage(rootEl: XmlElement): URL {
+export function readLandingPage(rootEl: XmlElement): URL | null {
   return pipe(
     findNestedElement(
       'mdb:metadataLinkage',
@@ -292,7 +295,7 @@ export function readLandingPage(rootEl: XmlElement): URL {
 export function readLineage(
   rootEl: XmlElement,
   translations: RecordTranslations
-): string {
+): string | null {
   return pipe(
     findNestedElement('mdb:resourceLineage', 'mrl:LI_Lineage', 'mrl:statement'),
     extractLocalizedCharacterString('lineage', translations),
@@ -319,7 +322,7 @@ export function readAssociatedRecords(rootEl: XmlElement): AssociatedRecord[] {
 
 function extractDateInfo(
   type: 'creation' | 'revision' | 'publication'
-): ChainableFunction<XmlElement, Date> {
+): ChainableFunction<MaybeElement, Date | null> {
   return pipe(
     findChildrenElement('mdb:dateInfo', false),
     filterArray(
@@ -335,19 +338,19 @@ function extractDateInfo(
   )
 }
 
-export function readRecordUpdated(rootEl: XmlElement): Date {
+export function readRecordUpdated(rootEl: XmlElement): Date | null {
   return extractDateInfo('revision')(rootEl)
 }
 
-export function readRecordCreated(rootEl: XmlElement): Date {
+export function readRecordCreated(rootEl: XmlElement): Date | null {
   return extractDateInfo('creation')(rootEl)
 }
 
-export function readRecordPublished(rootEl: XmlElement): Date {
+export function readRecordPublished(rootEl: XmlElement): Date | null {
   return extractDateInfo('publication')(rootEl)
 }
 
-export function readReuseType(rootEl: XmlElement): ReuseType {
+export function readReuseType(rootEl: XmlElement): ReuseType | undefined {
   return pipe(
     findNestedElement(
       'mdb:metadataScope',
@@ -356,7 +359,7 @@ export function readReuseType(rootEl: XmlElement): ReuseType {
       'mcc:MD_ScopeCode'
     ),
     readAttribute('codeListValue'),
-    map((scopeCode): ReuseType => getReuseType(scopeCode))
+    map(getReuseType)
   )(rootEl)
 }
 
@@ -374,7 +377,7 @@ const getMimeType = pipe(
 )
 
 export function readOnlineResources(rootEl: XmlElement): OnlineResource[] {
-  let getOnlineResources: ChainableFunction<XmlElement, OnlineResource[]>
+  let getOnlineResources: ChainableFunction<MaybeElement, OnlineResource[]>
   if (readKind(rootEl) === 'dataset') {
     getOnlineResources = extractDatasetOnlineResources(getMimeType)
   } else if (readKind(rootEl) === 'service') {
@@ -390,8 +393,8 @@ export function readOnlineResources(rootEl: XmlElement): OnlineResource[] {
 }
 
 export function readLocaleElement(): ChainableFunction<
-  XmlElement,
-  LanguageCode
+  MaybeElement,
+  LanguageCode | null
 > {
   return pipe(
     findChildElement('lan:LanguageCode'),
@@ -400,7 +403,7 @@ export function readLocaleElement(): ChainableFunction<
   )
 }
 
-export function readDefaultLanguage(rootEl: XmlElement): LanguageCode {
+export function readDefaultLanguage(rootEl: XmlElement): LanguageCode | null {
   return pipe(
     findChildElement('mdb:defaultLocale', false),
     readLocaleElement()
@@ -417,12 +420,15 @@ export function readOtherLanguages(rootEl: XmlElement): LanguageCode[] {
   )(rootEl)
 }
 
-function extractCharacterStringOrText(): ChainableFunction<XmlElement, string> {
+function extractCharacterStringOrText(): ChainableFunction<
+  MaybeElement,
+  string | null
+> {
   return fallback(extractCharacterString(), readText())
 }
 
 function extractListedValue(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   DatasetFeatureAttributeValue
 > {
   return pipe(
@@ -440,7 +446,7 @@ function extractListedValue(): ChainableFunction<
 }
 
 function extractFeatureAttribute(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   DatasetFeatureAttribute
 > {
   return pipe(

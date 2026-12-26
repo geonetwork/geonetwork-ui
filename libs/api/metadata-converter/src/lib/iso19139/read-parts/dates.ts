@@ -13,6 +13,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findNestedElement,
   findNestedElements,
@@ -25,8 +26,8 @@ import { findIdentification } from './identification'
 import { extractDateTime } from './elements'
 
 export function getUpdateFrequencyFromCustomPeriod(
-  isoPeriod: string
-): UpdateFrequencyCustom {
+  isoPeriod: string | null
+): UpdateFrequencyCustom | null {
   if (!isoPeriod) return null
   const matches = isoPeriod.match(
     /^-?P(?:([0-9]+)Y)?(?:([0-9]+)M)?(?:([0-9]+)D)?T?(?:([0-9]+)H)?/
@@ -77,7 +78,7 @@ export function getUpdateFrequencyFromCustomPeriod(
 
 // from gmd:MD_MaintenanceInformation
 export function extractUpdateFrequency(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   UpdateFrequency
 > {
   return fallback(
@@ -116,26 +117,26 @@ export function extractIdentificationDate(
         map((value) => value === type)
       )
     ),
-    getAtIndex(0),
+    getAtIndex<MaybeElement>(0),
     findNestedElements('gmd:CI_Date', 'gmd:date'),
     getAtIndex(0),
     extractDateTime()
   )
 }
 
-export function readResourceUpdated(rootEl: XmlElement): Date {
+export function readResourceUpdated(rootEl: XmlElement): Date | null {
   return extractIdentificationDate('revision')(rootEl)
 }
 
-export function readResourceCreated(rootEl: XmlElement): Date {
+export function readResourceCreated(rootEl: XmlElement): Date | null {
   return extractIdentificationDate('creation')(rootEl)
 }
 
-export function readResourcePublished(rootEl: XmlElement): Date {
+export function readResourcePublished(rootEl: XmlElement): Date | null {
   return extractIdentificationDate('publication')(rootEl)
 }
 
-export function readRecordUpdated(rootEl: XmlElement): Date {
+export function readRecordUpdated(rootEl: XmlElement): Date | null {
   return pipe(findChildElement('gmd:dateStamp'), extractDateTime())(rootEl)
 }
 

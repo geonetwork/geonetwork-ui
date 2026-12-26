@@ -5,6 +5,7 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { ChainableFunction, map, noop, pipe } from '../../function-utils'
 import {
+  type MaybeElement,
   appendChildren,
   createElement,
   createNestedElement,
@@ -26,7 +27,7 @@ export function writeLineage(record: DatasetRecord, rootEl: XmlElement) {
       'gmd:statement'
     ),
     writeLocalizedCharacterString(
-      record.lineage,
+      record.lineage as string,
       record.translations?.lineage,
       record.defaultLanguage
     )
@@ -35,7 +36,7 @@ export function writeLineage(record: DatasetRecord, rootEl: XmlElement) {
 
 export function appendSourceRecords(
   sources: SourceRecord[]
-): ChainableFunction<XmlElement, XmlElement> {
+): ChainableFunction<MaybeElement, MaybeElement> {
   return pipe(
     removeChildrenByName('gmd:source'),
     appendChildren(

@@ -85,7 +85,7 @@ export class ResultsListContainerComponent implements OnInit {
 
   ngOnInit(): void {
     this.layoutConfig$ = this.facade.layout$.pipe(
-      map((layout) => this.resultsLayoutConfig[layout])
+      map((layout) => this.resultsLayoutConfig[layout as string])
     )
 
     if (this.layout) {
@@ -100,7 +100,7 @@ export class ResultsListContainerComponent implements OnInit {
           )
         }
       }),
-      map((records) => !!records[0]?.extras.qualityScore)
+      map((records) => !!records[0]?.extras!.qualityScore)
     )
 
     this.error$ = this.facade.error$
@@ -145,6 +145,6 @@ export class ResultsListContainerComponent implements OnInit {
     )
       return null
     const urlKind = tokenMap[metadata.kind]
-    return urlKind.replace('${uuid}', metadata.uniqueIdentifier)
+    return urlKind!.replace('${uuid}', metadata.uniqueIdentifier)
   }
 }

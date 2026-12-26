@@ -53,7 +53,7 @@ export class OrganizationPageComponent implements OnInit {
           (organization) =>
             organization.name.replaceAll('/', '') === pathParams['name']
         )
-        return of(organization)
+        return of(organization as Organization)
       }),
       tap((organization) => {
         if (organization) {

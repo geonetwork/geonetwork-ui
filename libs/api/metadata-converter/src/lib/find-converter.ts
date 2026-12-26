@@ -38,7 +38,7 @@ function findDcatContentType(document: string) {
 
 export function findConverterForStandard(
   standard: MetadataStandard,
-  dcatContentType?: ContentType
+  dcatContentType?: ContentType | null
 ): BaseConverter<string> {
   switch (standard) {
     case 'iso19115-3':
@@ -46,7 +46,7 @@ export function findConverterForStandard(
     case 'iso19139':
       return new Iso19139Converter()
     case 'dcat-ap':
-      return new DcatApConverter(dcatContentType)
+      return new DcatApConverter(dcatContentType as ContentType)
     default:
       throw new Error(`No converter found for the standard: ${standard}`)
   }

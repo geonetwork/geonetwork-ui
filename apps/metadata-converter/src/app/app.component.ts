@@ -1,3 +1,4 @@
+import { BaseConverter } from '@geonetwork-ui/api/metadata-converter'
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { StatusComponent } from './components/status/status.component'
@@ -21,7 +22,7 @@ export class AppComponent {
 
   get originalFormat(): string {
     const converter = this.statusComponent?.currentConverter
-    return getFormatName(converter)
+    return getFormatName(converter as BaseConverter<string>)
   }
 
   currentFormat: string
@@ -37,7 +38,7 @@ export class AppComponent {
     this.formComponent.record = record
   }
   onFileSelect(event: Event) {
-    const files = (event.target as HTMLInputElement).files
+    const files = (event.target as HTMLInputElement).files as FileList
     if (files.length === 0) {
       console.warn('no file selected')
       return
@@ -47,7 +48,7 @@ export class AppComponent {
     this.statusComponent.startReadingFile()
     reader.readAsText(file, 'UTF-8')
     reader.onload = (evt) => {
-      const text = evt.target.result as string
+      const text = evt.target!.result as string
       this.statusComponent.referenceMetadata = text
       this.statusComponent.currentMetadata = text
     }

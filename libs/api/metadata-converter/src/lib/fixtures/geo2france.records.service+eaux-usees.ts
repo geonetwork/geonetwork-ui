@@ -86,7 +86,7 @@ export const GEO2FRANCE_SERVICE_EAUXUSEES_RECORD: ServiceRecord = {
     },
     {
       thesaurus: {
-        id: null,
+        id: null as unknown as string,
         name: 'Champ géographique',
       },
       label: 'National',
@@ -105,7 +105,7 @@ export const GEO2FRANCE_SERVICE_EAUXUSEES_RECORD: ServiceRecord = {
     },
     {
       thesaurus: {
-        id: null,
+        id: null as unknown as string,
         name: 'COMMISSION REGULATION (EC) No 1205/2008 of 3 December 2008 implementing Directive 2007/2/EC of the European Parliament and of the Council as regards metadata, Part D 4, Classification of Spatial Data Services',
       },
       label: 'Service d’accès aux éléments',
@@ -114,7 +114,7 @@ export const GEO2FRANCE_SERVICE_EAUXUSEES_RECORD: ServiceRecord = {
     },
     {
       thesaurus: {
-        id: null,
+        id: null as unknown as string,
         name: 'INSPIRE priority data set',
       },
       label: 'Directive 2012/18/EU',
@@ -123,7 +123,7 @@ export const GEO2FRANCE_SERVICE_EAUXUSEES_RECORD: ServiceRecord = {
     },
     {
       thesaurus: {
-        id: null,
+        id: null as unknown as string,
         name: 'INSPIRE priority data set',
       },
       label:

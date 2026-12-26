@@ -1,5 +1,5 @@
 import { DataItem } from '../model'
-import { Feature } from 'geojson'
+import type { Geometry } from 'geojson'
 import { DataType, StructRow, Table, Vector } from 'apache-arrow'
 import { GEOMETRY_COLUMN_ALIAS } from './sql-utils'
 
@@ -10,10 +10,11 @@ export function arrowTableToDataItems(
 
   return table.toArray().map((row: StructRow) => {
     const rowJson = row.toJSON()
-    const feature: Feature = {
+    const properties: Record<string, unknown> = {}
+    const feature: DataItem = {
       type: 'Feature',
-      geometry: null,
-      properties: {},
+      geometry: null as unknown as Geometry,
+      properties,
     }
     const keys = Object.keys(rowJson)
     for (let i = 0; i < keys.length; i++) {
@@ -30,7 +31,7 @@ export function arrowTableToDataItems(
       }
       // rename columns with empty name
       if (!key) {
-        feature.properties['unknown'] = value
+        properties['unknown'] = value
         continue
       }
       // assign properties that look like an id to the geojson `id` field
@@ -56,7 +57,7 @@ export function arrowTableToDataItems(
         feature.geometry = JSON.parse(value)
         continue
       }
-      feature.properties[key] = value
+      properties[key] = value
     }
     return feature
   })

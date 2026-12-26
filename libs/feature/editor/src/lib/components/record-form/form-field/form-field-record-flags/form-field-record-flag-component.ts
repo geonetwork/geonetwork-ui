@@ -44,12 +44,15 @@ export class FormFieldRecordFlagComponent {
   private record = toSignal(this.editorFacade.record$)
 
   recordKind = toSignal(
-    this.editorFacade.record$.pipe(map((record) => record.kind))
+    this.editorFacade.record$.pipe(map((record) => record!.kind))
   )
   initialValue$ = this.editorFacade.record$.pipe(
     filter((record) => !!record),
     switchMap((record) =>
-      this.repository.getRecordFlag(record.uniqueIdentifier, this.flagName())
+      this.repository.getRecordFlag(
+        record.uniqueIdentifier,
+        this.flagName() as RecordFlag
+      )
     )
   )
 
@@ -58,7 +61,11 @@ export class FormFieldRecordFlagComponent {
       return
     }
     this.repository
-      .setRecordFlag(this.record().uniqueIdentifier, this.flagName(), enabled)
+      .setRecordFlag(
+        this.record()!.uniqueIdentifier as string,
+        this.flagName() as RecordFlag,
+        enabled
+      )
       .subscribe({
         next: () => {
           // do nothing

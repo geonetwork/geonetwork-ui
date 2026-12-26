@@ -95,7 +95,7 @@
       (click)="lessResult()"
       [class]="
         'px-4 py-2 text-white rounded transition ' +
-        ((page$ | async) <= 1
+        ((page$ | async)! <= 1
           ? 'bg-gray-400 cursor-not-allowed  '
           : 'bg-primary/50  hover:bg-primary')
       "
@@ -118,7 +118,7 @@
       (click)="moreResult()"
       [class]="
         'bg-primary/50 px-4 py-2 text-white rounded transition ' +
-        ((page$ | async) >= (pageMax$ | async)
+        ((page$ | async)! >= (pageMax$ | async)!
           ? 'bg-gray-400 cursor-not-allowed  '
           : 'bg-primary/50  hover:bg-primary')
       "

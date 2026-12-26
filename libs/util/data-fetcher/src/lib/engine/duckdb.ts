@@ -44,7 +44,7 @@ export class Engine {
 
   private async makeInit(): Promise<Engine> {
     const bundle = await duckdb.selectBundle(JSDELIVR_BUNDLES)
-    let worker_url = bundle.mainWorker
+    let worker_url = bundle.mainWorker as string
 
     // this is necessary to let browsers execute WASM code coming from a cross-origin host
     if (worker_url.startsWith('https://')) {

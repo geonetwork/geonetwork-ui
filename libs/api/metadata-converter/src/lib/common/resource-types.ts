@@ -32,18 +32,18 @@ type PossibleResourceTypesGrouped = {
 export const PossibleResourceTypesDefinition = Object.entries(
   PossibleResourceTypes
 ).reduce(
-  (acc, [key, val]) => ((acc[val] ??= []).push(key), acc),
-  {}
-) as PossibleResourceTypesGrouped
+  (acc, [key, val]) => ((acc[val] ??= []).push(key as KindType), acc),
+  {} as PossibleResourceTypesGrouped
+)
 
-export function getResourceType(type: string): RecordKind {
+export function getResourceType(type: string | null): RecordKind {
   return (
     PossibleResourceTypes[type as keyof typeof PossibleResourceTypes] ||
     'dataset'
   )
 }
 
-export function getReuseType(type: string): ReuseType {
+export function getReuseType(type: string | null): ReuseType | undefined {
   const possibleReuseTypes = {
     application: 'application',
     map: 'map',

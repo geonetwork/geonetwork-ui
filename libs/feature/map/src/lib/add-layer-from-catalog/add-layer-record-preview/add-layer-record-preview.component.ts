@@ -65,13 +65,13 @@ export class AddLayerRecordPreviewComponent extends RecordPreviewComponent {
       return of({
         url: link.url.toString(),
         type: 'wms',
-        name: link.name,
+        name: link.name as string,
       })
     } else if (link.accessServiceProtocol === 'wmts') {
       return of({
         url: link.url.toString(),
         type: 'wmts',
-        name: link.name,
+        name: link.name as string,
       })
     }
     return throwError(() => 'protocol not supported')

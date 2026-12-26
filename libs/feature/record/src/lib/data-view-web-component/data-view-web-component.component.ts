@@ -44,7 +44,7 @@ export class DataViewWebComponentComponent {
           }/gn-wc.js"></script>
 <gn-dataset-view-chart
           api-url="${new URL(
-            this.config.basePath,
+            this.config.basePath as string,
             window.location.origin
           ).toString()}"${
             this.proxyPath
@@ -72,7 +72,7 @@ export class DataViewWebComponentComponent {
         }/gn-wc.js"></script>
 <gn-dataset-view-table
           api-url="${new URL(
-            this.config.basePath,
+            this.config.basePath as string,
             window.location.origin
           ).toString()}"${
             this.proxyPath
@@ -94,7 +94,7 @@ export class DataViewWebComponentComponent {
         }/gn-wc.js"></script>
 <gn-dataset-view-map
           api-url="${new URL(
-            this.config.basePath,
+            this.config.basePath as string,
             window.location.origin
           ).toString()}"${
             this.proxyPath

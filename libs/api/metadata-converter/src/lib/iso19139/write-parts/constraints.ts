@@ -26,12 +26,12 @@ import { findOrCreateIdentification } from './identification'
 export function createConstraint(
   constraint: Constraint,
   type: 'legal' | 'security' | 'other',
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ) {
   const writeText =
     'url' in constraint
       ? writeLocalizedAnchor(
-          constraint.url,
+          constraint.url as URL,
           constraint.text,
           constraint.translations?.text,
           defaultLanguage
@@ -192,7 +192,7 @@ export function removeLicenses() {
 
 export function createLicense(
   license: Constraint,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ) {
   return pipe(
     createNestedElement('gmd:resourceConstraints', 'gmd:MD_LegalConstraints'),
@@ -216,7 +216,7 @@ export function createLicense(
       pipe(
         createElement('gmd:otherConstraints'),
         'url' in license
-          ? writeAnchor(license.url, license.text)
+          ? writeAnchor(license.url as URL, license.text)
           : writeLocalizedCharacterString(
               license.text,
               license.translations?.text,

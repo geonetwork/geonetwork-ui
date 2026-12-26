@@ -46,7 +46,7 @@ export class FormFieldKeywordsComponent {
     const filteredKeywords = await firstValueFrom(
       this.editorFacade.record$.pipe(
         map((record) =>
-          record.keywords.filter(
+          record!.keywords.filter(
             (k) =>
               k.type === 'place' || // get back place keyword
               SPATIAL_SCOPES.some(

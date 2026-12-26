@@ -24,7 +24,7 @@ import { namePartsToFull } from '../../iso19139/utils/individual-name'
 
 export function appendResponsibleParty(
   contact: Individual,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ) {
   const fullName = namePartsToFull(contact.firstName, contact.lastName)
 

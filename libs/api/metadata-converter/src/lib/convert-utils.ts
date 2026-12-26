@@ -21,11 +21,12 @@ export function isEqual<
   } else if (a instanceof URL && b instanceof URL) {
     return a.toString() === b.toString()
   } else if (a instanceof Object && b instanceof Object) {
-    const aKeys = Object.keys(a)
-    const bKeys = Object.keys(b)
+    const aObject = a as Record<string, unknown>
+    const bObject = b as Record<string, unknown>
+    const aKeys = Object.keys(aObject)
     return (
-      aKeys.length === bKeys.length &&
-      aKeys.every((key) => isEqual(a[key], b[key]))
+      aKeys.length === Object.keys(bObject).length &&
+      aKeys.every((key) => isEqual(aObject[key], bObject[key]))
     )
   }
   return a === b
@@ -40,7 +41,10 @@ export function getFieldChangeChecker(
   originalRecord: CatalogRecord
 ): (name: CatalogRecordKeys) => boolean {
   const isDifferent = (name: CatalogRecordKeys) =>
-    !isEqual(record[name], originalRecord[name])
+    !isEqual(
+      record[name as keyof CatalogRecord],
+      originalRecord[name as keyof CatalogRecord]
+    )
   const languagesChanged = isDifferent('otherLanguages')
   return (name) =>
     isDifferent(name) || (languagesChanged && isFieldTranslatable(name))

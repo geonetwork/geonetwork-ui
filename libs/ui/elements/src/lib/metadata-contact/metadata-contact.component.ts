@@ -63,6 +63,6 @@ export class MetadataContactComponent {
   }
 
   onOrganizationClick() {
-    this.organizationClick.emit(this.shownOrganization)
+    this.organizationClick.emit(this.shownOrganization as Organization)
   }
 }

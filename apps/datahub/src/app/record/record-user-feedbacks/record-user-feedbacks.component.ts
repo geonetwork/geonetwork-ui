@@ -90,8 +90,8 @@ export class RecordUserFeedbacksComponent implements OnInit, OnDestroy {
 
   isNewCommentEmpty = true
 
-  activeUser$: Observable<UserModel>
-  activeUser?: UserModel
+  activeUser$: Observable<UserModel | null>
+  activeUser: UserModel | null | undefined
   isActiveUserMetadaEditor = false
 
   loginUrl = this.authService.loginUrl
@@ -166,11 +166,11 @@ export class RecordUserFeedbacksComponent implements OnInit, OnDestroy {
             try {
               this.activeUser = activeUser
 
-              const userFeedbacksParents = userFeedbacks
+              const userFeedbacksParents = userFeedbacks!
                 .filter((feedback) => !feedback.parentUuid)
                 .sort(selectedSortingStrategy)
 
-              const userFeedbacksAnswers = userFeedbacks
+              const userFeedbacksAnswers = userFeedbacks!
                 .filter((feedback) => feedback.parentUuid)
                 .sort(this.sortByDateFromOldestToNewest)
 
@@ -245,14 +245,14 @@ export class RecordUserFeedbacksComponent implements OnInit, OnDestroy {
     if (this.newComment.trim() === '') return
 
     const newUserFeedback: UserFeedback = {
-      uuid: undefined,
+      uuid: undefined as unknown as string,
       comment: this.newComment,
       metadataUUID: this.metadataUuid,
-      parentUuid: null,
+      parentUuid: null as unknown as undefined,
       published: true,
       date: new Date(),
-      authorUserId: this.activeUser?.id,
-      authorEmail: this.activeUser?.email,
+      authorUserId: this.activeUser?.id as string,
+      authorEmail: this.activeUser?.email as string,
       authorName: `${this.activeUser?.name} ${this.activeUser?.surname}`,
     }
 

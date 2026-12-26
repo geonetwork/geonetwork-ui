@@ -49,7 +49,7 @@ export class SearchPageComponent implements OnInit {
   searchFacade = inject(SearchFacade)
 
   metadataQualityDisplay: boolean
-  displayRecordKindFilter
+  displayRecordKindFilter: boolean
 
   ngOnInit() {
     this.searchFacade.setResultsLayout('ROW')
@@ -58,7 +58,7 @@ export class SearchPageComponent implements OnInit {
       getMetadataQualityConfig() || ({} as MetadataQualityConfig)
     this.metadataQualityDisplay = metadataQualityConfig.ENABLED
 
-    const searchConfig: SearchConfig = getOptionalSearchConfig()
+    const searchConfig: SearchConfig = getOptionalSearchConfig() as SearchConfig
     if (searchConfig?.LIMIT) this.searchFacade.setPageSize(searchConfig.LIMIT)
     this.displayRecordKindFilter =
       searchConfig?.RECORD_KIND_QUICK_FILTER !== false

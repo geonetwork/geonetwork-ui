@@ -1,3 +1,4 @@
+import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { inject, Injectable } from '@angular/core'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 import { debounceTime, EMPTY, filter, of, withLatestFrom } from 'rxjs'
@@ -30,7 +31,12 @@ export class EditorEffects {
       ),
       switchMap(([{ publish }, record, recordSource, fieldsConfig]) =>
         this.editorService
-          .saveRecord(record, recordSource, fieldsConfig, publish)
+          .saveRecord(
+            record as CatalogRecord,
+            recordSource,
+            fieldsConfig,
+            publish
+          )
           .pipe(
             switchMap(([savedRecord, savedRecordSource]) => {
               const actions: Action[] = [EditorActions.saveRecordSuccess()]
@@ -69,13 +75,15 @@ export class EditorEffects {
         ofType(EditorActions.saveRecordSuccess),
         withLatestFrom(this.store.select(selectRecord)),
         switchMap(([_, record]) => {
-          if (record.uniqueIdentifier !== null) {
-            this.plateformService.cleanRecordAttachments(record).subscribe({
-              next: (_) => undefined,
-              error: (err) => {
-                console.error(err)
-              },
-            })
+          if (record!.uniqueIdentifier !== null) {
+            this.plateformService
+              .cleanRecordAttachments(record as CatalogRecord)
+              .subscribe({
+                next: (_) => undefined,
+                error: (err) => {
+                  console.error(err)
+                },
+              })
           }
           return EMPTY
         }),
@@ -109,7 +117,10 @@ export class EditorEffects {
         this.store.select(selectRecordSource)
       ),
       switchMap(([, record, recordSource]) =>
-        this.editorService.saveRecordAsDraft(record, recordSource)
+        this.editorService.saveRecordAsDraft(
+          record as CatalogRecord,
+          recordSource
+        )
       ),
       map(() => EditorActions.draftSaveSuccess())
     )
@@ -119,7 +130,9 @@ export class EditorEffects {
     this.actions$.pipe(
       ofType(EditorActions.undoRecordDraft),
       withLatestFrom(this.store.select(selectRecord)),
-      switchMap(([, record]) => this.editorService.undoRecordDraft(record)),
+      switchMap(([, record]) =>
+        this.editorService.undoRecordDraft(record as CatalogRecord)
+      ),
       map(([record, recordSource]) =>
         EditorActions.openRecord({
           record,

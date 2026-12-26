@@ -15,7 +15,7 @@ export class EditorService {
   // returns the record as it was when saved, alongside its source
   saveRecord(
     record: CatalogRecord,
-    recordSource: string,
+    recordSource: string | null,
     fieldsConfig: EditorConfig,
     publish: boolean
   ): Observable<[CatalogRecord, string]> {
@@ -29,7 +29,7 @@ export class EditorService {
     for (const field of fields) {
       if (field.onSaveProcess && field.model) {
         const { evaluator } = evaluate(field.onSaveProcess)
-        savedRecord[field.model] = evaluator({
+        ;(savedRecord as Record<string, unknown>)[field.model] = evaluator({
           globals: {
             record,
           },
@@ -38,7 +38,7 @@ export class EditorService {
     }
 
     return this.recordsRepository
-      .saveRecord(savedRecord, recordSource, publish)
+      .saveRecord(savedRecord, recordSource as string, publish)
       .pipe(
         switchMap((uniqueIdentifier) =>
           this.recordsRepository.openRecordForEdition(uniqueIdentifier)
@@ -47,7 +47,14 @@ export class EditorService {
           // if saving was successful, the original draft can be discarded
           this.recordsRepository.clearRecordDraft(record.uniqueIdentifier)
         }),
-        map(([record, recordSource]) => [record, recordSource])
+        map((opened) => {
+          const [record, recordSource] = opened as [
+            CatalogRecord,
+            string,
+            boolean,
+          ]
+          return [record, recordSource]
+        })
       )
   }
 
@@ -55,24 +62,26 @@ export class EditorService {
   // note: onSave processes are not run for drafts
   saveRecordAsDraft(
     record: CatalogRecord,
-    recordSource: string
+    recordSource: string | null
   ): Observable<void> {
     record.recordUpdated = new Date()
     return this.recordsRepository
-      .saveRecordAsDraft(record, recordSource)
-      .pipe(map(() => undefined))
+      .saveRecordAsDraft(record, recordSource as string)
+      .pipe(map((): void => undefined))
   }
 
   undoRecordDraft(
     record: CatalogRecord
   ): Observable<[CatalogRecord, string, boolean]> {
     this.recordsRepository.clearRecordDraft(record.uniqueIdentifier)
-    return this.recordsRepository.openRecordForEdition(record.uniqueIdentifier)
+    return this.recordsRepository.openRecordForEdition(
+      record.uniqueIdentifier
+    ) as Observable<[CatalogRecord, string, boolean]>
   }
 
   hasRecordChangedSinceDraft(
     localRecord: CatalogRecord
-  ): Observable<{ user: string; date: Date }> {
+  ): Observable<{ user: string | undefined; date: Date | undefined }> {
     return this.recordsRepository.hasRecordChangedSinceDraft(localRecord)
   }
 }

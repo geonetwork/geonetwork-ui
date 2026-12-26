@@ -93,14 +93,14 @@ export class FormFieldOnlineResourcesComponent {
 
   private allResources: OnlineResource[] = []
   notLinkResources: OnlineNotLinkResource[] = []
-  uploadProgress = undefined
-  uploadSubscription: Subscription = null
-  newService = <DatasetServiceDistribution>{
+  uploadProgress: number | undefined = undefined
+  uploadSubscription: Subscription | null = null
+  newService = <DatasetServiceDistribution>(<unknown>{
     type: 'service',
     accessServiceProtocol: 'ogcFeatures',
     identifierInService: '',
     url: undefined,
-  }
+  })
 
   protected MAX_UPLOAD_SIZE_MB = MAX_UPLOAD_SIZE_MB
 

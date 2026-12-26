@@ -35,7 +35,7 @@ export class FormFieldLicenseComponent implements OnInit {
     value: license,
   }))
 
-  selectedLicence: string
+  selectedLicence: string | undefined
 
   ngOnInit(): void {
     if (this.recordLicences.length === 0) {

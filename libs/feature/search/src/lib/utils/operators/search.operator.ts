@@ -18,7 +18,7 @@ export function switchMapWithSearchId<A extends AbstractAction, T>(
       mergeMap(
         (action) =>
           new Observable((observer: Observer<T>) => {
-            const { id: searchId } = action
+            const searchId = action.id as string
             const observable = project(action)
             if (subscriptionsBySearchId[searchId]) {
               subscriptionsBySearchId[searchId].unsubscribe()

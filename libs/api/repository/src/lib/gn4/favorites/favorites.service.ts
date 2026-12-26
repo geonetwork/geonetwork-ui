@@ -62,10 +62,10 @@ export class FavoritesService {
       }),
       switchMap(([favorites, userId]) =>
         this.userSelectionsService
-          .addToUserSelection(SELECTION_ID, userId, uuids)
+          .addToUserSelection(SELECTION_ID, userId as number, uuids)
           .pipe(tap(() => this.emitAddedFavorites(favorites, uuids)))
       ),
-      map(() => undefined),
+      map((): void => undefined),
       catchError((e) =>
         throwError(
           new Error(
@@ -85,10 +85,10 @@ export class FavoritesService {
       }),
       switchMap(([favorites, userId]) =>
         this.userSelectionsService
-          .deleteFromUserSelection(SELECTION_ID, userId, uuids)
+          .deleteFromUserSelection(SELECTION_ID, userId as number, uuids)
           .pipe(tap(() => this.emitRemovedFavorites(favorites, uuids)))
       ),
-      map(() => undefined),
+      map((): void => undefined),
       catchError((e) =>
         throwError(
           new Error(

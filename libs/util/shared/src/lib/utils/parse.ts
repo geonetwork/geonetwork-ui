@@ -4,8 +4,8 @@
  */
 export const PARSE_DELIMITER = '^^^'
 
-export const parse = (path) => {
-  const fn = (obj) => {
+export const parse = (path: string) => {
+  const fn = (obj: any) => {
     const paths = path.split(PARSE_DELIMITER)
     let current = obj
 
@@ -18,7 +18,7 @@ export const parse = (path) => {
     }
     return current
   }
-  fn.assign = (obj, value) => {
+  fn.assign = (obj: any, value: unknown) => {
     const paths = path.split(PARSE_DELIMITER)
     let current = obj
 

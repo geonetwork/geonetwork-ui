@@ -14,6 +14,7 @@ import {
   FieldAggregation,
   getJsonDataItemsProxy,
   PropertyInfo,
+  DataItem,
 } from '@geonetwork-ui/data-fetcher'
 import {
   DropdownChoice,
@@ -91,7 +92,7 @@ export class ChartViewComponent {
       this.aggregation$.next('sum')
     }
   }
-  private currentLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
+  private currentLink$ = new BehaviorSubject<DatasetOnlineResource | null>(null)
 
   @Input() set aggregation(value: FieldAggregation[0]) {
     this.aggregation$.next(value)
@@ -101,12 +102,12 @@ export class ChartViewComponent {
   @Input() set xProperty(value: string) {
     this.xProperty$.next(value)
   }
-  xProperty$ = new BehaviorSubject<string>(undefined)
+  xProperty$ = new BehaviorSubject<string | undefined>(undefined)
 
   @Input() set yProperty(value: string) {
     this.yProperty$.next(value)
   }
-  yProperty$ = new BehaviorSubject<string>(undefined)
+  yProperty$ = new BehaviorSubject<string | undefined>(undefined)
 
   @Input() set chartType(value: InputChartType) {
     this.chartType$.next(value)
@@ -135,8 +136,8 @@ export class ChartViewComponent {
   )
 
   loading = false
-  error = null
-  errorInfo = null
+  error: string | null = null
+  errorInfo: string | null = null
 
   typeChoices: DropdownChoice<InputChartType>[] = [
     { label: 'chart.type.bar', value: 'bar' },
@@ -228,7 +229,7 @@ export class ChartViewComponent {
         .groupBy(['distinct', xProp])
         .aggregate(fieldAgg)
         .read()
-        .catch((error) => {
+        .catch((error): DataItem[] => {
           this.handleError(error)
           return []
         })
@@ -267,7 +268,7 @@ export class ChartViewComponent {
 
   setProperties(
     dataset: BaseReader,
-    catalog: DatasetFeatureCatalog
+    catalog: DatasetFeatureCatalog | null
   ): Promise<PropertyInfo[]> {
     return dataset.properties
       .then((properties) => {
@@ -285,7 +286,7 @@ export class ChartViewComponent {
           return p
         })
       })
-      .catch((error) => {
+      .catch((error): PropertyInfo[] => {
         this.handleError(error)
         return []
       })

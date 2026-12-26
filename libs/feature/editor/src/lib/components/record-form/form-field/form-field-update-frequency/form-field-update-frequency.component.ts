@@ -98,7 +98,7 @@ export class FormFieldUpdateFrequencyComponent implements OnInit {
   }
 
   get selectedFrequency(): string {
-    if (!this.value) return null
+    if (!this.value) return null as unknown as string
     if (typeof this.value === 'string') return this.value
     const { updatedTimes, per } = this.value
     return `${per}.${updatedTimes}`

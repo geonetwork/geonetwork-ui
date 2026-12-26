@@ -122,9 +122,9 @@ export class NotifyReuseFormComponent implements OnDestroy {
 
   isFormValid = computed(
     () =>
-      this.titleInput().isValid() &&
-      this.urlInput().isValid() &&
-      this.emailInput().isValid()
+      this.titleInput()!.isValid() &&
+      this.urlInput()!.isValid() &&
+      this.emailInput()!.isValid()
   )
 
   clearInputs() {
@@ -156,7 +156,10 @@ export class NotifyReuseFormComponent implements OnDestroy {
     })
 
     this.overlayRef.attach(
-      new TemplatePortal(this.templateRef(), this.viewContainerRef)
+      new TemplatePortal(
+        this.templateRef() as TemplateRef<HTMLElement>,
+        this.viewContainerRef
+      )
     )
     this.overlayRef.backdropClick().subscribe(() => this.closeOverlay())
     this.isOpen.set(true)
@@ -192,12 +195,12 @@ export class NotifyReuseFormComponent implements OnDestroy {
     const contact: Individual = {
       email: this.email(),
       role: 'point_of_contact',
-      organization: { name: this.me()?.organisation },
+      organization: { name: this.me()?.organisation as string },
     }
     const reuseRecord: ReuseRecord = {
       kind: 'reuse',
       reuseType: 'application',
-      uniqueIdentifier: null,
+      uniqueIdentifier: null as unknown as string,
       title: this.title(),
       abstract: '',
       overviews: [],
@@ -234,7 +237,7 @@ export class NotifyReuseFormComponent implements OnDestroy {
         this.loading.set(false)
         this.closeOverlay()
         navigateToLightEdit(
-          this.reuseFormUrl,
+          this.reuseFormUrl as string,
           this.locationStrategy.getBaseHref(),
           uniqueIdentifier
         )

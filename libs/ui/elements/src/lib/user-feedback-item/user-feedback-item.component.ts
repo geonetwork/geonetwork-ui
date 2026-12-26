@@ -66,7 +66,7 @@ export class UserFeedbackItemComponent implements OnInit {
 
     const newAnswer: UserFeedback = {
       ...this.userFeedbackParent,
-      uuid: undefined,
+      uuid: undefined as unknown as string,
       published: true,
       comment: this.newAnswer,
       parentUuid: this.userFeedbackParent.uuid,

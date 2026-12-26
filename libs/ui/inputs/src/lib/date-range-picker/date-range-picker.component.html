@@ -4,13 +4,13 @@
       matStartDate
       placeholder="Start date"
       [value]="startDate"
-      (dateInput)="startDateChange.emit($event.value)"
+      (dateInput)="startDateChange.emit($event.value!)"
     />
     <input
       matEndDate
       placeholder="End date"
       [value]="endDate"
-      (dateInput)="endDateChange.emit($event.value)"
+      (dateInput)="endDateChange.emit($event.value!)"
     />
   </mat-date-range-input>
 

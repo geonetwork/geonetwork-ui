@@ -248,10 +248,12 @@ function readPropertyAccess(state: ParserState) {
     return `Expected a property name after '${TOKEN_PROPERTY_ACCESS}' at position ${state.pos}, got '${readNext(state.expression, state.pos)}' instead`
   }
   const variable = state.symbol
-  state.evaluator = ({ globals }) =>
-    hasOwn(globals, variable) && hasOwn(globals[variable], property)
-      ? globals[variable][property]
+  state.evaluator = ({ globals }) => {
+    const target = hasOwn(globals, variable)
+      ? (globals[variable] as Record<string, unknown>)
       : undefined
+    return target && hasOwn(target, property) ? target[property] : undefined
+  }
   state.symbol = null
   return true
 }

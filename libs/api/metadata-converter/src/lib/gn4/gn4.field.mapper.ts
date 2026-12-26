@@ -60,8 +60,14 @@ export class Gn4FieldMapper {
       this.addExtra({ id: selectField(source, 'id') }, output),
     uuid: (output, source) => {
       const uuid = selectField<string>(source, 'uuid')
-      const landingPage = getAsUrl(this.metadataUrlService.getUrl(uuid))
-      return { ...output, uniqueIdentifier: uuid, landingPage }
+      const landingPage = getAsUrl(
+        this.metadataUrlService.getUrl(uuid as string)
+      )
+      return {
+        ...output,
+        uniqueIdentifier: uuid,
+        landingPage,
+      } as Partial<CatalogRecord>
     },
     qualityScore: (output, source) =>
       this.addExtra(
@@ -71,7 +77,7 @@ export class Gn4FieldMapper {
     resourceTitleObject: (output, source) => ({
       ...output,
       title: selectFallback(
-        selectTranslatedField(
+        selectTranslatedField<string>(
           source,
           'resourceTitleObject',
           this.getLocalizedIndexKey
@@ -104,7 +110,7 @@ export class Gn4FieldMapper {
             ...(description ? { description } : {}),
           },
         ],
-      }
+      } as Partial<CatalogRecord>
     },
     cl_topic: (output, source) => ({
       ...output,
@@ -112,8 +118,12 @@ export class Gn4FieldMapper {
         ...(output.topics || []),
         ...getAsArray(
           selectField<SourceWithUnknownProps[]>(source, 'cl_topic')
-        ).map((topic) =>
-          selectTranslatedValue<string>(topic, this.getLocalizedIndexKey)
+        ).map(
+          (topic) =>
+            selectTranslatedValue<string>(
+              topic,
+              this.getLocalizedIndexKey
+            ) as string
         ),
       ],
     }),
@@ -123,17 +133,18 @@ export class Gn4FieldMapper {
         selectField(getFirstValue(selectField(source, 'cl_status')), 'key')
       ),
     }),
-    cl_maintenanceAndUpdateFrequency: (output, source) => ({
-      ...output,
-      updateFrequency: getUpdateFrequencyFromFrequencyCode(
-        selectField(
-          getFirstValue(
-            selectField(source, 'cl_maintenanceAndUpdateFrequency')
-          ),
-          'key'
-        )
-      ),
-    }),
+    cl_maintenanceAndUpdateFrequency: (output, source) =>
+      ({
+        ...output,
+        updateFrequency: getUpdateFrequencyFromFrequencyCode(
+          selectField(
+            getFirstValue(
+              selectField(source, 'cl_maintenanceAndUpdateFrequency')
+            ),
+            'key'
+          )
+        ),
+      }) as Partial<CatalogRecord>,
     creationDateForResource: (output, source) => ({
       ...output,
       resourceCreated: toDate(
@@ -174,7 +185,7 @@ export class Gn4FieldMapper {
       return {
         ...output,
         defaultLanguage,
-      }
+      } as Partial<CatalogRecord>
     },
     otherLanguage: (output, source) => {
       const langList = getAsArray(selectField<string>(source, 'otherLanguage'))
@@ -187,7 +198,7 @@ export class Gn4FieldMapper {
       return {
         ...output,
         otherLanguages,
-      }
+      } as Partial<CatalogRecord>
     },
     mainLanguage: (output, source) => {
       const language = selectField<string>(source, 'mainLanguage')
@@ -291,18 +302,21 @@ export class Gn4FieldMapper {
         output,
         getAsArray(selectField(source, 'licenseObject'))
       ),
-    lineageObject: (output, source) => ({
-      ...output,
-      lineage: selectTranslatedField(
-        source,
-        'lineageObject',
-        this.getLocalizedIndexKey
-      ),
-    }),
+    lineageObject: (output, source) =>
+      ({
+        ...output,
+        lineage: selectTranslatedField(
+          source,
+          'lineageObject',
+          this.getLocalizedIndexKey
+        ),
+      }) as Partial<CatalogRecord>,
     userSavedCount: (output, source) =>
       this.addExtra(
         {
-          favoriteCount: parseInt(selectField(source, 'userSavedCount')),
+          favoriteCount: parseInt(
+            selectField<string>(source, 'userSavedCount') as string
+          ),
         },
         output
       ),
@@ -327,7 +341,7 @@ export class Gn4FieldMapper {
         getFirstValue(selectField(related, 'fcats')) ?? {},
         '_source'
       )
-      const featureCatalogIdentifier: string = selectField(
+      const featureCatalogIdentifier = selectField<string>(
         <SourceWithUnknownProps>fcatSource,
         'uuid'
       )
@@ -335,10 +349,10 @@ export class Gn4FieldMapper {
       const sourceOfIdentifiers: string[] = sourceOfLinks
         .filter((link) => link['origin'] === 'catalog')
         .map((link) => {
-          return selectField(
+          return selectField<string>(
             selectField(<SourceWithUnknownProps>link, '_source'),
             'uuid'
-          )
+          ) as string
         })
       const siblingLinks = getAsArray(selectField(related, 'siblings'))
       const siblings: AssociatedRecord[] = siblingLinks
@@ -347,7 +361,7 @@ export class Gn4FieldMapper {
           uniqueIdentifier: selectField<string>(
             selectField(<SourceWithUnknownProps>link, '_source'),
             'uuid'
-          ),
+          ) as string,
           associationType: getAssociationTypeFromCode(
             selectField<string>(
               selectField(<SourceWithUnknownProps>link, 'properties'),
@@ -362,7 +376,7 @@ export class Gn4FieldMapper {
           return selectField<string>(
             selectField(<SourceWithUnknownProps>link, '_source'),
             'uuid'
-          )
+          ) as string
         })
         .filter(
           (uuid) =>
@@ -396,7 +410,10 @@ export class Gn4FieldMapper {
         .filter(
           (link) => link['origin'] === 'catalog' && link['type'] === 'sources'
         )
-        .map((link) => selectField(<SourceWithUnknownProps>link, 'to'))
+        .map(
+          (link) =>
+            selectField<string>(<SourceWithUnknownProps>link, 'to') as string
+        )
 
       return sourcesIdentifiers && sourcesIdentifiers.length > 0
         ? this.addExtra(
@@ -497,7 +514,7 @@ export class Gn4FieldMapper {
             ...(end !== null ? { end: toDate(end) } : null),
           }
         }),
-      }
+      } as Partial<CatalogRecord>
     },
     resourceIdentifier: (output, source) => {
       const identifiers = getAsArray(selectField(source, 'resourceIdentifier'))
@@ -523,11 +540,11 @@ export class Gn4FieldMapper {
       return {
         ...output,
         resourceIdentifiers: mappedIdentifiers,
-      }
+      } as Partial<CatalogRecord>
     },
   }
 
-  private genericField = (output) => output
+  private genericField = (output: Partial<CatalogRecord>) => output
 
   private featureTypesField = (
     featureTypes: FeatureType[]
@@ -537,7 +554,9 @@ export class Gn4FieldMapper {
       ...(featureType.definition && {
         description: featureType.definition,
       }),
-      attributes: getAsArray(featureType.attributeTable ?? []).map((attr) => {
+      attributes: getAsArray<FeatureType['attributeTable'][number]>(
+        featureType.attributeTable ?? []
+      ).map((attr) => {
         const values = (attr.values ?? [])
           .filter((value) => value.code || value.label)
           .map((value) => ({
@@ -559,7 +578,11 @@ export class Gn4FieldMapper {
     output: Partial<CatalogRecord>,
     constraintArray: SourceWithUnknownProps[]
   ) => {
-    let outputField: string
+    let outputField:
+      | 'licenses'
+      | 'legalConstraints'
+      | 'securityConstraints'
+      | 'otherConstraints'
     switch (type) {
       case 'license':
         outputField = 'licenses'
@@ -574,8 +597,9 @@ export class Gn4FieldMapper {
         outputField = 'otherConstraints'
         break
     }
-    const outputArray: Constraint[] =
+    const outputArray = (
       outputField in output ? output[outputField] : []
+    ) as Constraint[]
     outputArray.push(
       ...constraintArray.map((item) => {
         const text = selectTranslatedValue(
@@ -600,7 +624,7 @@ export class Gn4FieldMapper {
     return fieldName in this.fields ? this.fields[fieldName] : this.genericField
   }
 
-  getLinkType(url: string, protocol?: string): OnlineResourceType {
+  getLinkType(url: string, protocol?: string | null): OnlineResourceType {
     if (!protocol) {
       return 'link'
     }
@@ -650,7 +674,10 @@ export class Gn4FieldMapper {
       ),
       selectField<string>(sourceLink, 'description')
     )
-    const descriptionLink = selectField<object>(sourceLink, 'descriptionObject')
+    const descriptionLink = selectField<{ link: string }>(
+      sourceLink,
+      'descriptionObject'
+    )
     const accessRestricted =
       descriptionLink &&
       'link' in descriptionLink &&
@@ -680,7 +707,7 @@ export class Gn4FieldMapper {
           type,
           url: url,
           accessServiceProtocol,
-          accessRestricted: accessRestricted,
+          accessRestricted: accessRestricted as boolean,
         }
       case 'link':
         return {

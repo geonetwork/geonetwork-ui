@@ -1,4 +1,5 @@
 import {
+  TemplateRef,
   ChangeDetectorRef,
   Component,
   ElementRef,
@@ -94,16 +95,19 @@ export class MultilingualPanelComponent implements OnDestroy {
   isMultilingual: boolean
   _record: CatalogRecord
   editTranslations: boolean
-  selectedLanguages = []
-  recordLanguages = []
+  selectedLanguages: string[] = []
+  recordLanguages: string[] = []
   formLanguage = ''
   @Input() set record(value: CatalogRecord) {
     this._record = value
     this.isMultilingual = value.otherLanguages.length > 0
     this.editTranslations = false
-    this.recordLanguages = [...value.otherLanguages, value.defaultLanguage]
+    this.recordLanguages = [
+      ...value.otherLanguages,
+      value.defaultLanguage as string,
+    ]
     this.selectedLanguages = this.recordLanguages
-    this.formLanguage = value.defaultLanguage
+    this.formLanguage = value.defaultLanguage as string
   }
   @ViewChildren('actionMenuButton', { read: ElementRef })
   actionMenuButtons!: QueryList<ElementRef>
@@ -204,7 +208,7 @@ export class MultilingualPanelComponent implements OnDestroy {
     this.editTranslations = false
   }
 
-  switchFormLang(lang) {
+  switchFormLang(lang: string) {
     // TO IMPLEMENT FURTHER
   }
 
@@ -281,7 +285,7 @@ export class MultilingualPanelComponent implements OnDestroy {
     return ''
   }
 
-  openActionMenu(item: string, template) {
+  openActionMenu(item: string, template: TemplateRef<unknown>) {
     this.isActionMenuOpen = true
     const index = this.sortLanguages(this.selectedLanguages).indexOf(item)
     const buttonElement = this.actionMenuButtons.toArray()[index]

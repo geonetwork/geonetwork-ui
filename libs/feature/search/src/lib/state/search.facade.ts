@@ -60,8 +60,8 @@ export class SearchFacade {
   })
 
   results$: Observable<CatalogRecord[]>
-  layout$: Observable<string>
-  sortBy$: Observable<SortByField>
+  layout$: Observable<string | undefined>
+  sortBy$: Observable<SortByField | undefined>
   isLoading$: Observable<boolean>
   totalPages$: Observable<number>
   currentPage$: Observable<number>
@@ -93,7 +93,9 @@ export class SearchFacade {
     this.results$ = this.store.pipe(select(getSearchResults, searchId))
     this.layout$ = this.store.pipe(select(getSearchResultsLayout, searchId))
     this.isLoading$ = this.store.pipe(select(getSearchResultsLoading, searchId))
-    this.searchFilters$ = this.store.pipe(select(getSearchFilters, searchId))
+    this.searchFilters$ = this.store.pipe(
+      select(getSearchFilters, searchId)
+    ) as Observable<FieldFilters>
     this.resultsHits$ = this.store.pipe(select(getSearchResultsHits, searchId))
     this.totalPages$ = this.store.pipe(select(totalPages, searchId))
     this.currentPage$ = this.store.pipe(select(currentPage, searchId))
@@ -105,11 +107,13 @@ export class SearchFacade {
       select(getSearchResultsAggregations, searchId)
     )
     this.sortBy$ = this.store.pipe(select(getSearchSortBy, searchId))
-    this.favoritesOnly$ = this.store.pipe(select(getFavoritesOnly, searchId))
+    this.favoritesOnly$ = this.store.pipe(
+      select(getFavoritesOnly, searchId)
+    ) as Observable<boolean>
     this.error$ = this.store.pipe(select(getError, searchId))
     this.spatialFilterEnabled$ = this.store.pipe(
       select(getSpatialFilterEnabled, searchId)
-    )
+    ) as Observable<boolean>
   }
 
   clearResults(): SearchFacade {

@@ -20,7 +20,7 @@
       [choices]="styleDropdownChoices$ | async"
       [selected]="selectedStyleId$ | async"
       [disabled]="
-        $safeNavigationMigration((styleDropdownChoices$ | async)?.length) <= 1
+        $safeNavigationMigration((styleDropdownChoices$ | async)?.length)! <= 1
       "
       (selectValue)="selectStyleToDisplay($event)"
     ></gn-ui-dropdown-selector>

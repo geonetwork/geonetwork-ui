@@ -27,7 +27,6 @@ export const Primary: StoryObj<UserFeedbackItemComponent> = {
       authorName: 'John Doe',
       date: new Date('2024-01-01T00:00:00Z'),
       comment: 'Sample comment',
-      parentUuid: null,
       uuid: '1',
       metadataUUID: '',
       authorUserId: '',

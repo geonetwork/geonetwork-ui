@@ -228,7 +228,7 @@ export class SpatialExtentDropdownComponent {
   handleFileError(error: DragAndDropFileInputError) {
     if (error === 'file-too-large') {
       this.setError(marker('search.filters.spatialExtent.error.fileTooLarge'), {
-        maxSize: this.maxFileSizeMb,
+        maxSize: this.maxFileSizeMb as number,
       })
     } else {
       this.setError(marker('search.filters.spatialExtent.error.invalidFormat'))

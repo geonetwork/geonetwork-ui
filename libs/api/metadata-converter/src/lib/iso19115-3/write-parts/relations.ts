@@ -26,7 +26,7 @@ export function writeLineage(record: DatasetRecord, rootEl: XmlElement) {
       'mrl:statement'
     ),
     writeLocalizedCharacterString(
-      record.lineage,
+      record.lineage as string,
       record.translations?.lineage,
       record.defaultLanguage
     )

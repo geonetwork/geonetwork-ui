@@ -57,7 +57,7 @@ export class RecordInternalLinksComponent {
     routerLink: string[]
     label: string
     queryParams: Record<string, string>
-  } = null
+  } | null = null
   @ViewChild(BlockListComponent) list: BlockListComponent
   metadataQualityDisplay: boolean
   recordUrlGetter = this.getRecordUrl.bind(this)
@@ -81,6 +81,6 @@ export class RecordInternalLinksComponent {
     )
       return null
     const urlKind = tokenMap[metadata.kind]
-    return urlKind.replace('${uuid}', metadata.uniqueIdentifier)
+    return urlKind!.replace('${uuid}', metadata.uniqueIdentifier)
   }
 }

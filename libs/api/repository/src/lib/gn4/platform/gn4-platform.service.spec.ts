@@ -590,9 +590,9 @@ describe('Gn4PlatformService', () => {
           'fre',
           10,
           0,
-          null,
+          undefined,
           ['external.theme.httpinspireeceuropaeutheme-theme'],
-          null,
+          undefined,
           '*road*'
         )
       })
@@ -683,9 +683,9 @@ describe('Gn4PlatformService', () => {
             'fre',
             10,
             0,
-            null,
+            undefined,
             ['external.theme.httpinspireeceuropaeutheme-theme'],
-            null,
+            undefined,
             '*road*'
           )
 
@@ -728,13 +728,13 @@ describe('Gn4PlatformService', () => {
       it('calls api service ', async () => {
         service.getKeywordsByUri('http://inspire.ec.europa.eu/theme/')
         expect(registriesApiService.searchKeywords).toHaveBeenCalledWith(
-          null,
+          undefined,
           'fre',
           1000,
           0,
-          null,
-          null,
-          null,
+          undefined,
+          undefined,
+          undefined,
           'http://inspire.ec.europa.eu/theme/*'
         )
       })
@@ -882,9 +882,9 @@ describe('Gn4PlatformService', () => {
           'fre',
           100,
           0,
-          null,
+          undefined,
           ['external.place.regions'],
-          null
+          undefined
         )
       })
       it('returns mapped thesaurus with translated values', async () => {

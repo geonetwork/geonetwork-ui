@@ -1,3 +1,4 @@
+import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { createFeatureSelector, createSelector } from '@ngrx/store'
 import { EDITOR_FEATURE_KEY, EditorState } from './editor.reducer'
 import { EditorSectionWithValues } from './editor.models'
@@ -51,7 +52,7 @@ export const selectRecordSections = createSelector(
       ...section,
       fieldsWithValues: section.fields.map((fieldConfig) => ({
         config: fieldConfig,
-        value: state.record?.[fieldConfig.model] ?? null,
+        value: state.record?.[fieldConfig.model as keyof CatalogRecord] ?? null,
       })),
     })) as EditorSectionWithValues[]
   }

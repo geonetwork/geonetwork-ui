@@ -1,12 +1,15 @@
 import {
   CatalogRecord,
   CatalogRecordKeys,
+  FieldTranslation,
   DatasetRecord,
   ModelTranslations,
   RecordKind,
   RecordTranslations,
   ReuseRecord,
   ServiceRecord,
+  LanguageCode,
+  Organization,
 } from '@geonetwork-ui/common/domain/model/record'
 import { XmlElement } from '@rgrove/parse-xml'
 import { BaseConverter } from '../base.converter'
@@ -237,17 +240,22 @@ export class Iso19139Converter extends BaseConverter<string> {
   }
 
   protected afterRecordRead(record: CatalogRecord): CatalogRecord {
+    const defaultLanguage = record.defaultLanguage as LanguageCode
     function fixLanguages(target: { translations?: ModelTranslations }) {
       if (!('translations' in target)) return
-      for (const fieldName in target.translations) {
-        const fieldTranslations = target.translations[fieldName] ?? {}
+      const translations = target.translations as Record<
+        string,
+        FieldTranslation
+      >
+      for (const fieldName in translations) {
+        const fieldTranslations = translations[fieldName] ?? {}
         // remove redundant translations
-        if (record.defaultLanguage in fieldTranslations) {
-          delete fieldTranslations[record.defaultLanguage]
+        if (defaultLanguage in fieldTranslations) {
+          delete fieldTranslations[defaultLanguage]
         }
         // remove translated values if they have no translations
         if (Object.keys(fieldTranslations).length === 0) {
-          delete target.translations[fieldName]
+          delete translations[fieldName]
           continue
         }
         // add languages that have translations to the root language list
@@ -266,17 +274,19 @@ export class Iso19139Converter extends BaseConverter<string> {
     record.legalConstraints.map(fixLanguages)
     record.securityConstraints.map(fixLanguages)
     record.otherConstraints.map(fixLanguages)
-    record.contacts.map((c) => fixLanguages(c.organization))
-    record.contactsForResource.map((c) => fixLanguages(c.organization))
-    fixLanguages(record.ownerOrganization)
+    record.contacts.map((c) => fixLanguages(c.organization as Organization))
+    record.contactsForResource.map((c) =>
+      fixLanguages(c.organization as Organization)
+    )
+    fixLanguages(record.ownerOrganization as Organization)
     if (record.kind === 'dataset' || record.kind === 'reuse') {
       record.spatialExtents.map(fixLanguages)
     }
 
     // remove default language from otherLanguages list
-    if (record.otherLanguages.includes(record.defaultLanguage)) {
+    if (record.otherLanguages.includes(defaultLanguage)) {
       record.otherLanguages = record.otherLanguages.filter(
-        (lang) => lang !== record.defaultLanguage
+        (lang) => lang !== defaultLanguage
       )
     }
 
@@ -324,12 +334,12 @@ export class Iso19139Converter extends BaseConverter<string> {
       kind,
       otherLanguages,
       defaultLanguage,
-      ...(recordCreated && { recordCreated }),
-      ...(recordPublished && { recordPublished }),
+      ...(!!recordCreated && { recordCreated }),
+      ...(!!recordPublished && { recordPublished }),
       recordUpdated,
-      ...(resourceCreated && { resourceCreated }),
-      ...(resourceUpdated && { resourceUpdated }),
-      ...(resourcePublished && { resourcePublished }),
+      ...(!!resourceCreated && { resourceCreated }),
+      ...(!!resourceUpdated && { resourceUpdated }),
+      ...(!!resourcePublished && { resourcePublished }),
       title,
       abstract,
       ownerOrganization,
@@ -345,7 +355,7 @@ export class Iso19139Converter extends BaseConverter<string> {
       spatialExtents,
       onlineResources,
       translations: tr,
-      ...(landingPage && { landingPage }),
+      ...(!!landingPage && { landingPage }),
     } as CatalogRecord
   }
 
@@ -376,9 +386,9 @@ export class Iso19139Converter extends BaseConverter<string> {
         kind,
         status,
         lineage,
-        ...(sourceRecords && { sourceRecords }),
+        ...(!!sourceRecords && { sourceRecords }),
         associatedRecords,
-        ...(spatialRepresentation && { spatialRepresentation }),
+        ...(!!spatialRepresentation && { spatialRepresentation }),
         temporalExtents,
         updateFrequency,
         ...(featureTypeDescriptions?.length && { featureTypeDescriptions }),
@@ -395,7 +405,7 @@ export class Iso19139Converter extends BaseConverter<string> {
         ...this.readBaseRecord(rootEl, tr),
         kind,
         lineage,
-        ...(sourceRecords && { sourceRecords }),
+        ...(!!sourceRecords && { sourceRecords }),
         associatedRecords,
         temporalExtents,
         reuseType,

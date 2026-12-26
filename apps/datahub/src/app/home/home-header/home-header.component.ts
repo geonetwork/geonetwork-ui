@@ -87,8 +87,8 @@ export class HomeHeaderComponent {
 
   ROUTE_SEARCH = `${ROUTER_ROUTE_SEARCH}`
   SORT_BY_PARAMS = SortByEnum
-  searchConfig: SearchConfig = getOptionalSearchConfig()
-  showLanguageSwitcher = getGlobalConfig().LANGUAGES?.length > 0
+  searchConfig: SearchConfig = getOptionalSearchConfig() as SearchConfig
+  showLanguageSwitcher = (getGlobalConfig().LANGUAGES?.length ?? 0) > 0
   foregroundColor = getThemeConfig().HEADER_FOREGROUND_COLOR || '#ffffff'
   bannerKey = 'application-banner'
   translatedBannerMessage$ = this.platformService.translateKey(this.bannerKey)

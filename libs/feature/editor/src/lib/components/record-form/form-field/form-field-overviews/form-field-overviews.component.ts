@@ -38,8 +38,8 @@ export class FormFieldOverviewsComponent {
   @Output() valueChange: EventEmitter<Array<GraphicOverview>> =
     new EventEmitter()
 
-  uploadProgress = undefined
-  uploadSubscription: Subscription = null
+  uploadProgress: number | undefined = undefined
+  uploadSubscription: Subscription | null = null
 
   protected MAX_UPLOAD_SIZE_MB = MAX_UPLOAD_SIZE_MB
 

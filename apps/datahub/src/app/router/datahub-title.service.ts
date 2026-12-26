@@ -5,10 +5,10 @@ import { BehaviorSubject } from 'rxjs'
   providedIn: 'root',
 })
 export class TitleService {
-  private titleSubject = new BehaviorSubject<string>('')
+  private titleSubject = new BehaviorSubject<string | null>('')
   title$ = this.titleSubject.asObservable()
 
-  setTitle(newTitle: string) {
+  setTitle(newTitle: string | null) {
     this.titleSubject.next(newTitle)
   }
 }

@@ -154,10 +154,10 @@ export class DownloadsListComponent {
         (format) => format !== 'all' && format !== 'others'
       )
       return knownFormats.every(
-        (knownFormat) => !getFileFormat(link).includes(knownFormat)
+        (knownFormat) => !getFileFormat(link)!.includes(knownFormat)
       )
     }
-    return getFileFormat(link).includes(format)
+    return getFileFormat(link)!.includes(format)
   }
 
   getLinkFormat(link: DatasetDownloadDistribution) {

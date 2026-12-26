@@ -24,11 +24,11 @@ export class ViewportIntersectorComponent implements OnInit, OnDestroy {
   @Output() isInViewport = new EventEmitter<boolean>()
   @Output() entersViewport: Observable<void> = this.isInViewport.pipe(
     filter((inViewport) => inViewport),
-    map(() => undefined)
+    map((): void => undefined)
   )
   @Output() exitsViewport: Observable<void> = this.isInViewport.pipe(
     filter((inViewport) => !inViewport),
-    map(() => undefined)
+    map((): void => undefined)
   )
   observer?: IntersectionObserver
 

@@ -16,6 +16,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findChildrenElement,
   findNestedElement,
@@ -31,7 +32,7 @@ import {
   extractMandatoryUrl,
 } from './elements'
 
-export function extractStatus(): ChainableFunction<XmlElement, RecordStatus> {
+export function extractStatus(): ChainableFunction<MaybeElement, RecordStatus> {
   return pipe(
     findChildElement('gmd:MD_ProgressCode'),
     readAttribute('codeListValue'),
@@ -56,7 +57,7 @@ export function findIdentification() {
   )
 }
 
-export function readUniqueIdentifier(rootEl: XmlElement): string {
+export function readUniqueIdentifier(rootEl: XmlElement): string | null {
   return pipe(
     findChildElement('gmd:fileIdentifier', false),
     extractCharacterString()
@@ -71,18 +72,18 @@ export function readKind(rootEl: XmlElement): RecordKind {
   )(rootEl)
 }
 
-export function readReuseType(rootEl: XmlElement): ReuseType {
+export function readReuseType(rootEl: XmlElement): ReuseType | undefined {
   return pipe(
     findNestedElement('gmd:hierarchyLevel', 'gmd:MD_ScopeCode'),
     readAttribute('codeListValue'),
-    map((scopeCode): ReuseType => getReuseType(scopeCode))
+    map(getReuseType)
   )(rootEl)
 }
 
 export function readTitle(
   rootEl: XmlElement,
   translations: RecordTranslations
-): string {
+): string | null {
   return pipe(
     findIdentification(),
     findNestedElement('gmd:citation', 'gmd:CI_Citation', 'gmd:title'),
@@ -94,7 +95,7 @@ export function readTitle(
 export function readAbstract(
   rootEl: XmlElement,
   translations: RecordTranslations
-): string {
+): string | null {
   return pipe(
     findIdentification(),
     findChildElement('gmd:abstract', false),
@@ -142,11 +143,13 @@ export function readOtherLanguages(rootEl: XmlElement): LanguageCode[] {
     map((languages) =>
       languages.filter((lang): lang is LanguageCode => lang !== null)
     ),
-    map((languages) => (languages.length ? languages : [defaultLanguage]))
+    map((languages) =>
+      languages.length ? languages : [defaultLanguage as LanguageCode]
+    )
   )(rootEl)
 }
 
-export function readDefaultLanguage(rootEl: XmlElement): LanguageCode {
+export function readDefaultLanguage(rootEl: XmlElement): LanguageCode | null {
   return pipe(
     findChildElement('gmd:language', false),
     findChildElement('lan:LanguageCode'),

@@ -77,6 +77,6 @@ export class RecordPreviewFeedComponent extends RecordPreviewComponent {
     return false // FIXME: this doesn't make sense anymore, there should always be an owner org
   }
   get time() {
-    return this.timeFormat.format(this.record.recordCreated, Date.now())
+    return this.timeFormat.format(this.record.recordCreated as Date, Date.now())
   }
 }

@@ -50,7 +50,7 @@ function filterToSql(filter: FieldFilter): string {
 
 function aggregationToSql(aggregation: FieldAggregation): string {
   const operation = aggregation[0]
-  const field = aggregation[1]
+  const field = aggregation[1] as FieldName
 
   switch (operation) {
     case 'average':
@@ -77,14 +77,14 @@ function aggregationToSql(aggregation: FieldAggregation): string {
  */
 export function generateSqlQuery(
   tableName: string,
-  selected: FieldName[] = null,
-  filter: FieldFilter = null,
-  sort: FieldSort[] = null,
-  startIndex: number = null,
-  count: number = null,
-  groupBy: FieldGroupBy[] = null,
-  aggregations: FieldAggregation[] = null,
-  geometryColumn: string = null
+  selected: FieldName[] | null = null,
+  filter: FieldFilter | null = null,
+  sort: FieldSort[] | null = null,
+  startIndex: number | null = null,
+  count: number | null = null,
+  groupBy: FieldGroupBy[] | null = null,
+  aggregations: FieldAggregation[] | null = null,
+  geometryColumn: string | null = null
 ): string {
   let sqlSelect = 'SELECT *'
   const sqlFrom = ` FROM ${tableName}`

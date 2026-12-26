@@ -43,7 +43,7 @@ export class Gn4Converter extends BaseConverter<Gn4Record> {
       defaultLanguage: null,
       otherLanguages: [],
     }
-    const record = Object.keys(allKeys).reduce(
+    const record = Object.keys(allKeys).reduce<Partial<CatalogRecord>>(
       (prev, fieldName) =>
         this.fieldMapper.getMappingFn(fieldName)(prev, allKeys),
       emptyRecord

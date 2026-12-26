@@ -27,7 +27,7 @@ export class ResultsListComponent {
   @Input() layoutConfig: ResultsLayoutConfigItem =
     DEFAULT_RESULTS_LAYOUT_CONFIG['CARD']
   @Input() favoriteTemplate: TemplateRef<{ $implicit: CatalogRecord }>
-  @Input() recordUrlGetter: (record: CatalogRecord) => string
+  @Input() recordUrlGetter: (record: CatalogRecord) => string | null
   @Input() metadataQualityDisplay: boolean
   @Output() mdSelect = new EventEmitter<CatalogRecord>()
 }

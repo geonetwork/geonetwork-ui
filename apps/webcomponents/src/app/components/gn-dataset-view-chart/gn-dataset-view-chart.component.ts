@@ -34,7 +34,7 @@ export class GnDatasetViewChartComponent
   @Input() xProperty: string
   @Input() yProperty: string
   @Input() chartType: InputChartType
-  link: DatasetOnlineResource
+  link: DatasetOnlineResource | null
 
   async init() {
     super.init()

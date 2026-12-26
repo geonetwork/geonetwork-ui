@@ -31,7 +31,7 @@ import { matCloudDownloadOutline } from '@ng-icons/material-icons/outline'
 export class GpfApiDlListItemComponent implements OnInit {
   protected http = inject(HttpClient)
 
-  @Input() link
+  @Input() link: any
   @Input() color: string
   @Input() format: string
   @Input() isFromWfs: boolean
@@ -39,13 +39,13 @@ export class GpfApiDlListItemComponent implements OnInit {
 
   ngOnInit(): void {
     this.liste$ = this.http
-      .get(this.link['id'])
+      .get<{ entry: any[] }>(this.link['id'])
       .pipe(map((response) => response['entry']))
   }
 
   downloadListe(): void {
     this.http
-      .get(this.link['id'])
+      .get<{ entry: any[] }>(this.link['id'])
       .pipe(
         map((response) => response['entry']),
         mergeMap((response) => response)
@@ -53,7 +53,7 @@ export class GpfApiDlListItemComponent implements OnInit {
       .subscribe((reponse) => this.download(reponse['id']))
   }
 
-  download(url): void {
+  download(url: string): void {
     this.http.get(url).subscribe()
   }
 }

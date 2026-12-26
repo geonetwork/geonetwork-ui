@@ -48,7 +48,7 @@ const LINKS = {
 }
 
 type TableViewComponentInputs = {
-  link: string
+  link: keyof typeof LINKS
 }
 
 export const Primary: StoryObj<TableViewComponentInputs> = {

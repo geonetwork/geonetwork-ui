@@ -90,6 +90,12 @@ export function mapArray<U, V>(mapper: (el: U, index: number) => V) {
   return (input: Array<U>) => input.map(mapper)
 }
 
+export function filterArray<U, V extends U>(
+  filter: (el: U) => el is V
+): (input: Array<U>) => Array<V>
+export function filterArray<U>(
+  filter: (el: U) => boolean
+): (input: Array<U>) => Array<U>
 export function filterArray<U>(filter: (el: U) => boolean) {
   return (input: Array<U>) => input.filter(filter)
 }
@@ -102,8 +108,9 @@ export function getAtIndex<U>(index: number) {
   return (input: Array<U>) => (input.length > index ? input[index] : null)
 }
 
+/** Returns the first result which is not null; the last function gives the default value */
 export function fallback<U, V>(
-  ...fns: Array<ChainableFunction<U, V>>
+  ...fns: [...Array<ChainableFunction<U, V | null>>, ChainableFunction<U, V>]
 ): ChainableFunction<U, V> {
   return (value: U) => {
     for (let i = 0; i < fns.length; i++) {
@@ -112,7 +119,7 @@ export function fallback<U, V>(
         return result
       }
     }
-    return null
+    return null as V
   }
 }
 
@@ -168,4 +175,4 @@ export function tap<U>(fn: (value: U) => void) {
   }
 }
 
-export const noop = (value) => value
+export const noop = <T>(value: T): T => value

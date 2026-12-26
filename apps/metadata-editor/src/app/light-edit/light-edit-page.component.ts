@@ -65,7 +65,7 @@ export class LightEditPageComponent implements OnInit, OnDestroy {
 
   private contacts: Individual[] = []
   firstContactForResource$ = this.facade.record$.pipe(
-    map((record) => record.contactsForResource?.[0])
+    map((record) => record!.contactsForResource?.[0])
   )
 
   ngOnInit(): void {
@@ -83,7 +83,7 @@ export class LightEditPageComponent implements OnInit, OnDestroy {
 
     this.subscription.add(
       this.facade.record$.subscribe((record) => {
-        this.contacts = record.contactsForResource ?? []
+        this.contacts = record!.contactsForResource ?? []
       })
     )
 

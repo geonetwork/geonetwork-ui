@@ -8,9 +8,13 @@ import {
 
 interface AggEntry {
   key: string
+  key_as_string?: string
   meta: Record<string, unknown>
   doc_count: number
 }
+
+type AggRequest = Record<string, any>
+type AggResponse = Record<string, any>
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +23,8 @@ export class FacetsService {
   private logger = inject(LogService)
 
   createFacetModel(
-    requestAggregations,
-    responseAggregations,
+    requestAggregations: AggRequest,
+    responseAggregations: AggResponse,
     isNested: boolean,
     path: string[] = []
   ): ModelBlock[] {
@@ -30,7 +34,7 @@ export class FacetsService {
         const response = responseAggregations[key]
         const block = {
           key,
-          items: [],
+          items: [] as ModelItem[],
           path: [...path, response.meta?.field || key],
           meta: response.meta,
         }
@@ -46,8 +50,8 @@ export class FacetsService {
   }
 
   private readAggregation(
-    request,
-    response,
+    request: AggRequest,
+    response: AggResponse,
     path: string[]
   ): Partial<ModelBlock> {
     if ('terms' in request) return this.readTerms(request, response, path)
@@ -58,7 +62,11 @@ export class FacetsService {
     return {}
   }
 
-  private readTerms(request, response, path: string[]): Partial<ModelBlock> {
+  private readTerms(
+    request: AggRequest,
+    response: AggResponse,
+    path: string[]
+  ): Partial<ModelBlock> {
     return {
       type: 'terms',
       size: request.terms.size,
@@ -66,8 +74,8 @@ export class FacetsService {
       includeFilter: request.terms.include !== undefined,
       excludeFilter: request.terms.exclude !== undefined,
       items: response.buckets
-        .filter((bucket) => bucket.key)
-        .map((bucket) => {
+        .filter((bucket: AggEntry) => bucket.key)
+        .map((bucket: AggEntry) => {
           const value = bucket.key_as_string || bucket.key
           return {
             value,
@@ -80,8 +88,8 @@ export class FacetsService {
   }
 
   private readHistogram(
-    request,
-    response,
+    request: AggRequest,
+    response: AggResponse,
     path: string[]
   ): Partial<ModelBlock> {
     const { size, keyed, interval, field } = request.histogram
@@ -117,7 +125,11 @@ export class FacetsService {
     }
   }
 
-  private readFilters(request, response, path: string[]): Partial<ModelBlock> {
+  private readFilters(
+    request: AggRequest,
+    response: AggResponse,
+    path: string[]
+  ): Partial<ModelBlock> {
     return {
       type: 'filters',
       size: request.filters.size,
@@ -194,19 +206,20 @@ export class FacetsService {
    * @param path to remove from state
    */
   private removePathFromFilters_(
-    filters: FieldFilters | FieldFilter,
+    fieldFilters: FieldFilters | FieldFilter,
     path: FacetPath
   ) {
     const head = path[0]
     const tail = path.slice(1)
-    if (typeof filters !== 'object') return
+    if (typeof fieldFilters !== 'object') return
+    const filters = fieldFilters as FieldFilters
     for (const prop of Object.keys(filters)) {
       if (prop in filters) {
         if (head.toString() === prop && tail.length === 0) {
           delete filters[prop]
         } else {
           if ('object' === typeof filters[prop]) {
-            this.removePathFromFilters_(filters[prop] as FieldFilter, tail)
+            this.removePathFromFilters_(filters[prop], tail)
             if (0 === Object.keys(filters[prop]).length) {
               delete filters[prop]
             }
@@ -223,12 +236,12 @@ export class FacetsService {
    *
    * @param filters Search filters from state
    */
-  findSelectedPaths(filters): string[][] {
-    const discoveredObjects = [] // For checking for cyclic object
-    const path = []
-    const results = []
+  findSelectedPaths(filters: FieldFilters): string[][] {
+    const discoveredObjects: unknown[] = [] // For checking for cyclic object
+    const path: string[] = []
+    const results: string[][] = []
 
-    ;(function find(obj) {
+    ;(function find(obj: Record<string, any>) {
       for (const key of Object.keys(obj)) {
         if (typeof obj[key] !== 'object') {
           // Found a selected path

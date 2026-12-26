@@ -12,6 +12,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildrenElement,
   findNestedElements,
   readAttribute,
@@ -22,7 +23,7 @@ import { findIdentification } from './identification'
 
 // from gmd:resourceConstraints
 export function extractLegalConstraints(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Array<Constraint>
 > {
   return pipe(
@@ -50,7 +51,7 @@ export function extractLegalConstraints(): ChainableFunction<
     ),
     mapArray(([[text, translations], url]) => ({
       ...(url && { url }),
-      text,
+      text: text as string,
       translations,
     }))
   )
@@ -58,7 +59,7 @@ export function extractLegalConstraints(): ChainableFunction<
 
 // from gmd:resourceConstraints
 export function extractSecurityConstraints(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Array<Constraint>
 > {
   return pipe(
@@ -72,7 +73,7 @@ export function extractSecurityConstraints(): ChainableFunction<
     ),
     mapArray(([[text, translations], url]) => ({
       ...(url && { url }),
-      text,
+      text: text as string,
       translations,
     }))
   )
@@ -80,7 +81,7 @@ export function extractSecurityConstraints(): ChainableFunction<
 
 // from gmd:resourceConstraints
 export function extractOtherConstraints(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Array<Constraint>
 > {
   return pipe(
@@ -94,7 +95,7 @@ export function extractOtherConstraints(): ChainableFunction<
     ),
     mapArray(([[text, translations], url]) => ({
       ...(url && { url }),
-      text,
+      text: text as string,
       translations,
     }))
   )
@@ -102,7 +103,7 @@ export function extractOtherConstraints(): ChainableFunction<
 
 // from gmd:resourceConstraints
 export function extractLicenses(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Array<Constraint>
 > {
   return pipe(
@@ -130,7 +131,7 @@ export function extractLicenses(): ChainableFunction<
     ),
     mapArray(([[text, translations], url]) => ({
       ...(url && { url }),
-      text,
+      text: text as string,
       translations,
     }))
   )

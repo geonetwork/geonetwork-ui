@@ -5,6 +5,7 @@ import {
 import { ThesaurusModel } from '@geonetwork-ui/common/domain/model/thesaurus'
 import { flattenArray, map, mapArray, pipe } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildrenElement,
   findNestedElement,
   findNestedElements,
@@ -21,7 +22,7 @@ import {
 import { findIdentification } from './identification'
 
 // from gmd:thesaurusName
-export function readThesaurus(rootEl: XmlElement): ThesaurusModel {
+export function readThesaurus(rootEl: MaybeElement): ThesaurusModel | null {
   if (!rootEl) return null
 
   const findIdentifier = findNestedElement(
@@ -37,7 +38,7 @@ export function readThesaurus(rootEl: XmlElement): ThesaurusModel {
     extractCharacterString()
   )(rootEl)
   return {
-    id,
+    id: id as string,
     ...(name && { name }),
     ...(url && { url }),
   }
@@ -83,6 +84,6 @@ export function readIsoTopics(rootEl: XmlElement): string[] {
   return pipe(
     findIdentification(),
     findChildrenElement('gmd:MD_TopicCategoryCode', true),
-    mapArray(readText())
+    mapArray((el) => readText()(el) as string)
   )(rootEl)
 }

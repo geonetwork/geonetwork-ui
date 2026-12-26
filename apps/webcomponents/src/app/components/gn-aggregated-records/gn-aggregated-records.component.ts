@@ -25,7 +25,7 @@ export class GnAggregatedRecordsComponent extends BaseComponent {
   @Input() aggregationMaxCount = 20
   @Input() aggregationQueryString: string
 
-  activeFilter = null
+  activeFilter: string | null = null
 
   setFilter(value: string) {
     this.activeFilter = `+${this.aggregationField}:"${value}"`

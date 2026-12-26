@@ -18,7 +18,7 @@ export async function inferDatasetType(
   ).pathname.match(/\.(.+)$/)
   const fileExtension =
     fileExtensionMatches && fileExtensionMatches.length
-      ? (fileExtensionMatches[1].toLowerCase() as SupportedType)
+      ? fileExtensionMatches[1].toLowerCase()
       : null
 
   // 1. type hint
@@ -26,12 +26,14 @@ export async function inferDatasetType(
 
   // 2. content-type header
   const headers = await fetchHeaders(url)
-  if ('supportedType' in headers) return headers.supportedType
+  if (headers.supportedType) return headers.supportedType
   // 3. file extension from url
-  else if (SupportedTypes.indexOf(fileExtension) > -1) return fileExtension
+  else if (SupportedTypes.indexOf(fileExtension as SupportedType) > -1)
+    return fileExtension as SupportedType
 
   // no type inferred or hinted
-  if ('mimeType' in headers) throw FetchError.unsupportedType(headers.mimeType)
+  if (headers.mimeType !== undefined)
+    throw FetchError.unsupportedType(headers.mimeType)
   else throw FetchError.unknownType()
 }
 
@@ -102,14 +104,15 @@ export function getJsonDataItemsProxy(
 ): Record<string, unknown>[] {
   return new Proxy<Record<string, unknown>[]>(items as any, {
     get(target: Record<string, unknown>[], p: string | symbol) {
+      const value = Reflect.get(target, p)
       if (
         typeof p === 'string' &&
         !Number.isNaN(parseInt(p)) &&
-        target[p]?.properties
+        value?.properties
       ) {
-        return target[p].properties
+        return value.properties
       }
-      return target[p]
+      return value
     },
     set() {
       throw new Error('This object is read-only')

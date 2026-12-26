@@ -56,15 +56,15 @@ export class DataViewComponent {
   @Input() mode: 'table' | 'chart'
   @Input() displaySource = true
   linkMap: Map<string, DatasetOnlineResource> = new Map()
-  _chartConfig = null
-  _selectedChoice = null
+  _chartConfig: DatavizChartConfigModel | null = null
+  _selectedChoice: string | null = null
   @Input() set datavizConfig(value: {
     view?: string
     source?: DatasetOnlineResource
     chartConfig?: DatavizChartConfigModel
   }) {
     if (this.mode === value?.view && value.source) {
-      this._chartConfig = value.chartConfig
+      this._chartConfig = value.chartConfig as DatavizChartConfigModel
       this._selectedChoice = getLinkId(value.source)
       this.selectedLink$.next(value.source)
     }
@@ -73,8 +73,10 @@ export class DataViewComponent {
   getDatavizConfig(): DatavizConfigModel {
     return {
       view: this.mode,
-      source: this.selectedLink$.value,
-      chartConfig: this.mode === 'chart' ? this.chartConfig() : null,
+      source: this.selectedLink$.value as DatasetOnlineResource,
+      chartConfig: (this.mode === 'chart'
+        ? this.chartConfig()
+        : null) as DatavizChartConfigModel,
     }
   }
 
@@ -108,7 +110,7 @@ export class DataViewComponent {
       }))
     )
   )
-  selectedLink$ = new BehaviorSubject<DatasetOnlineResource>(null)
+  selectedLink$ = new BehaviorSubject<DatasetOnlineResource | null>(null)
 
   private checkedLink$ = this.mdViewService
     .checkMaxFeatureCount$(this.selectedLink$)
@@ -130,6 +132,6 @@ export class DataViewComponent {
   }
 
   selectLink(linkId: string) {
-    this.selectedLink$.next(this.linkMap.get(linkId))
+    this.selectedLink$.next(this.linkMap.get(linkId) as DatasetOnlineResource)
   }
 }

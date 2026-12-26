@@ -17,10 +17,10 @@ export function readLocalizedValue<T extends ModelTranslations>(
   dataStore: Store,
   subject: Quad_Subject,
   predicate: Quad_Predicate,
-  object: Quad_Object,
+  object: Quad_Object | null,
   fieldName: string,
   translations: T,
-  defaultLanguage: string
+  defaultLanguage: string | null
 ): [string | null, T] {
   function readNodeLanguage(node: Literal): string {
     return node.language.toLowerCase().substring(0, 2)
@@ -38,7 +38,8 @@ export function readLocalizedValue<T extends ModelTranslations>(
   const noLang = literals.find((node) => !node.language)
   const defaultValue =
     matchingDefault?.value ?? noLang?.value ?? '(value not found)'
-  const translationsSafe = translations ?? ({} as T)
+  const translationsSafe = (translations ?? {}) as T &
+    Record<string, FieldTranslation>
 
   for (const literal of literals) {
     const language = readNodeLanguage(literal)
@@ -82,13 +83,17 @@ export function writeLocalizedLiteral(
   subject: Quad_Subject,
   predicate: Quad_Predicate,
   literalValue: string,
-  translations: FieldTranslation,
-  defaultLanguage: LanguageCode
+  translations: FieldTranslation | undefined,
+  defaultLanguage: LanguageCode | null
 ): void {
   dataStore.removeStatements(
     dataStore.statementsMatching(subject, predicate, null)
   )
-  dataStore.add(subject, predicate, lit(literalValue, defaultLanguage))
+  dataStore.add(
+    subject,
+    predicate,
+    lit(literalValue, defaultLanguage as LanguageCode)
+  )
   if (!translations) {
     return
   }

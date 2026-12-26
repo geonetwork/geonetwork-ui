@@ -2,6 +2,7 @@ import {
   CatalogRecord,
   DatasetRecord,
   LanguageCode,
+  RecordStatus,
 } from '@geonetwork-ui/common/domain/model/record'
 import { map, noop, pipe } from '../../function-utils'
 import {
@@ -87,7 +88,10 @@ export function writeStatus(record: DatasetRecord, rootEl: XmlElement) {
       'codeList',
       'http://standards.iso.org/iso/19139/resources/gmxCodelists.xml#MD_ProgressCode'
     ),
-    writeAttribute('codeListValue', getProgressCode(record.status))
+    writeAttribute(
+      'codeListValue',
+      getProgressCode(record.status as RecordStatus)
+    )
   )(rootEl)
 }
 
@@ -118,7 +122,7 @@ export function writeGraphicOverviews(
               ? appendChildren(
                   pipe(
                     createElement('gmd:fileDescription'),
-                    writeCharacterString(overview.description)
+                    writeCharacterString(overview.description as string)
                   )
                 )
               : noop
@@ -148,7 +152,7 @@ export function writeLanguages(record: DatasetRecord, rootEl: XmlElement) {
 
   // add new languages (only if other than default one)
   appendChildren(
-    createLanguageEl(record.defaultLanguage),
+    createLanguageEl(record.defaultLanguage as LanguageCode),
     ...record.otherLanguages.map(createLanguageEl)
   )(rootEl)
 }
@@ -157,7 +161,7 @@ export function writeDefaultLanguage(
   record: DatasetRecord,
   rootEl: XmlElement
 ) {
-  const lang3 = toLang3(record.defaultLanguage.toLowerCase())
+  const lang3 = toLang3(record.defaultLanguage!.toLowerCase())
   return pipe(
     findNestedChildOrCreate('gmd:language', 'gmd:LanguageCode'),
     writeAttribute('codeList', 'http://www.loc.gov/standards/iso639-2/'),

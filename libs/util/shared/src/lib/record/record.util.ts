@@ -5,6 +5,7 @@ import {
   DatasetDownloadDistribution,
   DatasetServiceDistribution,
   DatasetSpatialExtent,
+  FieldTranslation,
   Keyword,
   LanguageCode,
   OnlineLinkResource,
@@ -32,18 +33,20 @@ export function updateLanguages<T extends CatalogRecord>(
     target: T,
     fieldName: string
   ): T {
-    const fieldTranslations = {}
+    const fieldTranslations: FieldTranslation = {}
+    const value = (target as Record<string, unknown>)[fieldName] as string
+    const translations = target.translations as Record<string, FieldTranslation>
     for (const lang of otherLanguages) {
       const prevValue =
         record.defaultLanguage === lang
-          ? target[fieldName]
-          : target.translations?.[fieldName]?.[lang]
+          ? value
+          : translations?.[fieldName]?.[lang]
       fieldTranslations[lang] = prevValue ?? ''
     }
     const defaultPrevValue =
       record.defaultLanguage === defaultLanguage
-        ? target[fieldName]
-        : target.translations?.[fieldName]?.[defaultLanguage]
+        ? value
+        : translations?.[fieldName]?.[defaultLanguage]
     return {
       ...target,
       [fieldName]: defaultPrevValue ?? '',
@@ -53,15 +56,12 @@ export function updateLanguages<T extends CatalogRecord>(
       },
     }
   }
-  function updateTranslations<T extends TranslatedRecordObjects>(
-    target: T,
-    fieldNames: string[]
-  ): T {
-    let result: T = target
+  function updateTranslations<T>(target: T, fieldNames: string[]): T {
+    let result = target as TranslatedRecordObjects
     for (const field of fieldNames) {
       result = updateFieldTranslations(result, field)
     }
-    return result
+    return result as T
   }
 
   const updatedRecord = updateTranslations(record, [
@@ -74,7 +74,7 @@ export function updateLanguages<T extends CatalogRecord>(
   )
   updatedRecord.onlineResources = updatedRecord.onlineResources.map((o) =>
     updateTranslations(o, ['name', 'description'])
-  )
+  ) as T['onlineResources']
   updatedRecord.licenses = updatedRecord.licenses.map((l) =>
     updateTranslations(l, ['text'])
   )

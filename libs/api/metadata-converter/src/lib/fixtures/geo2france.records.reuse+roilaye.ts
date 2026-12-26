@@ -10,19 +10,19 @@ export const GEO2FRANCE_REUSE_ROILAYE_RECORD: ReuseRecord = {
   title: 'Photographie aérienne 2021 sur la commune de Saint-Etienne-Roilaye',
   abstract:
     'Orthophotoplan 2021 sur le territoire de la commune de Saint-Etienne-Roilaye.',
-  ownerOrganization: { name: null, translations: {} },
+  ownerOrganization: { name: null as unknown as string, translations: {} },
   contacts: [
     {
       email: 'missing@missing.com',
       role: 'unspecified',
-      organization: { name: null, translations: {} },
+      organization: { name: null as unknown as string, translations: {} },
     },
   ],
   contactsForResource: [
     {
       email: 'missing@missing.com',
       role: 'unspecified',
-      organization: { name: null, translations: {} },
+      organization: { name: null as unknown as string, translations: {} },
     },
   ],
   keywords: [

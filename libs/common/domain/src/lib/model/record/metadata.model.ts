@@ -114,13 +114,13 @@ export interface ResourceIdentifier {
 
 export interface BaseRecord {
   uniqueIdentifier: Uuid
-  ownerOrganization: Organization
+  ownerOrganization: Organization | null
   contacts: Array<Individual>
   title: string
   abstract: string
   recordCreated?: Date
-  recordPublished?: Date
-  recordUpdated: Date
+  recordPublished?: Date | null
+  recordUpdated: Date | null
   kind: RecordKind
   topics: Array<string> // TODO: handle codelists
   keywords: Array<Keyword>
@@ -142,7 +142,7 @@ export interface BaseRecord {
   resourceUpdated?: Date
 
   // multilingual support
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
   otherLanguages: Array<LanguageCode> // this should include all non-default languages present in the metadata, even if incompletely translated
 
   translations?: RecordTranslations
@@ -241,8 +241,8 @@ export interface DatasetSpatialExtent {
  * Instant if only start is provided
  */
 export interface DatasetTemporalExtent {
-  start: Date
-  end?: Date
+  start?: Date | null
+  end?: Date | null
 }
 
 /**
@@ -302,8 +302,8 @@ export interface LinkedRecord {
 
 export interface DatasetRecord extends BaseRecord {
   kind: 'dataset'
-  status: RecordStatus
-  lineage: string // Explanation of the origin of this record (e.g: how, why)"
+  status: RecordStatus | null
+  lineage: string | null // Explanation of the origin of this record (e.g: how, why)"
   sourceRecords: Array<SourceRecord>
   associatedRecords: Array<AssociatedRecord>
   onlineResources: Array<DatasetOnlineResource>
@@ -333,7 +333,7 @@ export interface ServiceRecord extends BaseRecord {
 
 export interface ReuseRecord extends BaseRecord {
   kind: 'reuse'
-  lineage: string // Explanation of the origin of this record (e.g: how, why)"
+  lineage: string | null // Explanation of the origin of this record (e.g: how, why)"
   sourceRecords: Array<SourceRecord>
   associatedRecords: Array<AssociatedRecord>
   onlineResources: Array<DatasetOnlineResource>

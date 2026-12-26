@@ -95,6 +95,6 @@ export class FacetsContainerComponent implements OnInit {
 
   onFilterChange(term: EsRequestAggTerm): void {
     const include = `.*${term.include}.*`
-    this.searchFacade.setIncludeOnAggregation(term.field, include)
+    this.searchFacade.setIncludeOnAggregation(term.field as string, include)
   }
 }

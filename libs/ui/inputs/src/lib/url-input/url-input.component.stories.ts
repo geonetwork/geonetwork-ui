@@ -65,7 +65,7 @@ export const WithCustomStyle: StoryObj<UrlInputComponent> = {
 
 export const WithoutUploadButton: StoryObj<UrlInputComponent> = {
   args: {
-    value: null,
+    value: '',
     disabled: false,
     placeholder: 'https://mysite.org/file',
     showValidateButton: false,
@@ -81,7 +81,7 @@ export const WithoutUploadButton: StoryObj<UrlInputComponent> = {
 
 export const WithCustomValidateButton: StoryObj<UrlInputComponent> = {
   args: {
-    value: null,
+    value: '',
     disabled: false,
     placeholder: 'https://mysite.org/file',
     showValidateButton: true,

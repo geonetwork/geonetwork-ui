@@ -33,7 +33,7 @@ marker('search.filters.summaryLabel.temporalExtent')
 const OPEN_BOUND = '…'
 
 interface DisplayedValue {
-  label: string
+  label: string | number
   value: FieldValue | DateRange
 }
 
@@ -94,7 +94,7 @@ export class SearchFiltersSummaryItemComponent implements OnInit {
   }
 
   getReadableValues(fieldValues: FieldValue[] | DateRange[]): DisplayedValue[] {
-    return fieldValues.map((value) => {
+    return fieldValues.map((value): DisplayedValue => {
       if (this.fieldType === 'dateRange') {
         const { start, end } = value as DateRange
         return {
@@ -102,9 +102,9 @@ export class SearchFiltersSummaryItemComponent implements OnInit {
           label: `${this.formatBound(start)} - ${this.formatBound(end)}`,
         }
       } else if (this.fieldName === 'user') {
-        return { value, label: formatUserInfo(value) }
+        return { value, label: formatUserInfo(value) as string }
       } else {
-        return { value, label: value }
+        return { value, label: value as FieldValue }
       }
     })
   }

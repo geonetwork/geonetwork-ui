@@ -20,9 +20,9 @@ export interface MetadataViewState {
   allUserFeedbacksLoading: boolean
   addUserFeedbackLoading: boolean
   chartConfig?: DatavizChartConfigModel
-  featureCatalog?: DatasetFeatureCatalog
+  featureCatalog?: DatasetFeatureCatalog | null
   featureCatalogLoading: boolean
-  featureCatalogError: string | null
+  featureCatalogError: string | null | undefined
 }
 
 export const initialMetadataViewState: MetadataViewState = {

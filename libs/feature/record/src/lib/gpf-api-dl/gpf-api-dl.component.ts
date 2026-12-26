@@ -77,7 +77,7 @@ export class GpfApiDlComponent implements OnInit {
   isOpen = false
   collapsed = false
   initialLimit = 50
-  apiBaseUrl: string
+  apiBaseUrl: string | undefined
   editionDate$ = new BehaviorSubject('')
   zone$ = new BehaviorSubject('')
   format$ = new BehaviorSubject('')
@@ -140,7 +140,7 @@ export class GpfApiDlComponent implements OnInit {
 
   private filteredProducts$ = this.apiQueryUrl$.pipe(
     distinctUntilChanged(),
-    switchMap((url) => this.getFilteredProduct$(url)),
+    switchMap((url) => this.getFilteredProduct$(url as string)),
     shareReplay({ bufferSize: 1, refCount: true })
   )
 
@@ -155,12 +155,12 @@ export class GpfApiDlComponent implements OnInit {
   )
 
   getFilteredProduct$(
-    url
+    url: string
   ): Observable<{ entry: unknown[]; totalentries: number }> {
     return this.http.get<{ entry: unknown[]; totalentries: number }>(url)
   }
 
-  getLinkFormat(produit): string {
+  getLinkFormat(produit: any): string {
     return produit['format'][0]['label']
   }
 
@@ -223,7 +223,7 @@ export class GpfApiDlComponent implements OnInit {
       ).then((resp) => resp.json())
 
       choicesTest = response.data.entry.filter(
-        (element) => element['id'] == this.apiBaseUrl
+        (element: { id: string }) => element.id == this.apiBaseUrl
       )[0]
       page += 1
       pageCount = response.data.pagecount

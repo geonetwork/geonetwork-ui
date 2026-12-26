@@ -10,13 +10,13 @@ import {
 } from '../model'
 
 export class BaseReader {
-  protected selected: FieldName[] = null
-  public groupedBy: FieldGroupBy[] = null
-  public aggregations: FieldAggregation[] = null
-  protected filter: FieldFilter = null
-  protected sort: FieldSort[] = null
-  protected startIndex: number = null
-  protected count: number = null
+  protected selected: FieldName[] | null = null
+  public groupedBy: FieldGroupBy[] | null = null
+  public aggregations: FieldAggregation[] | null = null
+  protected filter: FieldFilter | null = null
+  protected sort: FieldSort[] | null = null
+  protected startIndex: number | null = null
+  protected count: number | null = null
   protected loadPromise_: Promise<void> = Promise.resolve()
 
   protected cacheEnabled = false

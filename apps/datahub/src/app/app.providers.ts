@@ -113,11 +113,11 @@ export const DATAHUB_CONFIG_PROVIDERS: Array<Provider> = [
     useFactory: () => {
       if (getOptionalSearchConfig()?.FILTER_GEOMETRY_DATA) {
         return Promise.resolve(
-          JSON.parse(getOptionalSearchConfig().FILTER_GEOMETRY_DATA)
+          JSON.parse(getOptionalSearchConfig()!.FILTER_GEOMETRY_DATA as string)
         ).then(getGeometryFromGeoJSON)
       }
       if (getOptionalSearchConfig()?.FILTER_GEOMETRY_URL) {
-        return fetch(getOptionalSearchConfig().FILTER_GEOMETRY_URL)
+        return fetch(getOptionalSearchConfig()!.FILTER_GEOMETRY_URL as string)
           .then((resp) => resp.json())
           .then(getGeometryFromGeoJSON)
           .catch(() =>

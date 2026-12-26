@@ -78,7 +78,7 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges {
   private cdr = inject(ChangeDetectorRef)
   private translateService = inject(TranslateService)
 
-  columnsFromFeatureCatalog: TableColumn[] = null
+  columnsFromFeatureCatalog: TableColumn[] | null = null
   @Input() set featureAttributes(value: { value: string; label: string }[]) {
     this.columnsFromFeatureCatalog = value.map((attrs) => ({
       name: attrs.value,
@@ -105,7 +105,7 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges {
   headerHeight: number
   count: number
   loading$ = new BehaviorSubject<boolean>(false)
-  error = null
+  error: string | null = null
 
   get columns() {
     return this.columnsFromFeatureCatalog ?? this.columnsFromDataset

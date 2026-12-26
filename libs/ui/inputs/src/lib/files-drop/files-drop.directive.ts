@@ -37,7 +37,7 @@ export class FilesDropDirective {
     this.dragEnterCounter = 0
     this.dragFilesOver.emit(false)
 
-    const files = Array.from(event.dataTransfer.files)
+    const files = Array.from(event.dataTransfer!.files)
     if (files.length > 0) {
       this.dropFiles.emit(files)
     }

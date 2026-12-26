@@ -8,6 +8,7 @@ import {
   Output,
   QueryList,
   ViewChildren,
+  TemplateRef,
   ViewContainerRef,
   inject,
   ChangeDetectionStrategy,
@@ -80,7 +81,7 @@ export class ResultsTableComponent {
 
   @Input() records: CatalogRecord[] = []
   @Input() selectedRecordsIdentifiers: string[] = []
-  @Input() sortOrder: SortByField = null
+  @Input() sortOrder: SortByField | null = null
   @Input() hasDraft: (record: CatalogRecord) => boolean = () => false
   @Input() canDuplicate: (record: CatalogRecord) => boolean = () => true
   @Input() canDelete: (record: CatalogRecord) => Observable<boolean> = () =>
@@ -106,7 +107,7 @@ export class ResultsTableComponent {
 
   isActionMenuOpen = false
 
-  openActionMenu(item, template) {
+  openActionMenu(item: CatalogRecord, template: TemplateRef<unknown>) {
     this.isActionMenuOpen = true
     const index = this.records.indexOf(item)
     const buttonElement = this.actionMenuButtons.toArray()[index]
@@ -180,7 +181,7 @@ export class ResultsTableComponent {
   }
 
   formatUserInfo(userInfo: string | unknown): string {
-    return formatUserInfo(userInfo)
+    return formatUserInfo(userInfo) as string
   }
 
   getBadgeColor(format: FileFormat): string {
@@ -247,8 +248,8 @@ export class ResultsTableComponent {
   }
 
   getTxtHoverMultilingual(record: CatalogRecord) {
-    const languages = [
-      ...[record.defaultLanguage],
+    const languages: string[] = [
+      ...[record.defaultLanguage as string],
       ...record.otherLanguages,
     ].sort((a, b) => a.localeCompare(b))
 

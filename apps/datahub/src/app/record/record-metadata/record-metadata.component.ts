@@ -12,6 +12,8 @@ import { MatTabsModule } from '@angular/material/tabs'
 import {
   Keyword,
   Organization,
+  RecordKind,
+  DatasetServiceDistribution,
 } from '@geonetwork-ui/common/domain/model/record'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
@@ -41,7 +43,7 @@ import {
   matEditOutline,
 } from '@ng-icons/material-icons/outline'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
-import { combineLatest } from 'rxjs'
+import { combineLatest, Observable } from 'rxjs'
 import { filter, map, mergeMap, startWith } from 'rxjs/operators'
 import { RecordApisComponent } from '../record-apis/record-apis.component'
 import { RecordDataPreviewComponent } from '../record-data-preview/record-data-preview.component'
@@ -52,6 +54,12 @@ import { RecordLinkedRecordsComponent } from '../record-linked-records/record-li
 import { RecordOtherlinksComponent } from '../record-otherlinks/record-otherlinks.component'
 import { RecordUserFeedbacksComponent } from '../record-user-feedbacks/record-user-feedbacks.component'
 import { RecordService } from '../record.service'
+
+type DisplayCondition = (...links: unknown[][]) => boolean
+
+/** a section is displayed when at least one of the lists has a link */
+const hasLinks: DisplayCondition = (...links) =>
+  links.some((list) => list?.length > 0)
 
 @Component({
   selector: 'datahub-record-metadata',
@@ -114,35 +122,38 @@ export class RecordMetadataComponent {
     map((metadata) => !!metadata?.overviews?.[0]?.url)
   )
 
-  private readonly displayConditions = {
+  private readonly displayConditions: Record<
+    RecordKind,
+    Record<string, DisplayCondition>
+  > = {
     dataset: {
-      download: (links) => links?.length > 0,
-      api: (links) => links?.length > 0,
-      map: (mapApiLinks, geoDataLinksWithGeometry) =>
-        mapApiLinks?.length > 0 || geoDataLinksWithGeometry?.length > 0,
-      data: (dataLinks, geoDataLinks) =>
-        dataLinks?.length > 0 || geoDataLinks?.length > 0,
+      download: hasLinks,
+      api: hasLinks,
+      map: hasLinks,
+      data: hasLinks,
     },
     service: {
-      capabilities: (links) => links?.length > 0,
+      capabilities: hasLinks,
     },
     reuse: {
-      download: (links) => links?.length > 0,
-      api: (links) => links?.length > 0,
+      download: hasLinks,
+      api: hasLinks,
     },
   }
 
   private getDisplayCondition(
-    kind: 'dataset' | 'service' | 'reuse',
+    kind: RecordKind,
     section: string
-  ) {
+  ): DisplayCondition {
     const kindConfig = this.displayConditions[kind]
     const condition = kindConfig?.[section]
 
     return condition ?? (() => false)
   }
 
-  apiLinks$ = this.metadataViewFacade.apiLinks$
+  apiLinks$ = this.metadataViewFacade.apiLinks$ as Observable<
+    DatasetServiceDistribution[]
+  >
 
   kind$ = this.metadataViewFacade.metadata$.pipe(
     map((record) => record?.kind),
@@ -202,11 +213,11 @@ export class RecordMetadataComponent {
     map((links) => links?.length > 0)
   )
   displayRelated$ = this.metadataViewFacade.related$.pipe(
-    map((records) => records?.length > 0)
+    map((records) => !!records?.length)
   )
 
   displayLinked$ = this.metadataViewFacade.linkedRecords$.pipe(
-    map((linkedRecords) => linkedRecords?.length > 0)
+    map((linkedRecords) => !!linkedRecords?.length)
   )
 
   displayFeatureCatalog$ = combineLatest([
@@ -216,7 +227,7 @@ export class RecordMetadataComponent {
     map(
       ([metadata, featureCatalog]) =>
         //subscribing to metadata in order to refresh featureCatalog information
-        featureCatalog?.featureTypes?.length > 0
+        !!featureCatalog?.featureTypes?.length
     )
   )
 

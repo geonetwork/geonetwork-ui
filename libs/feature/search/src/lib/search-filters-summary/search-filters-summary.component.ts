@@ -53,7 +53,7 @@ export class SearchFiltersSummaryComponent implements OnInit {
   }
 
   hasNonEmptyValues(filters: FieldFilters): boolean {
-    const filteredFilters = {}
+    const filteredFilters: FieldFilters = {}
     for (const [key, value] of Object.entries(filters)) {
       if (!this.filterSummaryIgnoreList.includes(key)) {
         filteredFilters[key] = value

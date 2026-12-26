@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import chroma from 'chroma-js'
+import chroma, { type Color } from 'chroma-js'
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +19,11 @@ export class ThemeService {
     titleFont?: string,
     fontsStylesheetUrl?: string
   ) {
-    const applyColor = (name: string, color, includeRawValues?: boolean) => {
+    const applyColor = (
+      name: string,
+      color: Color,
+      includeRawValues?: boolean
+    ) => {
       document.documentElement.style.setProperty(`--color-${name}`, color.css())
       if (includeRawValues) {
         document.documentElement.style.setProperty(
@@ -141,10 +145,10 @@ export class ThemeService {
 
   static setFavicon(faviconPath: string): void {
     const link =
-      document.querySelector("link[rel*='icon']") ||
+      document.querySelector<HTMLLinkElement>("link[rel*='icon']") ||
       document.createElement('link')
-    link['rel'] = 'icon'
-    link['href'] = faviconPath
+    link.rel = 'icon'
+    link.href = faviconPath
     document.getElementsByTagName('head')[0].appendChild(link)
   }
 }

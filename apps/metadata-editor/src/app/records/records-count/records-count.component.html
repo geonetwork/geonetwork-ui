@@ -4,13 +4,13 @@
     data-test="records-count"
     translate
     [translateParams]="{
-      displayed: (records$ | async).length,
+      displayed: (records$ | async)!.length,
       hits: (recordCount$ | async),
     }"
   >
     results.records.hits.displayedOn
   </div>
-  @if ((selectedRecords$ | async).length; as selectedRecordCount) {
+  @if ((selectedRecords$ | async)!.length; as selectedRecordCount) {
     <div
       class="ml-2 text-gray-600"
       data-test="selected-count"

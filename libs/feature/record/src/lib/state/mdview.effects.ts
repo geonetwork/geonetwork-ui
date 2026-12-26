@@ -1,3 +1,7 @@
+import {
+  CatalogRecord,
+  LinkedRecord,
+} from '@geonetwork-ui/common/domain/model/record'
 import { Injectable, inject } from '@angular/core'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
 import { exhaustMap, mergeMap, of } from 'rxjs'
@@ -62,7 +66,13 @@ export class MdViewEffects {
       map((related) => {
         return MdViewActions.setRelated({ related })
       }),
-      catchError(() => of(MdViewActions.setRelated({ related: null })))
+      catchError(() =>
+        of(
+          MdViewActions.setRelated({
+            related: null as unknown as CatalogRecord[],
+          })
+        )
+      )
     )
   )
 
@@ -74,7 +84,11 @@ export class MdViewEffects {
         return MdViewActions.setLinkedRecords({ linkedRecords })
       }),
       catchError(() =>
-        of(MdViewActions.setLinkedRecords({ linkedRecords: null }))
+        of(
+          MdViewActions.setLinkedRecords({
+            linkedRecords: null as unknown as LinkedRecord[],
+          })
+        )
       )
     )
   )

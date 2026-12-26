@@ -68,15 +68,17 @@ export class ElasticsearchService {
   // we're using getters in case the defined languages change over time
   private get metadataLang(): LanguageCode {
     const mdLangValue = this.injector.get(METADATA_LANGUAGE, null)
-    return typeof mdLangValue === 'function' ? mdLangValue() : mdLangValue
+    return (
+      typeof mdLangValue === 'function' ? mdLangValue() : mdLangValue
+    ) as LanguageCode
   }
 
   getSearchRequestBody(
     aggregations: any = {},
     size = 0,
     from = 0,
-    sortBy: SortByField = null,
-    requestFields: RequestFields = null,
+    sortBy: SortByField | null = null,
+    requestFields: RequestFields | null = null,
     searchFilters: SearchFilters = {},
     configFilters: SearchFilters = {},
     uuids?: string[],
@@ -195,7 +197,7 @@ export class ElasticsearchService {
     }
   }
 
-  private buildPayloadSort(sortBy: SortByField): SortParams {
+  private buildPayloadSort(sortBy: SortByField | null): SortParams | undefined {
     if (!sortBy || sortBy.length === 0) return undefined
     const fields = Array.isArray(sortBy[0])
       ? (sortBy as FieldSort[])
@@ -223,7 +225,7 @@ export class ElasticsearchService {
     queryFieldsPriority: EsQueryFieldsPriorityType
   ) {
     const queryLang = this.getQueryLang()
-    return Object.keys(queryFieldsPriority).reduce((query, field) => {
+    return Object.keys(queryFieldsPriority).reduce<string[]>((query, field) => {
       const multiLangRegExp = /\$\{searchLang\}/g
       const isMultilangField = multiLangRegExp.test(field)
       const fieldPriority = queryFieldsPriority[field]
@@ -321,15 +323,15 @@ export class ElasticsearchService {
   private filtersToQuery(
     filters: FieldFilters | FiltersAggregationParams | string,
     spatialFilterExtent = this.findSpatialFilterExtent(filters)
-  ): FilterQuery {
+  ): FilterQuery | undefined {
     const addQuote = (key: string) => (/^\/.+\/$/.test(key) ? key : `"${key}"`)
     const makeQuery = (filter: FieldFilter): string => {
       if (typeof filter === 'string') {
         return filter
       }
-      return Object.keys(filter)
-        .map((key) => {
-          if (filter[key] === true) {
+      return Object.entries(filter)
+        .map(([key, value]) => {
+          if (value === true) {
             return addQuote(key)
           }
           return `-${addQuote(key)}`
@@ -339,23 +341,24 @@ export class ElasticsearchService {
     let queryString =
       typeof filters === 'string'
         ? filters
-        : Object.keys(filters)
-            .filter((fieldname) => fieldname !== 'gn-ui-crossFieldFilter')
-            .filter((fieldname) => !isBoundingBox(filters[fieldname]))
-            .filter((fieldname) => !isDateRange(filters[fieldname]))
-            .filter((fieldname) => !Array.isArray(filters[fieldname]))
+        : Object.entries(filters)
             .filter(
-              (fieldname) =>
-                filters[fieldname] &&
-                JSON.stringify(filters[fieldname]) !== '{}'
+              ([fieldname, value]) =>
+                fieldname !== 'gn-ui-crossFieldFilter' &&
+                !isBoundingBox(value) &&
+                !isDateRange(value) &&
+                !Array.isArray(value) &&
+                value &&
+                JSON.stringify(value) !== '{}'
             )
             .map(
-              (fieldname) =>
-                `${this.fieldAliases[fieldname] ?? fieldname}:(${makeQuery(filters[fieldname])})`
+              ([fieldname, value]) =>
+                `${this.fieldAliases[fieldname] ?? fieldname}:(${makeQuery(value)})`
             )
             .join(' AND ')
-    if (filters['gn-ui-crossFieldFilter']) {
-      queryString = `${queryString} AND (${filters['gn-ui-crossFieldFilter']})`
+    const crossFieldFilter = (filters as FieldFilters)['gn-ui-crossFieldFilter']
+    if (crossFieldFilter) {
+      queryString = `${queryString} AND (${crossFieldFilter})`
     }
     const queryRanges = Object.entries(filters).filter(([, value]) =>
       isDateRange(value)
@@ -549,7 +552,7 @@ export class ElasticsearchService {
     }
   }
 
-  queryFilterOnValues(key, values) {
+  queryFilterOnValues(key: string, values: string | string[]) {
     return !values || values.length <= 0
       ? {}
       : {
@@ -593,7 +596,7 @@ export class ElasticsearchService {
     }
   }
 
-  combineQueryGroups(queryGroups) {
+  combineQueryGroups(queryGroups: string[]) {
     return queryGroups ? queryGroups.join(' AND ').trim() : ''
   }
 
@@ -625,7 +628,7 @@ export class ElasticsearchService {
    *
    * @deprecated this is not used anymore
    */
-  stateFiltersToQueryString(facetsState) {
+  stateFiltersToQueryString(facetsState: any) {
     const query = []
     for (const indexKey in facetsState) {
       if (indexKey in facetsState) {
@@ -642,7 +645,11 @@ export class ElasticsearchService {
     return this.combineQueryGroups(query)
   }
 
-  private parseStateNode(nodeName, node, indexKey) {
+  private parseStateNode(
+    nodeName: string,
+    node: any,
+    indexKey: string | undefined
+  ): string {
     let queryString = ''
     if (node && typeof node === 'object') {
       const chunks = []
@@ -685,7 +692,7 @@ export class ElasticsearchService {
     return queryString
   }
 
-  private escapeSpecialCharacters(querystring) {
+  private escapeSpecialCharacters(querystring: string) {
     return querystring.replace(
       /(\+|-|\/|&&|\|\||!|\{|\}|\[|\]\^|~|\?|:|\\{1}|\(|\))/g,
       '\\$1'
@@ -702,7 +709,7 @@ export class ElasticsearchService {
                 const filter = aggregation.filters[curr]
                 return {
                   ...prev,
-                  [curr]: this.filtersToQuery(filter)[0],
+                  [curr]: this.filtersToQuery(filter)![0],
                 }
               }, {}),
             },
@@ -767,14 +774,12 @@ export class ElasticsearchService {
         }
       case 'histogram': {
         const histogramResult = result as HistogramAggregationResult
-        let buckets = Array.isArray(histogramResult.buckets)
-          ? histogramResult.buckets
-          : Object.keys(histogramResult.buckets).map(
-              (key) => histogramResult.buckets[key]
-            )
-        buckets = buckets.map((bucket, index) => ({
+        const rawBuckets: HistogramAggregationResult['buckets'] = Object.values(
+          histogramResult.buckets
+        )
+        const buckets = rawBuckets.map((bucket, index) => ({
           lowValue: bucket.key,
-          highValue: buckets[index + 1]?.key, // this will return undefined on the last element (which we remove later)
+          highValue: rawBuckets[index + 1]?.key, // this will return undefined on the last element (which we remove later)
           count: bucket.doc_count,
         }))
         buckets.pop() // see above
@@ -788,16 +793,18 @@ export class ElasticsearchService {
 
 /** tells whether a part of a request aggregates, sorts or filters on the given field */
 function usesField(node: object, name: string): boolean {
-  const value = node[name]
+  const request = node as Record<string, unknown>
+  const value = request[name]
   const isRange =
     typeof value === 'object' &&
     value !== null &&
     ('gte' in value || 'lte' in value)
   return (
-    node['field'] === name ||
+    request['field'] === name ||
     value === 'asc' ||
     value === 'desc' ||
     isRange ||
-    (typeof node['query'] === 'string' && node['query'].includes(name + ':'))
+    (typeof request['query'] === 'string' &&
+      request['query'].includes(name + ':'))
   )
 }

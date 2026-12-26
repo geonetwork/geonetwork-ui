@@ -48,7 +48,7 @@ export class AllRecordsComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe(({ q, _page }) =>
         this.searchFacade
-          .updateFilters({ any: q?.[0] ?? '' })
+          .updateFilters({ any: (q as string[])?.[0] ?? '' })
           .paginate(Number(_page ?? 1))
       )
     this.searchText$ = this.searchFacade.searchFilters$.pipe(

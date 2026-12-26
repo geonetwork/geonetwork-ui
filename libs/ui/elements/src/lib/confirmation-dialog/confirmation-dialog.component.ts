@@ -26,7 +26,7 @@ export class ConfirmationDialogComponent {
   dialogRef = inject<MatDialogRef<ConfirmationDialogComponent>>(MatDialogRef)
   data = inject<ConfirmationDialogData>(MAT_DIALOG_DATA)
 
-  focusCancel = null
+  focusCancel: boolean | null = null
   constructor() {
     const data = this.data
 

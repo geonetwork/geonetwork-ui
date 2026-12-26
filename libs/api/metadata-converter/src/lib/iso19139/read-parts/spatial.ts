@@ -5,6 +5,7 @@ import {
 import { Geometry } from 'geojson'
 import { combine, filterArray, map, mapArray, pipe } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findNestedElement,
   findNestedElements,
@@ -17,7 +18,7 @@ import { findIdentification } from './identification'
 import { extractDecimal, extractLocalizedCharacterString } from './elements'
 
 export function getSpatialRepresentationFromCode(
-  spatialRepresentationCode: string
+  spatialRepresentationCode: string | null
 ): SpatialRepresentationType | null {
   switch (spatialRepresentationCode) {
     case 'grid':
@@ -46,7 +47,7 @@ export function readSpatialRepresentation(
 }
 
 export function readSpatialExtents(rootEl: XmlElement) {
-  const extractGeometry = (rootEl: XmlElement): Geometry => {
+  const extractGeometry = (rootEl: MaybeElement): Geometry | null => {
     if (!rootEl) return null
     return pipe(
       findChildElement('gmd:polygon', false),
@@ -56,8 +57,8 @@ export function readSpatialExtents(rootEl: XmlElement) {
   }
 
   const extractBBox = (
-    rootEl: XmlElement
-  ): [number, number, number, number] => {
+    rootEl: MaybeElement
+  ): [number, number, number, number] | null => {
     if (!rootEl) return null
     return pipe(
       combine(
@@ -66,12 +67,12 @@ export function readSpatialExtents(rootEl: XmlElement) {
         pipe(findChildElement('gmd:eastBoundLongitude'), extractDecimal()),
         pipe(findChildElement('gmd:northBoundLatitude'), extractDecimal())
       )
-    )(rootEl)
+    )(rootEl) as [number, number, number, number]
   }
 
   const extractDescription = (
-    rootEl: XmlElement
-  ): [string, ModelTranslations] => {
+    rootEl: MaybeElement
+  ): [string | null, ModelTranslations] => {
     if (!rootEl) return [null, {}]
     return pipe(
       findNestedElement(

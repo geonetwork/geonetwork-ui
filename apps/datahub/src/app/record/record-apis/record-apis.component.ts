@@ -64,7 +64,7 @@ export class RecordApisComponent implements OnInit {
 
   maxHeight = '0px'
   opacity = 0
-  selectedApiLink: DatasetServiceDistribution
+  selectedApiLink: DatasetServiceDistribution | undefined
   hasBeenOpened = false
 
   apiLinks$ = this.facade.apiLinks$.pipe(
@@ -131,7 +131,7 @@ export class RecordApisComponent implements OnInit {
     this.openedFrom = null
   }
 
-  setStyle(link: DatasetServiceDistribution) {
+  setStyle(link: DatasetServiceDistribution | undefined) {
     this.maxHeight = link === undefined ? '0px' : '700px'
     this.opacity = link === undefined ? 0 : 1
   }

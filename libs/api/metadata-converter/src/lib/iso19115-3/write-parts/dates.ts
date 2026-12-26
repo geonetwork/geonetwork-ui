@@ -62,7 +62,7 @@ function appendRecordDate(
 
 export function writeRecordUpdated(record: CatalogRecord, rootEl: XmlElement) {
   removeRecordDate('revision')(rootEl)
-  appendRecordDate(record.recordUpdated, 'revision')(rootEl)
+  appendRecordDate(record.recordUpdated as Date, 'revision')(rootEl)
 }
 
 export function writeRecordCreated(record: CatalogRecord, rootEl: XmlElement) {

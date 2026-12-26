@@ -23,7 +23,7 @@ export class MainSearchComponent implements OnInit {
     const conf = await firstValueFrom(
       this.uiService
         .getUiConfiguration('srv')
-        .pipe(map((response) => JSON.parse(response.configuration)))
+        .pipe(map((response) => JSON.parse(response.configuration as string)))
     )
     this.searchFacade
       .setConfigAggregations(conf.mods.search.facetConfig)

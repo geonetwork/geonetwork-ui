@@ -8,6 +8,7 @@ import {
   OgcApiEndpoint,
   WfsEndpoint,
   WmsEndpoint,
+  type WmsLayerFull,
   WmtsEndpoint,
 } from '@camptocamp/ogc-client'
 import chroma from 'chroma-js'
@@ -198,12 +199,14 @@ marker('downloads.format.postgis')
 
 export type FileFormat = keyof typeof FORMATS
 
+const FORMAT_NAMES = Object.keys(FORMATS) as FileFormat[]
+
 export function getFormatPriority(linkFormat: FileFormat): number {
-  for (const format in FORMATS) {
+  for (const format of FORMAT_NAMES) {
     for (const ext of FORMATS[format].extensions) {
       if (new RegExp(`${ext}`, 'i').test(linkFormat)) {
-        if (FORMATS[format].priority === 0) return 0
-        return Object.keys(FORMATS).length - FORMATS[format].priority
+        const priority: number = FORMATS[format].priority
+        return priority === 0 ? 0 : FORMAT_NAMES.length - priority
       }
     }
   }
@@ -227,11 +230,11 @@ export function getMimeTypePriority(
 export function getLinkPriority(
   link: DatasetOnlineResource | ServiceOnlineResource
 ): number {
-  return getFormatPriority(getFileFormat(link))
+  return getFormatPriority(getFileFormat(link) as FileFormat)
 }
 
 export function isMimeTypeKnown(mimeType: string): boolean {
-  for (const format in FORMATS) {
+  for (const format of FORMAT_NAMES) {
     for (const mt of FORMATS[format].mimeTypes) {
       if (mimeType === mt) return true
     }
@@ -251,9 +254,9 @@ export function getFileFormatFromServiceOutput(
       format.mimeTypes.some((mimeType: string) => output.includes(mimeType))
     )
   }
-  for (const formatName in FORMATS) {
+  for (const formatName of FORMAT_NAMES) {
     if (formatMatcher(FORMATS[formatName])) {
-      return formatName as FileFormat
+      return formatName
     }
   }
   return null
@@ -261,9 +264,9 @@ export function getFileFormatFromServiceOutput(
 
 export function getFileFormat(
   link: DatasetOnlineResource | ServiceOnlineResource
-): FileFormat {
+): FileFormat | null {
   if ('accessServiceProtocol' in link) {
-    if (link.accessServiceProtocol in FORMATS) {
+    if ((link.accessServiceProtocol as string) in FORMATS) {
       return link.accessServiceProtocol as FileFormat
     }
   }
@@ -273,10 +276,10 @@ export function getFileFormat(
       return mimeTypeFormat
     }
   }
-  for (const format in FORMATS) {
+  for (const format of FORMAT_NAMES) {
     for (const alias of FORMATS[format].extensions) {
-      if (checkFileFormat(link, alias)) return format as FileFormat
-      if (isFormatInQueryParam(link, alias)) return format as FileFormat
+      if (checkFileFormat(link, alias as FileFormat)) return format
+      if (isFormatInQueryParam(link, alias)) return format
     }
   }
   return null
@@ -296,10 +299,12 @@ export function isFormatInQueryParam(
   return false
 }
 
-export function mimeTypeToFormat(mimeType: string): FileFormat {
-  for (const format in FORMATS) {
+export function mimeTypeToFormat(
+  mimeType: string | undefined
+): FileFormat | null {
+  for (const format of FORMAT_NAMES) {
     for (const mt of FORMATS[format].mimeTypes) {
-      if (mimeType === mt) return format as FileFormat
+      if (mimeType === mt) return format
     }
   }
   return null
@@ -311,17 +316,20 @@ export function checkFileFormat(
 ): boolean {
   return (
     ('name' in link &&
-      new RegExp(`[./]${format}`, 'i').test(link.name.toLowerCase())) ||
+      new RegExp(`[./]${format}`, 'i').test(
+        (link.name as string).toLowerCase()
+      )) ||
     ('url' in link &&
       new RegExp(`[./]${format}`, 'i').test(link.url.toString())) ||
-    ('name' in link && new RegExp(`\\b${format}\\b`, 'i').test(link.name))
+    ('name' in link &&
+      new RegExp(`\\b${format}\\b`, 'i').test(link.name as string))
   )
 }
 
-export function getBadgeColor(linkFormat: FileFormat): string {
-  for (const format in FORMATS) {
+export function getBadgeColor(linkFormat: FileFormat | null): string {
+  for (const format of FORMAT_NAMES) {
     for (const alias of FORMATS[format].extensions) {
-      if (new RegExp(`${alias}`, 'i').test(linkFormat))
+      if (new RegExp(`${alias}`, 'i').test(linkFormat as string))
         return FORMATS[format].color
     }
   }
@@ -332,7 +340,7 @@ export function getBadgeColor(linkFormat: FileFormat): string {
  * Text color to use on a badge of the given format: black or white, whichever
  * contrasts more with the badge color (always at least 4.5:1)
  */
-export function getBadgeTextColor(linkFormat: FileFormat): string {
+export function getBadgeTextColor(linkFormat: FileFormat | null): string {
   const background = getBadgeColor(linkFormat)
   if (!chroma.valid(background)) return 'white'
   return chroma.contrast(background, 'white') >=
@@ -353,7 +361,7 @@ export function getLinkId(link: DatasetOnlineResource): string {
 export function getLinkLabel(
   link: DatasetOnlineResource | ServiceOnlineResource
 ): string {
-  let format = ''
+  let format: string | null = ''
   switch (link.type) {
     case 'service':
       {
@@ -379,7 +387,8 @@ export function getLinkLabel(
     default:
       format = getFileFormat(link)
   }
-  const label = link.description || ('name' in link ? link.name : '')
+  const label = (link.description ||
+    ('name' in link ? link.name : '')) as string
   return format ? `${label} (${format})` : label
 }
 
@@ -414,13 +423,13 @@ export async function getLayers(
       const endpointWms = await new WmsEndpoint(url).isReady()
       const layersSummary = endpointWms
         .getLayers()
-        .flatMap(wmsLayerFlatten)
+        .flatMap((layer) => wmsLayerFlatten(layer as WmsLayerFull))
         .filter((l) => l.name)
       if (!deep) {
         return layersSummary
       }
       const layers = layersSummary.map((collection) =>
-        endpointWms.getLayerByName(collection.name)
+        endpointWms.getLayerByName(collection.name as string)
       )
       return layers
     }
@@ -433,7 +442,9 @@ export async function getLayers(
   }
 }
 
-export function wmsLayerFlatten(layerFull) {
+export function wmsLayerFlatten(
+  layerFull: WmsLayerFull
+): Pick<WmsLayerFull, 'title' | 'name' | 'abstract'>[] {
   const layer = {
     title: layerFull.title,
     name: layerFull.name,
@@ -445,6 +456,8 @@ export function wmsLayerFlatten(layerFull) {
     : [layer]
 }
 
-export function getMimeTypeForFormat(format: FileFormat): string | null {
-  return format in FORMATS ? FORMATS[format.toLowerCase()].mimeTypes[0] : null
+export function getMimeTypeForFormat(format: FileFormat | null): string | null {
+  return format && format in FORMATS
+    ? (FORMATS[format.toLowerCase() as FileFormat].mimeTypes[0] as string)
+    : null
 }

@@ -40,17 +40,18 @@ export class RecordFieldArrayComponent {
   }
   valueSetterByIndex(index: number) {
     return (v: unknown, prop?: string, prop2?: string) => {
+      const item = this.fieldValue[index] as Record<string, object>
       if (prop && prop2) {
         this.fieldValue[index] = {
-          ...(this.fieldValue as unknown)[index],
+          ...item,
           [prop]: {
-            ...this.fieldValue[index][prop],
+            ...item[prop],
             [prop2]: v,
           },
         }
       } else if (prop) {
         this.fieldValue[index] = {
-          ...(this.fieldValue as unknown)[index],
+          ...item,
           [prop]: v,
         }
       } else this.fieldValue[index] = v

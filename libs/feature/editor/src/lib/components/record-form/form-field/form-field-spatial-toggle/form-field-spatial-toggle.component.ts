@@ -27,7 +27,7 @@ export class FormFieldSpatialToggleComponent {
     this.allKeywords$.pipe(
       map((keywords) =>
         SPATIAL_SCOPES.map((scope) => {
-          const isChecked = keywords.some(
+          const isChecked = keywords!.some(
             (keyword) => keyword.label === scope.label
           )
           return {
@@ -41,7 +41,7 @@ export class FormFieldSpatialToggleComponent {
   async onSpatialScopeChange(selectedOption: SwitchToggleOption) {
     // remove all existing spatial scope keywords
     const allKeywords = await firstValueFrom(this.allKeywords$)
-    const filteredKeywords = allKeywords.filter((keyword) => {
+    const filteredKeywords = allKeywords!.filter((keyword) => {
       const spatialScopeLabels = SPATIAL_SCOPES.map((scope) => scope.label)
       return !spatialScopeLabels.includes(keyword.label)
     })

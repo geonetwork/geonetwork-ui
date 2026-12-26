@@ -27,7 +27,7 @@ export class MapLegendComponent implements OnChanges {
 
   @Input() context: MapContext | null
   @Output() legendStatusChange = new EventEmitter<boolean>()
-  legendHTML: HTMLElement | false
+  legendHTML: HTMLElement | false | null
 
   async ngOnChanges(changes: SimpleChanges) {
     if ('context' in changes) {

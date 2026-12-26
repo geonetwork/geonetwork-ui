@@ -2,21 +2,17 @@ import { DateService } from '../services'
 
 export function getTemporalRangeUnion(
   ranges: {
-    start?: Date
-    end?: Date
+    start?: Date | null
+    end?: Date | null
   }[],
   dateService: DateService
 ) {
   let earliestStartDate = Infinity
   let latestEndDate = -Infinity
   if (ranges.length) {
-    for (let i = 0; i < ranges.length; i++) {
-      const rangeStart = ranges[i].start
-        ? new Date(ranges[i].start).getTime()
-        : -Infinity
-      const rangeEnd = ranges[i].end
-        ? new Date(ranges[i].end).getTime()
-        : Infinity
+    for (const { start, end } of ranges) {
+      const rangeStart = start ? new Date(start).getTime() : -Infinity
+      const rangeEnd = end ? new Date(end).getTime() : Infinity
       if (rangeStart < earliestStartDate) {
         earliestStartDate = rangeStart
       }

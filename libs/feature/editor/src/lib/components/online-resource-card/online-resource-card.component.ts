@@ -51,7 +51,7 @@ export class OnlineResourceCardComponent {
           '(unknown)'
         )
       case 'endpoint':
-        return this.onlineResource.description
+        return this.onlineResource.description as string
     }
   }
 

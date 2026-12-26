@@ -19,7 +19,10 @@ import {
   EditorSectionWithValues,
 } from '../../+state/editor.models'
 import { firstValueFrom, map, Subscription, withLatestFrom } from 'rxjs'
-import { CatalogRecordKeys } from '@geonetwork-ui/common/domain/model/record'
+import {
+  CatalogRecordKeys,
+  CatalogRecord,
+} from '@geonetwork-ui/common/domain/model/record'
 import { switchMap } from 'rxjs/operators'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { evaluate, isExpression } from '../../expressions'
@@ -47,9 +50,9 @@ export class RecordFormComponent implements OnInit, OnDestroy {
   subscription = new Subscription()
 
   recordUniqueIdentifier$ = this.facade.record$.pipe(
-    map((record) => record.uniqueIdentifier)
+    map((record) => record!.uniqueIdentifier)
   )
-  recordKind$ = this.facade.record$.pipe(map((record) => record.kind))
+  recordKind$ = this.facade.record$.pipe(map((record) => record!.kind))
 
   focusFieldWithPage$ = this.facade.focusedField$.pipe(
     switchMap(async (field) => {
@@ -145,7 +148,7 @@ export class RecordFormComponent implements OnInit, OnDestroy {
     }
     const expression = expressionOrValue as string
     if (this.expressionCache.has(expression)) {
-      return this.expressionCache.get(expression)
+      return this.expressionCache.get(expression) as Signal<EditorFieldValue>
     }
     const { evaluator, errors } = evaluate(expression)
     if (errors.length) {
@@ -162,7 +165,7 @@ ${errors.map((err) => `> ${err}`).join('\n')}`)
       computed(() =>
         evaluator({
           globals: {
-            record: this.recordSignal(),
+            record: this.recordSignal() as CatalogRecord,
             user: {
               ...this.userSignal(),
               isAdmin: this.isAdminSignal(),
@@ -174,7 +177,7 @@ ${errors.map((err) => `> ${err}`).join('\n')}`)
         })
       )
     )
-    return this.expressionCache.get(expression)
+    return this.expressionCache.get(expression) as Signal<EditorFieldValue>
   }
 
   newEvaluator(template: Record<string, EditorFieldValue> | undefined) {

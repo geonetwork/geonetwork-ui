@@ -4,11 +4,11 @@
  * @param location
  */
 export function getAsValidUrl(
-  url: string,
+  url: string | null | undefined,
   location: string = window.location.toString()
 ): URL | null {
   try {
-    return new URL(url, location)
+    return new URL(url as string, location)
   } catch (e) {
     return null
   }

@@ -46,15 +46,18 @@ export class FavoriteStarComponent implements AfterViewInit, OnDestroy {
   @Input() set record(value) {
     this.record_ = value
     this.favoriteCount =
-      'extras' in this.record_ && 'favoriteCount' in this.record_.extras
-        ? (this.record_.extras.favoriteCount as number)
+      'extras' in this.record_ && 'favoriteCount' in this.record_.extras!
+        ? (this.record_.extras!.favoriteCount as number)
         : null
   }
   get record() {
     return this.record_
   }
   isFavorite$ = this.favoritesService.myFavoritesUuid$.pipe(
-    map((favorites) => favorites.indexOf(this.record.uniqueIdentifier) > -1)
+    map(
+      (favorites) =>
+        favorites.indexOf(this.record.uniqueIdentifier as string) > -1
+    )
   )
   supportsAuthentication = this.platformService.supportsAuthentication()
   isAnonymous$ = this.platformService.isAnonymous()
@@ -109,9 +112,9 @@ export class FavoriteStarComponent implements AfterViewInit, OnDestroy {
           editedFavs === this.record.uniqueIdentifier
         ) {
           if (newFavs.includes(editedFavs)) {
-            this.favoriteCount += 1
+            this.favoriteCount = (this.favoriteCount as number) + 1
           } else {
-            this.favoriteCount += -1
+            this.favoriteCount = (this.favoriteCount as number) - 1
           }
         }
       })
@@ -126,12 +129,14 @@ export class FavoriteStarComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  toggleFavorite(isFavorite) {
+  toggleFavorite(isFavorite: boolean) {
     this.loading = true
     ;(isFavorite
-      ? this.favoritesService.addToFavorites([this.record.uniqueIdentifier])
+      ? this.favoritesService.addToFavorites([
+          this.record.uniqueIdentifier as string,
+        ])
       : this.favoritesService.removeFromFavorites([
-          this.record.uniqueIdentifier,
+          this.record.uniqueIdentifier as string,
         ])
     ).subscribe({
       complete: () => {

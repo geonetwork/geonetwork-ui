@@ -11,9 +11,7 @@ const BUCKET_ID = 'gnui'
 export class SelectionService {
   private selectionsApi = inject(SelectionsApiService)
 
-  selectedRecordsIdentifiers$: BehaviorSubject<string[]> = new BehaviorSubject(
-    []
-  )
+  selectedRecordsIdentifiers$ = new BehaviorSubject<string[]>([])
 
   constructor() {
     this.selectionsApi.get(BUCKET_ID).subscribe((selectedIds) => {

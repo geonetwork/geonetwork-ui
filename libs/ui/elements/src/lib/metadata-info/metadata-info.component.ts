@@ -12,6 +12,7 @@ import {
   Keyword,
   Role,
   RoleLabels,
+  DatasetTemporalExtent,
 } from '@geonetwork-ui/common/domain/model/record'
 import { DateService, getTemporalRangeUnion } from '@geonetwork-ui/util/shared'
 import { MarkdownParserComponent } from '../markdown-parser/markdown-parser.component'
@@ -75,18 +76,18 @@ export class MetadataInfoComponent {
   get hasUsage() {
     return (
       this.metadata.extras?.isOpenData === true ||
-      (this.metadata.legalConstraints?.length > 0 &&
+      (!!this.metadata.legalConstraints?.length &&
         this.legalConstraints.length > 0) ||
-      (this.metadata.otherConstraints?.length > 0 &&
+      (!!this.metadata.otherConstraints?.length &&
         this.otherConstraints.length > 0) ||
-      (this.metadata.licenses?.length > 0 && this.licenses.length > 0)
+      (!!this.metadata.licenses?.length && this.licenses.length > 0)
     )
   }
 
   get legalConstraints() {
-    let array = []
+    let array: string[] = []
     if (this.metadata.legalConstraints?.length) {
-      const licensesTexts = this.metadata.licenses.map(
+      const licensesTexts = this.metadata.licenses!.map(
         (license) => license.text
       )
       array = array.concat(
@@ -99,7 +100,7 @@ export class MetadataInfoComponent {
   }
 
   get otherConstraints() {
-    let array = []
+    let array: string[] = []
     if (this.metadata.otherConstraints?.length) {
       array = array.concat(
         this.metadata.otherConstraints.filter((c) => c.text).map((c) => c.text)
@@ -108,8 +109,8 @@ export class MetadataInfoComponent {
     return array
   }
 
-  get licenses(): { text: string; url: string }[] {
-    let array = []
+  get licenses(): { text: string; url?: URL }[] {
+    let array: { text: string; url?: URL }[] = []
     if (this.metadata.licenses?.length) {
       array = array.concat(
         this.metadata.licenses
@@ -120,7 +121,7 @@ export class MetadataInfoComponent {
     return array
   }
 
-  get updateFrequency(): string {
+  get updateFrequency(): string | undefined {
     if (this.metadata.updateFrequency instanceof Object) {
       this.updatedTimes = this.metadata.updateFrequency.updatedTimes
       return `domain.record.updateFrequency.${this.metadata.updateFrequency.per}`
@@ -131,10 +132,14 @@ export class MetadataInfoComponent {
     }
   }
 
-  get temporalExtent(): { start: string; end: string } {
+  get temporalExtent():
+    { start: string | undefined; end: string | undefined } | undefined {
     const temporalExtents =
       this.metadata.kind === 'dataset' ? this.metadata.temporalExtents : []
-    return getTemporalRangeUnion(temporalExtents, this.dateService)
+    return getTemporalRangeUnion(
+      temporalExtents as DatasetTemporalExtent[],
+      this.dateService
+    )
   }
 
   fieldReady(propName: string) {
@@ -151,12 +156,12 @@ export class MetadataInfoComponent {
     const indexByRole = new Map<Role, number>()
     for (const contact of this.metadata.contactsForResource ?? []) {
       if (indexByRole.has(contact.role)) {
-        groups[indexByRole.get(contact.role)].contacts.push(contact)
+        groups[indexByRole.get(contact.role) as number].contacts.push(contact)
       } else {
         indexByRole.set(contact.role, groups.length)
         groups.push({
           role: contact.role,
-          roleLabel: RoleLabels.get(contact.role),
+          roleLabel: RoleLabels.get(contact.role) as string,
           contacts: [contact],
         })
       }

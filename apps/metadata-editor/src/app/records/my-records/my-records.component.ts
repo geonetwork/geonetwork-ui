@@ -58,7 +58,7 @@ export class MyRecordsComponent implements OnInit {
       .pipe(
         switchMap((user) =>
           this.fieldsService.buildFiltersFromFieldValues({
-            [FILTER_OWNER]: user.id,
+            [FILTER_OWNER]: user!.id,
           })
         )
       )

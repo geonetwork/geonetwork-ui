@@ -4,7 +4,7 @@ export type DataItem = Feature
 
 export class FetchError {
   message: string
-  stack = null
+  stack: string | null = null
 
   constructor(
     public type:

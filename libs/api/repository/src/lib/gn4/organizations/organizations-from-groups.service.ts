@@ -27,7 +27,7 @@ export class OrganizationsFromGroupsService implements OrganizationsServiceInter
   private groupsAggregation$ = this.searchApiService
     .search(
       'bucket',
-      null,
+      undefined,
       JSON.stringify(
         this.esService.getSearchRequestBody({
           groups: {
@@ -64,10 +64,10 @@ export class OrganizationsFromGroupsService implements OrganizationsServiceInter
 
   private mapGroups(groupBuckets: any[], groups: GroupApiModel[]) {
     return groupBuckets
-      .filter(({ key }) => !!groups.find((g) => g.id.toString() === key))
+      .filter(({ key }) => !!groups.find((g) => g.id!.toString() === key))
       .map(({ key, doc_count }) => {
-        const group = groups.find((g) => g.id.toString() === key)
-        const org = this.mapOrgFromGroup(group)
+        const group = groups.find((g) => g.id!.toString() === key)
+        const org = this.mapOrgFromGroup(group as GroupApiModel)
         return {
           ...org,
           recordCount: doc_count,
@@ -77,7 +77,7 @@ export class OrganizationsFromGroupsService implements OrganizationsServiceInter
 
   private mapOrgFromGroup(group: GroupApiModel) {
     return {
-      name: group.label[this.lang3],
+      name: group.label![this.lang3],
       ...(group.description && { description: group.description }),
       ...(group.email && { email: group.email }),
       ...(group.logo && {
@@ -93,11 +93,11 @@ export class OrganizationsFromGroupsService implements OrganizationsServiceInter
     return this.groups$.pipe(
       map((allGroups) => {
         const groups = orgs.map((org) =>
-          allGroups.find((group) => group.label[this.lang3] === org.name)
+          allGroups.find((group) => group.label![this.lang3] === org.name)
         )
         return {
           groupOwner: groups.reduce(
-            (prev, curr) => ({ ...prev, [curr.id.toString()]: true }),
+            (prev, curr) => ({ ...prev, [curr!.id!.toString()]: true }),
             {} as Record<string, boolean>
           ),
         }
@@ -111,8 +111,10 @@ export class OrganizationsFromGroupsService implements OrganizationsServiceInter
       map(([groups, orgs]) => {
         const groupIds = Object.keys(filters['groupOwner'])
         return groupIds.map((id) => {
-          const group = groups.find((group) => group.id.toString() === id)
-          return orgs.find((org) => org.name === group.label[this.lang3])
+          const group = groups.find((group) => group.id!.toString() === id)
+          return orgs.find(
+            (org) => org.name === group!.label![this.lang3]
+          ) as Organization
         })
       })
     )
@@ -129,7 +131,7 @@ export class OrganizationsFromGroupsService implements OrganizationsServiceInter
       map((groups) => {
         const group = groups.find((g) => g.id === groupId)
         if (!group) return record
-        const ownerOrganization = this.mapOrgFromGroup(group)
+        const ownerOrganization = this.mapOrgFromGroup(group as GroupApiModel)
         return {
           ...record,
           ownerOrganization,

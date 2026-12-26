@@ -10,6 +10,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findNestedElements,
   readAttribute,
@@ -18,8 +19,8 @@ import {
 } from '../../xml-utils'
 
 export function extractCharacterString(): ChainableFunction<
-  XmlElement,
-  string
+  MaybeElement,
+  string | null
 > {
   return pipe(
     fallback(
@@ -38,7 +39,7 @@ export function extractCharacterString(): ChainableFunction<
 export function extractLocalizedCharacterString<T extends ModelTranslations>(
   fieldName: string,
   translations?: T
-): ChainableFunction<XmlElement, [string, T]> {
+): ChainableFunction<MaybeElement, [string | null, T]> {
   return combine(
     pipe(
       fallback(
@@ -53,11 +54,12 @@ export function extractLocalizedCharacterString<T extends ModelTranslations>(
         'gmd:textGroup',
         'gmd:LocalisedCharacterString'
       )(el)
-      const translationsSafe = translations ?? ({} as T)
+      const translationsSafe = (translations ?? {}) as T &
+        Record<string, FieldTranslation>
       if (!translatedValues.length) return translationsSafe
       const valueTranslations: FieldTranslation = translatedValues.reduce(
         (prev, translationEl) => {
-          const lang = readAttribute('locale')(translationEl)
+          const lang = (readAttribute('locale')(translationEl) as string)
             .toLowerCase()
             .replace(/^#/, '')
           const value = readText()(translationEl)
@@ -77,7 +79,10 @@ export function extractLocalizedCharacterString<T extends ModelTranslations>(
   )
 }
 
-export function extractDateTime(): ChainableFunction<XmlElement, Date> {
+export function extractDateTime(): ChainableFunction<
+  MaybeElement,
+  Date | null
+> {
   return pipe(
     fallback(
       findChildElement('gco:DateTime', false),
@@ -88,7 +93,10 @@ export function extractDateTime(): ChainableFunction<XmlElement, Date> {
   )
 }
 
-export function extractDecimal(): ChainableFunction<XmlElement, number> {
+export function extractDecimal(): ChainableFunction<
+  MaybeElement,
+  number | null
+> {
   return pipe(
     findChildElement('gco:Decimal', false),
     readText(),
@@ -96,7 +104,7 @@ export function extractDecimal(): ChainableFunction<XmlElement, number> {
   )
 }
 
-export function extractUrl(): ChainableFunction<XmlElement, URL> {
+export function extractUrl(): ChainableFunction<MaybeElement, URL | null> {
   const getUrl = pipe(findChildElement('gmd:URL', false), readText())
   const getCharacterString = pipe(
     findChildElement('gco:CharacterString', false),
@@ -110,7 +118,7 @@ export function extractUrl(): ChainableFunction<XmlElement, URL> {
     fallback(getUrl, getAnchor, getCharacterString),
     map((urlStr) => {
       try {
-        return new URL(urlStr)
+        return new URL(urlStr as string)
       } catch (e) {
         return null
       }

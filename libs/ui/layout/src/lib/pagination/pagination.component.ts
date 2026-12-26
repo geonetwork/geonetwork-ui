@@ -60,7 +60,7 @@ export class PaginationComponent {
     return Math.max(1, Math.min(this.pagesCount, page || 1))
   }
 
-  setPage(newPage) {
+  setPage(newPage: number) {
     if (!Number.isInteger(newPage)) return
     this.pageChange.emit(this.applyPageBounds(newPage))
   }

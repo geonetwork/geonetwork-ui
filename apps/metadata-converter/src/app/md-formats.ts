@@ -11,8 +11,10 @@ export const FORMATS = {
   'DCAT-AP': DcatApConverter,
 }
 
+export type FormatName = keyof typeof FORMATS
+
 export function getFormatName(converter: BaseConverter<string>): string {
   return Object.keys(FORMATS).reduce((prev, key) =>
-    converter instanceof FORMATS[key] ? key : prev
+    converter instanceof FORMATS[key as FormatName] ? key : prev
   )
 }

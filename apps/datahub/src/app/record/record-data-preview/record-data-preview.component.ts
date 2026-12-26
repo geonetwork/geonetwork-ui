@@ -41,6 +41,8 @@ marker('record.metadata.preview.config.saving')
 marker('record.metadata.preview.config.saved')
 marker('record.metadata.preview.config.error')
 
+type TabName = 'none' | 'map' | 'table' | 'chart' | 'stac'
+
 @Component({
   selector: 'datahub-record-data-preview',
   templateUrl: './record-data-preview.component.html',
@@ -71,19 +73,19 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   chartView = viewChild<DataViewComponent>('chartView')
 
   @Input()
-  set recordUuid(value: string) {
+  set recordUuid(value: string | null) {
     if (value !== this.recordUuid$.value) this.userSelectedView = null
     this.recordUuid$.next(value)
   }
-  get recordUuid(): string {
+  get recordUuid(): string | null {
     return this.recordUuid$.value
   }
-  private recordUuid$ = new BehaviorSubject<string>(null)
+  private recordUuid$ = new BehaviorSubject<string | null>(null)
 
   hasConfig = false
   savingStatus: 'idle' | 'saving' | 'saved' | 'error' = 'idle'
   views = ['map', 'table', 'chart', 'stac']
-  datavizConfig: DatavizConfigModel = null
+  datavizConfig: DatavizConfigModel | null = null
 
   private readonly TAB_INDICES = {
     none: 0,
@@ -96,9 +98,9 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
   private readonly VIEW_PRIORITY = ['map', 'table', 'stac'] as const
 
   subscription: Subscription
-  selectedView$ = new BehaviorSubject(null)
+  selectedView$ = new BehaviorSubject<string | null>(null)
   selectedIndex$ = new BehaviorSubject(0)
-  private userSelectedView: string = null
+  private userSelectedView: string | null = null
 
   private mapAvailable$ = combineLatest([
     this.metadataViewFacade.mapApiLinks$,
@@ -220,7 +222,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     config: DatavizConfigModel | null,
     availableViews: Set<string>
   ): string | null {
-    if (availableViews.has(this.userSelectedView)) {
+    if (availableViews.has(this.userSelectedView as string)) {
       return this.userSelectedView
     } else if (config && availableViews.has(config.view)) {
       return config.view
@@ -242,7 +244,7 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     view: string | null,
     config: DatavizConfigModel | null
   ): void {
-    const tabIndex = view ? this.TAB_INDICES[view] : this.TAB_INDICES.none
+    const tabIndex = this.TAB_INDICES[(view ?? 'none') as TabName]
 
     this.selectedView$.next(view)
     this.selectedIndex$.next(tabIndex)
@@ -256,18 +258,20 @@ export class RecordDataPreviewComponent implements OnInit, OnDestroy {
     const config = (() => {
       switch (view) {
         case 'map':
-          return this.mapView().getDatavizConfig()
+          return this.mapView()!.getDatavizConfig()
         case 'table':
-          return this.tableView().getDatavizConfig()
+          return this.tableView()!.getDatavizConfig()
         case 'chart':
-          return this.chartView().getDatavizConfig()
+          return this.chartView()!.getDatavizConfig()
         default:
           return { view, source: null }
       }
     })()
-    const fileConfig = this.dataService.writeConfigAsJSON(config)
+    const fileConfig = this.dataService.writeConfigAsJSON(
+      config as DatavizConfigModel
+    )
     this.platformServiceInterface
-      .attachFileToRecord(this.recordUuid, fileConfig, true)
+      .attachFileToRecord(this.recordUuid as string, fileConfig, true)
       .subscribe({
         next: () => {
           this.savingStatus = 'saved'

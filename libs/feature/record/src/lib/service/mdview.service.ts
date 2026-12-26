@@ -9,7 +9,7 @@ import {
 export const MAX_FEATURE_COUNT = new InjectionToken<number>('maxFeatureCount')
 
 export interface LinkWithFeatureLimit {
-  link: DatasetOnlineResource
+  link: DatasetOnlineResource | null
   exceedsLimit: boolean
 }
 
@@ -22,7 +22,7 @@ export class MdViewService {
   private dataService = inject(DataService)
 
   checkMaxFeatureCount$(
-    link$: Observable<DatasetOnlineResource>
+    link$: Observable<DatasetOnlineResource | null>
   ): Observable<LinkWithFeatureLimit | null> {
     return link$.pipe(
       switchMap((link) => {
@@ -30,7 +30,7 @@ export class MdViewService {
           return of({ link, exceedsLimit: false })
         }
         return this.dataService
-          .getWfsFeatureCount(link.url.toString(), link.name)
+          .getWfsFeatureCount(link.url.toString(), link.name as string)
           .pipe(
             map((count) => ({
               link,
@@ -44,7 +44,7 @@ export class MdViewService {
   }
 
   private needsCount(
-    link: DatasetOnlineResource
+    link: DatasetOnlineResource | null
   ): link is DatasetServiceDistribution {
     return (
       this.maxFeatureCount !== Infinity &&

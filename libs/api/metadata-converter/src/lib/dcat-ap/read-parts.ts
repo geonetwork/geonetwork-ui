@@ -33,7 +33,7 @@ function getCatalogNode(dataStore: Store, recordNode: NamedNode): NamedNode {
 export function readUniqueIdentifier(
   dataStore: Store,
   recordNode: NamedNode
-): string {
+): string | undefined {
   return dataStore.the(recordNode, DCTERMS('identifier'), null)?.value
 }
 
@@ -41,8 +41,8 @@ export function readTitle(
   dataStore: Store,
   recordNode: NamedNode,
   translations: RecordTranslations,
-  defaultLanguage: LanguageCode
-): string {
+  defaultLanguage: LanguageCode | null
+): string | null {
   const dataset = getDatasetNode(dataStore, recordNode)
   const [title] = readLocalizedValue<RecordTranslations>(
     dataStore,
@@ -60,8 +60,8 @@ export function readAbstract(
   dataStore: Store,
   recordNode: NamedNode,
   translations: RecordTranslations,
-  defaultLanguage: LanguageCode
-): string {
+  defaultLanguage: LanguageCode | null
+): string | null {
   const dataset = getDatasetNode(dataStore, recordNode)
   const [abstract] = readLocalizedValue<RecordTranslations>(
     dataStore,
@@ -128,16 +128,19 @@ export function readContactsForResource(
   return statements.map((s) => mapContactFromStatement(dataStore, s))
 }
 
-export function readLandingPage(dataStore: Store, recordNode: NamedNode): URL {
+export function readLandingPage(
+  dataStore: Store,
+  recordNode: NamedNode
+): URL | null | undefined {
   const dataset = getDatasetNode(dataStore, recordNode)
   const landingPage = dataStore.the(dataset, DCAT('landingPage'), null)
-  return landingPage !== null ? getAsValidUrl(landingPage.value) : undefined
+  return landingPage !== null ? getAsValidUrl(landingPage!.value) : undefined
 }
 
 function readOnlineLinkResource(
   dataStore: Store,
   distributionNode: NamedNode,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ): OnlineLinkResource {
   const accessUrl = dataStore.the(distributionNode, DCAT('accessURL'), null)
   const translations: OnlineResourceTranslations = {}
@@ -160,7 +163,7 @@ function readOnlineLinkResource(
     defaultLanguage
   )
   return {
-    url: getAsValidUrl(accessUrl?.value),
+    url: getAsValidUrl(accessUrl?.value) as URL,
     type: 'link',
     ...(name !== null && { name }),
     ...(description !== null && { description }),
@@ -171,7 +174,7 @@ function readOnlineLinkResource(
 function readDownloadDistribution(
   dataStore: Store,
   distributionNode: NamedNode,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ): DatasetDownloadDistribution {
   const downloadUrl = dataStore.the(distributionNode, DCAT('downloadURL'), null)
   const translations: OnlineResourceTranslations = {}
@@ -195,7 +198,7 @@ function readDownloadDistribution(
   )
   // todo mime type
   return {
-    url: getAsValidUrl(downloadUrl?.value),
+    url: getAsValidUrl(downloadUrl?.value) as URL,
     type: 'download',
     ...(name !== null && { name }),
     ...(description !== null && { description }),
@@ -206,7 +209,7 @@ function readDownloadDistribution(
 function readServiceDistribution(
   dataStore: Store,
   distributionNode: NamedNode,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ): DatasetServiceDistribution {
   const service = dataStore.the(
     distributionNode,
@@ -235,7 +238,7 @@ function readServiceDistribution(
     defaultLanguage
   )
   return {
-    url: getAsValidUrl(accessUrl?.value),
+    url: getAsValidUrl(accessUrl?.value) as URL,
     type: 'service',
     accessServiceProtocol: matchProtocol(conformsTo?.value),
     ...(name !== null && { name }),
@@ -247,7 +250,7 @@ function readServiceDistribution(
 export function mapOnlineResource(
   dataStore: Store,
   distributionNode: NamedNode,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ): OnlineResource {
   if (dataStore.holds(distributionNode, DCAT('accessService'), null)) {
     const service = dataStore.the(
@@ -278,7 +281,7 @@ export function readOnlineResources(
   dataStore: Store,
   recordNode: NamedNode,
   translations: RecordTranslations,
-  defaultLanguage: LanguageCode
+  defaultLanguage: LanguageCode | null
 ): OnlineResource[] {
   const dataset = getDatasetNode(dataStore, recordNode)
   const statements = dataStore.statementsMatching(
@@ -353,7 +356,7 @@ export function readTopics(dataStore: Store, recordNode: NamedNode): string[] {
 export function readRecordCreated(
   dataStore: Store,
   recordNode: NamedNode
-): Date {
+): Date | null {
   const dateString = dataStore.the(recordNode, DCTERMS('issued'), null)?.value
   if (dateString) return new Date(dateString)
   return null
@@ -371,7 +374,7 @@ export function readRecordUpdated(
 export function readResourceCreated(
   dataStore: Store,
   recordNode: NamedNode
-): Date {
+): Date | null {
   const dataset = getDatasetNode(dataStore, recordNode)
   const dateString = dataStore.the(dataset, DCTERMS('issued'), null)?.value
   if (dateString) return new Date(dateString)
@@ -381,14 +384,14 @@ export function readResourceCreated(
 export function readResourceUpdated(
   dataStore: Store,
   recordNode: NamedNode
-): Date {
+): Date | null {
   const dataset = getDatasetNode(dataStore, recordNode)
   const dateString = dataStore.the(dataset, DCTERMS('modified'), null)?.value
   if (dateString) return new Date(dateString)
   return null
 }
 
-export function readOwnerOrganization(dataStore: Store): Organization {
+export function readOwnerOrganization(dataStore: Store): Organization | null {
   const publisherStatements = dataStore.statementsMatching(
     null,
     DCTERMS('publisher'),
@@ -455,6 +458,6 @@ export function readDefaultLanguage(dataStore: Store, recordNode: NamedNode) {
   }
   if (!statements.length) return null
   const languageNode = statements[0].object as NamedNode
-  const language = languageNode.value.split('/').pop().toLowerCase()
+  const language = languageNode.value.split('/').pop()!.toLowerCase()
   return toLang2(language) ?? language
 }

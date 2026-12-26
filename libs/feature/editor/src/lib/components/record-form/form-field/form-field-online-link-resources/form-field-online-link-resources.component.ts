@@ -69,7 +69,7 @@ export class FormFieldOnlineLinkResourcesComponent {
   private allResources: OnlineResource[] = []
   linkResources: OnlineLinkResource[] = []
   uploadProgress?: number = undefined
-  uploadSubscription: Subscription = null
+  uploadSubscription: Subscription | null = null
 
   protected MAX_UPLOAD_SIZE_MB = MAX_UPLOAD_SIZE_MB
 

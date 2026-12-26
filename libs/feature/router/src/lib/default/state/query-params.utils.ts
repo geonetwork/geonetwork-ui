@@ -55,7 +55,7 @@ export function expandQueryParams(
       }
     }
   }
-  return expanded
+  return expanded as SearchRouteParams
 }
 
 // this only matches if the separator ".." is present only once and no dots are present elsewhere

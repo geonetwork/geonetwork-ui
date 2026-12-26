@@ -19,28 +19,30 @@ export class EditRecordResolver {
   ): Observable<[CatalogRecord, string, boolean]> {
     // FIXME: The `disableDraft` behavior should be handled in the repository, by overloading the DISABLE_DRAFT token through the DI system.
     const disableDraft = route.data['disableDraft']
-    return this.recordsRepository
-      .openRecordForEdition(route.paramMap.get('uuid'), disableDraft)
-      .pipe(
-        catchError((error) => {
-          this.notificationsService.showNotification(
-            {
-              type: 'error',
-              title: this.translateService.instant(
-                'editor.record.loadError.title'
-              ),
-              text: `${this.translateService.instant(
-                'editor.record.loadError.body'
-              )} ${error.message}`,
-              closeMessage: this.translateService.instant(
-                'editor.record.loadError.closeMessage'
-              ),
-            },
-            undefined,
-            error
-          )
-          return EMPTY
-        })
-      )
+    const opened$ = this.recordsRepository.openRecordForEdition(
+      route.paramMap.get('uuid') as string,
+      disableDraft
+    ) as Observable<[CatalogRecord, string, boolean]>
+    return opened$.pipe(
+      catchError((error) => {
+        this.notificationsService.showNotification(
+          {
+            type: 'error',
+            title: this.translateService.instant(
+              'editor.record.loadError.title'
+            ),
+            text: `${this.translateService.instant(
+              'editor.record.loadError.body'
+            )} ${error.message}`,
+            closeMessage: this.translateService.instant(
+              'editor.record.loadError.closeMessage'
+            ),
+          },
+          undefined,
+          error
+        )
+        return EMPTY
+      })
+    )
   }
 }

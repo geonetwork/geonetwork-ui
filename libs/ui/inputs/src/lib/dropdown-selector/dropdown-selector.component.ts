@@ -154,11 +154,11 @@ export class DropdownSelectorComponent<T = unknown> implements OnInit {
   }
 
   focusFirstItem() {
-    this.choiceInputs.get(0).nativeElement.focus()
+    this.choiceInputs.get(0)!.nativeElement.focus()
   }
 
   focusLastItem() {
-    this.choiceInputs.get(this.choiceInputs.length - 1).nativeElement.focus()
+    this.choiceInputs.get(this.choiceInputs.length - 1)!.nativeElement.focus()
   }
 
   async handleTriggerKeydown(event: KeyboardEvent) {
@@ -207,7 +207,7 @@ export class DropdownSelectorComponent<T = unknown> implements OnInit {
     const max = this.choiceInputs.length
     // modulo, see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder
     const newIndex = (((index + shift) % max) + max) % max
-    this.choiceInputs.get(newIndex).nativeElement.focus()
+    this.choiceInputs.get(newIndex)!.nativeElement.focus()
   }
 
   get focusedIndex(): number | -1 {

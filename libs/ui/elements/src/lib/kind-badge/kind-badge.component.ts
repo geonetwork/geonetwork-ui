@@ -69,7 +69,10 @@ export class KindBadgeComponent {
   }
 
   get iconKind() {
-    return KindConfig[this.displayKind] || KindConfig.dataset
+    return (
+      KindConfig[this.displayKind as keyof typeof KindConfig] ||
+      KindConfig.dataset
+    )
   }
 
   get badgeClasses(): string {

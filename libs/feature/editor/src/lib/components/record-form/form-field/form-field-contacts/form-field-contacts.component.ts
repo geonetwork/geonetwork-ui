@@ -97,14 +97,14 @@ export class FormFieldContactsComponent implements OnDestroy, OnChanges {
   updateContacts() {
     this.contacts = this.value.reduce((acc, contact) => {
       const completeOrganization = this.allOrganizations.get(
-        contact.organization.name
+        contact.organization!.name
       )
 
       const updatedContact = {
         ...contact,
         organization:
           completeOrganization ??
-          ({ name: contact.organization.name } as Organization),
+          ({ name: contact.organization!.name } as Organization),
       }
 
       acc.push(updatedContact)
@@ -159,7 +159,7 @@ export class FormFieldContactsComponent implements OnDestroy, OnChanges {
       firstName: contact.name ?? '',
       lastName: contact.surname ?? '',
       organization:
-        this.allOrganizations.get(contact.organisation) ??
+        this.allOrganizations.get(contact.organisation as string) ??
         ({ name: contact.organisation } as Organization),
       email: contact.email ?? '',
       role: 'point_of_contact',

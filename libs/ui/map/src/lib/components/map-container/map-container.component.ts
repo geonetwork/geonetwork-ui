@@ -103,19 +103,19 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
   })
 
   // These events only get registered on the map if they are used
-  _featuresClick: EventEmitter<Feature[]> = null
-  _featuresHover: EventEmitter<Feature[]> = null
-  _mapClick: EventEmitter<[number, number]> = null
-  _extentChange: EventEmitter<Extent> = null
-  _sourceLoadError: EventEmitter<SourceLoadErrorEvent> = null
-  _resolvedExtentChange: EventEmitter<Extent> = null
+  _featuresClick: EventEmitter<Feature[]> | null = null
+  _featuresHover: EventEmitter<Feature[]> | null = null
+  _mapClick: EventEmitter<[number, number]> | null = null
+  _extentChange: EventEmitter<Extent> | null = null
+  _sourceLoadError: EventEmitter<SourceLoadErrorEvent> | null = null
+  _resolvedExtentChange: EventEmitter<Extent> | null = null
 
   @Output() get featuresClick() {
     if (!this._featuresClick) {
       this.setupEventListener(
         FeaturesClickEventType,
         (event: FeaturesClickEvent) => {
-          this._featuresClick.emit(event.features)
+          this._featuresClick!.emit(event.features)
         }
       )
       this._featuresClick = new EventEmitter<Feature[]>()
@@ -128,7 +128,7 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
       this.setupEventListener(
         FeaturesHoverEventType,
         (event: FeaturesHoverEvent) => {
-          this._featuresHover.emit(event.features)
+          this._featuresHover!.emit(event.features)
         }
       )
       this._featuresHover = new EventEmitter<Feature[]>()
@@ -139,7 +139,7 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
   @Output() get mapClick() {
     if (!this._mapClick) {
       this.setupEventListener(MapClickEventType, (event: MapClickEvent) => {
-        this._mapClick.emit(event.coordinate)
+        this._mapClick!.emit(event.coordinate)
       })
       this._mapClick = new EventEmitter<[number, number]>()
     }
@@ -151,7 +151,7 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
       this.setupEventListener(
         MapExtentChangeEventType,
         (event: MapExtentChangeEvent) => {
-          this._extentChange.emit(event.extent as Extent)
+          this._extentChange!.emit(event.extent as Extent)
         }
       )
       this._extentChange = new EventEmitter<Extent>()
@@ -164,7 +164,7 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
       this.setupEventListener(
         SourceLoadErrorType,
         (event: SourceLoadErrorEvent) => {
-          this._sourceLoadError.emit(event)
+          this._sourceLoadError!.emit(event)
         }
       )
       this._sourceLoadError = new EventEmitter<SourceLoadErrorEvent>()
@@ -192,7 +192,7 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
 
   async ngAfterViewInit() {
     this.olMap = await createMapFromContext(
-      this.processContext(this.context),
+      this.processContext(this.context as MapContext),
       this.container.nativeElement
     )
     if (this._resolvedExtentChange) {

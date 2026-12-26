@@ -1,3 +1,4 @@
+import { Geometry } from 'geojson'
 import { Injectable } from '@angular/core'
 import { extend } from 'ol/extent.js'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
@@ -24,18 +25,19 @@ const RECORD_EXTENT_OVERLAY_STYLE: SpatialExtentLayerStyle = {
   providedIn: 'root',
 })
 export class MapUtilsService {
-  getRecordExtent(record: Partial<CatalogRecord>): BoundingBox {
-    if (!('spatialExtents' in record) || record.spatialExtents.length === 0) {
+  getRecordExtent(record: Partial<CatalogRecord>): BoundingBox | null {
+    if (!('spatialExtents' in record) || record.spatialExtents!.length === 0) {
       return null
     }
     // extend all the spatial extents into an including bbox
-    return record.spatialExtents.reduce(
+    return record.spatialExtents!.reduce(
       (prev, curr) => {
-        if ('bbox' in curr) return extend(prev, curr.bbox) as BoundingBox
+        if ('bbox' in curr)
+          return extend(prev, curr.bbox as BoundingBox) as BoundingBox
         else if ('geometry' in curr) {
           return extend(
             prev,
-            getGeometryBoundingBox(curr.geometry)
+            getGeometryBoundingBox(curr.geometry as Geometry)
           ) as BoundingBox
         }
         return prev

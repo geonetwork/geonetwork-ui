@@ -91,7 +91,7 @@ export function dragPanCondition(
 ) {
   const dragPanCondition = this.getPointerCount() === 2 || mouseOnly(event)
   if (!dragPanCondition) {
-    this.getMap().dispatchEvent('mapmuted')
+    this.getMap()!.dispatchEvent('mapmuted')
   }
   // combine the condition with the default DragPan conditions
   return dragPanCondition && noModifierKeys(event) && primaryAction(event)
@@ -102,7 +102,7 @@ export function mouseWheelZoomCondition(
   event: MapBrowserEvent<WheelEvent>
 ) {
   if (!platformModifierKeyOnly(event) && event.type === 'wheel') {
-    this.getMap().dispatchEvent('mapmuted')
+    this.getMap()!.dispatchEvent('mapmuted')
   }
   return platformModifierKeyOnly(event)
 }

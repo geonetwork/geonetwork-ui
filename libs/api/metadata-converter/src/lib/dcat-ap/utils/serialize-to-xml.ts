@@ -4,7 +4,10 @@ import { DCAT, FOAF, RDF } from '../namespaces'
 import { createDocument, NAMESPACES, xmlToString } from '../../xml-utils'
 import { BASE_URI } from './uri'
 
-function fullNameToXml(dataStore: Store, fullName: string): [string, string] {
+function fullNameToXml(
+  dataStore: Store,
+  fullName: string
+): [string | null, string] {
   for (const key in NAMESPACES) {
     if (fullName.startsWith(NAMESPACES[key])) {
       return [key, fullName.replace(NAMESPACES[key], '')]
@@ -21,7 +24,7 @@ function fullNameToXml(dataStore: Store, fullName: string): [string, string] {
 function createXmlElementFromNode(
   dataStore: Store,
   node: NamedNode | Literal
-): XmlElement | XmlText {
+): XmlElement | XmlText | null {
   if (node instanceof Literal) {
     return new XmlText(node.value)
   }
@@ -83,7 +86,7 @@ function createXmlElementFromNode(
     })
     .filter((child) => !!child)
   const [namespace, name] = fullNameToXml(dataStore, type.value)
-  const attributes =
+  const attributes: Record<string, string> =
     node instanceof BlankNode
       ? {}
       : {
@@ -113,11 +116,11 @@ export function exportGraphToXml(dataStore: Store): string {
       DCAT('Catalog')
     ) as Statement
     catalogNode = statement.subject as NamedNode
-    dataStore.add(catalogNode, DCAT('record'), recordNode)
-    dataStore.add(catalogNode, DCAT('dataset'), datasetNode)
+    dataStore.add(catalogNode, DCAT('record'), recordNode as NamedNode)
+    dataStore.add(catalogNode, DCAT('dataset'), datasetNode as NamedNode)
   }
   const rootEl = new XmlElement('rdf:RDF', {}, [
-    createXmlElementFromNode(dataStore, catalogNode),
+    createXmlElementFromNode(dataStore, catalogNode) as XmlElement,
   ])
   // add namespaces from the datastore first
   for (const key in dataStore.namespaces) {

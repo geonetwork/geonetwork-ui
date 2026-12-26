@@ -11,6 +11,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findChildrenElement,
   findNestedElement,
@@ -27,7 +28,7 @@ import { findIdentification } from './identification'
 export function readLineage(
   rootEl: XmlElement,
   translations: RecordTranslations
-): string {
+): string | null {
   return pipe(
     findNestedElement(
       'gmd:dataQualityInfo',
@@ -41,7 +42,9 @@ export function readLineage(
   )(rootEl)
 }
 
-export function extractSourceRecords(liLineageEl: XmlElement): SourceRecord[] {
+export function extractSourceRecords(
+  liLineageEl: MaybeElement
+): SourceRecord[] {
   if (!liLineageEl) return []
   return pipe(
     findChildrenElement('gmd:source', false),
@@ -76,8 +79,8 @@ export function readSourceRecords(rootEl: XmlElement): SourceRecord[] {
 export function extractAssociatedRecords(
   containerName: string,
   aggregateName: string,
-  readIdentifier: ChainableFunction<XmlElement, string>
-): ChainableFunction<XmlElement, AssociatedRecord[]> {
+  readIdentifier: ChainableFunction<MaybeElement, string | null>
+): ChainableFunction<MaybeElement, AssociatedRecord[]> {
   return pipe(
     findChildrenElement(containerName, false),
     mapArray((el) => {

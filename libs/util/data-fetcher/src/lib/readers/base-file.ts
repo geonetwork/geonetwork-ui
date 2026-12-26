@@ -10,7 +10,7 @@ export class BaseFileReader extends BaseReader {
   protected engine: Engine
   protected datasetId: string
   protected properties_: PropertyInfo[]
-  protected geometryColumn: string
+  protected geometryColumn: string | null
   protected rowsCount: number
 
   // a table id should not exceed 63 chars

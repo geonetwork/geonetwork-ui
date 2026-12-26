@@ -50,8 +50,12 @@ marker('dataset.error.unknown')
 
 interface WfsDownloadUrls {
   all: { [format: string]: string }
-  geojson: string
-  gml: { featureUrl: string; namespace: string; wfsVersion: WfsVersion }
+  geojson: string | null
+  gml: {
+    featureUrl: string
+    namespace: string
+    wfsVersion: WfsVersion
+  } | null
 }
 
 @Injectable({
@@ -162,7 +166,7 @@ export class DataService {
             if (!featureType) {
               throw new Error('wfs.featuretype.notfound')
             }
-            return featureType.objectCount
+            return featureType.objectCount as number
           })
         )
       )
@@ -181,7 +185,7 @@ export class DataService {
     // Pour DL toutes les données
     return this.getDownloadUrlsFromWfs(
       wfsLink.url.toString(),
-      wfsLink.name
+      wfsLink.name as string
     ).pipe(
       map((urls) => {
         if (urls.geojson) {
@@ -196,9 +200,11 @@ export class DataService {
             name: wfsLink.name,
             type: 'download' as const,
             url: new URL(urls.all[format]),
-            mimeType: isMimeTypeKnown(format)
+            mimeType: (isMimeTypeKnown(format)
               ? format
-              : getMimeTypeForFormat(getFileFormatFromServiceOutput(format)),
+              : getMimeTypeForFormat(
+                  getFileFormatFromServiceOutput(format)
+                )) as string,
           })
         )
         return resources
@@ -224,9 +230,11 @@ export class DataService {
         name: collectionInfo.id,
         type: 'download',
         url: urlWithoutLimit,
-        mimeType: isMimeTypeKnown(mimeType)
+        mimeType: (isMimeTypeKnown(mimeType)
           ? mimeType
-          : getMimeTypeForFormat(getFileFormatFromServiceOutput(mimeType)),
+          : getMimeTypeForFormat(
+              getFileFormatFromServiceOutput(mimeType)
+            )) as string,
       }
     })
   }
@@ -248,7 +256,7 @@ export class DataService {
     const endpoint = new OgcApiEndpoint(url)
     try {
       const id = await this.getTargetCollectionId(endpoint, collectionId)
-      return await endpoint.getCollectionInfo(id)
+      return await endpoint.getCollectionInfo(id as string)
     } catch {
       throw new Error('ogc.unreachable.unknown')
     }
@@ -262,7 +270,7 @@ export class DataService {
     const endpoint = new OgcApiEndpoint(url)
     try {
       const id = await this.getTargetCollectionId(endpoint, collectionId)
-      return await endpoint.getCollectionItems(id, limit)
+      return await endpoint.getCollectionItems(id as string, limit)
     } catch {
       throw new Error('ogc.unreachable.unknown')
     }
@@ -282,7 +290,7 @@ export class DataService {
   async getGeodataLinksFromTms(
     tmsLink: DatasetServiceDistribution,
     keepOriginalLink = false
-  ): Promise<DatasetServiceDistribution[]> {
+  ): Promise<DatasetServiceDistribution[] | null> {
     const endpoint = new TmsEndpoint(
       tmsLink.url.toString().replace(/\/?$/, `/${tmsLink.name}`)
     )
@@ -327,7 +335,9 @@ export class DataService {
       url: new URL(
         this.getDownloadUrlFromEsriRest(esriRestLink.url.toString(), format)
       ),
-      mimeType: getMimeTypeForFormat(getFileFormatFromServiceOutput(format)),
+      mimeType: getMimeTypeForFormat(
+        getFileFormatFromServiceOutput(format)
+      ) as string,
     }))
   }
 
@@ -404,7 +414,7 @@ export class DataService {
             collectionInfo.bulkDownloadLinks[
               Object.keys(collectionInfo.bulkDownloadLinks).find((mimeType) =>
                 isMimeTypeJson(mimeType)
-              )
+              ) as string
             ]
           if (!geojsonUrl) {
             return throwError(() => 'ogc.geojson.notsupported')

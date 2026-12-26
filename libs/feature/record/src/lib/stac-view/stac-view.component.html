@@ -2,7 +2,7 @@
   <div
     class="w-full h-[700px] md:h-[366px] flex md:flex-row flex-col border-b border-gray-300"
   >
-    @let filterState = filterState$ | async;
+    @let filterState = (filterState$ | async)!;
 
     <div class="w-full md:w-5/12 h-[366px] flex flex-col">
       <gn-ui-date-range-inputs
@@ -53,7 +53,7 @@
       [items]="items$ | async"
     ></gn-ui-stac-items-result-grid>
     @let error = error$ | async;
-    @if ((items$ | async)?.length > 0) {
+    @if ((items$ | async)?.length) {
       <div class="mt-[20px] mx-auto flex justify-center">
         <gn-ui-previous-next-buttons
           [isFirstPage]="isFirstPage"

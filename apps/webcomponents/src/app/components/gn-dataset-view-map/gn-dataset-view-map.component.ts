@@ -26,7 +26,7 @@ export class GnDatasetViewMapComponent extends BaseComponent implements OnInit {
   private changeDetector = inject(ChangeDetectorRef)
 
   @Input() datasetId: string
-  link: DatasetOnlineResource
+  link: DatasetOnlineResource | null
 
   async init() {
     super.init()

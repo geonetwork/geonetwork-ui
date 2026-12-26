@@ -102,13 +102,13 @@ export class OrganisationsComponent implements Paginable {
     sortBy: SortByField
   ): Organization[] {
     let order: 'asc' | 'desc'
-    let attribute: string
+    let attribute: keyof Organization
     if (Array.isArray(sortBy[0])) {
       order = sortBy[0][0]
-      attribute = sortBy[0][1]
+      attribute = sortBy[0][1] as keyof Organization
     } else {
       order = sortBy[0]
-      attribute = sortBy[1] as string
+      attribute = sortBy[1] as keyof Organization
     }
     const direction = order === 'asc' ? 1 : -1
     return [...organisations].sort((a, b) => {
@@ -117,7 +117,7 @@ export class OrganisationsComponent implements Paginable {
       if (typeof valueA === 'string' && typeof valueB === 'string') {
         return direction * valueA.localeCompare(valueB)
       }
-      return direction * Math.sign(valueA - valueB)
+      return direction * Math.sign((valueA as number) - (valueB as number))
     })
   }
 
@@ -125,7 +125,7 @@ export class OrganisationsComponent implements Paginable {
     return index
   }
 
-  getOrganisationUrl(organisation: Organization): string {
+  getOrganisationUrl(organisation: Organization): string | null {
     if (!this.urlTemplate) return null
     return this.urlTemplate.replace('${name}', organisation.name)
   }

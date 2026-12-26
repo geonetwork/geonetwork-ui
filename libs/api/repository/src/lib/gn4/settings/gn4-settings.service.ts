@@ -18,7 +18,7 @@ export class Gn4SettingsService {
   private siteApiService = inject(SiteApiService)
 
   private settings$ = defer(() =>
-    this.siteApiService.getSettingsSet(null, [...SETTING_KEYS])
+    this.siteApiService.getSettingsSet(undefined, [...SETTING_KEYS])
   ).pipe(shareReplay({ bufferSize: 1, refCount: false }))
 
   public identicon$: Observable<string> = this.getSettingsSetValueByKey(
@@ -36,7 +36,11 @@ export class Gn4SettingsService {
     'system/platform/version'
   )
 
-  private getSettingsSetValueByKey(key: SettingKey) {
-    return this.settings$.pipe(map((settings) => settings[key]))
+  private getSettingsSetValueByKey<T extends string | boolean>(
+    key: SettingKey
+  ): Observable<T> {
+    return this.settings$.pipe(
+      map((settings) => (settings as Record<string, T>)[key])
+    )
   }
 }

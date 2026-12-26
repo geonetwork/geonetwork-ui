@@ -33,6 +33,6 @@ import {
 })
 export class NewsPageComponent {
   getContactMail(): string {
-    return getGlobalConfig().CONTACT_EMAIL
+    return getGlobalConfig().CONTACT_EMAIL as string
   }
 }

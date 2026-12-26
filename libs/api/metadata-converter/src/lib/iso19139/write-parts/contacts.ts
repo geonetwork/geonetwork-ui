@@ -20,8 +20,8 @@ import { findOrCreateIdentification } from './identification'
 
 function appendResponsibleParty(
   contact: Individual,
-  translations: RecordTranslations,
-  defaultLanguage: LanguageCode
+  translations: RecordTranslations | undefined,
+  defaultLanguage: LanguageCode | null
 ) {
   const fullName = namePartsToFull(contact.firstName, contact.lastName)
 

@@ -42,7 +42,7 @@ export class PopupAlertComponent implements OnInit {
   @ViewChild('content') content: ElementRef
   @ViewChild('message') message: ElementRef<HTMLElement>
   expanded = false
-  timeout = null
+  timeout: ReturnType<typeof setTimeout> | undefined
   contentId = `gn-ui-popup-alert-content-${nextContentId++}`
 
   get showDuration() {

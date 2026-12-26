@@ -118,9 +118,9 @@ export class MapViewComponent implements AfterViewInit {
   private translateService = inject(TranslateService)
   private mdViewService = inject(MdViewService)
 
-  linkFromConfig$ = new BehaviorSubject(null)
-  _selectedChoice = null
-  _styleFromConfig = null
+  linkFromConfig$ = new BehaviorSubject<DatasetOnlineResource | null>(null)
+  _selectedChoice: string | null = null
+  _styleFromConfig: number | null = null
 
   linkMap: Map<string, DatasetOnlineResource> = new Map()
   @Input() set datavizConfig(value: {
@@ -143,17 +143,17 @@ export class MapViewComponent implements AfterViewInit {
   getDatavizConfig(): DatavizConfigModel {
     return {
       view: 'map',
-      source: this.selectedSourceLink(),
-      styleTMSIndex: this.selectedStyleId$.value,
+      source: this.selectedSourceLink() as DatasetOnlineResource,
+      styleTMSIndex: this.selectedStyleId$.value as number,
     }
   }
 
   hidePreview = false
-  selection: Feature
+  selection: Feature | null
   showLegend = true
   legendExists = false
   loading = false
-  error = null
+  error: string | null = null
 
   selectLinkToDisplay(id: string) {
     this.selectedLinkId$.next(id)
@@ -174,19 +174,17 @@ export class MapViewComponent implements AfterViewInit {
     this.mdViewFacade.mapApiLinks$,
     this.mdViewFacade.geoDataLinksWithGeometry$,
   ]).pipe(
-    map(([mapApiLinks, geoDataLinksWithGeometry]) => [
-      ...mapApiLinks,
-      ...geoDataLinksWithGeometry,
-    ]),
+    map(
+      ([mapApiLinks, geoDataLinksWithGeometry]) =>
+        [...mapApiLinks, ...geoDataLinksWithGeometry] as DatasetOnlineResource[]
+    ),
     shareReplay(1)
   )
 
   dropdownChoices$ = this.compatibleMapLinks$.pipe(
     map((links) => {
       this.linkMap.clear()
-      links.forEach((link: DatasetOnlineResource) =>
-        this.linkMap.set(getLinkId(link), link)
-      )
+      links.forEach((link) => this.linkMap.set(getLinkId(link), link))
       return links.length
         ? links.map((link) => ({
             label: getLinkLabel(link),
@@ -196,8 +194,8 @@ export class MapViewComponent implements AfterViewInit {
     })
   )
 
-  selectedLinkId$ = new BehaviorSubject(null)
-  selectedStyleId$ = new BehaviorSubject(null)
+  selectedLinkId$ = new BehaviorSubject<string | null>(null)
+  selectedStyleId$ = new BehaviorSubject<number | null>(null)
 
   selectedSourceLink$ = combineLatest([
     this.compatibleMapLinks$,
@@ -236,64 +234,65 @@ export class MapViewComponent implements AfterViewInit {
     shareReplay(1)
   )
 
-  styleLinks$ = this.selectedSourceLink$.pipe(
-    switchMap((src) => {
-      if (
-        src &&
-        src.type === 'service' &&
-        src.accessServiceProtocol === 'tms'
-      ) {
-        return from(
-          // WARNING: when using "getGeodataLinksFromTms", make sure to add error handling to prevent the rest of the logic from failing
-          // this may happen when TMS endpoint is in error
-          this.dataService.getGeodataLinksFromTms(
-            src as DatasetServiceDistribution,
-            false
+  styleLinks$: Observable<(LayerStyle | DatasetOnlineResource)[]> =
+    this.selectedSourceLink$.pipe(
+      switchMap((src) => {
+        if (
+          src &&
+          src.type === 'service' &&
+          src.accessServiceProtocol === 'tms'
+        ) {
+          return from(
+            // WARNING: when using "getGeodataLinksFromTms", make sure to add error handling to prevent the rest of the logic from failing
+            // this may happen when TMS endpoint is in error
+            this.dataService.getGeodataLinksFromTms(
+              src as DatasetServiceDistribution,
+              false
+            )
+          ).pipe(
+            // We need to check for maplibre-style links because when a TMS service has no styles,
+            // getGeodataLinksFromTms returns the original TMS link, which isn't a maplibre-style link
+            map(
+              (links) =>
+                links?.filter(
+                  (link) =>
+                    link.type === 'service' &&
+                    link.accessServiceProtocol === 'maplibre-style'
+                ) || []
+            ),
+            catchError((error) => {
+              this.handleError(error)
+              return of([])
+            })
           )
-        ).pipe(
-          // We need to check for maplibre-style links because when a TMS service has no styles,
-          // getGeodataLinksFromTms returns the original TMS link, which isn't a maplibre-style link
-          map(
-            (links) =>
-              links?.filter(
-                (link) =>
-                  link.type === 'service' &&
-                  link.accessServiceProtocol === 'maplibre-style'
-              ) || []
-          ),
-          catchError((error) => {
-            this.handleError(error)
-            return of(src)
-          })
-        )
-      }
-      if (
-        src &&
-        src.type === 'service' &&
-        src.accessServiceProtocol === 'wms'
-      ) {
-        return from(new WmsEndpoint(src.url.toString()).isReady()).pipe(
-          map((endpoint) => {
-            const layer = endpoint.getLayerByName(src.name)
-            return layer?.styles || []
-          }),
-          catchError((error) => {
-            this.handleError(error)
-            return of([])
-          })
-        )
-      }
-      return of([])
-    }),
-    tap((styles) => {
-      if (this._styleFromConfig && this._styleFromConfig < styles.length) {
-        this.selectedStyleId$.next(this._styleFromConfig)
-      } else {
-        this.selectedStyleId$.next(0)
-      }
-    }),
-    shareReplay(1)
-  )
+        }
+        if (
+          src &&
+          src.type === 'service' &&
+          src.accessServiceProtocol === 'wms'
+        ) {
+          return from(new WmsEndpoint(src.url.toString()).isReady()).pipe(
+            map((endpoint) => {
+              const layer = endpoint.getLayerByName(src.name as string)
+              return layer?.styles || []
+            }),
+            catchError((error) => {
+              this.handleError(error)
+              return of([])
+            })
+          )
+        }
+        return of([])
+      }),
+      tap((styles) => {
+        if (this._styleFromConfig && this._styleFromConfig < styles.length) {
+          this.selectedStyleId$.next(this._styleFromConfig)
+        } else {
+          this.selectedStyleId$.next(0)
+        }
+      }),
+      shareReplay(1)
+    )
 
   styleDropdownChoices$ = combineLatest([
     this.styleLinks$,
@@ -301,12 +300,14 @@ export class MapViewComponent implements AfterViewInit {
   ]).pipe(
     map(([links, isWmsStyleMode]) =>
       links.length
-        ? links.map((link, index) => ({
-            label: isWmsStyleMode
-              ? (link as LayerStyle).title || (link as LayerStyle).name
-              : getLinkLabel(link as DatasetOnlineResource),
-            value: index,
-          }))
+        ? (links as Array<LayerStyle | DatasetOnlineResource>).map(
+            (link, index) => ({
+              label: isWmsStyleMode
+                ? (link as LayerStyle).title || (link as LayerStyle).name
+                : getLinkLabel(link as DatasetOnlineResource),
+              value: index,
+            })
+          )
         : [
             {
               label: this.translateService.instant('map.style.default'),
@@ -323,7 +324,7 @@ export class MapViewComponent implements AfterViewInit {
   ]).pipe(
     map(([styles, isWmsStyleMode, styleIdx]) =>
       isWmsStyleMode && Array.isArray(styles)
-        ? (styles[styleIdx] as LayerStyle)?.name
+        ? (styles[styleIdx as number] as LayerStyle)?.name
         : undefined
     ),
     distinctUntilChanged()
@@ -336,7 +337,9 @@ export class MapViewComponent implements AfterViewInit {
     this.isWmsStyleMode$,
   ]).pipe(
     map(([src, styles, styleIdx, isWmsStyleMode]) =>
-      !isWmsStyleMode && styles.length ? styles[styleIdx] : src
+      !isWmsStyleMode && styles.length
+        ? (styles[styleIdx as number] as DatasetOnlineResource)
+        : (src as DatasetOnlineResource)
     ),
     distinctUntilChanged(),
     shareReplay(1)
@@ -349,15 +352,17 @@ export class MapViewComponent implements AfterViewInit {
           new WmsEndpoint(link.url.toString())
             .isReady()
             .then((endpoint) => {
-              return endpoint.describeLayer(link.name).then((description) => {
-                if (description) {
-                  return description.owsType === 'wfs'
-                    ? 'image/png'
-                    : 'image/jpeg'
-                }
-                const layer = endpoint.getLayerByName(link.name)
-                return layer?.opaque ? 'image/jpeg' : 'image/png'
-              })
+              return endpoint
+                .describeLayer(link.name as string)
+                .then((description) => {
+                  if (description) {
+                    return description.owsType === 'wfs'
+                      ? 'image/png'
+                      : 'image/jpeg'
+                  }
+                  const layer = endpoint.getLayerByName(link.name as string)
+                  return layer?.opaque ? 'image/jpeg' : 'image/png'
+                })
             })
             .catch(() => 'image/png')
         )
@@ -464,7 +469,7 @@ export class MapViewComponent implements AfterViewInit {
 
   onMapFeatureSelect(features: Feature[]): void {
     this.resetSelection()
-    this.selection = features?.length > 0 && features[0]
+    this.selection = features?.[0] ?? null
     if (this.selection) {
       // FIXME: restore styling of selected feature
       // this.selection.setStyle(this.selectionStyle)
@@ -526,7 +531,7 @@ export class MapViewComponent implements AfterViewInit {
       return of({
         url: link.url.toString(),
         type: 'wmts',
-        name: link.name,
+        name: link.name as string,
       })
     } else if (
       (link.type === 'service' &&

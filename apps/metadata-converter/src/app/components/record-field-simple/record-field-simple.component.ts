@@ -25,7 +25,7 @@ export class RecordFieldSimpleComponent<T extends ValueModel = ValueModel> {
   @Input() options?: string[]
   @Output() confirm = this.fieldValueChange.pipe(
     debounceTime(300),
-    map(() => undefined)
+    map((): void => undefined)
   )
 
   get dateValue() {

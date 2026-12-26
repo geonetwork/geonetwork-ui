@@ -1,6 +1,6 @@
 @if (info$ | async; as info) {
   <gn-ui-catalog-title
-    [name]="info['system/site/name']"
-    [tooltip]="info['system/site/organization']"
+    [name]="$any(info)['system/site/name']"
+    [tooltip]="$any(info)['system/site/organization']"
   ></gn-ui-catalog-title>
 }

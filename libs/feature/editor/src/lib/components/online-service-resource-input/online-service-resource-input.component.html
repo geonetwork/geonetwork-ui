@@ -59,7 +59,7 @@
   @if (
     !activeLayerSuggestion ||
     (_service.url && errorMessage) ||
-    (modifyMode && (layers$ | async).length === 0)
+    (modifyMode && (layers$ | async)!.length === 0)
   ) {
     <gn-ui-text-input
       class="grow border-b border-gray-300 pb-4"
@@ -69,7 +69,7 @@
       [disabled]="disabled"
     ></gn-ui-text-input>
   }
-  @if (activeLayerSuggestion && (layers$ | async)?.length > 0) {
+  @if (activeLayerSuggestion && (layers$ | async)?.length) {
     <gn-ui-autocomplete
       class="border-b border-gray-300 pb-4"
       [placeholder]="

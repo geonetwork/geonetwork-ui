@@ -21,8 +21,8 @@ export class FigureService {
     try {
       const computing = expression.split(FIGURE_OPERATION_DELIMITER)[0]
       const column = expression.split(FIGURE_OPERATION_DELIMITER)[1]
-      const data = dataset.map((row) => row[column])
-      return this.operations[computing](data)
+      const data = dataset.map((row) => row[column]) as number[]
+      return this.operations[computing as FigureOperationTypes](data)
     } catch (e) {
       return NaN
     }

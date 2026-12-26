@@ -14,6 +14,7 @@ import {
   pipe,
 } from '../../function-utils'
 import {
+  type MaybeElement,
   findChildElement,
   findChildrenElement,
   findNestedElement,
@@ -31,7 +32,7 @@ import {
 import { findIdentification } from './identification'
 
 // from gmd:role
-export function extractRole(): ChainableFunction<XmlElement, Role> {
+export function extractRole(): ChainableFunction<MaybeElement, Role> {
   return pipe(
     findChildElement('gmd:CI_RoleCode'),
     readAttribute('codeListValue'),
@@ -41,7 +42,7 @@ export function extractRole(): ChainableFunction<XmlElement, Role> {
 
 // from gmd:CI_ResponsibleParty
 export function extractOrganization(): ChainableFunction<
-  XmlElement,
+  MaybeElement,
   Organization
 > {
   const getUrl = pipe(
@@ -64,7 +65,7 @@ export function extractOrganization(): ChainableFunction<
       getUrl
     ),
     map(([[name, translations], website]) => ({
-      name,
+      name: name as string,
       ...(website && { website }),
       translations,
     }))
@@ -72,7 +73,10 @@ export function extractOrganization(): ChainableFunction<
 }
 
 // from gmd:CI_ResponsibleParty
-export function extractIndividual(): ChainableFunction<XmlElement, Individual> {
+export function extractIndividual(): ChainableFunction<
+  MaybeElement,
+  Individual
+> {
   const getRole = pipe(findChildElement('gmd:role'), extractRole())
   const getPosition = pipe(
     findChildElement('gmd:positionName'),
@@ -81,7 +85,7 @@ export function extractIndividual(): ChainableFunction<XmlElement, Individual> {
   const getNameParts = pipe(
     findChildElement('gmd:individualName'),
     extractCharacterString(),
-    map((fullName) => {
+    map((fullName): Array<string | null> => {
       if (!fullName) return []
       return fullNameToParts(fullName)
     })

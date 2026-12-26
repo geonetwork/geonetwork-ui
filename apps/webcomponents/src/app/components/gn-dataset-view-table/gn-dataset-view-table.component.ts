@@ -28,7 +28,7 @@ export class GnDatasetViewTableComponent
   private changeDetector = inject(ChangeDetectorRef)
 
   @Input() datasetId!: string
-  link: DatasetOnlineResource
+  link: DatasetOnlineResource | null
 
   async init() {
     super.init()

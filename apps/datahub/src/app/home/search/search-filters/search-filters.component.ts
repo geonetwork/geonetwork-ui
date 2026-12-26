@@ -14,6 +14,7 @@ import {
   SearchFacade,
   SearchService,
   SortByComponent,
+  FieldValues,
 } from '@geonetwork-ui/feature/search'
 import { getOptionalSearchConfig } from '@geonetwork-ui/util/app-config'
 import { Observable, switchMap } from 'rxjs'
@@ -107,11 +108,13 @@ export class SearchFiltersComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.platformService.supportsAuthentication()) {
-      this.platformService.getMe().subscribe((user) => (this.userId = user?.id))
+      this.platformService
+        .getMe()
+        .subscribe((user) => (this.userId = user?.id as string))
     }
-    const customFilters = getOptionalSearchConfig().CUSTOM_FILTERS
+    const customFilters = getOptionalSearchConfig()!.CUSTOM_FILTERS
     const advancedFilters = (
-      getOptionalSearchConfig().ADVANCED_FILTERS || [
+      getOptionalSearchConfig()!.ADVANCED_FILTERS || [
         'organization',
         'format',
         'publicationYear',
@@ -168,7 +171,7 @@ export class SearchFiltersComponent implements OnInit {
 
   clearFilters() {
     const fieldNames = this.filters.map((component) => component.fieldName)
-    const fieldValues = fieldNames.reduce(
+    const fieldValues = fieldNames.reduce<FieldValues>(
       (prev, curr) => ({ ...prev, [curr]: [] }),
       {}
     )

@@ -71,7 +71,7 @@ export class StandaloneSearchModule implements DoBootstrap {
       runInInjectionContext(injector, () => {
         const translateService = inject(TranslateService)
         if (config.textLanguage === 'browser') {
-          translateService.use(translateService.getBrowserLang())
+          translateService.use(translateService.getBrowserLang() as string)
         } else if (typeof config.textLanguage === 'string') {
           translateService.use(config.textLanguage)
         }
@@ -80,7 +80,7 @@ export class StandaloneSearchModule implements DoBootstrap {
 
     const recordsRepository = inject(RecordsRepositoryInterface)
     const platformService = inject(PlatformServiceInterface)
-    window['GNUI'] = {
+    ;(window as unknown as Record<string, unknown>)['GNUI'] = {
       recordsRepository,
       platformService,
       init,

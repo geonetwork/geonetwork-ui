@@ -73,7 +73,7 @@ export class FeatureCatalogListComponent {
   }
 
   getColumnsDefinition(attrs: DatasetFeatureAttribute[]): ColumnDefinition[] {
-    const hasValues = attrs.some((a) => a.values?.length > 0)
+    const hasValues = attrs.some((a) => !!a.values?.length)
     return [...this.COLUMNS_DEFAULT, ...(hasValues ? [this.COLUMN_VALUES] : [])]
   }
 

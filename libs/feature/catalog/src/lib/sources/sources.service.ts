@@ -23,7 +23,11 @@ export class SourcesService {
       filter((source) => !!source),
       map(
         (source) =>
-          source.label[toLang3(this.translateService.getCurrentLang())]
+          source.label[
+            toLang3(
+              this.translateService.getCurrentLang()
+            ) as keyof typeof source.label
+          ]
       )
     )
   }

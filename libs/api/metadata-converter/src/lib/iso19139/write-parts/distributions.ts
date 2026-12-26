@@ -10,6 +10,7 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { ChainableFunction, map, noop, pipe } from '../../function-utils'
 import {
+  type MaybeElement,
   appendChildren,
   createElement,
   createNestedChild,
@@ -57,11 +58,11 @@ export function appendOnlineResource(
   onlineResource: DatasetOnlineResource,
   appendFormatFn: (
     mimeType: string
-  ) => ChainableFunction<XmlElement, XmlElement>,
-  translations: RecordTranslations,
-  defaultLanguage: LanguageCode
+  ) => ChainableFunction<MaybeElement, MaybeElement>,
+  translations: RecordTranslations | undefined,
+  defaultLanguage: LanguageCode | null
 ) {
-  let name: string
+  let name: string | undefined
   let functionCode: string
   let protocol: string
   if (onlineResource.type === 'service') {
@@ -92,7 +93,7 @@ export function appendOnlineResource(
             pipe(
               createElement('gmd:description'),
               writeLocalizedCharacterString(
-                onlineResource.description,
+                onlineResource.description as string,
                 onlineResource.translations?.description,
                 defaultLanguage
               )
@@ -126,7 +127,7 @@ export function appendOnlineResource(
   )
   return pipe(
     'mimeType' in onlineResource
-      ? appendFormatFn(onlineResource.mimeType)
+      ? appendFormatFn(onlineResource.mimeType as string)
       : noop,
     appendTransferOptions
   )
@@ -142,13 +143,12 @@ export function findOrCreateDistribution() {
 }
 
 export function createOnlineResource(onlineResource: ServiceOnlineResource) {
-  let linkageUrl, functionCode, protocol
+  const linkageUrl = onlineResource.url
+  let functionCode: string, protocol: string
   if (onlineResource.type === 'endpoint') {
-    linkageUrl = onlineResource.url.toString()
     protocol = getServiceEndpointProtocol(onlineResource)
     functionCode = 'download'
   } else {
-    linkageUrl = onlineResource.url.toString()
     functionCode = 'information'
     protocol = 'WWW:LINK'
   }
@@ -165,7 +165,7 @@ export function createOnlineResource(onlineResource: ServiceOnlineResource) {
         ? appendChildren(
             pipe(
               createElement('gmd:description'),
-              writeCharacterString(onlineResource.description)
+              writeCharacterString(onlineResource.description as string)
             )
           )
         : noop,
@@ -173,7 +173,7 @@ export function createOnlineResource(onlineResource: ServiceOnlineResource) {
         ? appendChildren(
             pipe(
               createElement('gmd:name'),
-              writeCharacterString(onlineResource.name)
+              writeCharacterString(onlineResource.name as string)
             )
           )
         : noop,

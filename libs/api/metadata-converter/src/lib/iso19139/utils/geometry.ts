@@ -12,7 +12,7 @@ import {
 
 export function readGeometry(el: XmlElement): Geometry {
   const xmlDoc = createDocument(el)
-  xmlDoc.root.attributes['xmlns'] = 'http://www.opengis.net/gml/3.2'
+  getRootElement(xmlDoc).attributes['xmlns'] = 'http://www.opengis.net/gml/3.2'
   const gmlString = xmlToString(xmlDoc)
   const doc = parse(gmlString)
   // we need an intermediate node to be able to parse the GML

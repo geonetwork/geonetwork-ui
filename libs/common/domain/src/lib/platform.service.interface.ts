@@ -26,7 +26,7 @@ export abstract class PlatformServiceInterface {
   abstract getApiVersion(): Observable<string>
 
   abstract supportsAuthentication(): boolean
-  abstract getMe(): Observable<UserModel>
+  abstract getMe(): Observable<UserModel | null>
   abstract isAnonymous(): Observable<boolean>
   abstract isAdministrator(): Observable<boolean>
   abstract getUsers(): Observable<UserModel[]>

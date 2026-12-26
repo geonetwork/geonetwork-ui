@@ -125,7 +125,7 @@
           (buttonClick)="displayUrlInput()"
           type="gray"
           [disabled]="disabled"
-          [extraClass]="disabled && 'cursor-not-allowed'"
+          [extraClass]="disabled ? 'cursor-not-allowed' : ''"
         >
           <ng-icon class="me-1 text-primary" name="iconoirLink"></ng-icon>
           {{ 'input.image.displayUrlInput' | translate }}

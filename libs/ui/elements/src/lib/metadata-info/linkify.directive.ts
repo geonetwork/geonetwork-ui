@@ -21,7 +21,7 @@ export class GnUiLinkifyDirective implements OnInit {
     nodes.forEach((node) => {
       if (node instanceof Text) {
         const textNode = node as Text
-        const linkified = this.linkifyNode(textNode.nodeValue)
+        const linkified = this.linkifyNode(textNode.nodeValue as string)
         if (linkified) {
           this.createLinkElements(container, linkified, node)
         }
@@ -50,7 +50,7 @@ export class GnUiLinkifyDirective implements OnInit {
           url = match
 
           displayValue = displayValue.replace(match, (match) => {
-            return this.createLink(match, url)
+            return this.createLink(match, url as string)
           })
         })
       }

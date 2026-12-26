@@ -107,7 +107,7 @@ export class DateRangeDropdownComponent {
   scrollStrategy = this.scrollStrategies.reposition()
   overlayOpen = false
   expandedBound: DateRangeBound | null = 'start'
-  invalidBounds: Record<DateRangeBound, boolean> = { start: false, end: false }
+  invalidBounds: Record<string, boolean> = { start: false, end: false }
 
   constructor() {
     // redraw when the lazily loaded UI locale reaches the adapter
@@ -159,8 +159,8 @@ export class DateRangeDropdownComponent {
       this.invalidBounds = { ...this.invalidBounds, [bound]: true }
       return
     }
-    if (bound === 'start') this.setStartDate(date)
-    else this.setEndDate(date)
+    if (bound === 'start') this.setStartDate(date as Date)
+    else this.setEndDate(date as Date)
   }
 
   normalizeDateInput(bound: DateRangeBound, event: Event) {

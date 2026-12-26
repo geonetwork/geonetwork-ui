@@ -67,7 +67,7 @@ export class RecordApiFormComponent {
     undefined
   )
   apiBaseUrl: string
-  apiFeatureType: string
+  apiFeatureType: string | undefined
   supportOffset = true
   accessServiceProtocol: ServiceProtocol | undefined
   outputFormats: DropdownChoice[] = [
@@ -119,7 +119,7 @@ export class RecordApiFormComponent {
     )
 
     this.outputFormats = this.outputFormats
-      .concat(outputFormats.filter(Boolean))
+      .concat(outputFormats.filter((format) => !!format))
       .filter(
         (format, index, self) =>
           index === self.findIndex((t) => t.value === format.value)
@@ -138,10 +138,11 @@ export class RecordApiFormComponent {
     if (!this.endpoint) return []
     if (this.endpoint instanceof WfsEndpoint) {
       this.supportOffset = this.endpoint.supportsStartIndex()
-      return this.endpoint.getServiceInfo().outputFormats
+      return this.endpoint.getServiceInfo().outputFormats as MimeType[]
     } else {
-      return (await this.endpoint.getCollectionInfo(this.apiFeatureType))
-        .itemFormats
+      return (
+        await this.endpoint.getCollectionInfo(this.apiFeatureType as string)
+      ).itemFormats
     }
   }
 
@@ -168,7 +169,9 @@ export class RecordApiFormComponent {
   ): Promise<string> {
     if (!this.apiBaseUrl || !this.endpoint || !this.apiFeatureType) return ''
 
-    const options = {
+    const options: Record<string, string | number | undefined> & {
+      outputFormat: string
+    } = {
       outputFormat: format,
       startIndex: offset ? Number(offset) : undefined,
       maxFeatures: limit !== '-1' ? Number(limit) : undefined,

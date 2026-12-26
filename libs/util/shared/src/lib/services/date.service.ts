@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 import { type Locale } from 'date-fns/locale'
+import type { LanguageCode2 } from '@geonetwork-ui/util/i18n/language-codes'
 import { formatDistance } from 'date-fns/formatDistance'
 
 const DEFAULT_LANGUAGE = 'en'
@@ -38,7 +39,7 @@ export class DateService {
   async getDateFnsLocale(): Promise<Locale> {
     const lang = this.translateService.getCurrentLang() || DEFAULT_LANGUAGE
     const locales = await this.dateLocales
-    return locales[lang] ?? locales[DEFAULT_LANGUAGE]
+    return locales[lang as LanguageCode2] ?? locales[DEFAULT_LANGUAGE]
   }
 
   formatDate(

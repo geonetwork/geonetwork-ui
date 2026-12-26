@@ -96,29 +96,42 @@ export type LanguageCodeLike = LanguageCode2 | LanguageCode3 | string
  * Converts a language code in any format to the ISO 639-2 format (3 characters)
  * Returns the given string if the corresponding language code could not be recognized
  */
-export function toLang3(lang: LanguageCodeLike): LanguageCode3 | string {
+export function toLang3(lang: LanguageCodeLike): LanguageCode3 | string
+export function toLang3<T extends null | undefined>(
+  lang: LanguageCodeLike | T
+): LanguageCode3 | string | T
+export function toLang3(
+  lang: LanguageCodeLike | null | undefined
+): LanguageCode3 | string | null | undefined {
   if (!lang) {
     // also handle falsy values just in case
     return lang
   }
   if (lang.length === 3) {
-    return LANG_2_TO_3_MAPPER[LANG_3_TO_2_MAPPER[lang.toLowerCase()]] ?? lang
+    const lang2 = LANG_3_TO_2_MAPPER[lang.toLowerCase() as LanguageCode3]
+    return LANG_2_TO_3_MAPPER[lang2] ?? lang
   }
   const lang2 = lang.toLowerCase().substring(0, 2)
-  return LANG_2_TO_3_MAPPER[lang2] ?? lang
+  return LANG_2_TO_3_MAPPER[lang2 as LanguageCode2] ?? lang
 }
 
 /**
  * Converts a language code in any format to the ISO 639-1 format (2 characters)
  * Returns the given string if the corresponding language code could not be recognized
  */
-export function toLang2(lang: LanguageCodeLike): LanguageCode2 | string {
+export function toLang2(lang: LanguageCodeLike): LanguageCode2 | string
+export function toLang2<T extends null | undefined>(
+  lang: LanguageCodeLike | T
+): LanguageCode2 | string | T
+export function toLang2(
+  lang: LanguageCodeLike | null | undefined
+): LanguageCode2 | string | null | undefined {
   if (!lang) {
     // also handle falsy values just in case
     return lang
   }
   if (lang.length === 3) {
-    return LANG_3_TO_2_MAPPER[lang.toLowerCase()] ?? lang
+    return LANG_3_TO_2_MAPPER[lang.toLowerCase() as LanguageCode3] ?? lang
   }
   const lang2 = lang.toLowerCase().substring(0, 2)
   if (lang2 in LANG_2_TO_3_MAPPER) {

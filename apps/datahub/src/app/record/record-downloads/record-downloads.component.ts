@@ -5,9 +5,10 @@ import {
   getLinkPriority,
   getMimeTypePriority,
 } from '@geonetwork-ui/util/shared'
-import { forkJoin, of } from 'rxjs'
+import { forkJoin, Observable, of } from 'rxjs'
 import { catchError, map, switchMap } from 'rxjs/operators'
 import {
+  DatasetDownloadDistribution,
   DatasetOnlineResource,
   DatasetServiceDistribution,
 } from '@geonetwork-ui/common/domain/model/record'
@@ -27,7 +28,7 @@ export class RecordDownloadsComponent {
   facade = inject(MdViewFacade)
   private dataService = inject(DataService)
 
-  error: string = null
+  error: string | null = null
 
   links$ = this.facade.downloadLinks$.pipe(
     switchMap((links) => {
@@ -91,7 +92,11 @@ export class RecordDownloadsComponent {
         map(flattenArray),
         map(removeLinksWithUnknownFormat),
         map((downloadLinks) => {
-          return [...otherLinks, ...downloadLinks, ...esriRestLinks]
+          return [
+            ...otherLinks,
+            ...downloadLinks,
+            ...esriRestLinks,
+          ] as DatasetOnlineResource[]
         }),
         map(sortLinks),
         map(removeDuplicateLinks),
@@ -101,16 +106,16 @@ export class RecordDownloadsComponent {
         })
       )
     })
-  )
+  ) as Observable<DatasetDownloadDistribution[]>
 }
 
-const flattenArray = (arrayOfArrays) =>
-  arrayOfArrays.reduce((prev, curr) => [...prev, ...curr], [])
+const flattenArray = (arrayOfLinks: DatasetOnlineResource[][]) =>
+  arrayOfLinks.flat()
 
-const removeLinksWithUnknownFormat = (downloadLinks) =>
+const removeLinksWithUnknownFormat = (downloadLinks: DatasetOnlineResource[]) =>
   downloadLinks.filter((link) => !!getFileFormat(link))
 
-const removeDuplicateLinks = (downloadLinks) =>
+const removeDuplicateLinks = (downloadLinks: DatasetOnlineResource[]) =>
   downloadLinks.filter(
     (link, i, links) =>
       links.findIndex(
@@ -121,13 +126,11 @@ const removeDuplicateLinks = (downloadLinks) =>
       ) === i
   )
 
-const sortLinks = (allLinks) =>
-  allLinks.sort(
-    (a: DatasetOnlineResource, b: DatasetOnlineResource): number => {
-      const diffPriority = getLinkPriority(b) - getLinkPriority(a)
-      if (diffPriority !== 0) {
-        return diffPriority
-      }
-      return getMimeTypePriority(a) - getMimeTypePriority(b)
+const sortLinks = (allLinks: DatasetOnlineResource[]) =>
+  allLinks.sort((a, b): number => {
+    const diffPriority = getLinkPriority(b) - getLinkPriority(a)
+    if (diffPriority !== 0) {
+      return diffPriority
     }
-  )
+    return getMimeTypePriority(a) - getMimeTypePriority(b)
+  })

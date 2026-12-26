@@ -130,9 +130,9 @@ export class OnlineServiceResourceInputComponent {
 
   get availableProtocolOptions() {
     if (!this.protocolOptions) return this.allProtocolOptions
-    return this.protocolOptions.flatMap(
-      (v) => this.allProtocolOptions.find((o) => o.value === v) ?? []
-    )
+    return this.protocolOptions
+      .map((v) => this.allProtocolOptions.find((o) => o.value === v))
+      .filter((option) => !!option)
   }
 
   get activeLayerSuggestion() {
@@ -141,8 +141,8 @@ export class OnlineServiceResourceInputComponent {
     )
   }
 
-  handleUrlValueChange(url: string) {
-    this._service.url = url ? new URL(url) : undefined
+  handleUrlValueChange(url: string | null) {
+    this._service.url = (url ? new URL(url) : undefined) as URL
     this.resetLayersSuggestion()
   }
 
@@ -152,11 +152,11 @@ export class OnlineServiceResourceInputComponent {
     try {
       const layers = await getLayers(url, this._service.accessServiceProtocol)
 
-      if (layers.length === 0) {
+      if (layers!.length === 0) {
         throw new Error('No layers found')
       }
 
-      this.layersSubject.next([...layers])
+      this.layersSubject.next([...layers!])
     } catch (e) {
       this.errorMessage = true
       this.layersSubject.next([])
@@ -168,7 +168,7 @@ export class OnlineServiceResourceInputComponent {
 
   resetAllFormFields() {
     this.resetUrlOnChange = Math.random()
-    this._service.url = null
+    this._service.url = null as unknown as URL
     this.resetLayersSuggestion()
   }
 
@@ -176,7 +176,7 @@ export class OnlineServiceResourceInputComponent {
     this.errorMessage = false
     this.loading = false
     this.layersSubject.next([])
-    this._service.identifierInService = null
+    this._service.identifierInService = null as unknown as undefined
   }
 
   submit() {
@@ -202,7 +202,7 @@ export class OnlineServiceResourceInputComponent {
   displayWithFn(item: { name?: string; title?: string }) {
     return item.title
       ? `${item.title} ${item.name ? `(${item.name})` : ''}`
-      : item.name
+      : (item.name as string)
   }
 
   /**
@@ -212,7 +212,7 @@ export class OnlineServiceResourceInputComponent {
     const fuzzyFilter = createFuzzyFilter(query)
     return this.layers$.pipe(
       switchMap((layers) => [
-        layers.filter((layer) => fuzzyFilter(layer.name)),
+        layers.filter((layer) => fuzzyFilter(layer.name as string)),
       ]),
       debounceTime(100),
       distinctUntilChanged()

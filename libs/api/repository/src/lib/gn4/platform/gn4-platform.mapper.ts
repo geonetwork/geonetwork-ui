@@ -40,7 +40,7 @@ export class Gn4PlatformMapper {
       .pipe(map((profileIcon) => ({ ...user, profileIcon }) as UserModel))
   }
 
-  userFromApi(apiUser: UserApiModel): UserModel {
+  userFromApi(apiUser: UserApiModel | null): UserModel | null {
     if (!apiUser) return null
     const {
       addresses,
@@ -60,8 +60,8 @@ export class Gn4PlatformMapper {
 
     return {
       ...user,
-      id: id.toString(),
-      email: emailAddresses ? emailAddresses[0] || '' : '',
+      id: id!.toString(),
+      email: (emailAddresses as unknown as string[])?.[0] || '',
     } as UserModel
   }
 
@@ -71,29 +71,28 @@ export class Gn4PlatformMapper {
     lang3?: string
   ): Keyword[] {
     return keywords.map((keyword): Keyword => {
-      let key = keyword.uri
+      let key = keyword.uri as string
       // sometines GN can prefix an URI with an "all thesaurus" URI; only keep the last one
       if (key.indexOf('@@@') > -1) {
         key = key.split('@@@')[1]
       }
-      const label =
-        lang3 && lang3 in keyword.values ? keyword.values[lang3] : keyword.value
+      const values = keyword.values as Record<string, string>
+      const definitions = keyword.definitions as Record<string, string>
+      const label = lang3 && lang3 in values ? values[lang3] : keyword.value
       const description =
-        lang3 && lang3 in keyword.definitions
-          ? keyword.definitions[lang3]
-          : keyword.definition
+        lang3 && lang3 in definitions ? definitions[lang3] : keyword.definition
 
       const matchedThesaurus = thesaurus.find(
         (thes) => keyword.thesaurusKey === thes.key
       )
 
-      let bbox: [number, number, number, number]
+      let bbox: [number, number, number, number] | undefined
       if (keyword.coordWest) {
         bbox = [
           parseFloat(keyword.coordWest),
-          parseFloat(keyword.coordSouth),
-          parseFloat(keyword.coordEast),
-          parseFloat(keyword.coordNorth),
+          parseFloat(keyword.coordSouth as string),
+          parseFloat(keyword.coordEast as string),
+          parseFloat(keyword.coordNorth as string),
         ]
       }
 
@@ -105,7 +104,7 @@ export class Gn4PlatformMapper {
         thesaurus: {
           id: matchedThesaurus?.key,
           name: matchedThesaurus?.title,
-          url: new URL(matchedThesaurus?.url),
+          url: new URL(matchedThesaurus?.url as string),
           type: matchedThesaurus?.dname as KeywordType,
         },
         ...(bbox && { bbox }),

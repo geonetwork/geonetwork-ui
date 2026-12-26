@@ -1,3 +1,4 @@
+import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { CdkOverlayOrigin, Overlay, OverlayRef } from '@angular/cdk/overlay'
 import { TemplatePortal } from '@angular/cdk/portal'
 import { CommonModule } from '@angular/common'
@@ -82,7 +83,7 @@ export class PublishButtonComponent implements OnDestroy {
   )
 
   record$ = this.facade.record$
-  recordKind$ = this.record$.pipe(map((record) => record.kind))
+  recordKind$ = this.record$.pipe(map((record) => record!.kind))
 
   @ViewChild(MatMenuTrigger) trigger: MatMenuTrigger
 
@@ -92,7 +93,7 @@ export class PublishButtonComponent implements OnDestroy {
   private overlayRef!: OverlayRef
 
   isActionMenuOpen = false
-  publishWarning = null
+  publishWarning: any = null
 
   ngOnDestroy() {
     this.subscription.unsubscribe()
@@ -165,7 +166,7 @@ export class PublishButtonComponent implements OnDestroy {
       .pipe(
         take(1),
         map((record) => {
-          this.facade.checkHasRecordChanged(record)
+          this.facade.checkHasRecordChanged(record as CatalogRecord)
         })
       )
       .subscribe()
@@ -183,9 +184,9 @@ export class PublishButtonComponent implements OnDestroy {
         ),
         switchMap(([userId, record]) =>
           this.recordsApiService.setRecordOwnership(
-            record.uniqueIdentifier,
+            record!.uniqueIdentifier,
             0,
-            Number(userId.id)
+            Number(userId!.id)
           )
         )
       )

@@ -4,7 +4,7 @@ const flatten = (
   base: string,
   obj: Record<string, unknown>,
   keepLevel = false
-) =>
+): Record<string, unknown> =>
   Object.keys(obj).reduce((prev, curr) => {
     const path = base ? `${base}.${curr}` : curr
     const val = obj[curr]
@@ -126,7 +126,7 @@ export function parseMultiConfigSection(
   if (result.some((r) => r === null)) {
     return null
   }
-  return result
+  return result as Record<string, unknown>[]
 }
 
 export function checkMetadataLanguage(

@@ -47,7 +47,7 @@ const LINKS = {
 }
 
 type ChartViewComponentInputs = {
-  link: string
+  link: keyof typeof LINKS
 }
 
 export const Primary: StoryObj<ChartViewComponentInputs> = {

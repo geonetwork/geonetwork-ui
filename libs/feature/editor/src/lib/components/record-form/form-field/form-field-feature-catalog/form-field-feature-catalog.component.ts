@@ -91,19 +91,19 @@ export class FormFieldFeatureCatalogComponent {
   }
 
   addAttribute() {
-    this.updateAttributes([...this.featureType.attributes, { name: '' }])
+    this.updateAttributes([...this.featureType!.attributes, { name: '' }])
   }
 
   updateAttribute(index: number, change: Partial<DatasetFeatureAttribute>) {
     this.updateAttributes(
-      this.featureType.attributes.map((attribute, i) =>
+      this.featureType!.attributes.map((attribute, i) =>
         i === index ? { ...attribute, ...change } : attribute
       )
     )
   }
 
   addValue(attributeIndex: number) {
-    const values = this.featureType.attributes[attributeIndex].values ?? []
+    const values = this.featureType!.attributes[attributeIndex].values ?? []
     this.updateAttribute(attributeIndex, { values: [...values, { value: '' }] })
   }
 
@@ -113,7 +113,7 @@ export class FormFieldFeatureCatalogComponent {
     change: Partial<DatasetFeatureAttributeValue>
   ) {
     this.updateAttribute(attributeIndex, {
-      values: this.featureType.attributes[attributeIndex].values.map(
+      values: this.featureType!.attributes[attributeIndex].values!.map(
         (value, i) => (i === valueIndex ? { ...value, ...change } : value)
       ),
     })

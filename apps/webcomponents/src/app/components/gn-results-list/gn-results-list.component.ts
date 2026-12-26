@@ -77,7 +77,7 @@ export class GnResultsListComponent extends BaseComponent {
         /{uuid}/,
         metadata.uniqueIdentifier
       )
-      window.open(landingPage, '_blank').focus()
+      window.open(landingPage, '_blank')!.focus()
     }
   }
 

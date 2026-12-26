@@ -8,7 +8,12 @@ export default {
   decorators: [],
 } as Meta<ColorScaleComponent>
 
-export const Primary: StoryObj<ColorScaleComponent> = {
+type Colors = Record<
+  'Primary Color' | 'Secondary Color' | 'Main Color' | 'Background Color',
+  string
+>
+
+export const Primary: StoryObj<Colors> = {
   args: {
     'Primary Color': '#e73f51',
     'Secondary Color': '#c2e9dc',

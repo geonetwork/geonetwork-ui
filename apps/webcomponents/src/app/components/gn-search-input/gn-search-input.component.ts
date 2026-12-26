@@ -31,7 +31,7 @@ export class GnSearchInputComponent extends BaseComponent {
   search(any: string) {
     if (this.openOnSearch) {
       const landingPage = this.openOnSearch.replace(/\$\{search}/, any)
-      window.open(landingPage, '_self').focus()
+      window.open(landingPage, '_self')!.focus()
     } else {
       this.facade.setFilters({ any })
     }
@@ -42,7 +42,7 @@ export class GnSearchInputComponent extends BaseComponent {
       const landingPage = this.openOnSelect
         .replace(/\$\{uuid}/, record.uniqueIdentifier)
         .replace(/\$\{kind}/, record.kind)
-      window.open(landingPage, '_self').focus()
+      window.open(landingPage, '_self')!.focus()
     }
   }
 }
