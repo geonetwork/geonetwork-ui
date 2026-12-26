@@ -1,14 +1,12 @@
 import {
   CatalogRecord,
   CatalogRecordKeys,
-  DatasetRecord,
   LanguageCode,
+  RecordKind,
   RecordTranslations,
-  ServiceRecord,
 } from '@geonetwork-ui/common/domain/model/record'
 import { BaseConverter, MetadataMapperContext } from '../base.converter'
-import { isEqual } from '../convert-utils'
-import { isFieldTranslatable } from '../translate-utils'
+import { getFieldChangeChecker } from '../convert-utils'
 import {
   readAbstract,
   readContacts,
@@ -35,6 +33,101 @@ import { BASE_URI } from './utils/uri'
 import type { ContentType } from 'rdflib/lib/types'
 import { loadGraph } from './utils/graph-utils'
 import { exportGraphToXml } from './utils/serialize-to-xml'
+
+const COMMON_FIELDS_TO_READ: CatalogRecordKeys[] = [
+  'uniqueIdentifier',
+  'ownerOrganization',
+  'title',
+  'abstract',
+  'contacts',
+  'contactsForResource',
+  'recordUpdated',
+  'recordCreated',
+  'recordPublished',
+  'resourceCreated',
+  'resourceUpdated',
+  'resourcePublished',
+  'keywords',
+  'topics',
+  'legalConstraints',
+  'otherConstraints',
+  'securityConstraints',
+  'licenses',
+  'overviews',
+  'landingPage',
+  'otherLanguages',
+]
+const DATASET_FIELDS_TO_READ: CatalogRecordKeys[] = [
+  'status',
+  'spatialRepresentation',
+  'spatialExtents',
+  'temporalExtents',
+  'lineage',
+  'sourceRecords',
+  'associatedRecords',
+  'onlineResources',
+  'updateFrequency',
+]
+const FIELDS_OMITTED_IF_EMPTY = new Set<CatalogRecordKeys>([
+  'recordCreated',
+  'recordPublished',
+  'resourceCreated',
+  'resourceUpdated',
+  'resourcePublished',
+  'spatialRepresentation',
+  'landingPage',
+])
+
+const COMMON_FIELDS_TO_WRITE: CatalogRecordKeys[] = [
+  'uniqueIdentifier',
+  'kind',
+  'defaultLanguage',
+  'contacts',
+  'ownerOrganization',
+  'recordUpdated',
+  'recordCreated',
+  'recordPublished',
+  'title',
+  'abstract',
+  'resourceCreated',
+  'resourcePublished',
+  'resourceUpdated',
+  'contactsForResource',
+  'keywords',
+  'topics',
+  'legalConstraints',
+  'securityConstraints',
+  'licenses',
+  'otherConstraints',
+  'onlineResources',
+]
+const DATASET_AND_REUSE_FIELDS_TO_WRITE: CatalogRecordKeys[] = [
+  'updateFrequency',
+  'spatialRepresentation',
+  'overviews',
+  'temporalExtents',
+  'lineage',
+]
+
+function getFieldsToRead(kind: RecordKind): CatalogRecordKeys[] {
+  return [
+    ...COMMON_FIELDS_TO_READ,
+    ...(kind === 'dataset'
+      ? DATASET_FIELDS_TO_READ
+      : (['onlineResources'] as const)),
+  ]
+}
+
+function getFieldsToWrite(kind: RecordKind): CatalogRecordKeys[] {
+  return [
+    ...COMMON_FIELDS_TO_WRITE,
+    ...(kind === 'dataset' ? (['status'] as const) : []),
+    ...(kind === 'dataset' || kind === 'reuse'
+      ? DATASET_AND_REUSE_FIELDS_TO_WRITE
+      : []),
+    'otherLanguages',
+  ]
+}
 
 export class DcatApConverter extends BaseConverter<string> {
   protected readers: Record<
@@ -148,273 +241,24 @@ export class DcatApConverter extends BaseConverter<string> {
     ) as NamedNode
 
     const tr: RecordTranslations = {}
+    let defaultLanguage: LanguageCode = null
+    const read = (field: CatalogRecordKeys) =>
+      this.readers[field](dataStore, catalogRecord, tr, defaultLanguage)
 
     // we need the default language first for the other fields
-    const defaultLanguage = this.readers['defaultLanguage'](
-      dataStore,
-      catalogRecord,
-      tr,
-      null
-    ) as string
-    const uniqueIdentifier = this.readers['uniqueIdentifier'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const kind = this.readers['kind'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const ownerOrganization = this.readers['ownerOrganization'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const title = this.readers['title'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const abstract = this.readers['abstract'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const contacts = this.readers['contacts'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const contactsForResource = this.readers['contactsForResource'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const recordUpdated = this.readers['recordUpdated'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const recordCreated = this.readers['recordCreated'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const recordPublished = this.readers['recordPublished'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const resourceCreated = this.readers['resourceCreated'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const resourceUpdated = this.readers['resourceUpdated'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const resourcePublished = this.readers['resourcePublished'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const keywords = this.readers['keywords'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const topics = this.readers['topics'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const legalConstraints = this.readers['legalConstraints'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const otherConstraints = this.readers['otherConstraints'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const securityConstraints = this.readers['securityConstraints'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const licenses = this.readers['licenses'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const overviews = this.readers['overviews'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const landingPage = this.readers['landingPage'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
-    const otherLanguages = this.readers['otherLanguages'](
-      dataStore,
-      catalogRecord,
-      tr,
-      defaultLanguage
-    )
+    defaultLanguage = read('defaultLanguage') as LanguageCode
+    const kind = read('kind') as RecordKind
 
-    if (kind === 'dataset') {
-      const status = this.readers['status'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const spatialRepresentation = this.readers['spatialRepresentation'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const spatialExtents = this.readers['spatialExtents'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const temporalExtents = this.readers['temporalExtents'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const lineage = this.readers['lineage'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const sourceRecords = this.readers['sourceRecords'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const associatedRecords = this.readers['associatedRecords'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const onlineResources = this.readers['onlineResources'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      const updateFrequency = this.readers['updateFrequency'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
+    const fields = getFieldsToRead(kind)
+      .map((field) => [field, read(field)] as const)
+      .filter(([field, value]) => value || !FIELDS_OMITTED_IF_EMPTY.has(field))
 
-      return {
-        uniqueIdentifier,
-        kind,
-        defaultLanguage,
-        otherLanguages,
-        ...(recordCreated && { recordCreated }),
-        ...(recordPublished && { recordPublished }),
-        recordUpdated,
-        ...(resourceCreated && { resourceCreated }),
-        ...(resourceUpdated && { resourceUpdated }),
-        ...(resourcePublished && { resourcePublished }),
-        status,
-        title,
-        abstract,
-        ownerOrganization,
-        contacts,
-        contactsForResource,
-        keywords,
-        topics,
-        licenses,
-        legalConstraints,
-        securityConstraints,
-        otherConstraints,
-        lineage,
-        sourceRecords,
-        associatedRecords,
-        ...(spatialRepresentation && { spatialRepresentation }),
-        overviews,
-        spatialExtents,
-        temporalExtents,
-        onlineResources,
-        updateFrequency,
-        ...(landingPage && { landingPage }),
-        translations: tr,
-      } as DatasetRecord
-    } else {
-      const onlineResources = this.readers['onlineResources'](
-        dataStore,
-        catalogRecord,
-        tr,
-        defaultLanguage
-      )
-      return {
-        uniqueIdentifier,
-        kind,
-        defaultLanguage,
-        otherLanguages,
-        ...(recordCreated && { recordCreated }),
-        ...(recordPublished && { recordPublished }),
-        recordUpdated,
-        ...(resourceCreated && { resourceCreated }),
-        ...(resourceUpdated && { resourceUpdated }),
-        ...(resourcePublished && { resourcePublished }),
-        title,
-        abstract,
-        ownerOrganization,
-        contacts,
-        contactsForResource,
-        keywords,
-        topics,
-        licenses,
-        legalConstraints,
-        securityConstraints,
-        otherConstraints,
-        overviews,
-        onlineResources,
-        ...(landingPage && { landingPage }),
-        translations: tr,
-      } as ServiceRecord
-    }
+    return {
+      kind,
+      defaultLanguage,
+      ...Object.fromEntries(fields),
+      translations: tr,
+    } as CatalogRecord
   }
 
   async writeRecord(
@@ -422,27 +266,16 @@ export class DcatApConverter extends BaseConverter<string> {
     reference?: string
   ): Promise<string> {
     const dataStore = graph()
-    let fieldChanged: (name: string) => boolean
+    let fieldChanged = (_name: CatalogRecordKeys) => true
     if (reference) {
       const originalRecord = await this.readRecord(reference)
-      // eslint-disable-next-line prefer-const
-      let languagesChanged: boolean
       await loadGraph(
         dataStore,
         reference,
         this.contentType,
         DCAT('CatalogRecord').value
       )
-
-      fieldChanged = (name: string) => {
-        return originalRecord !== null
-          ? !isEqual(record[name], originalRecord[name]) ||
-              (languagesChanged && isFieldTranslatable(name))
-          : true
-      }
-      languagesChanged = fieldChanged('otherLanguages')
-    } else {
-      fieldChanged = () => true
+      fieldChanged = getFieldChangeChecker(record, originalRecord)
     }
 
     let recordNode = dataStore.the(
@@ -459,72 +292,9 @@ export class DcatApConverter extends BaseConverter<string> {
       recordNode = statement.subject as NamedNode
     }
 
-    fieldChanged('uniqueIdentifier') &&
-      this.writers['uniqueIdentifier'](record, dataStore, recordNode)
-    fieldChanged('kind') && this.writers['kind'](record, dataStore, recordNode)
-    fieldChanged('defaultLanguage') &&
-      this.writers['defaultLanguage'](record, dataStore, recordNode)
-
-    fieldChanged('contacts') &&
-      this.writers['contacts'](record, dataStore, recordNode)
-    fieldChanged('ownerOrganization') &&
-      this.writers['ownerOrganization'](record, dataStore, recordNode)
-
-    fieldChanged('recordUpdated') &&
-      this.writers['recordUpdated'](record, dataStore, recordNode)
-    fieldChanged('recordCreated') &&
-      this.writers['recordCreated'](record, dataStore, recordNode)
-    fieldChanged('recordPublished') &&
-      this.writers['recordPublished'](record, dataStore, recordNode)
-
-    fieldChanged('title') &&
-      this.writers['title'](record, dataStore, recordNode)
-    fieldChanged('abstract') &&
-      this.writers['abstract'](record, dataStore, recordNode)
-
-    fieldChanged('resourceCreated') &&
-      this.writers['resourceCreated'](record, dataStore, recordNode)
-    fieldChanged('resourcePublished') &&
-      this.writers['resourcePublished'](record, dataStore, recordNode)
-    fieldChanged('resourceUpdated') &&
-      this.writers['resourceUpdated'](record, dataStore, recordNode)
-
-    fieldChanged('contactsForResource') &&
-      this.writers['contactsForResource'](record, dataStore, recordNode)
-
-    fieldChanged('keywords') &&
-      this.writers['keywords'](record, dataStore, recordNode)
-    fieldChanged('topics') &&
-      this.writers['topics'](record, dataStore, recordNode)
-    fieldChanged('legalConstraints') &&
-      this.writers['legalConstraints'](record, dataStore, recordNode)
-    fieldChanged('securityConstraints') &&
-      this.writers['securityConstraints'](record, dataStore, recordNode)
-    fieldChanged('licenses') &&
-      this.writers['licenses'](record, dataStore, recordNode)
-    fieldChanged('otherConstraints') &&
-      this.writers['otherConstraints'](record, dataStore, recordNode)
-    fieldChanged('onlineResources') &&
-      this.writers['onlineResources'](record, dataStore, recordNode)
-
-    if (record.kind === 'dataset') {
-      fieldChanged('status') &&
-        this.writers['status'](record, dataStore, recordNode)
-    }
-    if (record.kind === 'dataset' || record.kind === 'reuse') {
-      fieldChanged('updateFrequency') &&
-        this.writers['updateFrequency'](record, dataStore, recordNode)
-      fieldChanged('spatialRepresentation') &&
-        this.writers['spatialRepresentation'](record, dataStore, recordNode)
-      fieldChanged('overviews') &&
-        this.writers['overviews'](record, dataStore, recordNode)
-      fieldChanged('temporalExtents') &&
-        this.writers['temporalExtents'](record, dataStore, recordNode)
-      fieldChanged('lineage') &&
-        this.writers['lineage'](record, dataStore, recordNode)
-    }
-    fieldChanged('otherLanguages') &&
-      this.writers['otherLanguages'](record, dataStore, recordNode)
+    getFieldsToWrite(record.kind)
+      .filter(fieldChanged)
+      .forEach((field) => this.writers[field](record, dataStore, recordNode))
 
     if (this.contentType.includes('xml')) {
       return exportGraphToXml(dataStore)

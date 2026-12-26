@@ -28,6 +28,20 @@ export function createConstraint(
   type: 'legal' | 'security' | 'other',
   defaultLanguage: LanguageCode
 ) {
+  const writeText =
+    'url' in constraint
+      ? writeLocalizedAnchor(
+          constraint.url,
+          constraint.text,
+          constraint.translations?.text,
+          defaultLanguage
+        )
+      : writeLocalizedCharacterString(
+          constraint.text,
+          constraint.translations?.text,
+          defaultLanguage
+        )
+
   if (type === 'security') {
     return pipe(
       createNestedElement(
@@ -35,21 +49,7 @@ export function createConstraint(
         'gmd:MD_SecurityConstraints'
       ),
       appendChildren(
-        pipe(
-          createElement('gmd:useLimitation'),
-          'url' in constraint
-            ? writeLocalizedAnchor(
-                constraint.url,
-                constraint.text,
-                constraint.translations?.text,
-                defaultLanguage
-              )
-            : writeLocalizedCharacterString(
-                constraint.text,
-                constraint.translations?.text,
-                defaultLanguage
-              )
-        ),
+        pipe(createElement('gmd:useLimitation'), writeText),
         pipe(
           createNestedElement(
             'gmd:classification',
@@ -78,21 +78,7 @@ export function createConstraint(
           ),
           writeAttribute('codeListValue', 'otherRestrictions')
         ),
-        pipe(
-          createElement('gmd:otherConstraints'),
-          'url' in constraint
-            ? writeLocalizedAnchor(
-                constraint.url,
-                constraint.text,
-                constraint.translations?.text,
-                defaultLanguage
-              )
-            : writeLocalizedCharacterString(
-                constraint.text,
-                constraint.translations?.text,
-                defaultLanguage
-              )
-        )
+        pipe(createElement('gmd:otherConstraints'), writeText)
       )
     )
   }
@@ -103,18 +89,7 @@ export function createConstraint(
       'gmd:MD_Constraints',
       'gmd:useLimitation'
     ),
-    'url' in constraint
-      ? writeLocalizedAnchor(
-          constraint.url,
-          constraint.text,
-          constraint.translations?.text,
-          defaultLanguage
-        )
-      : writeLocalizedCharacterString(
-          constraint.text,
-          constraint.translations?.text,
-          defaultLanguage
-        )
+    writeText
   )
 }
 

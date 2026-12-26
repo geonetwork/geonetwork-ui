@@ -10,8 +10,7 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { XmlElement } from '@rgrove/parse-xml'
 import { BaseConverter } from '../base.converter'
-import { isEqual } from '../convert-utils'
-import { isFieldTranslatable } from '../translate-utils'
+import { getFieldChangeChecker } from '../convert-utils'
 import {
   createDocument,
   createElement,
@@ -409,21 +408,13 @@ export class Iso19139Converter extends BaseConverter<string> {
     reference?: string
   ): Promise<string> {
     let rootEl: XmlElement
-    let fieldChanged: (name: string) => boolean
+    let fieldChanged: (name: CatalogRecordKeys) => boolean
     if (reference) {
-      // eslint-disable-next-line prefer-const
-      let languagesChanged: boolean
       const originalDoc = parseXmlString(reference)
       const originalRecord = await this.readRecord(reference)
       rootEl = getRootElement(originalDoc)
 
-      fieldChanged = (name: string) => {
-        return originalRecord !== null
-          ? !isEqual(record[name], originalRecord[name]) ||
-              (languagesChanged && isFieldTranslatable(name))
-          : true
-      }
-      languagesChanged = fieldChanged('otherLanguages')
+      fieldChanged = getFieldChangeChecker(record, originalRecord)
     } else {
       rootEl = createElement('gmd:MD_Metadata')()
       fieldChanged = () => true

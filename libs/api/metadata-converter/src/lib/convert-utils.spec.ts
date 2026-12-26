@@ -1,4 +1,5 @@
-import { isEqual } from './convert-utils'
+import { datasetRecordsFixture } from '@geonetwork-ui/common/fixtures'
+import { getFieldChangeChecker, isEqual } from './convert-utils'
 
 describe('convert utils', () => {
   describe('isEqual', () => {
@@ -59,6 +60,29 @@ describe('convert utils', () => {
         const b = new URL('https://my.domain/hello/1.png')
         expect(isEqual(a, b)).toBe(false)
       })
+    })
+  })
+
+  describe('getFieldChangeChecker', () => {
+    const original = datasetRecordsFixture()[0]
+
+    it('finds the fields with another value', () => {
+      const hasChanged = getFieldChangeChecker(
+        { ...original, title: 'new title' },
+        original
+      )
+      expect(hasChanged('title')).toBe(true)
+      expect(hasChanged('abstract')).toBe(false)
+      expect(hasChanged('status')).toBe(false)
+    })
+    it('includes all the translatable fields when the languages have changed', () => {
+      const hasChanged = getFieldChangeChecker(
+        { ...original, otherLanguages: ['it'] },
+        original
+      )
+      expect(hasChanged('title')).toBe(true)
+      expect(hasChanged('abstract')).toBe(true)
+      expect(hasChanged('status')).toBe(false)
     })
   })
 })

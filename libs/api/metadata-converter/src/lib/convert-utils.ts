@@ -1,3 +1,9 @@
+import {
+  CatalogRecord,
+  CatalogRecordKeys,
+} from '@geonetwork-ui/common/domain/model/record'
+import { isFieldTranslatable } from './translate-utils'
+
 export function isEqual<
   T extends
     | Array<unknown>
@@ -23,4 +29,19 @@ export function isEqual<
     )
   }
   return a === b
+}
+
+/**
+ * Tells which fields must be written again: the ones with another value and, when the
+ * languages of the record have changed, all the ones which can be translated
+ */
+export function getFieldChangeChecker(
+  record: CatalogRecord,
+  originalRecord: CatalogRecord
+): (name: CatalogRecordKeys) => boolean {
+  const isDifferent = (name: CatalogRecordKeys) =>
+    !isEqual(record[name], originalRecord[name])
+  const languagesChanged = isDifferent('otherLanguages')
+  return (name) =>
+    isDifferent(name) || (languagesChanged && isFieldTranslatable(name))
 }
