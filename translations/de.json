@@ -774,6 +774,7 @@
   "tooltip.html.copy": "HTML kopieren",
   "tooltip.id.copy": "Eindeutige Kennung kopieren",
   "tooltip.url.copy": "URL kopieren",
+  "ui.loading": "Wird geladen…",
   "ui.readLess": "Weniger lesen",
   "ui.readMore": "Weiterlesen",
   "wfs.feature.limit": "Zu viele Features, um den WFS-Layer anzuzeigen!",

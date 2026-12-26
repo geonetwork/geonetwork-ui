@@ -5,8 +5,9 @@ import { RecordPageComponent } from './record-page.component'
 import { MockBuilder, MockProvider } from 'ng-mocks'
 import { SAMPLE_RECORD } from '@geonetwork-ui/common/fixtures'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
-import { BehaviorSubject } from 'rxjs'
+import { BehaviorSubject, of } from 'rxjs'
 import { TitleService } from '../../router/datahub-title.service'
+import { TranslateService } from '@ngx-translate/core'
 
 class MdViewFacadeMock {
   metadata$ = new BehaviorSubject<Partial<CatalogRecord>>(SAMPLE_RECORD)
@@ -27,6 +28,9 @@ describe('RecordPageComponent', () => {
       providers: [
         MockProvider(MdViewFacade, MdViewFacadeMock, 'useClass'),
         MockProvider(TitleService),
+        MockProvider(TranslateService, {
+          get: jest.fn((key: string) => of(key)),
+        }),
       ],
     }).compileComponents()
   })
@@ -51,6 +55,20 @@ describe('RecordPageComponent', () => {
     facade.metadata$.next({ ...SAMPLE_RECORD })
 
     expect(titleService.setTitle).toHaveBeenCalledWith(SAMPLE_RECORD.title)
+  })
+  it('tells in the page title that the record was not found', () => {
+    const titleService = TestBed.inject(TitleService)
+    const translate = TestBed.inject(TranslateService)
+    jest.spyOn(titleService, 'setTitle')
+    facade.metadata$.next({ uniqueIdentifier: 'unknown-uuid' })
+    facade.error$.next({ notFound: true })
+
+    expect(translate.get).toHaveBeenCalledWith('search.error.recordNotFound', {
+      id: 'unknown-uuid',
+    })
+    expect(titleService.setTitle).toHaveBeenCalledWith(
+      'search.error.recordNotFound'
+    )
   })
   describe('robots meta tag', () => {
     let meta: Meta

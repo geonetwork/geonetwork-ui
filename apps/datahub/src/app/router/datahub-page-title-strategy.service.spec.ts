@@ -93,6 +93,16 @@ describe('DatahubTemplatePageTitleStrategy', () => {
           'My Entity | Custom Pattern'
         )
       })
+
+      it('should say the page is loading until the entity title is known', () => {
+        titleSubject.next('')
+        service.updateTitle(RouterStateSnapshotMock as RouterStateSnapshot)
+
+        expect(translateService.get).toHaveBeenCalledWith('ui.loading')
+        expect(titleService.setTitle).toHaveBeenCalledWith(
+          'Entity Title Translation | Custom Pattern'
+        )
+      })
     })
 
     describe('after several navigations', () => {

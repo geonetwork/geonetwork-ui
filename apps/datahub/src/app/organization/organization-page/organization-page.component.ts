@@ -9,7 +9,7 @@ import { RouterFacade } from '@geonetwork-ui/feature/router'
 import { OrganizationHeaderComponent } from '../organization-header/organization-header.component'
 import { OrganizationDetailsComponent } from '../organization-details/organization-details.component'
 import { combineLatest, Observable, of, switchMap } from 'rxjs'
-import { filter, tap } from 'rxjs/operators'
+import { filter, take, tap } from 'rxjs/operators'
 import { Organization } from '@geonetwork-ui/common/domain/model/record'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { LetDirective } from '@ngrx/component'
@@ -18,6 +18,7 @@ import {
   SearchStateContainerDirective,
 } from '@geonetwork-ui/feature/search'
 import { TitleService } from '../../router/datahub-title.service'
+import { TranslateService } from '@ngx-translate/core'
 
 @Component({
   selector: 'datahub-organization-page',
@@ -37,6 +38,7 @@ export class OrganizationPageComponent implements OnInit {
   private router = inject(RouterFacade)
   private orgService = inject(OrganizationsServiceInterface)
   private titleService = inject(TitleService)
+  private translateService = inject(TranslateService)
 
   organization$: Observable<Organization>
 
@@ -56,6 +58,11 @@ export class OrganizationPageComponent implements OnInit {
       tap((organization) => {
         if (organization) {
           this.titleService.setTitle(organization.name)
+        } else {
+          this.translateService
+            .get('search.error.organizationNotFound')
+            .pipe(take(1))
+            .subscribe((title) => this.titleService.setTitle(title))
         }
       })
     )

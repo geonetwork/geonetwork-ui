@@ -774,6 +774,7 @@
   "tooltip.html.copy": "",
   "tooltip.id.copy": "",
   "tooltip.url.copy": "",
+  "ui.loading": "Cargando…",
   "ui.readLess": "",
   "ui.readMore": "",
   "wfs.feature.limit": "",
