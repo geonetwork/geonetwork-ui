@@ -64,7 +64,7 @@ marker(`service.metadata.capabilities.attribution`)
     }),
   ],
   templateUrl: './service-capabilities.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './service-capabilities.component.css',
 })
 export class ServiceCapabilitiesComponent implements OnInit {
@@ -134,8 +134,8 @@ export class ServiceCapabilitiesComponent implements OnInit {
         true
       )
       this.loading = false
-      this.cdr.detectChanges()
       this.filteredLayers = this.availableLayers
+      this.cdr.detectChanges()
     } else {
       this.availableLayers = []
     }

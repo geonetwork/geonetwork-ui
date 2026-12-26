@@ -49,7 +49,7 @@ interface ColumnDefinition {
     NgIconComponent,
     ScrollingModule,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideIcons({ iconoirList })],
 })
 export class FeatureCatalogListComponent {

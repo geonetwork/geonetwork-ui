@@ -14,8 +14,8 @@ describe('MetadataDoiComponent', () => {
 
     fixture = TestBed.createComponent(MetadataDoiComponent)
     component = fixture.componentInstance
-    component.code = '10.1234/example.doi'
-    component.link = 'https://doi.org/10.1234/example.doi'
+    fixture.componentRef.setInput('code', '10.1234/example.doi')
+    fixture.componentRef.setInput('link', 'https://doi.org/10.1234/example.doi')
     fixture.detectChanges()
   })
 
@@ -44,7 +44,7 @@ describe('MetadataDoiComponent', () => {
     })
 
     it('does not display link button when link is null', () => {
-      component.link = null
+      fixture.componentRef.setInput('link', null)
       fixture.detectChanges()
       const linkButton = fixture.debugElement.query(
         By.css('a[target="_blank"]')

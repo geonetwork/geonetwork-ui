@@ -7,7 +7,7 @@ import { SearchFacade } from '@geonetwork-ui/feature/search'
   templateUrl: './templates.component.html',
   styleUrls: ['./templates.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
 })
 export class TemplatesComponent {

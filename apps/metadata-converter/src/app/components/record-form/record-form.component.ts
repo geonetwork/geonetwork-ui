@@ -1,7 +1,9 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
+  inject,
   Input,
   Output,
   ChangeDetectionStrategy,
@@ -20,11 +22,20 @@ import {
   selector: 'gn-ui-record-form',
   templateUrl: './record-form.component.html',
   styleUrls: ['./record-form.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class RecordFormComponent implements AfterViewInit {
-  @Input() record: CatalogRecord
+  private changeDetector = inject(ChangeDetectorRef)
+
+  private _record: CatalogRecord
+  @Input() set record(value: CatalogRecord) {
+    this._record = value
+    this.changeDetector.markForCheck()
+  }
+  get record() {
+    return this._record
+  }
   @Output() recordChanged = new EventEmitter<CatalogRecord>()
 
   statusOptions = RecordStatusValues

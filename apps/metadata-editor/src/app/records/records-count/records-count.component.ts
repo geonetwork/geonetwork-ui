@@ -16,7 +16,7 @@ import { SearchFacade } from '@geonetwork-ui/feature/search'
   templateUrl: './records-count.component.html',
   styleUrls: ['./records-count.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslateDirective],
 })
 export class RecordsCountComponent {

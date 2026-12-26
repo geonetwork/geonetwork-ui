@@ -5,7 +5,7 @@ import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
   selector: 'gn-ui-results-hits-number',
   templateUrl: './results-hits-number.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, TranslateDirective],
 })
 export class ResultsHitsNumberComponent {

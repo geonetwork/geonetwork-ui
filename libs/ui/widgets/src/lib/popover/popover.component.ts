@@ -21,7 +21,7 @@ import tippy, { Instance } from 'tippy.js'
   templateUrl: './popover.component.html',
   styleUrls: ['./popover.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
 })
 export class PopoverComponent implements AfterViewInit, OnChanges, OnDestroy {

@@ -27,7 +27,7 @@ import { iconoirSearch } from '@ng-icons/iconoir'
     TranslatePipe,
     FormsModule,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({ iconoirSearch }),
     provideNgIconsConfig({

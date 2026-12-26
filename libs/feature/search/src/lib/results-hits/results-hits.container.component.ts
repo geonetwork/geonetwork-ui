@@ -35,7 +35,7 @@ marker('search.filters.recordKind.reuse')
   templateUrl: './results-hits.container.component.html',
   styleUrls: ['./results-hits.container.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ResultsHitsNumberComponent,

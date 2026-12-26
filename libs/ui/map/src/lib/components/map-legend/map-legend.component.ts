@@ -1,6 +1,8 @@
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
+  inject,
   Input,
   OnChanges,
   Output,
@@ -17,10 +19,12 @@ import { createLegendFromLayer } from '@geospatial-sdk/legend'
   standalone: true,
   styleUrls: ['./map-legend.component.css'],
   encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
 })
 export class MapLegendComponent implements OnChanges {
+  private changeDetector = inject(ChangeDetectorRef)
+
   @Input() context: MapContext | null
   @Output() legendStatusChange = new EventEmitter<boolean>()
   legendHTML: HTMLElement | false
@@ -31,6 +35,7 @@ export class MapLegendComponent implements OnChanges {
       if (mapContext?.layers && mapContext.layers.length > 0) {
         const mapContextLayer = mapContext.layers[0]
         this.legendHTML = await createLegendFromLayer(mapContextLayer)
+        this.changeDetector.markForCheck()
         if (this.legendHTML) {
           this.legendStatusChange.emit(true)
         }

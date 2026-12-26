@@ -96,7 +96,7 @@ describe('ResultsHitsContainerComponent', () => {
     })
 
     it('should not display ResultsHitsSearchKindComponent when RECORD_KIND_QUICK_FILTER is false in searchConfig', () => {
-      component.displayRecordKindFilter = false
+      fixture.componentRef.setInput('displayRecordKindFilter', false)
       fixture.detectChanges()
       expect(
         fixture.debugElement.query(By.directive(ResultsHitsSearchKindComponent))

@@ -56,7 +56,7 @@ const FILTER_OWNER = 'owner'
     NgIconComponent,
     OverlayModule,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({
       iconoirNavArrowDown,

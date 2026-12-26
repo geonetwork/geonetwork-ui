@@ -11,7 +11,7 @@ import { EditableLabelDirective } from './editable-label.directive'
     (editableLabelChanged)="handleEditableLabelChanged($event)"
   ></h3>`,
   imports: [EditableLabelDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class EditableLabelStoryComponent {
   @Input() label: string

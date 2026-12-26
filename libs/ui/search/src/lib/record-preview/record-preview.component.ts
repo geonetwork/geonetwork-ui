@@ -27,7 +27,7 @@ import {
   selector: 'gn-ui-record-preview',
   template: '',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
 })
 export class RecordPreviewComponent implements OnInit, OnDestroy {

@@ -22,7 +22,7 @@ import { TemplatePortal } from '@angular/cdk/portal'
   styleUrls: ['./image-overlay-preview.component.css'],
   standalone: true,
   imports: [ContentGhostComponent, ThumbnailComponent, ButtonComponent, NgIcon],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({ matZoomOutMap }),
     provideNgIconsConfig({

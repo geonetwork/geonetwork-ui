@@ -18,7 +18,7 @@ import { matCloudDownloadOutline } from '@ng-icons/material-icons/outline'
   styleUrls: ['./gpf-api-dl-list-item.component.css'],
   standalone: true,
   imports: [CommonModule, TranslateDirective, TranslatePipe, NgIcon],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({
       matCloudDownloadOutline,

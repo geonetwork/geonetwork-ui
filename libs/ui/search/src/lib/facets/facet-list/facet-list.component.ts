@@ -19,7 +19,7 @@ import { TranslateModule } from '@ngx-translate/core'
   templateUrl: './facet-list.component.html',
   styleUrls: ['./facet-list.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FacetBlockComponent, FormsModule, TranslateModule],
 })
 export class FacetListComponent {

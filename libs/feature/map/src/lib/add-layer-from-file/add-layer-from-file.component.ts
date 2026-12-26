@@ -17,7 +17,7 @@ const INVALID_FILE_FORMAT_ERROR_MESSAGE = 'Invalid file format'
   templateUrl: './add-layer-from-file.component.html',
   styleUrls: ['./add-layer-from-file.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslateDirective, TranslatePipe, DragAndDropFileInputComponent],
 })
 export class AddLayerFromFileComponent {
@@ -65,6 +65,7 @@ export class AddLayerFromFileComponent {
       this.displayMessage('Error loading file: ' + err.message, 'error')
     } finally {
       this.loading = false
+      this.changeDetectorRef.markForCheck()
     }
   }
 

@@ -1,14 +1,4 @@
 {
-  "apps/datahub/src/app/app.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/datahub/src/app/record/record-feature-catalog/record-feature-catalog.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "apps/datahub/src/app/record/record-header/navigation-bar/navigation-bar.component.html": {
     "@angular-eslint/template/click-events-have-key-events": {
       "count": 1
@@ -22,111 +12,13 @@
       "count": 1
     }
   },
-  "apps/demo/src/app/app.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/map-viewer/src/app/app.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-converter/src/app/app.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "apps/metadata-converter/src/app/components/record-field-simple/record-field-simple.component.html": {
     "@angular-eslint/template/label-has-associated-control": {
       "count": 1
     }
   },
-  "apps/metadata-converter/src/app/components/record-form/record-form.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-converter/src/app/components/record-output-xml/record-output-xml.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-converter/src/app/components/status/status.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/app.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/dashboard/search-filters/search-filters.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/edit/components/page-error/page-error.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "apps/metadata-editor/src/app/edit/edit-page.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/light-edit/light-edit-page.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/records/all-records/all-records.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/records/my-draft/my-draft.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/records/my-records/my-records.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/records/records-count/records-count.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/records/records-list.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/metadata-editor/src/app/records/templates/templates.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/search/src/app/app.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/search/src/app/main-search/main-search.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "apps/webcomponents/src/app/components/base.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
   },
@@ -237,24 +129,9 @@
       "count": 1
     }
   },
-  "libs/feature/editor/src/lib/components/metadata-quality-panel/metadata-quality-panel.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/editor/src/lib/components/multilingual-panel/multilingual-panel.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/feature/editor/src/lib/components/record-form/form-field/field-focus.directive.spec.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 2
-    }
-  },
-  "libs/feature/editor/src/lib/components/record-form/form-field/form-field-topics/form-field-topics.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
     }
   },
   "libs/feature/editor/src/lib/expressions.ts": {
@@ -265,34 +142,9 @@
       "count": 1
     }
   },
-  "libs/feature/map/src/lib/add-layer-from-file/add-layer-from-file.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/map/src/lib/add-layer-from-ogc-api/add-layer-from-ogc-api.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/map/src/lib/add-layer-from-wfs/add-layer-from-wfs.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/map/src/lib/add-layer-from-wms/add-layer-from-wms.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/feature/notify-reuse/src/lib/notify-reuse-form/notify-reuse-form.component.html": {
     "@angular-eslint/template/label-has-associated-control": {
       "count": 3
-    }
-  },
-  "libs/feature/record/src/lib/gpf-api-dl-list-item/gpf-api-dl-list-item.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
     }
   },
   "libs/feature/record/src/lib/map-view/map-view.component.ts": {
@@ -300,53 +152,8 @@
       "count": 1
     }
   },
-  "libs/feature/search/src/lib/facets/facets-container/facets-container.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/feature/search/src/lib/facets/facets.service.ts": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/records-metrics/records-metrics.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/results-hits/results-hits.container.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/results-layout/results-layout.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/results-list/results-list.container.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/results-table/results-table-container.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/search-filters-summary-item/search-filters-summary-item.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/search-filters-summary/search-filters-summary.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/feature/search/src/lib/sort-by/sort-by.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
   },
@@ -368,23 +175,8 @@
       "count": 1
     }
   },
-  "libs/ui/catalog/src/lib/catalog-title/catalog-title.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/catalog/src/lib/language-switcher/language-switcher.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/ui/elements/src/lib/avatar/avatar.component.html": {
     "@angular-eslint/template/alt-text": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/confirmation-dialog/confirmation-dialog.component.stories.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
   },
@@ -404,36 +196,11 @@
       "count": 1
     }
   },
-  "libs/ui/elements/src/lib/image-overlay-preview/image-overlay-preview.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/internal-link-card/internal-link-card.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/ui/elements/src/lib/metadata-contact/metadata-contact.component.html": {
     "@angular-eslint/template/click-events-have-key-events": {
       "count": 1
     },
     "@angular-eslint/template/interactive-supports-focus": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/metadata-doi/metadata-doi.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/record-feature-catalog/feature-catalog-list/feature-catalog-list.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/service-capabilities/service-capabilities.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
   },
@@ -445,20 +212,12 @@
       "count": 1
     }
   },
-  "libs/ui/inputs/src/lib/drag-and-drop-file-input/drag-and-drop-file-input.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/ui/inputs/src/lib/editable-label/editable-label.directive.spec.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
   },
   "libs/ui/inputs/src/lib/editable-label/editable-label.directive.stories.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    },
     "@angular-eslint/template/elements-content": {
       "count": 1
     }
@@ -471,32 +230,7 @@
       "count": 1
     }
   },
-  "libs/ui/inputs/src/lib/inline-filter/inline-filter.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/inputs/src/lib/search-feature-catalog/search-feature-catalog.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/inputs/src/lib/text-area/text-area.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/inputs/src/lib/viewport-intersector/viewport-intersector.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/ui/layout/src/lib/block-list/block-list.component.spec.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/layout/src/lib/cell-popin/cell-popin.component.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
@@ -533,52 +267,12 @@
       "count": 1
     }
   },
-  "libs/ui/layout/src/lib/modal-dialog/modal-dialog.component.stories.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/layout/src/lib/pagination-buttons/pagination-buttons.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/ui/layout/src/lib/pagination-dots/pagination-dots.component.html": {
     "@angular-eslint/template/elements-content": {
       "count": 1
     }
   },
-  "libs/ui/layout/src/lib/pagination-dots/pagination-dots.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/layout/src/lib/pagination/pagination.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/layout/src/lib/previous-next-buttons/previous-next-buttons.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
   "libs/ui/layout/src/lib/sortable-list/sortable-list.component.spec.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/layout/src/lib/truncated-text/truncated-text.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/map/src/lib/components/map-legend/map-legend.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/map/src/lib/components/spatial-extent/spatial-extent.component.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
     }
@@ -597,61 +291,6 @@
     },
     "@angular-eslint/template/interactive-supports-focus": {
       "count": 2
-    }
-  },
-  "libs/ui/search/src/lib/facets/facet-item/facet-item.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/search/src/lib/facets/facet-list/facet-list.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/search/src/lib/record-preview/record-preview.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/search/src/lib/results-hits-number/results-hits-number.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/search/src/lib/results-hits-search-kind/results-hits-search-kind.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/search/src/lib/results-table/action-menu/action-menu.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/search/src/lib/results-table/results-table.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/widgets/src/lib/color-scale/color-scale.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/widgets/src/lib/popover/popover.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/widgets/src/lib/progress-bar/progress-bar.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
-    }
-  },
-  "libs/ui/widgets/src/lib/spinning-loader/spinning-loader.component.ts": {
-    "@angular-eslint/prefer-on-push-component-change-detection": {
-      "count": 1
     }
   },
   "libs/util/data-fetcher/src/lib/engine/sql-utils.ts": {

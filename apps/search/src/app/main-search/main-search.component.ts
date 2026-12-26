@@ -12,7 +12,7 @@ import { firstValueFrom, map } from 'rxjs'
   selector: 'gn-ui-main-search',
   templateUrl: './main-search.component.html',
   styleUrls: ['./main-search.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class MainSearchComponent implements OnInit {

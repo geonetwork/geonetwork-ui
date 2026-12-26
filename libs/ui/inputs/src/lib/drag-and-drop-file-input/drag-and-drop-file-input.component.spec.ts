@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
+import { NgxDropzoneComponent } from 'ngx-dropzone'
 import { DragAndDropFileInputComponent } from './drag-and-drop-file-input.component'
 
 describe('DragAndDropFileInputComponent', () => {
@@ -28,6 +30,22 @@ describe('DragAndDropFileInputComponent', () => {
     component.clear()
 
     expect(component.fileName).toBeNull()
+  })
+
+  it('displays the placeholder again once cleared', () => {
+    fixture.componentRef.setInput('placeholder', 'Choose a file')
+    fixture.debugElement
+      .query(By.directive(NgxDropzoneComponent))
+      .triggerEventHandler('change', {
+        addedFiles: [new File(['content'], 'area.geojson')],
+      })
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).toContain('area.geojson')
+
+    component.clear()
+    fixture.detectChanges()
+
+    expect(fixture.nativeElement.textContent).toContain('Choose a file')
   })
 
   it('emits an invalid-extension error for a rejected file type', () => {

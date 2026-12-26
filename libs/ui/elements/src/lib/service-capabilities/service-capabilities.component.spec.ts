@@ -2,6 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ServiceCapabilitiesComponent } from './service-capabilities.component'
 import { WfsFeatureTypeFull, WmsLayerFull } from '@camptocamp/ogc-client'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { getLayers } from '@geonetwork-ui/util/shared'
+
+jest.mock('@geonetwork-ui/util/shared', () => ({
+  ...jest.requireActual('@geonetwork-ui/util/shared'),
+  getLayers: jest.fn(),
+}))
 
 describe('ServiceCapabilitiesComponent', () => {
   let component: ServiceCapabilitiesComponent
@@ -19,6 +25,24 @@ describe('ServiceCapabilitiesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  describe('display of the layers', () => {
+    it('should display the layers once they are loaded', async () => {
+      ;(getLayers as jest.Mock).mockResolvedValue([
+        { title: 'Rivers', name: 'rivers' },
+        { title: 'Lakes', name: 'lakes' },
+      ])
+      fixture = TestBed.createComponent(ServiceCapabilitiesComponent)
+      fixture.componentRef.setInput('apiLinks', [
+        { url: new URL('http://my.org/wms'), accessServiceProtocol: 'wms' },
+      ])
+      fixture.detectChanges()
+      await Promise.resolve()
+      fixture.detectChanges()
+      expect(fixture.nativeElement.textContent).toContain('Rivers')
+      expect(fixture.nativeElement.textContent).toContain('Lakes')
+    })
   })
 
   describe('searchLayers', () => {

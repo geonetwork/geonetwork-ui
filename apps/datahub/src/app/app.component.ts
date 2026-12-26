@@ -18,7 +18,7 @@ import { ViewportScroller } from '@angular/common'
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SearchRouterContainerDirective],
 })
 export class AppComponent implements OnInit {

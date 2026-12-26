@@ -43,7 +43,7 @@ marker('editor.record.form.field.organisation')
     }),
   ],
   templateUrl: './metadata-quality-panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './metadata-quality-panel.component.css',
 })
 export class MetadataQualityPanelComponent {

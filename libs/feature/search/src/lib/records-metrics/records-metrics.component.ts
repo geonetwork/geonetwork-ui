@@ -24,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core'
   templateUrl: './records-metrics.component.html',
   styleUrls: ['./records-metrics.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RecordMetricComponent, TranslatePipe],
 })
 export class RecordsMetricsComponent implements OnInit {

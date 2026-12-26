@@ -37,7 +37,7 @@ marker('editor.record.light.saveError.body')
   templateUrl: './light-edit-page.component.html',
   styleUrls: ['./light-edit-page.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RecordFormComponent,
     CommonModule,

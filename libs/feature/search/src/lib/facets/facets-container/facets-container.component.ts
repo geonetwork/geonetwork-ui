@@ -36,7 +36,7 @@ marker('facets.block.title.th_regions_tree.default')
   templateUrl: './facets-container.component.html',
   styleUrls: ['./facets-container.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FacetListComponent,
     CommonModule,

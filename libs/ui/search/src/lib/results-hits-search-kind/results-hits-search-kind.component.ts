@@ -16,7 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core'
   selector: 'gn-ui-results-hits-search-kind',
   templateUrl: './results-hits-search-kind.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     InlineFilterComponent,

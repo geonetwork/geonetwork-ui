@@ -53,7 +53,7 @@ type CardSize = 'L' | 'M' | 'S' | 'XS'
     }),
   ],
   templateUrl: './internal-link-card.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./internal-link-card.component.scss'],
 })
 export class InternalLinkCardComponent implements OnInit {

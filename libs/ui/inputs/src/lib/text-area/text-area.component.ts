@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common'
   templateUrl: './text-area.component.html',
   styleUrls: ['./text-area.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
 })
 export class TextAreaComponent implements AfterViewInit {

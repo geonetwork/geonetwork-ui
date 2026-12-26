@@ -30,7 +30,7 @@ import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
   imports: [MatButtonModule, OverlayModule, ButtonComponent, NgIconComponent],
   providers: [provideIcons({ iconoirReduce })],
   templateUrl: './cell-popin.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: [],
 })
 export class CellPopinComponent implements AfterViewInit, OnDestroy {
@@ -135,9 +135,11 @@ export class CellPopinComponent implements AfterViewInit, OnDestroy {
 
   openOverlay() {
     this.isOpen = true
+    this.cdr.markForCheck()
   }
 
   closeOverlay() {
     this.isOpen = false
+    this.cdr.markForCheck()
   }
 }

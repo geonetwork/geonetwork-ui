@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common'
   selector: 'gn-ui-inline-filter',
   templateUrl: './inline-filter.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
 })
 export class InlineFilterComponent<T = unknown> {

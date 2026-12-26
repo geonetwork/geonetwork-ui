@@ -4,7 +4,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core'
   selector: 'gn-ui-spinning-loader',
   templateUrl: './spinning-loader.component.html',
   styleUrls: ['./spinning-loader.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
 })
 export class SpinningLoaderComponent {}

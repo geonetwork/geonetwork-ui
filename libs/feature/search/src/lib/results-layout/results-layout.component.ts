@@ -12,7 +12,7 @@ import { DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
   selector: 'gn-ui-results-layout',
   templateUrl: './results-layout.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslatePipe, DropdownSelectorComponent],
 })
 export class ResultsLayoutComponent {

@@ -13,7 +13,7 @@ import { EditorService } from '@geonetwork-ui/feature/editor'
   templateUrl: './my-draft.component.html',
   styleUrls: ['./my-draft.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslateDirective, ResultsTableComponent],
 })
 export class MyDraftComponent {

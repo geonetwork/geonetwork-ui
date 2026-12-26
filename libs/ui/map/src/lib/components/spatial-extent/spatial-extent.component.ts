@@ -18,7 +18,7 @@ import { createSpatialExtentLayer } from '../../map-utils'
   standalone: true,
   imports: [CommonModule, MapContainerComponent],
   templateUrl: './spatial-extent.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './spatial-extent.component.css',
 })
 export class SpatialExtentComponent {

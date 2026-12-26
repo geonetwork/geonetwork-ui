@@ -38,7 +38,7 @@ describe('ResultsHitsNumberComponent', () => {
 
   describe('when loading', () => {
     beforeEach(() => {
-      component.loading = true
+      fixture.componentRef.setInput('loading', true)
       fixture.detectChanges()
     })
     it('does not display', () => {
@@ -48,7 +48,7 @@ describe('ResultsHitsNumberComponent', () => {
 
   describe('when not loading', () => {
     beforeEach(() => {
-      component.loading = false
+      fixture.componentRef.setInput('loading', false)
       fixture.detectChanges()
     })
     it('does display', () => {
@@ -56,7 +56,7 @@ describe('ResultsHitsNumberComponent', () => {
     })
     describe('when hits has results', () => {
       beforeEach(() => {
-        component.hits = 10
+        fixture.componentRef.setInput('hits', 10)
         fixture.detectChanges()
       })
       it('display the hits number', () => {
@@ -68,7 +68,7 @@ describe('ResultsHitsNumberComponent', () => {
     })
     describe('when hits has 0 results', () => {
       beforeEach(() => {
-        component.hits = 0
+        fixture.componentRef.setInput('hits', 0)
         fixture.detectChanges()
       })
       it('display that no record has been found', () => {

@@ -5,7 +5,7 @@ import { MapContext } from '@geospatial-sdk/core'
   selector: 'map-viewer-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class AppComponent {
