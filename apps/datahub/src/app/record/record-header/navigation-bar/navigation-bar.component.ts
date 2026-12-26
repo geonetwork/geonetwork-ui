@@ -27,6 +27,8 @@ marker('record.metadata.ressources.and.links')
 marker('record.metadata.linked.records')
 marker('record.metadata.userFeedbacks')
 
+let nextMobileMenuId = 0
+
 @Component({
   selector: 'datahub-navigation-bar',
   templateUrl: './navigation-bar.component.html',
@@ -55,6 +57,7 @@ export class NavigationBarComponent {
   @Input() metadata: CatalogRecord
   @ViewChild('navBar', { static: false }) mobileMenuRef: ElementRef
   displayMobileMenu = false
+  readonly mobileMenuId = `datahub-navigation-bar-menu-${nextMobileMenuId++}`
   anchorLinks = [
     {
       anchor: 'about',
@@ -104,6 +107,28 @@ export class NavigationBarComponent {
   }
   toggleMobileMenu() {
     this.displayMobileMenu = !this.displayMobileMenu
+  }
+
+  moveFocusInMobileMenu(event: Event, menuButton: HTMLElement) {
+    if (!this.displayMobileMenu) return
+    const menu = menuButton.ownerDocument.getElementById(this.mobileMenuId)
+    const items = Array.from(
+      menu?.querySelectorAll<HTMLElement>('button') ?? []
+    ).filter((item) => getComputedStyle(item).display !== 'none')
+    const stops = [menuButton, ...items]
+    const current = stops.indexOf(
+      menuButton.ownerDocument.activeElement as HTMLElement
+    )
+    const next = current + ((event as KeyboardEvent).shiftKey ? -1 : 1)
+    if (current === -1 || next < 0 || next >= stops.length) return
+    event.preventDefault()
+    stops[next].focus({ preventScroll: true })
+  }
+
+  closeMobileMenu(menuButton: HTMLElement) {
+    if (!this.displayMobileMenu) return
+    this.displayMobileMenu = false
+    menuButton.focus()
   }
 
   back() {

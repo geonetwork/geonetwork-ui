@@ -89,6 +89,22 @@ describe('AnchorLinkDirective', () => {
     it('scrolls the target into view', () => {
       expect(targetEl.scrollIntoView).toHaveBeenCalled()
     })
+    it('moves the focus to the target', () => {
+      expect(targetEl.getAttribute('tabindex')).toBe('-1')
+      expect(document.activeElement).toBe(targetEl)
+    })
+  })
+  describe('on click, when the target is focusable', () => {
+    beforeEach(() => {
+      targetEl.setAttribute('tabindex', '0')
+      hostEl.appendChild(targetEl)
+      fixture.detectChanges()
+      anchorLinkEl.click()
+    })
+    it('keeps its tabindex', () => {
+      expect(targetEl.getAttribute('tabindex')).toBe('0')
+      expect(document.activeElement).toBe(targetEl)
+    })
   })
 
   describe('IntersectionObserver', () => {

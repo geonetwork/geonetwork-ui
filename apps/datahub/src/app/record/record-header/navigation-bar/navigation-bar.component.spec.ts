@@ -1,4 +1,4 @@
-import { ElementRef } from '@angular/core'
+import { ChangeDetectorRef, ElementRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MockBuilder, MockProvider } from 'ng-mocks'
 import { BehaviorSubject } from 'rxjs'
@@ -81,6 +81,93 @@ describe('NavigationBarComponent', () => {
       })
     })
   })
+  describe('mobile menu', () => {
+    const menuButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('button[aria-expanded]')
+    const refresh = () => {
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
+      fixture.detectChanges()
+    }
+    beforeEach(() => {
+      component.isMobile$ = new BehaviorSubject(true)
+      refresh()
+    })
+    it('has a single control to open it, the other texts are not buttons', () => {
+      const buttons = Array.from(
+        fixture.nativeElement.querySelectorAll('button')
+      ) as HTMLButtonElement[]
+      expect(
+        buttons.filter((b) => b.closest('[data-cy$="-mobile-title"]'))
+      ).toEqual([])
+      expect(
+        fixture.nativeElement.querySelector('[data-cy="about-mobile-title"]')
+          .tagName
+      ).toBe('SPAN')
+      expect(menuButton().getAttribute('aria-expanded')).toBe('false')
+      expect(menuButton().hasAttribute('aria-controls')).toBe(false)
+    })
+    it('points to the menu when open', () => {
+      menuButton().click()
+      refresh()
+      expect(menuButton().getAttribute('aria-expanded')).toBe('true')
+      const menu = fixture.nativeElement.querySelector(
+        `#${menuButton().getAttribute('aria-controls')}`
+      )
+      expect(menu.querySelector('[data-cy="about-mobile-menu"]')).toBeTruthy()
+    })
+    it('moves the focus through the open menu without scrolling', () => {
+      menuButton().click()
+      refresh()
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll('[data-cy$="-mobile-menu"]')
+      ) as HTMLButtonElement[]
+      const focus = jest.spyOn(items[0], 'focus')
+      menuButton().focus()
+      const tab = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      })
+      menuButton().dispatchEvent(tab)
+      expect(tab.defaultPrevented).toBe(true)
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+      expect(document.activeElement).toBe(items[0])
+      const shiftTab = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      })
+      items[0].dispatchEvent(shiftTab)
+      expect(document.activeElement).toBe(menuButton())
+    })
+    it('lets the focus leave the menu after its last item', () => {
+      menuButton().click()
+      refresh()
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll('[data-cy$="-mobile-menu"]')
+      ) as HTMLButtonElement[]
+      items[items.length - 1].focus()
+      const tab = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      })
+      items[items.length - 1].dispatchEvent(tab)
+      expect(tab.defaultPrevented).toBe(false)
+    })
+    it('closes with Escape and gives the focus back to its button', () => {
+      menuButton().click()
+      refresh()
+      menuButton().parentElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      )
+      refresh()
+      expect(component.displayMobileMenu).toBe(false)
+      expect(document.activeElement).toBe(menuButton())
+    })
+  })
+
   describe('#toggleMobileMenu', () => {
     it('should set displayMobileMenu true', () => {
       component.displayMobileMenu = false

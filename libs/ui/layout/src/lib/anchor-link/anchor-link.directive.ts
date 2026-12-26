@@ -101,5 +101,9 @@ export class AnchorLinkDirective
       behavior: 'smooth',
       block: 'start',
     })
+    if (!target.hasAttribute('tabindex')) {
+      target.setAttribute('tabindex', '-1')
+    }
+    target.focus({ preventScroll: true })
   }
 }
