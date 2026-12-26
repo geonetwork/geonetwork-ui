@@ -22,6 +22,9 @@ describe('reuse page: linked records', () => {
     cy.get('@sourceDatasetsTitle').next('span').should('contain', '(1)')
 
     cy.step('should not display any other linked records')
-    cy.get('datahub-record-internal-links').find('h3').eq(1).should('not.exist')
+    cy.get('datahub-record-linked-records datahub-record-internal-links')
+      .find('h3')
+      .eq(1)
+      .should('not.exist')
   })
 })
