@@ -18,6 +18,7 @@ export class CopyTextButtonComponent {
   @Input() tooltipText: string
   @Input() displayText = true
   @Input() rows = 1
+  @Input() textLabel?: string
 
   copyText() {
     navigator.clipboard.writeText(this.text)

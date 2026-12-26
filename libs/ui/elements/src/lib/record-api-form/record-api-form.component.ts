@@ -24,6 +24,8 @@ const DEFAULT_PARAMS = {
   FORMAT: 'application/json',
 }
 
+let nextApiFormId = 0
+
 @Component({
   selector: 'gn-ui-record-api-form',
   templateUrl: './record-api-form.component.html',
@@ -43,6 +45,10 @@ const DEFAULT_PARAMS = {
   providers: [provideIcons({ matWarningOutline })],
 })
 export class RecordApiFormComponent {
+  private readonly fieldIdPrefix = `gn-ui-record-api-form-${nextApiFormId++}`
+  readonly limitFieldId = `${this.fieldIdPrefix}-limit`
+  readonly offsetFieldId = `${this.fieldIdPrefix}-offset`
+
   @Input() set apiLink(value: DatasetServiceDistribution) {
     this.outputFormats = [{ value: 'application/json', label: 'JSON' }]
     this.accessServiceProtocol = value ? value.accessServiceProtocol : undefined

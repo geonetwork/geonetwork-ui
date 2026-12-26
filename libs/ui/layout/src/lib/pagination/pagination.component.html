@@ -17,16 +17,20 @@
     class="relative pointer-events-none flex flex-row justify-start sm:justify-end"
   >
     <div class="pointer-events-auto flex flex-row items-center py-[13px]">
-      <span class="mr-3 capitalize text-sm text-gray-900" translate
-        >pagination.page</span
+      <label
+        class="mr-3 capitalize text-sm text-gray-900"
+        [for]="pageFieldId"
+        translate
+        >pagination.page</label
       >
       <input
+        [id]="pageFieldId"
         type="number"
         [ngModel]="currentPage"
         [min]="1"
         [max]="pagesCount"
         (ngModelChange)="setPage($event)"
-        class="border border-gray-300 rounded w-[54px] h-[34px] pl-[12px] mr-3 text-center"
+        class="border border-gray-800 rounded w-[54px] h-[34px] pl-[12px] mr-3 text-center"
       />
       <span class="mr-3 text-sm text-gray-900"
         ><span translate>pagination.pageOf</span> {{ pagesCount }}</span

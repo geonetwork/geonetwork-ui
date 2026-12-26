@@ -24,6 +24,21 @@ describe('TextInputComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  describe('accessible name', () => {
+    const input = (): HTMLInputElement =>
+      fixture.nativeElement.querySelector('input')
+    it('is the placeholder by default', () => {
+      expect(input().getAttribute('aria-label')).toBe('Hint')
+      expect(input().hasAttribute('id')).toBe(false)
+    })
+    it('comes from a <label for> when an input id is given', () => {
+      fixture.componentRef.setInput('inputId', 'my-field')
+      fixture.detectChanges()
+      expect(input().id).toBe('my-field')
+      expect(input().hasAttribute('aria-label')).toBe(false)
+    })
+  })
+
   it('shows no placeholder when none is given', () => {
     const noPlaceholderFixture = TestBed.createComponent(TextInputComponent)
     noPlaceholderFixture.detectChanges()

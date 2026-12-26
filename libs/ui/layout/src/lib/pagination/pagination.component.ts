@@ -15,6 +15,8 @@ import {
 
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 
+let nextPaginationId = 0
+
 @Component({
   selector: 'gn-ui-pagination',
   templateUrl: './pagination.component.html',
@@ -36,6 +38,9 @@ import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
   ],
 })
 export class PaginationComponent {
+  private readonly fieldIdPrefix = `gn-ui-pagination-${nextPaginationId++}`
+  readonly pageFieldId = `${this.fieldIdPrefix}-page`
+
   /** 1-based */
   @Input({ required: true }) currentPage: number
   @Input({ required: true }) pagesCount: number

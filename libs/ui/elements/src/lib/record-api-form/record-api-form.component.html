@@ -15,16 +15,19 @@
     </div>
     <div class="flex flex-row flex-wrap justify-between grow gap-5">
       <div class="flex flex-col gap-3">
-        <p class="text-[14px]" translate>record.metadata.api.form.limit</p>
+        <label class="text-[14px]" [for]="limitFieldId" translate
+          >record.metadata.api.form.limit</label
+        >
         <div class="flex flex-row items-center gap-2">
           <gn-ui-text-input
+            [inputId]="limitFieldId"
             class="mr-2 w-20"
             (valueChange)="setLimit($event)"
             [value]="displayLimit$ | async"
             placeholder=""
           >
           </gn-ui-text-input>
-          <div class="flex items-center">
+          <label class="flex items-center cursor-pointer">
             <input
               class="mr-2 cursor-pointer"
               type="checkbox"
@@ -34,15 +37,21 @@
             <span class="text-sm" translate
               >record.metadata.api.form.limit.all</span
             >
-          </div>
+          </label>
         </div>
       </div>
       <div class="flex flex-col gap-3 relative">
-        <p class="text-sm" [class.text-gray-600]="!supportOffset" translate>
+        <label
+          class="text-sm"
+          [class.text-gray-600]="!supportOffset"
+          [for]="offsetFieldId"
+          translate
+        >
           record.metadata.api.form.offset
-        </p>
+        </label>
         <div class="flex items-center">
           <gn-ui-text-input
+            [inputId]="offsetFieldId"
             class="w-20"
             [value]="offset$ | async"
             [disabled]="!supportOffset"
@@ -65,7 +74,7 @@
         <p class="text-sm" translate>record.metadata.api.form.type</p>
         <gn-ui-dropdown-selector
           #dropdown
-          [title]="''"
+          [title]="'record.metadata.api.form.type' | translate"
           extraBtnClass="secondary min-w-full !w-40 !text-black"
           [showTitle]="false"
           class="text-black"
@@ -84,6 +93,7 @@
       <gn-ui-copy-text-button
         [text]="apiQueryUrl$ | async"
         [tooltipText]="'tooltip.url.copy' | translate"
+        [textLabel]="'record.metadata.api.form.customUrl' | translate"
       ></gn-ui-copy-text-button>
     </div>
   </div>
