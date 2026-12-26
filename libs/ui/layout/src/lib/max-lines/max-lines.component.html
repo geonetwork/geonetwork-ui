@@ -12,11 +12,12 @@
   }
 </div>
 @if (showToggleButton) {
-  <div
+  <button
+    type="button"
     (click)="toggleDisplay()"
-    class="text-primary cursor-pointer pt-2.5"
+    class="block text-left text-primary cursor-pointer pt-2.5"
     data-cy="readMoreButton"
   >
     {{ (isExpanded ? 'ui.readLess' : 'ui.readMore') | translate }}
-  </div>
+  </button>
 }

@@ -19,13 +19,14 @@
     }
     <div class="grid grid-cols-1 gap-1">
       <div class="flex">
-        <div
-          class="font-title text-21 mr-2 cursor-pointer hover:underline"
+        <button
+          type="button"
+          class="font-title text-21 mr-2 text-left cursor-pointer hover:underline"
           (click)="onOrganizationClick()"
           data-cy="organization-name-link"
         >
           {{ shownOrganization?.name }}
-        </div>
+        </button>
       </div>
       @if (shownOrganization?.website) {
         <div>

@@ -15,14 +15,16 @@
           iconColor="black"
         >
           <ng-template #titleTemplate>
-            <div class="px-2">
-              <div class="text-lg font-bold">{{ featureType.name }}</div>
+            <span class="block px-2">
+              <span class="block text-lg font-bold">{{
+                featureType.name
+              }}</span>
               @if (featureType.description) {
-                <div class="text-sm">
+                <span class="block text-sm">
                   {{ featureType.description }}
-                </div>
+                </span>
               }
-            </div>
+            </span>
           </ng-template>
           @if (expanel && !expanel.collapsed) {
             <div

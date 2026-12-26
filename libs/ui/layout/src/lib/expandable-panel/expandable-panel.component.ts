@@ -15,6 +15,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core'
 import { CommonModule } from '@angular/common'
 import { matAdd, matRemove } from '@ng-icons/material-icons/baseline'
 
+let nextContentId = 0
+
 @Component({
   selector: 'gn-ui-expandable-panel',
   templateUrl: './expandable-panel.component.html',
@@ -31,6 +33,7 @@ export class ExpandablePanelComponent implements AfterViewInit, OnDestroy {
   @Input() iconColor? = ''
   @ContentChild('titleTemplate') titleTemplate?: TemplateRef<HTMLElement>
   @ViewChild('contentDiv') contentDiv?: ElementRef
+  readonly contentId = `gn-ui-expandable-panel-content-${nextContentId++}`
 
   private _collapsed = true
   /**

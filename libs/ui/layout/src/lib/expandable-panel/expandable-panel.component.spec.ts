@@ -85,6 +85,30 @@ describe('ExpandablePanelComponent: Basic tests', () => {
     })
   })
 
+  describe('header button', () => {
+    const header = () =>
+      fixture.debugElement.query(By.css('[data-cy="expandable-panel-header"]'))
+        .nativeElement as HTMLButtonElement
+    it('is a button', () => {
+      expect(header().tagName).toBe('BUTTON')
+      expect(header().type).toBe('button')
+    })
+    it('tells that the panel is collapsed', () => {
+      expect(header().getAttribute('aria-expanded')).toBe('false')
+      expect(header().getAttribute('aria-controls')).toBeNull()
+    })
+    it('tells that the panel is expanded and which content it shows', () => {
+      header().click()
+      fixture.detectChanges()
+      const content = fixture.debugElement.query(
+        By.css('[data-cy="expandable-panel-content"]')
+      ).nativeElement
+      expect(header().getAttribute('aria-expanded')).toBe('true')
+      expect(content.id).toBeTruthy()
+      expect(header().getAttribute('aria-controls')).toBe(content.id)
+    })
+  })
+
   describe('simple title rendering', () => {
     it('shows simple title when no template is provided', () => {
       fixture.componentRef.setInput('title', 'Simple Title')

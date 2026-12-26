@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { MaxLinesComponent } from './max-lines.component'
-import { Component } from '@angular/core'
+import { ChangeDetectorRef, Component } from '@angular/core'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 // Mock implementation of ResizeObserver
@@ -44,6 +44,26 @@ describe('MaxLinesComponent', () => {
   it('should create', () => {
     fixture.detectChanges()
     expect(maxLinesComponent).toBeTruthy()
+  })
+
+  describe('read more toggle', () => {
+    let toggle: HTMLButtonElement
+    beforeEach(() => {
+      fixture.detectChanges()
+      maxLinesComponent.showToggleButton = true
+      fixture.debugElement.children[0].injector
+        .get(ChangeDetectorRef)
+        .detectChanges()
+      toggle = fixture.nativeElement.querySelector('[data-cy="readMoreButton"]')
+    })
+    it('is a button, reachable with the keyboard', () => {
+      expect(toggle.tagName).toBe('BUTTON')
+      expect(toggle.type).toBe('button')
+    })
+    it('expands the content on click', () => {
+      toggle.click()
+      expect(maxLinesComponent.isExpanded).toBe(true)
+    })
   })
 
   it('should render content correctly', () => {

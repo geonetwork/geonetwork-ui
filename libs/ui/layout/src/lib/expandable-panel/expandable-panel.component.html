@@ -1,30 +1,35 @@
-<div
-  class="group flex items-center justify-between title border-b border-gray-100 cursor-pointer"
-  (click)="toggle()"
-  data-cy="expandable-panel-header"
->
-  <div class="grow py-2.5">
-    @if (titleTemplate) {
-      <div data-cy="expandable-panel-custom-title">
-        <ng-container *ngTemplateOutlet="titleTemplate"></ng-container>
-      </div>
-    } @else {
-      <div
-        class="font-medium text-black text-sm"
-        data-cy="expandable-panel-title"
-      >
-        {{ title }}
-      </div>
-    }
-  </div>
-  <div
-    class="w-8 opacity-25 text-primary group-hover:opacity-100 transition-opacity flex items-center shrink-0"
+<div class="border-b border-gray-100">
+  <button
+    type="button"
+    class="title group flex w-full items-center justify-between text-left cursor-pointer"
+    (click)="toggle()"
+    [attr.aria-expanded]="!collapsed"
+    [attr.aria-controls]="collapsed ? null : contentId"
+    data-cy="expandable-panel-header"
   >
-    <ng-icon
-      [name]="collapsed ? 'matAdd' : 'matRemove'"
-      [style.color]="iconColor"
-    ></ng-icon>
-  </div>
+    <span class="block grow py-2.5">
+      @if (titleTemplate) {
+        <span class="block" data-cy="expandable-panel-custom-title">
+          <ng-container *ngTemplateOutlet="titleTemplate"></ng-container>
+        </span>
+      } @else {
+        <span
+          class="block font-medium text-black text-sm"
+          data-cy="expandable-panel-title"
+        >
+          {{ title }}
+        </span>
+      }
+    </span>
+    <span
+      class="w-8 opacity-25 text-primary group-hover:opacity-100 transition-opacity flex items-center shrink-0"
+    >
+      <ng-icon
+        [name]="collapsed ? 'matAdd' : 'matRemove'"
+        [style.color]="iconColor"
+      ></ng-icon>
+    </span>
+  </button>
 </div>
 @if (!collapsed) {
   <div
@@ -32,6 +37,7 @@
     animate.enter="animate-expand"
     animate.leave="animate-collapse"
     #contentDiv
+    [id]="contentId"
     data-cy="expandable-panel-content"
   >
     <div class="min-h-0 overflow-hidden">
