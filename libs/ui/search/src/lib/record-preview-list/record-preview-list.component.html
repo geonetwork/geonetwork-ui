@@ -16,21 +16,21 @@
         <div class="title-font text-lg font-medium mb-2">
           <h1 class="truncate">{{ record.title }}</h1>
         </div>
-        <p class="leading-relaxed clamp-3 text-sm text-gray-700">
+        <p class="leading-relaxed clamp-3 text-sm text-gray-900">
           {{ record.abstract }}
         </p>
         <div class="grow"></div>
         <div class="flex flex-row items-center">
           @if (record.kind === 'dataset') {
             <div
-              class="text-gray-500 text-xs truncate capitalize border-r mr-4 pr-4"
+              class="text-gray-900 text-xs truncate capitalize border-r mr-4 pr-4"
             >
               <span translate>{{ record.updateFrequency }}</span>
             </div>
           }
           @if (isViewable || isDownloadable) {
             <div
-              class="text-gray-500 text-xs border-gray-300 truncate viewable-downloadable"
+              class="text-gray-900 text-xs border-gray-300 truncate viewable-downloadable"
             >
               @if (isViewable) {
                 <span translate>record.action.view</span>

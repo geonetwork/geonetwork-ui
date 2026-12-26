@@ -8,7 +8,11 @@ import {
 } from '@ng-icons/core'
 import { matOpenInNew } from '@ng-icons/material-icons/baseline'
 import { iconoirDatabase } from '@ng-icons/iconoir'
-import { getBadgeColor, getFileFormat } from '@geonetwork-ui/util/shared'
+import {
+  getBadgeColor,
+  getFileFormat,
+  getBadgeTextColor,
+} from '@geonetwork-ui/util/shared'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 
 type CardSize = 'L' | 'M' | 'S' | 'XS'
@@ -66,5 +70,9 @@ export class ExternalLinkCardComponent {
 
   getLinkColor(link: DatasetOnlineResource): string {
     return getBadgeColor(getFileFormat(link))
+  }
+
+  getLinkTextColor(link: DatasetOnlineResource): string {
+    return getBadgeTextColor(getFileFormat(link))
   }
 }

@@ -10,6 +10,7 @@ import {
   WmsEndpoint,
   WmtsEndpoint,
 } from '@camptocamp/ogc-client'
+import chroma from 'chroma-js'
 
 marker('downloads.wfs.featuretype.not.found')
 
@@ -324,7 +325,20 @@ export function getBadgeColor(linkFormat: FileFormat): string {
         return FORMATS[format].color
     }
   }
-  return 'var(--color-gray-700)' // Default color ?
+  return 'var(--color-gray-950)'
+}
+
+/**
+ * Text color to use on a badge of the given format: black or white, whichever
+ * contrasts more with the badge color (always at least 4.5:1)
+ */
+export function getBadgeTextColor(linkFormat: FileFormat): string {
+  const background = getBadgeColor(linkFormat)
+  if (!chroma.valid(background)) return 'white'
+  return chroma.contrast(background, 'white') >=
+    chroma.contrast(background, 'black')
+    ? 'white'
+    : 'black'
 }
 
 export function getLinkId(link: DatasetOnlineResource): string {

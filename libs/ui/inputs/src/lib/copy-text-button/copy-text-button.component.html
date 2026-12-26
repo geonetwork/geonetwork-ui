@@ -2,7 +2,7 @@
   @if (displayText && rows <= 1) {
     <input
       type="text"
-      class="grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 truncate"
+      class="grow py-2 px-4 bg-gray-200 text-main rounded-l-md border border-gray-300 truncate"
       value="{{ text }}"
       [attr.aria-label]="textLabel || null"
       readonly
@@ -11,7 +11,7 @@
   @if (displayText && rows > 1) {
     <textarea
       [rows]="rows"
-      class="grow py-2 px-4 bg-gray-200 opacity-50 rounded-l-md border border-gray-300 overflow-y-auto h-max"
+      class="grow py-2 px-4 bg-gray-200 text-main rounded-l-md border border-gray-300 overflow-y-auto h-max"
       [attr.aria-label]="textLabel || null"
       readonly
       >{{ text }}</textarea>

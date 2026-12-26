@@ -14,13 +14,14 @@
     </div>
     <div class="flex flex-row gap-2 items-center pt-1 min-w-0">
       <span
-        class="inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none text-white rounded transition-opacity opacity-70 group-hover:opacity-100 whitespace-nowrap"
+        class="inline-flex items-center justify-center px-2 py-1 text-13 font-medium leading-none rounded whitespace-nowrap"
         [style.background-color]="color"
+        [style.color]="textColor"
         data-cy="download-format"
         >{{ format || ('downloads.format.unknown' | translate) }}</span
       >
       @if (isFromApi) {
-        <span class="text-gray-800 text-xs" translate=""
+        <span class="text-gray-900 text-xs" translate=""
           >datahub.search.filter.generatedByAPI</span
         >
       }

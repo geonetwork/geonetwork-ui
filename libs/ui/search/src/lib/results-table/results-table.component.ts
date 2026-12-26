@@ -31,6 +31,7 @@ import {
   FileFormat,
   formatUserInfo,
   getBadgeColor,
+  getBadgeTextColor,
   getFileFormat,
   getFormatPriority,
 } from '@geonetwork-ui/util/shared'
@@ -184,6 +185,10 @@ export class ResultsTableComponent {
 
   getBadgeColor(format: FileFormat): string {
     return getBadgeColor(format)
+  }
+
+  getBadgeTextColor(format: FileFormat): string {
+    return getBadgeTextColor(format)
   }
 
   handleRecordClick(item: unknown) {

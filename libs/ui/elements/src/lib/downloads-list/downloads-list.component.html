@@ -26,10 +26,9 @@
       @for (format of visibleFormats; track format) {
         <gn-ui-button
           class="m-1 format-filter"
-          [extraClass]="
-            '!px-[12px] !py-[8px] !text-[15px]' +
-            (isFilterActive(format) ? ' opacity-100' : ' opacity-60')
-          "
+          [type]="isFilterActive(format) ? 'default' : 'outline'"
+          extraClass="!px-[12px] !py-[8px] !text-[15px]"
+          [aria-pressed]="isFilterActive(format)"
           (buttonClick)="toggleFilterFormat(format)"
           [attr.data-format]="format"
         >
@@ -53,6 +52,7 @@
           #block
           [link]="link"
           [color]="getLinkColor(link)"
+          [textColor]="getLinkTextColor(link)"
           [format]="getLinkFormat(link)"
           [isFromApi]="isFromApi(link)"
           [size]="blockList.subComponentSize"
@@ -69,6 +69,7 @@
         size="M"
         [link]="link"
         [color]="getLinkColor(link)"
+        [textColor]="getLinkTextColor(link)"
         [format]="getLinkFormat(link)"
         [isFromApi]="isFromApi(link)"
       ></gn-ui-download-item>

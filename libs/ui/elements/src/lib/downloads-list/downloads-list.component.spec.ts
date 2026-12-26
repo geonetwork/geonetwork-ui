@@ -1,4 +1,8 @@
-import { DebugElement, NO_ERRORS_SCHEMA } from '@angular/core'
+import {
+  ChangeDetectorRef,
+  DebugElement,
+  NO_ERRORS_SCHEMA,
+} from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { LinkClassifierService } from '@geonetwork-ui/util/shared'
@@ -10,6 +14,7 @@ import {
 } from '@geonetwork-ui/common/domain/model/record'
 import { DownloadItemComponent } from '../download-item/download-item.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { of } from 'rxjs'
 
 describe('DownloadsListComponent', () => {
   let component: DownloadsListComponent
@@ -117,6 +122,24 @@ describe('DownloadsListComponent', () => {
         expect.stringMatching(/#[0-9a-b]{2,6}/i)
       )
       expect(items[0].componentInstance.isFromApi).toEqual(false)
+    })
+  })
+  describe('on a small screen', () => {
+    it('gives the same colors to the links as on a large screen', () => {
+      component.links = [aSetOfLinksFixture().dataCsv()]
+      const getColors = () => {
+        const { color, textColor } = de.query(
+          By.directive(DownloadItemComponent)
+        ).componentInstance
+        return { color, textColor }
+      }
+      fixture.detectChanges()
+      const largeScreenColors = getColors()
+      component.isMobile$ = of(true)
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
+      fixture.detectChanges()
+      expect(de.query(By.css('div.mb-5'))).toBeTruthy()
+      expect(getColors()).toEqual(largeScreenColors)
     })
   })
   describe('displaying download links from WFS', () => {

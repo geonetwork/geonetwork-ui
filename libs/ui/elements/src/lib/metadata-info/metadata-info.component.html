@@ -148,7 +148,7 @@
       </div>
     }
     <div
-      class="py-6 px-6 rounded bg-gray-100 grid grid-cols-2 gap-y-6 gap-x-[20px] text-gray-700"
+      class="py-6 px-6 rounded bg-gray-100 grid grid-cols-2 gap-y-6 gap-x-[20px] text-main"
     >
       @if (metadata.resourceCreated) {
         <div data-test="details-panel-resource-created">
@@ -257,7 +257,7 @@
     [title]="'service.metadata.other' | translate"
     data-test="other-panel"
   >
-    <div class="flex flex-col gap-4 mr-4 py-5 rounded text-gray-700">
+    <div class="flex flex-col gap-4 mr-4 py-5 rounded text-gray-900">
       @if (metadata.recordUpdated) {
         <div>
           <p class="text-sm" translate>record.metadata.updatedOn</p>

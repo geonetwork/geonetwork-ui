@@ -1,8 +1,10 @@
+import chroma from 'chroma-js'
 import { aSetOfLinksFixture } from '@geonetwork-ui/common/fixtures'
 import {
   checkFileFormat,
   FORMATS,
   getBadgeColor,
+  getBadgeTextColor,
   getFileFormat,
   getFileFormatFromServiceOutput,
   getLayers,
@@ -12,6 +14,7 @@ import {
   mimeTypeToFormat,
   wmsLayerFlatten,
 } from './link-utils'
+import type { FileFormat } from './link-utils'
 import { DatasetDownloadDistribution } from '@geonetwork-ui/common/domain/model/record'
 
 const mockWmsLayer = [
@@ -389,6 +392,28 @@ describe('link utils', () => {
     })
     it('returns #F6A924', () => {
       expect(getBadgeColor('csv')).toEqual('#F6A924')
+    })
+  })
+
+  describe('#getBadgeTextColor', () => {
+    it('uses black on light badges and white on dark ones', () => {
+      expect(getBadgeTextColor('csv')).toBe('black')
+      expect(getBadgeTextColor('geojson')).toBe('white')
+    })
+    it('uses white on the default badge', () => {
+      expect(getBadgeColor('unknown-format' as FileFormat)).toBe(
+        'var(--color-gray-950)'
+      )
+      expect(getBadgeTextColor('unknown-format' as FileFormat)).toBe('white')
+    })
+    it('reaches a contrast of 4.5:1 for every format', () => {
+      for (const format of Object.keys(FORMATS)) {
+        const ratio = chroma.contrast(
+          FORMATS[format].color,
+          getBadgeTextColor(format as FileFormat)
+        )
+        expect({ format, ok: ratio >= 4.5 }).toEqual({ format, ok: true })
+      }
     })
   })
 

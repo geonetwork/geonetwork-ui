@@ -33,6 +33,7 @@ export class DownloadItemComponent {
   private _size: CardSize
   @Input() link: DatasetOnlineResource
   @Input() color: string
+  @Input() textColor = 'white'
   @Input() format: string
   @Input() isFromApi: boolean
   private readonly sizeClassMap: Record<CardSize, string> = {

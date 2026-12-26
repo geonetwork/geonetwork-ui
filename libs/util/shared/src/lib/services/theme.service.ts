@@ -94,8 +94,23 @@ export class ThemeService {
     applyColor('gray-600', scale(0.6))
     applyColor('gray-700', scale(0.7))
     applyColor('gray-800', scale(0.8))
-    applyColor('gray-900', scale(0.9))
-    applyColor('gray-950', scale(0.95))
+    // the darkest grays are used for text and behind white text: they are
+    // moved towards the main color until they reach a contrast ratio of 4.5:1
+    // with white and with the background (WCAG 1.4.3), unless the main color
+    // itself does not reach it
+    const readableGray = (ratio: number) => {
+      let t = ratio
+      while (
+        t < 1 &&
+        (chroma.contrast(scale(t), white) < 4.5 ||
+          chroma.contrast(scale(t), backgroundColor) < 4.5)
+      ) {
+        t = Math.min(1, t + 0.01)
+      }
+      return scale(t)
+    }
+    applyColor('gray-900', readableGray(0.9))
+    applyColor('gray-950', readableGray(0.95))
 
     if (mainFont) {
       document.documentElement.style.setProperty(`--font-family-main`, mainFont)

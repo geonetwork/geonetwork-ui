@@ -63,8 +63,9 @@
       >
         @for (format of formats.slice(0, 2); track format) {
           <span
-            class="badge-btn min-w-[45px] text-xs text-gray-900 px-2 shrink-0"
+            class="badge-btn min-w-[45px] text-xs px-2 shrink-0"
             [style.background-color]="getBadgeColor(format)"
+            [style.color]="getBadgeTextColor(format)"
           >
             {{ format }}
           </span>

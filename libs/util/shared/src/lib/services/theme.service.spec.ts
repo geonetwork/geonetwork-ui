@@ -1,3 +1,4 @@
+import chroma from 'chroma-js'
 import { ThemeService } from './theme.service'
 
 function getCssVars() {
@@ -48,6 +49,47 @@ describe('ThemeService', () => {
           '--color-secondary-lighter': 'rgb(102 166 86)',
           '--color-secondary-lightest': 'rgb(169 204 156)',
           '--color-secondary-white': 'rgb(223 236 217)',
+        })
+      })
+    })
+    describe('readable grays', () => {
+      const cssColor = (name: string) =>
+        document.documentElement.style.getPropertyValue(`--color-${name}`)
+      describe('with the default theme', () => {
+        beforeEach(() => {
+          ThemeService.applyCssVariables(
+            '#c82850',
+            '#001638',
+            '#555',
+            '#fdfbff'
+          )
+        })
+        it('keeps the usual gray ramp', () => {
+          expect(cssColor('gray-900')).toBe('rgb(114 113 114)')
+          expect(cssColor('gray-950')).toBe('rgb(100 100 101)')
+        })
+      })
+      describe('when the gray ramp is too light for text', () => {
+        beforeEach(() => {
+          ThemeService.applyCssVariables('red', 'green', '#666', 'white')
+        })
+        it('darkens gray-900 and gray-950 until they reach 4.5:1', () => {
+          for (const name of ['gray-900', 'gray-950']) {
+            const color = cssColor(name)
+            expect(chroma.contrast(color, 'white')).toBeGreaterThanOrEqual(4.5)
+            expect(chroma.contrast(color, 'white')).toBeLessThan(
+              chroma.contrast('#666', 'white')
+            )
+          }
+        })
+      })
+      describe('when the main color itself is too light', () => {
+        beforeEach(() => {
+          ThemeService.applyCssVariables('red', 'green', '#999', 'white')
+        })
+        it('uses the main color', () => {
+          expect(cssColor('gray-900')).toBe('rgb(153 153 153)')
+          expect(cssColor('gray-950')).toBe('rgb(153 153 153)')
         })
       })
     })

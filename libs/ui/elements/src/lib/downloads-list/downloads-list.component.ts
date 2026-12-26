@@ -11,6 +11,7 @@ import {
   getBadgeColor,
   getFileFormat,
   getIsMobile,
+  getBadgeTextColor,
 } from '@geonetwork-ui/util/shared'
 import { DatasetDownloadDistribution } from '@geonetwork-ui/common/domain/model/record'
 import { CommonModule } from '@angular/common'
@@ -165,6 +166,10 @@ export class DownloadsListComponent {
 
   getLinkColor(link: DatasetDownloadDistribution) {
     return getBadgeColor(getFileFormat(link))
+  }
+
+  getLinkTextColor(link: DatasetDownloadDistribution) {
+    return getBadgeTextColor(getFileFormat(link))
   }
 
   isFromApi(link: DatasetDownloadDistribution) {
