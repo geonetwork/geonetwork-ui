@@ -1,3 +1,10 @@
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000] focus:px-4 focus:py-2 focus:rounded focus:bg-white focus:text-main focus:shadow-lg"
+  data-test="skipLink"
+  (click)="skipToMainContent($event)"
+  >{{ 'datahub.skipToContent' | translate }}</a
+>
 <div
   gnUiSearchRouterContainer="mainSearch"
   class="selection:bg-primary-lightest selection:text-primary-darker"

@@ -54,6 +54,7 @@
   "datahub.search.filter.generatedByAPI": "",
   "datahub.search.filter.generatedByWfs": "",
   "datahub.search.filter.others": "",
+  "datahub.skipToContent": "Naar de hoofdinhoud",
   "dataset.error.forbidden": "",
   "dataset.error.http": "",
   "dataset.error.network": "",

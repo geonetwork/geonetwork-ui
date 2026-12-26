@@ -15,9 +15,35 @@
     class="grow pt-1 flex flex-col gap-2"
     [ngClass]="shouldShowThumbnail ? 'sm:w-0' : ''"
   >
-    <h4 class="record-card__title" data-cy="recordTitle" [title]="record.title">
-      {{ record.title }}
-    </h4>
+    @switch (headingLevel) {
+      @case (2) {
+        <h2
+          class="record-card__title"
+          data-cy="recordTitle"
+          [title]="record.title"
+        >
+          {{ record.title }}
+        </h2>
+      }
+      @case (3) {
+        <h3
+          class="record-card__title"
+          data-cy="recordTitle"
+          [title]="record.title"
+        >
+          {{ record.title }}
+        </h3>
+      }
+      @default {
+        <h4
+          class="record-card__title"
+          data-cy="recordTitle"
+          [title]="record.title"
+        >
+          {{ record.title }}
+        </h4>
+      }
+    }
     <!-- force max width here as long a-href urls within the markdown parser can cause layout issues -->
     <gn-ui-markdown-parser
       data-cy="recordAbstract"

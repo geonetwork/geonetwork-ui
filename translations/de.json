@@ -54,6 +54,7 @@
   "datahub.search.filter.generatedByAPI": "Generiert durch eine API",
   "datahub.search.filter.generatedByWfs": "generiert durch einen WFS",
   "datahub.search.filter.others": "Andere",
+  "datahub.skipToContent": "Zum Hauptinhalt springen",
   "dataset.error.forbidden": "Der Zugriff auf diese Ressource ist eingeschränkt",
   "dataset.error.http": "Die Daten konnten aufgrund eines HTTP-Fehlers nicht geladen werden: \"{ info }\"",
   "dataset.error.network": "Die Daten konnten aufgrund eines Netzwerkfehlers oder CORS-Beschränkungen nicht geladen werden: \"{ info }\"",

@@ -19,6 +19,9 @@
           : 'decoration-transparent hover:decoration-primary transition-colors'
       "
       class="py-4 uppercase truncate underline decoration-4 underline-offset-[19px]"
+      [attr.aria-current]="
+        (activeLink$ | async).link === l.link ? 'page' : null
+      "
       [style.color]="foregroundColor"
       translate
     >

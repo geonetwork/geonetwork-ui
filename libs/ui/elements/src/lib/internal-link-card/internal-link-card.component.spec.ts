@@ -142,6 +142,16 @@ describe('InternalLinkCardComponent', () => {
       expect(titleElement.nativeElement.textContent).toContain('Test Record')
     })
 
+    it('renders the title at the given heading level', () => {
+      fixture.componentRef.setInput('headingLevel', 2)
+      fixture.detectChanges()
+      const titleElement = fixture.debugElement.query(
+        By.css('[data-cy=recordTitle]')
+      )
+      expect(titleElement.nativeElement.tagName).toBe('H2')
+      expect(titleElement.nativeElement.textContent).toContain('Test Record')
+    })
+
     it('should display record abstract', () => {
       const abstractElement = fixture.debugElement.query(
         By.css('gn-ui-markdown-parser')

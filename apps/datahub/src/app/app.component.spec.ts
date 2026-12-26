@@ -30,4 +30,27 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance
     expect(app).toBeTruthy()
   })
+
+  describe('skip link', () => {
+    let main: HTMLElement
+    beforeEach(() => {
+      main = document.createElement('main')
+      main.id = 'main-content'
+      main.tabIndex = -1
+      document.body.appendChild(main)
+    })
+    afterEach(() => main.remove())
+
+    it('is the first element of the page and moves the focus to the main content', () => {
+      const fixture = TestBed.createComponent(AppComponent)
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
+        '[data-test=skipLink]'
+      )
+      expect(fixture.nativeElement.firstElementChild).toBe(link)
+      const event = new MouseEvent('click', { cancelable: true })
+      link.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(main)
+    })
+  })
 })

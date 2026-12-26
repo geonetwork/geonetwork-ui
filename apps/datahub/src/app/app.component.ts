@@ -11,7 +11,8 @@ import {
 } from '@geonetwork-ui/util/shared'
 import { SearchRouterContainerDirective } from '@geonetwork-ui/feature/router'
 import { Router, RouterOutlet } from '@angular/router'
-import { ViewportScroller } from '@angular/common'
+import { DOCUMENT, ViewportScroller } from '@angular/common'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'datahub-root',
@@ -19,11 +20,12 @@ import { ViewportScroller } from '@angular/common'
   styleUrls: ['./app.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SearchRouterContainerDirective],
+  imports: [RouterOutlet, SearchRouterContainerDirective, TranslatePipe],
 })
 export class AppComponent implements OnInit {
   private router = inject(Router)
   private viewportScroller = inject(ViewportScroller)
+  private document = inject(DOCUMENT)
 
   ngOnInit(): void {
     // Disable automatic scroll restoration to avoid race conditions
@@ -41,5 +43,10 @@ export class AppComponent implements OnInit {
 
     const favicon = getThemeConfig().FAVICON
     if (favicon) ThemeService.setFavicon(favicon)
+  }
+
+  skipToMainContent(event: Event) {
+    event.preventDefault()
+    this.document.getElementById('main-content')?.focus()
   }
 }

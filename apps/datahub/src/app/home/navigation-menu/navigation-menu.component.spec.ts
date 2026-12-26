@@ -56,6 +56,34 @@ describe('NavigationMenuComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  describe('accessibility', () => {
+    beforeEach(() => {
+      component.isMobile$ = new BehaviorSubject(false)
+      routerFacadeMock.currentRoute$.next({
+        url: [{ path: ROUTER_ROUTE_SEARCH }],
+      })
+      fixture.detectChanges()
+    })
+    afterEach(() => {
+      routerFacadeMock.currentRoute$.next({
+        url: [{ path: ROUTER_ROUTE_NEWS }],
+      })
+    })
+    it('is a navigation landmark', () => {
+      expect(fixture.nativeElement.getAttribute('role')).toBe('navigation')
+    })
+    it('marks the tab of the current page', () => {
+      const tabs: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('button')
+      )
+      expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual([
+        null,
+        'page',
+        null,
+      ])
+    })
+  })
+
   describe('should display activeLink$', () => {
     it('displays initially activeLabel for news', async () => {
       const activeLabel = (await firstValueFrom(component.activeLink$)).label

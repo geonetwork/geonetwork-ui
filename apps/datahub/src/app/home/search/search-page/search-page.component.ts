@@ -24,6 +24,7 @@ import {
   RESULTS_LAYOUT_CONFIG,
 } from '@geonetwork-ui/ui/search'
 import { NotificationsContainerComponent } from '@geonetwork-ui/feature/notifications'
+import { TranslateDirective } from '@ngx-translate/core'
 
 @Component({
   selector: 'datahub-search-page',
@@ -37,6 +38,7 @@ import { NotificationsContainerComponent } from '@geonetwork-ui/feature/notifica
     ResultsHitsContainerComponent,
     ResultsListContainerComponent,
     NotificationsContainerComponent,
+    TranslateDirective,
   ],
   providers: [
     { provide: RESULTS_LAYOUT_CONFIG, useValue: DEFAULT_RESULTS_LAYOUT_CONFIG },
