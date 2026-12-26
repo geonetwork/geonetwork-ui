@@ -5,7 +5,6 @@ import {
   SearchFacade,
   SearchService,
 } from '@geonetwork-ui/feature/search'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { BehaviorSubject, of } from 'rxjs'
 import { barbieUserFixture } from '@geonetwork-ui/common/fixtures'
 import { EditorRouterService } from '../../router.service'
@@ -48,10 +47,6 @@ describe('MyRecordsComponent', () => {
           SearchService
         ),
       ],
-    }).overrideComponent(MyRecordsComponent, {
-      set: {
-        changeDetection: ChangeDetectionStrategy.Default,
-      },
     })
 
     MockInstance(

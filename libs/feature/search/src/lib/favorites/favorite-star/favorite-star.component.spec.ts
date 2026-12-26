@@ -3,11 +3,7 @@ import { FavoriteStarComponent } from './favorite-star.component'
 import { BehaviorSubject, of, throwError } from 'rxjs'
 import { StarToggleComponent } from '@geonetwork-ui/ui/inputs'
 import { By } from '@angular/platform-browser'
-import {
-  ChangeDetectionStrategy,
-  EventEmitter,
-  NO_ERRORS_SCHEMA,
-} from '@angular/core'
+import { EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
 import tippy from 'tippy.js'
 import { datasetRecordsFixture } from '@geonetwork-ui/common/fixtures'
@@ -63,19 +59,14 @@ describe('FavoriteStarComponent', () => {
         }),
       ],
       schemas: [NO_ERRORS_SCHEMA],
-    })
-      .overrideComponent(FavoriteStarComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     platformService = TestBed.inject(PlatformServiceInterface)
     favoritesService = TestBed.inject(FavoritesService)
     fixture = TestBed.createComponent(FavoriteStarComponent)
     component = fixture.componentInstance
-    component.displayCount = true
+    fixture.componentRef.setInput('displayCount', true)
+    fixture.componentRef.setInput('record', datasetRecordsFixture()[0])
     fixture.detectChanges()
     starToggle = fixture.debugElement.query(
       By.directive(StarToggleComponent)
@@ -89,10 +80,10 @@ describe('FavoriteStarComponent', () => {
   describe('Favorite count', () => {
     describe('when a record has a favorite count', () => {
       beforeEach(() => {
-        component.record = {
-          ...datasetRecordsFixture[0],
+        fixture.componentRef.setInput('record', {
+          ...datasetRecordsFixture()[0],
           extras: { favoriteCount: 42 },
-        }
+        })
         fixture.detectChanges()
       })
       it('shows the amount of favorites on the record', () => {
@@ -107,7 +98,9 @@ describe('FavoriteStarComponent', () => {
     })
     describe('when a record does not have a favorite count', () => {
       beforeEach(() => {
-        component.record = { ...datasetRecordsFixture[0] }
+        fixture.componentRef.setInput('record', {
+          ...datasetRecordsFixture()[0],
+        })
         fixture.detectChanges()
       })
       it('does not show the amount of favorites on the record', () => {
@@ -151,10 +144,10 @@ describe('FavoriteStarComponent', () => {
   })
   describe('On favorite click', () => {
     beforeEach(() => {
-      component.record = {
-        ...datasetRecordsFixture[0],
+      fixture.componentRef.setInput('record', {
+        ...datasetRecordsFixture()[0],
         extras: { favoriteCount: 42 },
-      }
+      })
       fixture.detectChanges()
     })
     describe('When the record is already in favorites', () => {
@@ -185,10 +178,10 @@ describe('FavoriteStarComponent', () => {
 
   describe('On favorites array update', () => {
     beforeEach(() => {
-      component.record = {
-        ...datasetRecordsFixture[0],
+      fixture.componentRef.setInput('record', {
+        ...datasetRecordsFixture()[0],
         extras: { favoriteCount: 42 },
-      }
+      })
       fixture.detectChanges()
       favoriteCountHTMLEl = fixture.debugElement.query(
         By.css('[data-test=favorite-count]')
@@ -222,10 +215,10 @@ describe('FavoriteStarComponent', () => {
 
   describe('two subsequent changes', () => {
     beforeEach(() => {
-      component.record = {
-        ...datasetRecordsFixture[0],
+      fixture.componentRef.setInput('record', {
+        ...datasetRecordsFixture()[0],
         extras: { favoriteCount: 42 },
-      }
+      })
       ;(favoritesService as any).myFavoritesUuid$.next(['aaa'])
       starToggle.newValue.emit(false)
       starToggle.newValue.emit(true)
@@ -247,10 +240,10 @@ describe('FavoriteStarComponent', () => {
   })
   describe('if favorite modification fails', () => {
     beforeEach(() => {
-      component.record = {
-        ...datasetRecordsFixture[0],
+      fixture.componentRef.setInput('record', {
+        ...datasetRecordsFixture()[0],
         extras: { favoriteCount: 42 },
-      }
+      })
       favoritesService.addToFavorites = () => throwError('blargz')
       starToggle.newValue.emit(true)
       fixture.detectChanges()
@@ -287,11 +280,11 @@ describe('FavoriteStarComponent', () => {
 
       fixture = TestBed.createComponent(FavoriteStarComponent)
       component = fixture.componentInstance
-      component.displayCount = true
-      component.record = {
-        ...datasetRecordsFixture[0],
+      fixture.componentRef.setInput('displayCount', true)
+      fixture.componentRef.setInput('record', {
+        ...datasetRecordsFixture()[0],
         extras: { favoriteCount: 42 },
-      }
+      })
       fixture.detectChanges()
 
       starToggle = fixture.debugElement.query(

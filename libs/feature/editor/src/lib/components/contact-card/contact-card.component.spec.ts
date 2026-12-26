@@ -9,7 +9,6 @@ import {
   AutocompleteComponent,
   ButtonComponent,
 } from '@geonetwork-ui/ui/inputs'
-import { ChangeDetectionStrategy } from '@angular/core'
 
 describe('ContactCardComponent', () => {
   let component: ContactCardComponent
@@ -29,11 +28,7 @@ describe('ContactCardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CommonModule, ButtonComponent, ContactCardComponent],
-    })
-      .overrideComponent(AutocompleteComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {

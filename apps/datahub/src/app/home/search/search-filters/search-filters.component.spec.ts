@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, DebugElement } from '@angular/core'
+import { DebugElement } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import {
   FieldsService,
@@ -120,13 +120,7 @@ describe('SearchFiltersComponent', () => {
           useClass: PlatformServiceMock,
         },
       ],
-    })
-      .overrideComponent(SearchFiltersComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {

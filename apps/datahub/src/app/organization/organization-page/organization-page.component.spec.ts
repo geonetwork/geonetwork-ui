@@ -1,4 +1,3 @@
-import { ChangeDetectionStrategy } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { OrganizationPageComponent } from './organization-page.component'
@@ -25,13 +24,7 @@ describe('OrganizationPageComponent', () => {
         MockProvider(RouterFacade),
         MockProvider(TitleService),
       ],
-    })
-      .overrideComponent(OrganizationPageComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(OrganizationPageComponent)
     component = fixture.componentInstance

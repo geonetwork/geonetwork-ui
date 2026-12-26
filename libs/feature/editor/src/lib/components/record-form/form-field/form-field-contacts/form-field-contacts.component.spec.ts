@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormFieldContactsComponent } from './form-field-contacts.component'
-import { ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core'
+import { ChangeDetectorRef } from '@angular/core'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
 import { BehaviorSubject, of } from 'rxjs'
@@ -45,10 +45,6 @@ describe('FormFieldContactsComponent', () => {
           markForCheck: jest.fn().mockReturnValue({}),
         }),
       ],
-    }).overrideComponent(FormFieldContactsComponent, {
-      set: {
-        changeDetection: ChangeDetectionStrategy.Default,
-      },
     })
 
     fixture = TestBed.createComponent(FormFieldContactsComponent)

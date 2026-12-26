@@ -8,7 +8,6 @@ import {
 } from '@angular/core/testing'
 import { TableViewComponent } from './table-view.component'
 import { delay, firstValueFrom, of, throwError } from 'rxjs'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { By } from '@angular/platform-browser'
 import { DataService } from '../service/data.service'
 import { aSetOfLinksFixture } from '@geonetwork-ui/common/fixtures'
@@ -71,11 +70,7 @@ describe('TableViewComponent', () => {
           useClass: DataServiceMock,
         },
       ],
-    })
-      .overrideComponent(TableViewComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
     dataService = TestBed.inject(DataService)
     fixture = TestBed.createComponent(TableViewComponent)
     component = fixture.componentInstance

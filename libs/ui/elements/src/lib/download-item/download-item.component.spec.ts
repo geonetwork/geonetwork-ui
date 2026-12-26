@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { DownloadItemComponent } from './download-item.component'
 import { By } from '@angular/platform-browser'
-import { ChangeDetectionStrategy, DebugElement } from '@angular/core'
+import { DebugElement } from '@angular/core'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('DownloadsListItemComponent', () => {
@@ -11,24 +11,20 @@ describe('DownloadsListItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [provideI18n()],
-    })
-      .overrideComponent(DownloadItemComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DownloadItemComponent)
     component = fixture.componentInstance
-    component.link = {
+    fixture.componentRef.setInput('link', {
       name: 'allroads.geojson',
       description: 'A file that contains all roads',
       url: new URL('https://roads.com/allroads.geojson'),
       type: 'download',
-    }
-    component.format = 'geojson'
-    component.color = 'red'
+    })
+    fixture.componentRef.setInput('format', 'geojson')
+    fixture.componentRef.setInput('color', 'red')
 
     fixture.detectChanges()
   })
@@ -51,7 +47,10 @@ describe('DownloadsListItemComponent', () => {
     })
     describe('when has no description', () => {
       beforeEach(() => {
-        delete component.link.description
+        fixture.componentRef.setInput('link', {
+          ...component.link,
+          description: undefined,
+        })
         fixture.detectChanges()
       })
       it('displays name', () => {
@@ -87,7 +86,7 @@ describe('DownloadsListItemComponent', () => {
     })
     describe('when it is WFS or OGC API', () => {
       beforeEach(() => {
-        component.isFromApi = true
+        fixture.componentRef.setInput('isFromApi', true)
         fixture.detectChanges()
       })
       it('add WFS or OGC API information', () => {

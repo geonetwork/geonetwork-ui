@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef } from '@angular/core'
+import { Component, ElementRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { NEVER, of, Subject, Subscription, throwError } from 'rxjs'
@@ -34,11 +34,7 @@ describe('AutocompleteComponent', () => {
     await TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
       providers: [provideI18n()],
-    })
-      .overrideComponent(AutocompleteComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { UserFeedbackItemComponent } from './user-feedback-item.component'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { someUserFeedbacksFixture } from '@geonetwork-ui/common/fixtures'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
@@ -11,18 +10,14 @@ describe('UserFeedbackItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [provideI18n()],
-    })
-      .overrideComponent(UserFeedbackItemComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UserFeedbackItemComponent)
     component = fixture.componentInstance
     component.userFeedbackParent = {
-      ...someUserFeedbacksFixture[0],
+      ...someUserFeedbacksFixture()[0],
       avatarUrl: '',
     }
     fixture.detectChanges()

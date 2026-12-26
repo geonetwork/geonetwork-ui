@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { DropdownMultiselectComponent } from './dropdown-multiselect.component'
 import { By } from '@angular/platform-browser'
-import { ChangeDetectionStrategy, DebugElement } from '@angular/core'
+import { DebugElement } from '@angular/core'
 import { ButtonComponent } from '../button/button.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
@@ -12,16 +12,12 @@ describe('DropdownMultiselectComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [provideI18n()],
-    })
-      .overrideComponent(DropdownMultiselectComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(DropdownMultiselectComponent)
     component = fixture.componentInstance
-    component.choices = []
-    component.selected = []
+    fixture.componentRef.setInput('choices', [])
+    fixture.componentRef.setInput('selected', [])
     fixture.detectChanges()
   })
 
@@ -32,12 +28,12 @@ describe('DropdownMultiselectComponent', () => {
   describe('item toggling', () => {
     let emitted
     beforeEach(() => {
-      component.choices = [
+      fixture.componentRef.setInput('choices', [
         { label: 'First Choice', value: 'choice1' },
         { label: 'Second Choice', value: 'choice2' },
         { label: 'Third Choice', value: 'choice3' },
-      ]
-      component.selected = ['choice2']
+      ])
+      fixture.componentRef.setInput('selected', ['choice2'])
       emitted = null
       component.selectValues.subscribe((v) => (emitted = v))
     })
@@ -73,7 +69,7 @@ describe('DropdownMultiselectComponent', () => {
     })
     describe('max height (with maxRows set)', () => {
       beforeEach(() => {
-        component.maxRows = 10
+        fixture.componentRef.setInput('maxRows', 10)
         component.openOverlay()
       })
       it('sets the max height according to the max rows input', () => {
@@ -82,7 +78,7 @@ describe('DropdownMultiselectComponent', () => {
     })
     describe('max height (with maxRows unset)', () => {
       beforeEach(() => {
-        component.maxRows = undefined
+        fixture.componentRef.setInput('maxRows', undefined)
         component.openOverlay()
       })
       it('sets the max height according to the max rows input', () => {
@@ -96,7 +92,7 @@ describe('DropdownMultiselectComponent', () => {
     let selectedCountEl: DebugElement
     describe('if one or more selected choices', () => {
       beforeEach(() => {
-        component.selected = ['aa', 'bb']
+        fixture.componentRef.setInput('selected', ['aa', 'bb'])
         fixture.detectChanges()
         selectedCountEl = fixture.debugElement.query(By.css('.selected-count'))
       })
@@ -107,7 +103,7 @@ describe('DropdownMultiselectComponent', () => {
     })
     describe('if no selected choice', () => {
       beforeEach(() => {
-        component.selected = []
+        fixture.componentRef.setInput('selected', [])
         fixture.detectChanges()
         selectedCountEl = fixture.debugElement.query(By.css('.selected-count'))
       })
@@ -120,8 +116,10 @@ describe('DropdownMultiselectComponent', () => {
   describe('when search is disabled', () => {
     beforeEach(() => {
       jest.useFakeTimers()
-      component.choices = [{ label: 'First Choice', value: 'choice1' }]
-      component.allowSearch = false
+      fixture.componentRef.setInput('choices', [
+        { label: 'First Choice', value: 'choice1' },
+      ])
+      fixture.componentRef.setInput('allowSearch', false)
       fixture.detectChanges()
     })
     afterEach(() => {
@@ -156,11 +154,11 @@ describe('DropdownMultiselectComponent', () => {
       document.querySelector('.overlay-container') as HTMLElement
 
     beforeEach(() => {
-      component.choices = [
+      fixture.componentRef.setInput('choices', [
         { label: 'First Choice', value: 'choice1' },
         { label: 'Second Choice', value: 'choice2' },
         { label: 'Third Choice', value: 'choice3' },
-      ]
+      ])
       triggerBtn = fixture.debugElement.query(
         By.directive(ButtonComponent)
       ).nativeElement
@@ -245,11 +243,11 @@ describe('DropdownMultiselectComponent', () => {
 
   describe('clear button', () => {
     beforeEach(() => {
-      component.choices = [
+      fixture.componentRef.setInput('choices', [
         { label: 'First Choice', value: 'choice1' },
         { label: 'Second Choice', value: 'choice2' },
         { label: 'Third Choice', value: 'choice3' },
-      ]
+      ])
     })
     describe('when no item selected', () => {
       it('is not displayed', () => {
@@ -261,7 +259,7 @@ describe('DropdownMultiselectComponent', () => {
     })
     describe('when items are selected', () => {
       beforeEach(() => {
-        component.selected = ['choice2']
+        fixture.componentRef.setInput('selected', ['choice2'])
         fixture.detectChanges()
       })
       it('is displayed', () => {
@@ -273,7 +271,7 @@ describe('DropdownMultiselectComponent', () => {
     })
     describe('on click', () => {
       beforeEach(() => {
-        component.selected = ['choice2']
+        fixture.componentRef.setInput('selected', ['choice2'])
         jest.spyOn(component.selectValues, 'emit')
         fixture.detectChanges()
         const clearBtn = fixture.debugElement.query(
@@ -293,11 +291,11 @@ describe('DropdownMultiselectComponent', () => {
       document.querySelector('.overlaySearchInput') as HTMLElement
 
     beforeEach(() => {
-      component.choices = [
+      fixture.componentRef.setInput('choices', [
         { label: 'First Choice', value: 'choice1' },
         { label: 'Second Choice', value: 'choice2' },
         { label: 'Third Choice', value: 'choice3' },
-      ]
+      ])
       component.openOverlay()
       fixture.detectChanges()
     })
@@ -318,12 +316,12 @@ describe('DropdownMultiselectComponent', () => {
 
     describe('with matching text input filter', () => {
       it('displays matching choices', () => {
-        component.searchInputValue = 'Sec'
+        fixture.componentRef.setInput('searchInputValue', 'Sec')
         expect(component.filteredChoicesByText.length).toBe(1)
         expect(component.filteredChoicesByText).toContain(component.choices[1])
       })
       it('displays matching choices case insensitive', () => {
-        component.searchInputValue = 'SEC'
+        fixture.componentRef.setInput('searchInputValue', 'SEC')
         expect(component.filteredChoicesByText.length).toBe(1)
         expect(component.filteredChoicesByText).toContain(component.choices[1])
       })
@@ -331,14 +329,14 @@ describe('DropdownMultiselectComponent', () => {
 
     describe('with not matching text input filter', () => {
       it('displays no choices', () => {
-        component.searchInputValue = 'XYZ'
+        fixture.componentRef.setInput('searchInputValue', 'XYZ')
         expect(component.filteredChoicesByText.length).toBe(0)
       })
     })
 
     describe('clearing the filter with x', () => {
       beforeEach(() => {
-        component.searchInputValue = 'XYZ'
+        fixture.componentRef.setInput('searchInputValue', 'XYZ')
         fixture.detectChanges()
         const clearBtn = fixture.debugElement.query(
           By.css('.clear-search-input')

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, DebugElement } from '@angular/core'
+import { DebugElement } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { FeatureDetailComponent } from './feature-detail.component'
@@ -14,11 +14,7 @@ describe('FeatureDetailComponent', () => {
   })
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({})
-      .overrideComponent(FeatureDetailComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    await TestBed.configureTestingModule({}).compileComponents()
   })
 
   beforeEach(() => {
@@ -36,14 +32,14 @@ describe('FeatureDetailComponent', () => {
   })
   describe('when a feature is given', () => {
     beforeEach(() => {
-      component.feature = {
+      fixture.componentRef.setInput('feature', {
         type: 'Feature',
         properties: {
           id: 123,
           name: 'ol_feature',
         },
         geometry: null,
-      }
+      })
       fixture.detectChanges()
     })
     it('displays the info', () => {
@@ -62,14 +58,14 @@ describe('FeatureDetailComponent', () => {
   })
   describe('setProperties', () => {
     beforeEach(() => {
-      component.feature = {
+      fixture.componentRef.setInput('feature', {
         type: 'Feature',
         properties: {
           id: 'someId',
           name: 'ol_feature',
         },
         geometry: null,
-      }
+      })
       component._featureAttributes = [{ name: 'id', code: 'Identifiant' }]
       fixture.detectChanges()
     })

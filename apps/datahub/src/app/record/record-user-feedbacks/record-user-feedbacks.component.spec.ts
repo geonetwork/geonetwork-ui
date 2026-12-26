@@ -7,7 +7,6 @@ import {
 import { RecordUserFeedbacksComponent } from './record-user-feedbacks.component'
 import { MdViewFacade } from '@geonetwork-ui/feature/record'
 import { BehaviorSubject, of, Subject } from 'rxjs'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import {
   barbieUserFixture,
@@ -67,13 +66,7 @@ describe('RecordUserFeedbacksComponent', () => {
         MockProvider(PlatformServiceInterface, platformServiceInterfaceMock),
         MockProvider(Gn4PlatformMapper, gn4PlatformMapperMock),
       ],
-    })
-      .overrideComponent(RecordUserFeedbacksComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(RecordUserFeedbacksComponent)
     component = fixture.componentInstance
