@@ -2,10 +2,14 @@ import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   Input,
+  NgZone,
   OnChanges,
   SimpleChanges,
+  effect,
   inject,
+  viewChild,
 } from '@angular/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
@@ -26,7 +30,7 @@ import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { iconoirOpenNewWindow } from '@ng-icons/iconoir'
 import { matArrowBack, matEdit } from '@ng-icons/material-icons/baseline'
 import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
-import { combineLatest, map } from 'rxjs'
+import { BehaviorSubject, combineLatest, map } from 'rxjs'
 import { NavigationBarComponent } from './navigation-bar/navigation-bar.component'
 import { RecordActionsComponent } from './record-actions/record-actions.component'
 import { RecordService } from '../record.service'
@@ -87,13 +91,38 @@ export class RecordHeaderComponent implements OnChanges {
     })
   )
 
-  fullHeaderHeight$ = combineLatest([this.isMobile$, this.thumbnailUrl$]).pipe(
-    map(([isMobile, thumbnailUrl]) =>
-      isMobile && thumbnailUrl
-        ? HEADER_HEIGHT_MOBILE_THUMBNAIL
-        : HEADER_HEIGHT_DEFAULT
+  readonly measuredHeaderHeight$ = new BehaviorSubject<number | null>(null)
+  private headerElement = viewChild<ElementRef<HTMLElement>>('expandedHeader')
+  private zone = inject(NgZone)
+
+  fullHeaderHeight$ = combineLatest([
+    this.isMobile$,
+    this.thumbnailUrl$,
+    this.measuredHeaderHeight$,
+  ]).pipe(
+    map(([isMobile, thumbnailUrl, measuredHeight]) =>
+      Math.max(
+        isMobile && thumbnailUrl
+          ? HEADER_HEIGHT_MOBILE_THUMBNAIL
+          : HEADER_HEIGHT_DEFAULT,
+        measuredHeight ?? 0
+      )
     )
   )
+
+  constructor() {
+    effect((onCleanup) => {
+      const header = this.headerElement()?.nativeElement
+      if (!header || typeof ResizeObserver === 'undefined') return
+      const observer = new ResizeObserver(() =>
+        this.zone.run(() =>
+          this.measuredHeaderHeight$.next(header.offsetHeight)
+        )
+      )
+      observer.observe(header)
+      onCleanup(() => observer.disconnect())
+    })
+  }
 
   reuseLinkUrl$ = this.facade.allLinks$.pipe(
     map((links) => {

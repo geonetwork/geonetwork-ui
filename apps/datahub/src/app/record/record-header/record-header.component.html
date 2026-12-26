@@ -4,8 +4,9 @@
 >
   <ng-template let-expandRatio>
     <header
-      class="w-full sm:h-[344px] grid"
-      [ngClass]="(thumbnailUrl$ | async) ? 'h-[640px]' : 'h-[344px]'"
+      #expandedHeader
+      class="w-full sm:min-h-[344px] grid"
+      [ngClass]="(thumbnailUrl$ | async) ? 'min-h-[640px]' : 'min-h-[344px]'"
     >
       <div
         [style.background]="backgroundCss"
@@ -49,7 +50,7 @@
               <div class="flex flex-col gap-3">
                 @if (metadata) {
                   <h1
-                    class="font-title text-[28px] max-w-screen-sm line-clamp-3"
+                    class="font-title text-[28px] max-w-screen-sm break-words"
                     [style.color]="foregroundColor"
                   >
                     {{ metadata.title }}

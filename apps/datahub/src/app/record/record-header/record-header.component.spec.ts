@@ -7,7 +7,7 @@ import {
 import { MdViewFacade } from '@geonetwork-ui/feature/record'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { MockBuilder, MockProvider } from 'ng-mocks'
-import { BehaviorSubject } from 'rxjs'
+import { BehaviorSubject, firstValueFrom } from 'rxjs'
 import {
   HEADER_HEIGHT_DEFAULT,
   HEADER_HEIGHT_MOBILE_THUMBNAIL,
@@ -184,6 +184,15 @@ describe('RecordHeaderComponent', () => {
         expect(height).toBe(HEADER_HEIGHT_DEFAULT)
         done()
       })
+    })
+    it('should emit the laid out height when a long title makes the header taller', async () => {
+      facade.metadata$.next({
+        ...datasetRecordsFixture().find((r) => r.kind === 'dataset'),
+      })
+      component.measuredHeaderHeight$.next(HEADER_HEIGHT_DEFAULT + 120)
+      expect(await firstValueFrom(component.fullHeaderHeight$)).toBe(
+        HEADER_HEIGHT_DEFAULT + 120
+      )
     })
   })
 

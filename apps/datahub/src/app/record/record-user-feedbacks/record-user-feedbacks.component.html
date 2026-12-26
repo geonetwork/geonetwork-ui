@@ -1,6 +1,6 @@
-<div class="flex flex-row justify-between mb-11">
+<div class="flex flex-row flex-wrap gap-x-4 justify-between mb-11">
   <h2 class="gn-ui-section-title" translate>record.metadata.userFeedbacks</h2>
-  <div class="pt-9">
+  <div class="sm:pt-9">
     @if (userFeedbacksParents && userFeedbacksParents.length > 1) {
       <gn-ui-dropdown-selector
         [title]="'record.metadata.userFeedbacks.sortSelector.label' | translate"
@@ -63,7 +63,7 @@
       </div>
     </div>
   } @else {
-    <div class="flex flex-row items-center gap-3 w-full h-auto px-6">
+    <div class="flex flex-row flex-wrap items-center gap-3 w-full h-auto px-6">
       <ng-icon
         class="grow-0"
         [name]="showAuthUI ? 'matEditOutline' : 'matEditOffOutline'"

@@ -2,8 +2,10 @@
   <ng-container *ngrxLet="lastPublishedDatasets$ as lastPublishedDatasets">
     <div id="organization-details-container" class="flex flex-col gap-[72px]">
       <div class="h-full container-lg mx-auto px-[25px] w-full">
-        <div class="flex flex-row justify-between gap-[70px]">
-          <div id="organization-details-left" class="w-2/3 mt-14">
+        <div
+          class="flex flex-col sm:flex-row justify-between gap-11 sm:gap-[70px]"
+        >
+          <div id="organization-details-left" class="sm:w-2/3 mt-8 sm:mt-14">
             <div class="flex flex-col gap-11">
               @if (organization.description) {
                 <gn-ui-max-lines [maxLines]="2">
@@ -19,11 +21,11 @@
           </div>
           <div
             id="organization-details-right"
-            class="w-[300px] flex flex-col gap-5"
+            class="sm:w-[300px] flex flex-col gap-5"
           >
             <div
               data-test="organizationLogo"
-              class="border-solid border border-gray-300 rounded-md bg-white h-[185px] overflow-hidden -mt-28"
+              class="border-solid border border-gray-300 rounded-md bg-white h-[185px] overflow-hidden sm:-mt-28"
             >
               <gn-ui-thumbnail
                 class="relative"
