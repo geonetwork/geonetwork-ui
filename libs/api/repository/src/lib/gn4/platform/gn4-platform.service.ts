@@ -1,9 +1,4 @@
-import { HttpClient, HttpEventType } from '@angular/common/http'
 import { inject, Injectable, InjectionToken } from '@angular/core'
-import {
-  KeywordApiResponse,
-  ThesaurusApiResponse,
-} from '@geonetwork-ui/api/metadata-converter'
 import {
   CatalogRecord,
   Keyword,
@@ -20,34 +15,17 @@ import {
 import {
   GroupsApiService,
   MeApiService,
-  RecordsApiService,
-  RegistriesApiService,
   ToolsApiService,
   UserfeedbackApiService,
   UsersApiService,
 } from '@geonetwork-ui/data-access/gn4'
-import { toLang3 } from '@geonetwork-ui/util/i18n'
-import { noDuplicateFileName } from '@geonetwork-ui/util/shared'
-import { TranslateService } from '@ngx-translate/core'
-import {
-  combineLatest,
-  forkJoin,
-  Observable,
-  of,
-  switchMap,
-  throwError,
-} from 'rxjs'
-import {
-  catchError,
-  filter,
-  map,
-  mergeMap,
-  shareReplay,
-  tap,
-} from 'rxjs/operators'
+import { combineLatest, Observable, of, switchMap } from 'rxjs'
+import { catchError, map, shareReplay, tap } from 'rxjs/operators'
 import { gt, ltr } from 'semver'
 import { Gn4SettingsService } from '../settings/gn4-settings.service'
 import { Gn4PlatformMapper } from './gn4-platform.mapper'
+import { decodeBase64, Gn4RecordAttachments } from './gn4-record-attachments'
+import { Gn4Thesauri } from './gn4-thesauri'
 
 const minApiVersion = '4.2.2'
 
@@ -62,11 +40,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   private groupsApi = inject(GroupsApiService)
   private mapper = inject(Gn4PlatformMapper)
   private toolsApiService = inject(ToolsApiService)
-  private registriesApiService = inject(RegistriesApiService)
-  private translateService = inject(TranslateService)
   private userfeedbackApiService = inject(UserfeedbackApiService)
-  private httpClient = inject(HttpClient)
-  private recordsApiService = inject(RecordsApiService)
   private settingsService = inject(Gn4SettingsService)
   private disableAuth = inject(DISABLE_AUTH, { optional: true })
 
@@ -100,15 +74,8 @@ export class Gn4PlatformService implements PlatformServiceInterface {
         shareReplay({ bufferSize: 1, refCount: true })
       )
 
-  /**
-   * A map of already loaded thesauri (groups of keywords); the key is a URI
-   * @private
-   */
-  private keywordsByThesauri: Record<string, Observable<Keyword[]>> = {}
-
-  private get lang3() {
-    return toLang3(this.translateService.getCurrentLang())
-  }
+  private readonly thesauri = new Gn4Thesauri()
+  private readonly attachments = new Gn4RecordAttachments()
 
   constructor() {
     this.isUserAnonymous$ = this.me$.pipe(
@@ -226,108 +193,19 @@ export class Gn4PlatformService implements PlatformServiceInterface {
     )
   }
 
-  private allThesaurus$ = this.httpClient
-    .get<ThesaurusApiResponse[][]>(
-      `${this.registriesApiService.configuration.basePath}/thesaurus?_content_type=json`
-    )
-    .pipe(
-      map((thesaurus) => {
-        return thesaurus[0]
-      }),
-      shareReplay(1)
-    )
-
   searchKeywords(
     query: string,
     keywordTypes: KeywordType[]
   ): Observable<Keyword[]> {
-    const keywords$: Observable<KeywordApiResponse[]> = this.allThesaurus$.pipe(
-      switchMap((thesaurus) => {
-        const selectedThesauri: ThesaurusApiResponse[] = []
-        keywordTypes.map((keywordType) => {
-          selectedThesauri.push(
-            ...thesaurus.filter((thes) => thes.dname === keywordType)
-          )
-        })
-
-        return this.registriesApiService.searchKeywords(
-          query,
-          this.lang3,
-          10,
-          0,
-          undefined,
-          selectedThesauri.map((thes) => thes.key as string),
-          undefined,
-          `*${query}*`
-        ) as Observable<KeywordApiResponse[]>
-      })
-    )
-
-    return combineLatest([keywords$, this.allThesaurus$]).pipe(
-      map(([keywords, thesaurus]) => {
-        return this.mapper.keywordsFromApi(keywords, thesaurus, this.lang3)
-      })
-    )
+    return this.thesauri.searchKeywords(query, keywordTypes)
   }
 
   getKeywordsByUri(uri: string): Observable<Keyword[]> {
-    if (this.keywordsByThesauri[uri]) {
-      return this.keywordsByThesauri[uri]
-    }
-    const keywords$ = this.registriesApiService.searchKeywords(
-      undefined,
-      this.lang3,
-      1000,
-      0,
-      undefined,
-      undefined,
-      undefined,
-      `${uri}*`
-    ) as Observable<KeywordApiResponse[]>
-
-    this.keywordsByThesauri[uri] = combineLatest([
-      keywords$,
-      this.allThesaurus$,
-    ]).pipe(
-      map(([keywords, thesaurus]) => {
-        return this.mapper.keywordsFromApi(keywords, thesaurus, this.lang3)
-      }),
-      shareReplay(1)
-    )
-
-    return this.keywordsByThesauri[uri]
+    return this.thesauri.getKeywordsByUri(uri)
   }
 
   searchKeywordsInThesaurus(query: string, thesaurusId: string) {
-    return this.allThesaurus$.pipe(
-      switchMap((thesauri) => {
-        const strippedThesaurusId = thesaurusId.replace(
-          'geonetwork.thesaurus.',
-          ''
-        )
-        if (!thesauri.find((thes) => thes.key === strippedThesaurusId))
-          return of([])
-        return this.registriesApiService
-          .searchKeywords(
-            query,
-            this.lang3,
-            100,
-            0,
-            undefined,
-            [strippedThesaurusId],
-            undefined
-          )
-          .pipe(
-            map((keywords) =>
-              this.mapper.keywordsFromApi(
-                keywords as KeywordApiResponse[],
-                thesauri,
-                this.lang3
-              )
-            )
-          )
-      })
-    )
+    return this.thesauri.searchKeywordsInThesaurus(query, thesaurusId)
   }
 
   getUserFeedbacks(uuid: string): Observable<UserFeedback[]> {
@@ -354,98 +232,16 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   }
 
   getRecordAttachments(recordUuid: string) {
-    return this.recordsApiService.getAllResources(recordUuid).pipe(
-      map((resources) =>
-        resources.map((r) => ({
-          url: new URL(r.url as string),
-          fileName: r.filename as string,
-        }))
-      )
-    )
+    return this.attachments.getAll(recordUuid)
   }
 
   cleanRecordAttachments(record: CatalogRecord): Observable<void> {
-    return combineLatest([
-      this.recordsApiService.getAssociatedResources(record.uniqueIdentifier),
-      this.recordsApiService.getAllResources(record.uniqueIdentifier),
-    ]).pipe(
-      map(([associated, attachments]) => {
-        const { onlines, thumbnails } = associated
-
-        const urlsToKeep = [
-          ...(Array.isArray(onlines) ? onlines : []),
-          ...(Array.isArray(thumbnails) ? thumbnails : []),
-        ].map((resource) => Object.values(resource.url)[0])
-        const fileToDelete = attachments.reduce<string[]>((acc, attachment) => {
-          if (
-            !urlsToKeep.includes(attachment.url) &&
-            attachment.filename !== 'datavizConfig.json'
-          ) {
-            acc.push(attachment.filename as string)
-          }
-          return acc
-        }, [])
-
-        return fileToDelete
-      }),
-      mergeMap((filesToDelete) =>
-        filesToDelete.length
-          ? forkJoin(
-              filesToDelete.map((filename) =>
-                this.recordsApiService.delResource(
-                  record.uniqueIdentifier,
-                  filename
-                )
-              )
-            ).pipe(map((): void => undefined))
-          : of(undefined)
-      ),
-      catchError((error) => {
-        console.error('Error while cleaning attachments:', error)
-        throw error
-      })
-    )
+    return this.attachments.deleteUnused(record)
   }
 
-  private uploadFile(recordUuid: string, file: File): Observable<UploadEvent> {
-    let sizeBytes = -1
-    return this.recordsApiService
-      .putResource(recordUuid, file, 'public', undefined, 'events', true)
-      .pipe(
-        map((event) => {
-          if (event.type === HttpEventType.UploadProgress) {
-            sizeBytes = event.total as number
-            return {
-              type: 'progress',
-              progress: event.total
-                ? Math.round((100 * event.loaded) / event.total)
-                : 0,
-            } as UploadEvent
-          }
-          if (event.type === HttpEventType.Response) {
-            const { url, filename } = event.body!
-            return {
-              type: 'success',
-              attachment: {
-                url: new URL(url as string),
-                fileName: filename,
-              },
-              sizeBytes,
-            } as UploadEvent
-          }
-          return undefined
-        }),
-        filter((event) => !!event),
-        catchError((error) => {
-          return throwError(
-            () => new Error(error.error?.message ?? error.message)
-          )
-        })
-      )
-  }
   getFileContent(url: URL | string): Observable<any> {
     return combineLatest([
-      this.httpClient.get(url.toString(), { responseType: 'text' }),
+      this.attachments.getContent(url),
       this.getApiVersion(),
     ]).pipe(
       map(([text, version]) => {
@@ -462,14 +258,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
   }
 
   decodeBase64(base64: string) {
-    const text = atob(base64)
-    const length = text.length
-    const bytes = new Uint8Array(length)
-    for (let i = 0; i < length; i++) {
-      bytes[i] = text.charCodeAt(i)
-    }
-    const decoder = new TextDecoder()
-    return decoder.decode(bytes)
+    return decodeBase64(base64)
   }
 
   attachFileToRecord(
@@ -477,28 +266,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
     file: File,
     removeDuplicate = false
   ): Observable<UploadEvent> {
-    return this.getRecordAttachments(recordUuid).pipe(
-      map((recordAttachments) => recordAttachments.map((r) => r.fileName)),
-      switchMap((fileNames) => {
-        const fileName = file.name
-
-        if (removeDuplicate && fileNames.includes(file.name)) {
-          return this.recordsApiService.delResource(recordUuid, fileName).pipe(
-            switchMap(() => {
-              const fileCopy = new File([file], fileName, { type: file.type })
-              return this.uploadFile(recordUuid, fileCopy)
-            })
-          )
-        } else {
-          const finalFileName = noDuplicateFileName(
-            fileName,
-            fileNames as string[]
-          )
-          const fileCopy = new File([file], finalFileName, { type: file.type })
-          return this.uploadFile(recordUuid, fileCopy)
-        }
-      })
-    )
+    return this.attachments.add(recordUuid, file, removeDuplicate)
   }
 
   supportsAuthentication() {

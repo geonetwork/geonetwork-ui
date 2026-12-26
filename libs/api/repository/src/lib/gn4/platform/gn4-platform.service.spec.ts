@@ -15,7 +15,6 @@ import {
   firstValueFrom,
   lastValueFrom,
   of,
-  Subject,
   throwError,
 } from 'rxjs'
 import { AvatarServiceInterface } from '../auth/avatar.service.interface'
@@ -635,7 +634,7 @@ describe('Gn4PlatformService', () => {
       })
       describe('if translations are unavailable', () => {
         it('uses default values', async () => {
-          service['translateService']['getCurrentLang'] = () => 'de'
+          TestBed.inject(TranslateService).getCurrentLang = () => 'de'
           const keywords = await lastValueFrom(
             service.searchKeywords('road', ['theme'])
           )
@@ -777,7 +776,7 @@ describe('Gn4PlatformService', () => {
       })
       describe('if translations are unavailable', () => {
         it('uses default values', async () => {
-          service['translateService']['getCurrentLang'] = () => 'de'
+          TestBed.inject(TranslateService).getCurrentLang = () => 'de'
           const thesaurusDomain = await lastValueFrom(
             service.getKeywordsByUri('http://inspire.ec.europa.eu/theme/')
           )

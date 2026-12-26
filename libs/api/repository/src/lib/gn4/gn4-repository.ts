@@ -1,19 +1,12 @@
-import {
-  HttpClient,
-  HttpErrorResponse,
-  HttpHeaders,
-} from '@angular/common/http'
+import { HttpErrorResponse } from '@angular/common/http'
 import { inject, Injectable, InjectionToken } from '@angular/core'
 import {
   AggregationsResults,
-  assertValidXml,
   BaseConverter,
   findConverterForDocument,
   Gn4Converter,
   Gn4SearchResults,
   Iso19139Converter,
-  categoryToFlag,
-  flagToCategory,
 } from '@geonetwork-ui/api/metadata-converter'
 import { PublicationVersionError } from '@geonetwork-ui/common/domain/model/error'
 import {
@@ -40,7 +33,6 @@ import {
   LanguagesApiService,
   RecordsApiService,
   SearchApiService,
-  TagsApiService,
 } from '@geonetwork-ui/data-access/gn4'
 import {
   combineLatest,
@@ -53,11 +45,13 @@ import {
   switchMap,
   throwError,
 } from 'rxjs'
-import { catchError, map, shareReplay, tap } from 'rxjs/operators'
+import { catchError, map, tap } from 'rxjs/operators'
 import { lt } from 'semver'
 import { ElasticsearchService } from './elasticsearch'
 import { toLang2 } from '@geonetwork-ui/util/i18n'
-import { Gn4SettingsService } from './settings/gn4-settings.service'
+import { Gn4RecordFlags } from './records/gn4-record-flags'
+import { Gn4RecordPermissions } from './records/gn4-record-permissions'
+import { Gn4RecordXml } from './records/gn4-record-xml'
 
 const minPublicationApiVersion = '4.2.5'
 
@@ -77,17 +71,18 @@ export const DEFAULT_RECORD_CONVERTER = new InjectionToken<
 
 @Injectable()
 export class Gn4Repository implements RecordsRepositoryInterface {
-  private httpClient = inject(HttpClient)
   private gn4SearchApi = inject(SearchApiService)
   private gn4SearchHelper = inject(ElasticsearchService)
   private gn4Mapper = inject(Gn4Converter)
   private gn4RecordsApi = inject(RecordsApiService)
   private platformService = inject(PlatformServiceInterface)
   private gn4LanguagesApi = inject(LanguagesApiService)
-  private settingsService = inject(Gn4SettingsService)
-  private gn4TagsApi = inject(TagsApiService)
   private disableDraft = inject(DISABLE_DRAFT, { optional: true }) ?? false
-  private defaultConverter = inject(DEFAULT_RECORD_CONVERTER)
+  private permissions = new Gn4RecordPermissions()
+  private flags = new Gn4RecordFlags()
+  private recordXml = new Gn4RecordXml(inject(DEFAULT_RECORD_CONVERTER))
+
+  categoriesIdentifierForFlags = this.flags.categoriesIdentifiers$
 
   _draftsChanged = new Subject<void>()
   draftsChanged$ = this._draftsChanged.asObservable()
@@ -328,28 +323,12 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     return this.canEditIndexedRecord(record)
   }
 
-  private canEdit(record: CatalogRecord, allowEditHarvested: boolean): boolean {
-    return ((this.platformService.supportsAuthentication() &&
-      record.extras?.['edit'] &&
-      (!record.extras?.['isHarvested'] || allowEditHarvested)) ??
-      false) as boolean
-  }
-
   canEditRecord(uniqueIdentifier: string): Observable<boolean> {
-    return combineLatest([
-      this.getRecord(uniqueIdentifier),
-      this.settingsService.allowEditHarvested$,
-    ]).pipe(
-      map(([record, allowEditHarvested]) =>
-        record ? this.canEdit(record, allowEditHarvested) : false
-      )
-    )
+    return this.permissions.canEdit(this.getRecord(uniqueIdentifier))
   }
 
   canEditIndexedRecord(record: CatalogRecord): Observable<boolean> {
-    return this.settingsService.allowEditHarvested$.pipe(
-      map((allowEditHarvested) => this.canEdit(record, allowEditHarvested))
-    )
+    return this.permissions.canEdit(of(record))
   }
 
   openRecordForEdition(
@@ -360,7 +339,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     const draft$ = this.disableDraft
       ? of(null)
       : of(this.getRecordFromLocalStorage(uniqueIdentifier))
-    const recordAsXml$ = this.getRecordAsXml(uniqueIdentifier)
+    const recordAsXml$ = this.recordXml.load(uniqueIdentifier)
 
     return combineLatest([draft$, recordAsXml$]).pipe(
       switchMap(([draft, recordAsXml]) => {
@@ -379,50 +358,22 @@ export class Gn4Repository implements RecordsRepositoryInterface {
   openRecordForDuplication(
     uniqueIdentifier: string
   ): Observable<[CatalogRecord, string, true] | null> {
-    return this.platformService.getUserPermissionsByGroup().pipe(
-      map((permissions) => {
-        const groupId =
-          permissions.find((p) => p.canApprove)?.groupId?.toString() ??
-          permissions.find((p) => p.canEdit)?.groupId?.toString()
-        if (!groupId)
-          throw new Error(
-            'Current user has no writable group to duplicate into'
-          )
-        return groupId
-      }),
+    return this.permissions.getGroupToDuplicateInto().pipe(
       switchMap((groupId) =>
-        this.gn4RecordsApi
-          .create(
-            uniqueIdentifier,
-            groupId,
-            'METADATA',
-            '',
-            false,
-            undefined,
-            true,
-            false,
-            undefined,
-            'body',
-            false,
-            {
-              httpHeaderAccept: 'application/json',
-              httpContentTypeSelected: 'application/json;charset=UTF-8',
-            }
-          )
-          .pipe(
-            switchMap((uniqueIdentifier) => {
-              return this.getRecordAsXml(uniqueIdentifier)
-            }),
-            switchMap((xml) => {
-              return from(
-                findConverterForDocument(xml as string)
-                  .readRecord(xml as string)
-                  .then((record) => {
-                    return [record, xml, true] as [CatalogRecord, string, true]
-                  })
-              )
-            })
-          )
+        this.recordXml.duplicate(uniqueIdentifier, groupId).pipe(
+          switchMap((uniqueIdentifier) => {
+            return this.recordXml.load(uniqueIdentifier)
+          }),
+          switchMap((xml) => {
+            return from(
+              findConverterForDocument(xml as string)
+                .readRecord(xml as string)
+                .then((record) => {
+                  return [record, xml, true] as [CatalogRecord, string, true]
+                })
+            )
+          })
+        )
       )
     )
   }
@@ -438,37 +389,13 @@ export class Gn4Repository implements RecordsRepositoryInterface {
           throw new PublicationVersionError(version)
         }
       }),
-      switchMap(() => this.serializeRecordToXml(record, referenceRecordSource)),
-      switchMap((recordXml) =>
-        this.gn4RecordsApi.insert(
-          'METADATA',
-          undefined,
-          undefined,
-          undefined,
-          publishToAll,
-          undefined,
-          'OVERWRITE',
-          undefined,
-          undefined,
-          undefined,
-          '_none_',
-          undefined,
-          undefined,
-          undefined,
-          recordXml
-        )
-      ),
-      map((response) => {
-        const [metadataInfo] = Object.values(
-          response.metadataInfos as NonNullable<typeof response.metadataInfos>
-        )
-        return metadataInfo[0].uuid as string
-      })
+      switchMap(() => this.recordXml.write(record, referenceRecordSource)),
+      switchMap((recordXml) => this.recordXml.save(recordXml, publishToAll))
     )
   }
 
   duplicateExternalRecord(recordDownloadUrl: string): Observable<string> {
-    return this.getExternalRecordAsXml(recordDownloadUrl).pipe(
+    return this.recordXml.loadExternal(recordDownloadUrl).pipe(
       exhaustMap(async (fetchedRecordAsXml: string) => {
         const converter = findConverterForDocument(fetchedRecordAsXml)
         const record = await converter.readRecord(fetchedRecordAsXml)
@@ -501,7 +428,7 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     referenceRecordSource?: string
   ): Observable<string> {
     if (this.disableDraft) return of('')
-    return this.serializeRecordToXml(record, referenceRecordSource).pipe(
+    return this.recordXml.write(record, referenceRecordSource).pipe(
       tap((recordXml) => {
         this.saveRecordToLocalStorage(recordXml, record.uniqueIdentifier)
         this._draftsChanged.next()
@@ -603,61 +530,6 @@ export class Gn4Repository implements RecordsRepositoryInterface {
       )
   }
 
-  private getRecordAsXml(uniqueIdentifier: string): Observable<string | null> {
-    return this.gn4RecordsApi
-      .getRecordAs(
-        uniqueIdentifier,
-        undefined,
-        false,
-        undefined,
-        undefined,
-        undefined,
-        'application/xml',
-        'response',
-        undefined,
-        { httpHeaderAccept: 'text/xml,application/xml' as 'application/xml' } // this is to make sure that the response is parsed as text
-      )
-      .pipe(
-        map((response) => response.body),
-        catchError((error: HttpErrorResponse) =>
-          error.status === 404 ? of(null) : throwError(() => error)
-        )
-      )
-  }
-
-  private serializeRecordToXml(
-    record: CatalogRecord,
-    referenceRecordSource?: string
-  ): Observable<string> {
-    // if there's a reference record, use that standard; otherwise, use standard based on configuration or default
-    const converter = referenceRecordSource
-      ? findConverterForDocument(referenceRecordSource)
-      : this.defaultConverter
-    return from(converter.writeRecord(record, referenceRecordSource))
-  }
-
-  private getExternalRecordAsXml(
-    recordDownloadUrl: string
-  ): Observable<string> {
-    let headers = new HttpHeaders()
-    const responseType_ = 'text'
-    headers = headers.set('Accept', 'text/xml,application/xml')
-
-    return this.httpClient
-      .get<string>(recordDownloadUrl, {
-        responseType: <any>responseType_,
-        headers: headers,
-        observe: 'body',
-      })
-      .pipe(
-        map((recordAsXmlFile) => {
-          assertValidXml(recordAsXmlFile)
-
-          return recordAsXmlFile
-        })
-      )
-  }
-
   private getLocalStorageKeyForRecord(recordId: string): string {
     return `geonetwork-ui-draft-${recordId}` // Never change this prefix as it is a breaking change
   }
@@ -679,70 +551,18 @@ export class Gn4Repository implements RecordsRepositoryInterface {
     window.localStorage.removeItem(this.getLocalStorageKeyForRecord(recordId))
   }
 
-  /*
-   * FLAGS
-   * Note: in GN4 API, categories are named "tags"
-   */
-
-  categoriesIdentifierForFlags: Observable<Record<RecordFlag, number>> =
-    this.gn4TagsApi.getTags().pipe(
-      map((categories) =>
-        categories.reduce(
-          (acc, category) => {
-            const flag = categoryToFlag(category.name as string)
-            if (flag !== null) acc[flag as RecordFlag] = category.id as number
-            return acc
-          },
-          {} as Record<RecordFlag, number>
-        )
-      ),
-      shareReplay(1)
-    )
-
-  private getCategoryIdForFlag(
-    flagName: RecordFlag
-  ): Observable<number | null> {
-    return this.categoriesIdentifierForFlags.pipe(
-      map((categories) => {
-        const categoryId = categories[flagName]
-        if (categoryId === undefined) {
-          console.warn(
-            `The record flag ${flagName} is not created on GeoNetwork backend; please create a category with the name ${flagToCategory(flagName)} for this to work.`
-          )
-          return null
-        }
-        return categoryId
-      })
-    )
-  }
-
   setRecordFlag(
     uniqueIdentifier: string,
     flagName: RecordFlag,
     value: boolean
   ): Observable<void> {
-    return this.getCategoryIdForFlag(flagName).pipe(
-      switchMap((categoryId) => {
-        if (categoryId === null) return of()
-        return value
-          ? this.gn4RecordsApi.tagRecord(uniqueIdentifier, [categoryId], false)
-          : this.gn4RecordsApi.deleteTags(uniqueIdentifier, [categoryId])
-      })
-    )
+    return this.flags.set(uniqueIdentifier, flagName, value)
   }
 
   getRecordFlag(
     uniqueIdentifier: string,
     flagName: RecordFlag
   ): Observable<boolean> {
-    return combineLatest([
-      this.getCategoryIdForFlag(flagName),
-      this.gn4RecordsApi.getRecordTags(uniqueIdentifier),
-    ]).pipe(
-      map(([categoryId, tags]) => {
-        if (categoryId === null) return false
-        return Array.from(tags).some((tag) => tag.id === categoryId)
-      })
-    )
+    return this.flags.get(uniqueIdentifier, flagName)
   }
 }

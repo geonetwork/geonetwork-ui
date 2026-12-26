@@ -69,14 +69,6 @@
       "count": 1
     }
   },
-  "libs/api/repository/src/lib/gn4/elasticsearch/elasticsearch.service.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "libs/api/repository/src/lib/gn4/gn4-repository.ts": {
     "max-lines": {
       "count": 1

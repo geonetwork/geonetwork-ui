@@ -1,5 +1,7 @@
 import { FieldFilter } from '@geonetwork-ui/common/domain/model/search'
 
+export type DateRange = { start?: Date; end?: Date }
+
 export function isDateRange(filter: FieldFilter): boolean {
   if (!filter) return false
   return typeof filter === 'object' && ('start' in filter || 'end' in filter)

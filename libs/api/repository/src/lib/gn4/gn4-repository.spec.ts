@@ -986,13 +986,13 @@ describe('Gn4Repository', () => {
     beforeEach(() => {
       jest.spyOn(repository, 'saveRecord').mockReturnValue(of('mock-uuid'))
       jest
-        .spyOn(repository as any, 'getExternalRecordAsXml')
+        .spyOn(repository['recordXml'], 'loadExternal')
         .mockReturnValue(of(mockXml))
     })
 
     it('fetches the external record as XML', async () => {
       await lastValueFrom(repository.duplicateExternalRecord(recordDownloadUrl))
-      expect((repository as any).getExternalRecordAsXml).toHaveBeenCalledWith(
+      expect(repository['recordXml'].loadExternal).toHaveBeenCalledWith(
         recordDownloadUrl
       )
     })
@@ -1023,7 +1023,7 @@ describe('Gn4Repository', () => {
 
     it('handles errors when fetching the external record', async () => {
       jest
-        .spyOn(repository as any, 'getExternalRecordAsXml')
+        .spyOn(repository['recordXml'], 'loadExternal')
         .mockReturnValue(
           throwError(
             () =>

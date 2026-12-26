@@ -9,43 +9,31 @@ import {
   Aggregation,
   AggregationParams,
   AggregationsParams,
-  FieldFilter,
   FieldFilters,
   FieldSort,
-  FilterQuery,
-  FiltersAggregationParams,
   SortByField,
 } from '@geonetwork-ui/common/domain/model/search'
 import { METADATA_LANGUAGE } from '../../metadata-language.token'
 import {
   AggregationResult,
   EsSearchParams,
-  FiltersAggregationResult,
-  HistogramAggregationResult,
   REFERENCE_DATASET_CATEGORY,
   PossibleResourceTypesDefinition,
   RequestFields,
   SearchFilters,
   SortParams,
-  TermsAggregationResult,
 } from '@geonetwork-ui/api/metadata-converter'
 import { toLang3 } from '@geonetwork-ui/util/i18n'
-import { formatDate, isDateRange } from './date-range.utils'
+import { parseAggregationResult, toEsAggregation } from './es-aggregations'
+import { facetsStateToQueryString } from './es-facets-state'
+import { filtersToQuery, findSpatialFilterExtent } from './es-filters'
+import { getGeometryBoosts } from './es-geometry-boosts'
 import {
   CatalogRecord,
   LanguageCode,
 } from '@geonetwork-ui/common/domain/model/record'
 import { TranslateService } from '@ngx-translate/core'
-import {
-  bboxToGeometry,
-  BoundingBox,
-  getGeometryBoundingBox,
-  isBoundingBox,
-} from '@geonetwork-ui/util/shared'
-import { getLength as getGeodesicLength } from 'ol/sphere.js'
-import { LineString } from 'ol/geom.js'
-
-export type DateRange = { start?: Date; end?: Date }
+import { bboxToGeometry } from '@geonetwork-ui/util/shared'
 
 export const REFERENCE_DATASET_BOOST = 5
 
@@ -261,134 +249,8 @@ export class ElasticsearchService {
     return this.metadataLang === 'current'
   }
 
-  private findSpatialFilterExtent(
-    filters: FieldFilters | FiltersAggregationParams | string
-  ): BoundingBox | undefined {
-    if (typeof filters === 'string') {
-      return undefined
-    }
-    return Object.values(filters).find(isBoundingBox)
-  }
-
-  // builds a query matching records whose dates intersect the filter range
-  private buildDateRangeQuery(searchField: string, dateRange: DateRange) {
-    // fields ending with 'DateRange' maps as ES range type
-    if (searchField.endsWith('DateRange')) {
-      return {
-        range: {
-          [searchField]: {
-            ...(dateRange.start && { gte: formatDate(dateRange.start) }),
-            ...(dateRange.end && { lte: formatDate(dateRange.end) }),
-            format: 'yyyy-MM-dd',
-            relation: 'intersects',
-          },
-        },
-      }
-    }
-    const minField = `${searchField}Min`
-    const maxField = `${searchField}Max`
-    if (minField in this.runtimeFields && maxField in this.runtimeFields) {
-      // min/max runtime fields form an interval per record; match if it intersects the filter range
-      const filter = [
-        dateRange.start && {
-          range: {
-            [maxField]: {
-              gte: formatDate(dateRange.start),
-              format: 'yyyy-MM-dd',
-            },
-          },
-        },
-        dateRange.end && {
-          range: {
-            [minField]: {
-              lte: formatDate(dateRange.end),
-              format: 'yyyy-MM-dd',
-            },
-          },
-        },
-      ].filter(Boolean)
-      return { bool: { filter } }
-    }
-    return {
-      range: {
-        [searchField]: {
-          ...(dateRange.start && { gte: formatDate(dateRange.start) }),
-          ...(dateRange.end && { lte: formatDate(dateRange.end) }),
-          format: 'yyyy-MM-dd',
-        },
-      },
-    }
-  }
-
-  private filtersToQuery(
-    filters: FieldFilters | FiltersAggregationParams | string,
-    spatialFilterExtent = this.findSpatialFilterExtent(filters)
-  ): FilterQuery | undefined {
-    const addQuote = (key: string) => (/^\/.+\/$/.test(key) ? key : `"${key}"`)
-    const makeQuery = (filter: FieldFilter): string => {
-      if (typeof filter === 'string') {
-        return filter
-      }
-      return Object.entries(filter)
-        .map(([key, value]) => {
-          if (value === true) {
-            return addQuote(key)
-          }
-          return `-${addQuote(key)}`
-        })
-        .join(' OR ')
-    }
-    let queryString =
-      typeof filters === 'string'
-        ? filters
-        : Object.entries(filters)
-            .filter(
-              ([fieldname, value]) =>
-                fieldname !== 'gn-ui-crossFieldFilter' &&
-                !isBoundingBox(value) &&
-                !isDateRange(value) &&
-                !Array.isArray(value) &&
-                value &&
-                JSON.stringify(value) !== '{}'
-            )
-            .map(
-              ([fieldname, value]) =>
-                `${this.fieldAliases[fieldname] ?? fieldname}:(${makeQuery(value)})`
-            )
-            .join(' AND ')
-    const crossFieldFilter = (filters as FieldFilters)['gn-ui-crossFieldFilter']
-    if (crossFieldFilter) {
-      queryString = `${queryString} AND (${crossFieldFilter})`
-    }
-    const queryRanges = Object.entries(filters).filter(([, value]) =>
-      isDateRange(value)
-    ) as [string, DateRange][]
-    const queryParts = [
-      queryString && {
-        query_string: {
-          query: queryString,
-        },
-      },
-      ...queryRanges.map(([searchField, dateRange]) =>
-        this.buildDateRangeQuery(searchField, dateRange)
-      ),
-      spatialFilterExtent && {
-        geo_shape: {
-          geom: {
-            shape: {
-              type: 'envelope',
-              // spatialFilterExtent is [minX, minY, maxX, maxY]; envelope coordinates are [top-left, bottom-right]
-              coordinates: [
-                [spatialFilterExtent[0], spatialFilterExtent[3]],
-                [spatialFilterExtent[2], spatialFilterExtent[1]],
-              ],
-            },
-            relation: 'intersects',
-          },
-        },
-      },
-    ].filter(Boolean)
-    return queryParts.length > 0 ? (queryParts as FilterQuery) : undefined
+  private filtersToQuery(filters: FieldFilters | string) {
+    return filtersToQuery(filters, this.fieldAliases, this.runtimeFields)
   }
 
   private mustNotFilters(): Record<string, unknown>[] {
@@ -438,11 +300,8 @@ export class ElasticsearchService {
       })
     }
     // a spatial extent filter takes precedence over the preference geometry for boosting
-    const spatialFilterExtent = this.findSpatialFilterExtent(fieldSearchFilters)
-    const queryFilters = this.filtersToQuery(
-      fieldSearchFilters,
-      spatialFilterExtent
-    )
+    const spatialFilterExtent = findSpatialFilterExtent(fieldSearchFilters)
+    const queryFilters = this.filtersToQuery(fieldSearchFilters)
     if (queryFilters) {
       filter.push(...queryFilters)
     }
@@ -457,76 +316,7 @@ export class ElasticsearchService {
       ? bboxToGeometry(spatialFilterExtent)
       : geometry
     if (boostGeometry) {
-      // boosts applied using the filter geometry:
-      // * records completely within the geometry receive a boost of 5
-      // * records intersecting the geometry receive a boost of 2
-      // * records close to the geometry center receive a boost of 5 (based on the `location` field)
-      // * records on the outskirt of the geometry receive a boost of 2.5
-      if (
-        boostGeometry.type === 'Polygon' ||
-        boostGeometry.type === 'MultiPolygon'
-      ) {
-        should.push({
-          geo_shape: {
-            geom: {
-              shape: boostGeometry,
-              relation: 'within',
-            },
-            boost: 5.0,
-          },
-        })
-      }
-      should.push({
-        geo_shape: {
-          geom: {
-            shape: boostGeometry,
-            relation: 'intersects',
-          },
-          boost: 2.0,
-        },
-      })
-
-      // this will boost the results variably depending on their distance from the given geometry
-      // note: this takes into account the `location` field of a record; this is generally the center of all spatial extents
-      // combined, and thus the actual size/coverage of the record spatial extent isn't relevant here
-      const bbox = getGeometryBoundingBox(boostGeometry)
-      const center = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2]
-      const northToCenter = new LineString([
-        [center[0], bbox[3]],
-        center,
-      ]).transform('EPSG:4326', 'EPSG:3857')
-      const southToCenter = new LineString([
-        [center[0], bbox[1]],
-        center,
-      ]).transform('EPSG:4326', 'EPSG:3857')
-      const westToCenter = new LineString([
-        [bbox[0], center[1]],
-        center,
-      ]).transform('EPSG:4326', 'EPSG:3857')
-      const eastToCenter = new LineString([
-        [bbox[2], center[1]],
-        center,
-      ]).transform('EPSG:4326', 'EPSG:3857')
-      // cutoff distance is the distance from where the boost will only be half of the max value
-      // it is an average of the "size" of the bounding box in every direction, in meters
-      const cutoffDistance =
-        (getGeodesicLength(northToCenter) +
-          getGeodesicLength(southToCenter) +
-          getGeodesicLength(westToCenter) +
-          getGeodesicLength(eastToCenter)) /
-        4
-      const pivot = Math.round(cutoffDistance)
-
-      if (pivot > 0) {
-        should.push({
-          distance_feature: {
-            field: 'location',
-            pivot: `${pivot.toFixed(0)}m`,
-            origin: center,
-            boost: 5.0,
-          },
-        })
-      }
+      should.push(...getGeometryBoosts(boostGeometry))
     }
 
     return {
@@ -600,96 +390,9 @@ export class ElasticsearchService {
     return queryGroups ? queryGroups.join(' AND ').trim() : ''
   }
 
-  /**
-   * Facets state is an object like this:
-   *
-   * {
-   *   'tag': {
-   *     'world': true,
-   *     'vector': true
-   *   },
-   *   'availableInService' : {
-   *     'availableInViewService': '+linkProtocol:\/OGC:WMS.*\/'
-   *   },
-   *   'resourceType': {
-   *     'service': {
-   *       'serviceType': {
-   *         'OGC:WMS': true
-   *         'OGC:WFS': false
-   *       }
-   *     },
-   *     'download': {
-   *       'serviceType': {
-   *       }
-   *     },
-   *     'dataset': true
-   *   }
-   * }
-   *
-   * @deprecated this is not used anymore
-   */
+  /** @deprecated this is not used anymore */
   stateFiltersToQueryString(facetsState: any) {
-    const query = []
-    for (const indexKey in facetsState) {
-      if (indexKey in facetsState) {
-        const queryChunk = this.parseStateNode(
-          indexKey,
-          facetsState[indexKey],
-          undefined
-        )
-        if (queryChunk) {
-          query.push(queryChunk)
-        }
-      }
-    }
-    return this.combineQueryGroups(query)
-  }
-
-  private parseStateNode(
-    nodeName: string,
-    node: any,
-    indexKey: string | undefined
-  ): string {
-    let queryString = ''
-    if (node && typeof node === 'object') {
-      const chunks = []
-      for (const p in node) {
-        // nesting
-        if (node[p] && typeof node[p] === 'object') {
-          const nextLvlKey = Object.keys(node[p])[0]
-          const nextLvlState = node[p][nextLvlKey]
-          if (Object.keys(nextLvlState).length) {
-            const nestedChunks = [nodeName + ':' + '"' + p + '"']
-            const chunk = this.parseStateNode(
-              nextLvlKey,
-              nextLvlState,
-              nextLvlKey
-            ).trim()
-            if (chunk) {
-              nestedChunks.push(chunk)
-            }
-            chunks.push('(' + nestedChunks.join(' AND ') + ')')
-          }
-        } else {
-          const chunk = this.parseStateNode(p, node[p], nodeName).trim()
-          if (chunk) {
-            chunks.push(chunk)
-          }
-        }
-      }
-      if (chunks && chunks.length) {
-        queryString += '('
-        queryString += chunks.join(' ')
-        queryString += ')'
-      }
-    } else if (typeof node === 'string') {
-      queryString += node
-    } else if (node === true) {
-      queryString += indexKey + ':"' + nodeName + '"'
-    } else if (node === false) {
-      queryString += '-' + indexKey + ':"' + nodeName + '"'
-    }
-    return queryString
+    return facetsStateToQueryString(facetsState)
   }
 
   private escapeSpecialCharacters(querystring: string) {
@@ -700,49 +403,12 @@ export class ElasticsearchService {
   }
 
   buildAggregationsPayload(aggregations: AggregationsParams): any {
-    const mapToESAggregation = (aggregation: AggregationParams) => {
-      switch (aggregation.type) {
-        case 'filters':
-          return {
-            filters: {
-              filters: Object.keys(aggregation.filters).reduce((prev, curr) => {
-                const filter = aggregation.filters[curr]
-                return {
-                  ...prev,
-                  [curr]: this.filtersToQuery(filter)![0],
-                }
-              }, {}),
-            },
-          }
-        case 'terms':
-          return {
-            terms: {
-              size: aggregation.limit,
-              field: aggregation.field,
-              order: {
-                [`_${aggregation.sort[1]}`]: aggregation.sort[0],
-              },
-              ...(aggregation.includeValues && {
-                include: aggregation.includeValues,
-              }),
-              ...(aggregation.excludeValues && {
-                exclude: aggregation.excludeValues,
-              }),
-            },
-          }
-        case 'histogram':
-          return {
-            histogram: {
-              field: aggregation.field,
-              interval: aggregation.interval,
-            },
-          }
-      }
-    }
     return Object.keys(aggregations).reduce(
       (prev, curr) => ({
         ...prev,
-        [curr]: mapToESAggregation(aggregations[curr]),
+        [curr]: toEsAggregation(aggregations[curr], (filter) =>
+          this.filtersToQuery(filter)
+        ),
       }),
       {}
     )
@@ -752,42 +418,7 @@ export class ElasticsearchService {
     result: AggregationResult,
     requestParam: AggregationParams
   ): Aggregation {
-    switch (requestParam.type) {
-      case 'filters':
-        return {
-          buckets: Object.keys(
-            (result as FiltersAggregationResult).buckets
-          ).map((key) => {
-            const bucket = (result as FiltersAggregationResult).buckets[key]
-            return {
-              term: key,
-              count: bucket.doc_count,
-            }
-          }),
-        }
-      case 'terms':
-        return {
-          buckets: (result as TermsAggregationResult).buckets.map((bucket) => ({
-            term: bucket.key,
-            count: bucket.doc_count,
-          })),
-        }
-      case 'histogram': {
-        const histogramResult = result as HistogramAggregationResult
-        const rawBuckets: HistogramAggregationResult['buckets'] = Object.values(
-          histogramResult.buckets
-        )
-        const buckets = rawBuckets.map((bucket, index) => ({
-          lowValue: bucket.key,
-          highValue: rawBuckets[index + 1]?.key, // this will return undefined on the last element (which we remove later)
-          count: bucket.doc_count,
-        }))
-        buckets.pop() // see above
-        return {
-          buckets,
-        }
-      }
-    }
+    return parseAggregationResult(result, requestParam)
   }
 }
 
