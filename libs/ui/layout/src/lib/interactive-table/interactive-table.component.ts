@@ -25,14 +25,14 @@ import { Observable, of } from 'rxjs'
   imports: [CommonModule, NgIconComponent, TranslatePipe],
   providers: [provideIcons({ iconoirNavArrowDown, iconoirNavArrowUp })],
 })
-export class InteractiveTableComponent {
+export class InteractiveTableComponent<T = unknown> {
   @ContentChildren(InteractiveTableColumnComponent)
   columns: QueryList<InteractiveTableColumnComponent>
 
-  @Input() items: unknown[] = []
-  @Input() canEditItem: (item: unknown) => Observable<boolean> = () => of(true)
+  @Input() items: T[] = []
+  @Input() canEditItem: (item: T) => Observable<boolean> = () => of(true)
   @Input() isDraftPage = false
-  @Output() itemClick = new EventEmitter<unknown>()
+  @Output() itemClick = new EventEmitter<T>()
 
   get gridStyle() {
     return {
@@ -63,7 +63,7 @@ export class InteractiveTableComponent {
     return ''
   }
 
-  handleRowClick(item: unknown) {
+  handleRowClick(item: T) {
     this.itemClick.emit(item)
   }
 }

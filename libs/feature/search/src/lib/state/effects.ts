@@ -81,7 +81,7 @@ export class SearchEffects {
     : undefined
 
   private actionsWithNewResults$ = this.actions$.pipe(
-    ofType(
+    ofType<SearchActions>(
       SET_SORT_BY,
       SET_FILTERS,
       UPDATE_FILTERS,
@@ -97,7 +97,7 @@ export class SearchEffects {
     this.actionsWithNewResults$.pipe(
       // this will aggregate actions until the debounceTime ticks
       buffer(this.actionsWithNewResults$.pipe(debounceTime(0))),
-      switchMap((actions: SearchActions[]) => {
+      switchMap((actions) => {
         // once we have a list of actions emitted since last time, we can split them by search id
         const requestNewResults = actions
           .map((action) => action.id)

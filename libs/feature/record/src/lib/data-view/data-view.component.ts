@@ -86,13 +86,13 @@ export class DataViewComponent {
     this.mdViewFacade.geoDataLinks$,
   ]).pipe(
     map(([dataLinks, geoDataLinks]) => {
-      const a = [...dataLinks, ...geoDataLinks]
+      const a = [...dataLinks, ...geoDataLinks] as DatasetOnlineResource[]
       a.sort((a, b) => getLinkPriority(b) - getLinkPriority(a))
       return a
     })
   )
   dropdownChoices$ = this.compatibleDataLinks$.pipe(
-    tap((links: DatasetOnlineResource[]) => {
+    tap((links) => {
       this.linkMap.clear()
       links.forEach((link: DatasetOnlineResource) =>
         this.linkMap.set(getLinkId(link), link)

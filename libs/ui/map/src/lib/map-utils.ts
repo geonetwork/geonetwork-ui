@@ -1,5 +1,6 @@
 import Collection from 'ol/Collection.js'
 import {
+  type Condition,
   mouseOnly,
   noModifierKeys,
   platformModifierKeyOnly,
@@ -74,10 +75,10 @@ export function prioritizePageScroll(interactions: Collection<Interaction>) {
     })
       .extend([
         new DragPan({
-          condition: dragPanCondition,
+          condition: dragPanCondition as Condition,
         }),
         new MouseWheelZoom({
-          condition: mouseWheelZoomCondition,
+          condition: mouseWheelZoomCondition as Condition,
         }),
       ])
       .getArray()

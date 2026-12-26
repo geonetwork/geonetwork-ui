@@ -14,7 +14,6 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "strictNullChecks": false,
-    "strictFunctionTypes": false,
     "strictPropertyInitialization": false,
     "noImplicitAny": false,
     "resolveJsonModule": true,

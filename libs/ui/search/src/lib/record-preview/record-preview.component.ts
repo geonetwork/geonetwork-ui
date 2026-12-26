@@ -64,8 +64,8 @@ export class RecordPreviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.abstract = removeWhitespace(stripHtml(this.record?.abstract))
     this.subscription.add(
-      fromEvent(this.elementRef.nativeElement, 'click').subscribe(
-        (event: Event) => {
+      fromEvent<Event>(this.elementRef.nativeElement, 'click').subscribe(
+        (event) => {
           event.preventDefault()
           propagateToDocumentOnly(event)
           this.mdSelect.emit(this.record)

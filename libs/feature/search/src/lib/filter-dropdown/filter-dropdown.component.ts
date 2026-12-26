@@ -80,11 +80,11 @@ export class FilterDropdownComponent implements OnInit {
     switchMap((filters) =>
       this.fieldsService.readFieldValuesFromFilters(filters)
     ),
-    map((fieldValues) => fieldValues[this.fieldName]),
+    map((fieldValues) => fieldValues[this.fieldName] as FieldValue[]),
     filter((selected) => !!selected),
     startWith([]),
     catchError(() => of([]))
-  ) as Observable<FieldValue[]>
+  )
 
   selectedDateRange$ = this.selected$.pipe(
     map((selected) => (Array.isArray(selected) ? {} : (selected as DateRange)))

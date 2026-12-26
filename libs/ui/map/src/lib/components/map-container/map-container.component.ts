@@ -218,9 +218,9 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
     }
   }
 
-  private setupEventListener(
-    eventType: keyof MapEventsByType,
-    handler: (event: MapEventsByType[typeof eventType]) => void
+  private setupEventListener<T extends keyof MapEventsByType>(
+    eventType: T,
+    handler: (event: MapEventsByType[T]) => void
   ) {
     this.openlayersMap.then((olMap: OlMap) => {
       listen(olMap, eventType, handler)

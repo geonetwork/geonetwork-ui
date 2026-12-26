@@ -64,11 +64,11 @@ export class GnUiLinkifyDirective implements OnInit {
     htmlContent: string,
     node: ChildNode
   ): void {
-    const div = this.renderer.createElement('div')
+    const div: HTMLElement = this.renderer.createElement('div')
     div.innerHTML = htmlContent
 
     const fragment = document.createDocumentFragment()
-    Array.from(div.childNodes).forEach((childNode: ChildNode) => {
+    Array.from(div.childNodes).forEach((childNode) => {
       fragment.appendChild(childNode)
     })
 

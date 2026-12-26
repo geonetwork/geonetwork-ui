@@ -6,6 +6,15 @@ outline: deep
 
 This page lists the changes of the [NPM package](./custom-app) which need a change in the applications using it.
 
+## 3.1
+
+### Stricter types
+
+These changes only concern the types, nothing changes when the application runs.
+
+- `InteractiveTableComponent` knows the type of its items: `(itemClick)="onClick($event)"` receives an item of `[items]` instead of `unknown`.
+  The casts which were needed can be removed.
+
 ## 3.0
 
 ### Pagination components receive values instead of the list

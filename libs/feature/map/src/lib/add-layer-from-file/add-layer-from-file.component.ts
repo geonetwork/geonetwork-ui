@@ -70,7 +70,7 @@ export class AddLayerFromFileComponent {
   }
 
   private addGeoJsonLayer(file: File) {
-    return new Promise((resolve, reject) => {
+    return new Promise<string>((resolve, reject) => {
       try {
         const reader = new FileReader()
         reader.onload = () => {
@@ -81,7 +81,7 @@ export class AddLayerFromFileComponent {
       } catch (error) {
         reject(error)
       }
-    }).then(async (result: string) => {
+    }).then(async (result) => {
       const context = await firstValueFrom(this.mapFacade.context$)
       const title = file.name.split('.').slice(0, -1).join('.')
       const layerToAdd: MapContextLayerGeojson = {

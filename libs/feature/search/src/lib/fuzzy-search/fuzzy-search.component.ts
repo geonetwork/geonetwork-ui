@@ -60,7 +60,8 @@ export class FuzzySearchComponent implements OnInit {
   @Output() isSearchActive = new EventEmitter<boolean>()
   searchInputValue$: Observable<{ title: string }>
 
-  displayWithFn: (record: CatalogRecord) => string = (record) => record.title
+  displayWithFn: (record: Pick<CatalogRecord, 'title'>) => string = (record) =>
+    record.title
 
   autoCompleteAction = (query: string) =>
     this.recordsRepository

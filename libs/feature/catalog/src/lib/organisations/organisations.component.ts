@@ -47,7 +47,7 @@ export class OrganisationsComponent implements Paginable {
   totalPages: number
   currentPage$ = new BehaviorSubject(1)
   organisationResults: number
-  sortBy$: BehaviorSubject<SortByField> = new BehaviorSubject(['asc', 'name'])
+  sortBy$ = new BehaviorSubject<SortByField>(['asc', 'name'])
   filterBy$: BehaviorSubject<string> = new BehaviorSubject('')
   organisationsTotal$ = this.organisationsService.organisationsCount$
   organisationsFilteredAndSorted$: Observable<Organization[]> = combineLatest([

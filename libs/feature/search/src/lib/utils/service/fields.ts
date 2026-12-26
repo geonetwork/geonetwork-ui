@@ -105,9 +105,10 @@ export class SimpleSearchField implements AbstractSearchField {
     return this.repository.aggregate(this.getAggregations()).pipe(
       map(
         (response) =>
-          (response[this.fieldIdentifier] as AggregationBuckets).buckets || []
+          ((response[this.fieldIdentifier] as AggregationBuckets).buckets ||
+            []) as TermBucket[]
       ),
-      switchMap((buckets: TermBucket[]) => {
+      switchMap((buckets) => {
         const bucketPromises = buckets.map(async (bucket) => ({
           label: `${await this.getBucketLabel(bucket)} (${bucket.count})`,
           value: bucket.term.toString(),

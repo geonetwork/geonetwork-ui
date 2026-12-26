@@ -43,11 +43,11 @@ export class Gn4Converter extends BaseConverter<Gn4Record> {
       defaultLanguage: null,
       otherLanguages: [],
     }
-    const record: CatalogRecord = Object.keys(allKeys).reduce(
+    const record = Object.keys(allKeys).reduce(
       (prev, fieldName) =>
         this.fieldMapper.getMappingFn(fieldName)(prev, allKeys),
       emptyRecord
-    )
+    ) as CatalogRecord
     return lastValueFrom(
       this.orgsService.addOrganizationToRecordFromSource(_source, record)
     )

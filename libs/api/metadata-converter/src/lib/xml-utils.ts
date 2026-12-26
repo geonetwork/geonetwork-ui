@@ -540,7 +540,7 @@ export function renameElements(
       }:${stripNamespace(element.name)}`
     }
     if (element.children) {
-      element.children.forEach(doReplace)
+      element.children.forEach((child) => doReplace(child as XmlElement))
     }
   }
   doReplace(rootElement)

@@ -268,15 +268,12 @@ export class OrganizationsFromMetadataService implements OrganizationsServiceInt
         if (!(fieldName in filters)) return of([])
 
         return this.organisations$.pipe(
-          map((orgs: IncompleteOrganization[]) => {
+          map((orgs) => {
             const orgNames = Object.keys(
               filters[fieldName] as FieldFilterByValues
             )
             return orgNames.map((name) =>
-              orgs.find(
-                (org: Organization | IncompleteOrganization) =>
-                  org.name === name
-              )
+              (orgs as Organization[]).find((org) => org.name === name)
             )
           })
         )

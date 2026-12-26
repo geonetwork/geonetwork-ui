@@ -70,7 +70,8 @@ export class RouterEffects {
 
   syncSearchState$ = createEffect(() =>
     this.facade.searchParams$.pipe(
-      switchMap((searchParams: Record<string, string>) =>
+      map((params) => params as Record<string, string>),
+      switchMap((searchParams) =>
         this.fieldsService
           .buildFiltersFromFieldValues(searchParams)
           .pipe(map((filters) => [searchParams, filters] as const))

@@ -138,6 +138,14 @@ function getFieldsToWrite(kind: CatalogRecord['kind']): CatalogRecordKeys[] {
   ]
 }
 
+/**
+ * Writes one field of a record. A writer can be specific to one kind of record, as it is only called for the kinds
+ * which have this field: a type taken from a method allows it.
+ */
+export type FieldWriter = {
+  write(record: CatalogRecord, rootEl: XmlElement): void
+}['write']
+
 export class Iso19139Converter extends BaseConverter<string> {
   protected readers: Record<
     CatalogRecordKeys,
@@ -183,10 +191,7 @@ export class Iso19139Converter extends BaseConverter<string> {
     translations: () => undefined,
   }
 
-  protected writers: Record<
-    CatalogRecordKeys,
-    (record: CatalogRecord, rootEl: XmlElement) => void
-  > = {
+  protected writers: Record<CatalogRecordKeys, FieldWriter> = {
     uniqueIdentifier: writeUniqueIdentifier,
     kind: writeKind,
     ownerOrganization: () => undefined, // fixme: find a way to store this value properly

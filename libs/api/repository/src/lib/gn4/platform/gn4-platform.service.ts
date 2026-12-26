@@ -311,8 +311,12 @@ export class Gn4PlatformService implements PlatformServiceInterface {
             null
           )
           .pipe(
-            map((keywords: KeywordApiResponse[]) =>
-              this.mapper.keywordsFromApi(keywords, thesauri, this.lang3)
+            map((keywords) =>
+              this.mapper.keywordsFromApi(
+                keywords as KeywordApiResponse[],
+                thesauri,
+                this.lang3
+              )
             )
           )
       })

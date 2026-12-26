@@ -57,11 +57,11 @@ export class ResultsHitsContainerComponent implements OnInit {
       switchMap((filters) =>
         this.fieldsService.readFieldValuesFromFilters(filters)
       ),
-      map((fieldValues) => fieldValues[this.fieldName]),
+      map((fieldValues) => fieldValues[this.fieldName] as string[]),
       filter((selected) => !!selected),
       startWith([]),
       catchError(() => of([]))
-    ) as Observable<string[]>
+    )
 
     this.filterChoices$ = this.fieldsService.getAvailableValues(
       this.fieldName

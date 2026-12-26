@@ -199,7 +199,7 @@ export class OnlineServiceResourceInputComponent {
   /**
    * gn-ui-autocomplete
    */
-  displayWithFn(item: { name: string; title: string }) {
+  displayWithFn(item: { name?: string; title?: string }) {
     return item.title
       ? `${item.title} ${item.name ? `(${item.name})` : ''}`
       : item.name
@@ -222,7 +222,7 @@ export class OnlineServiceResourceInputComponent {
   /**
    * gn-ui-autocomplete
    */
-  handleSelectValue(val: { name: string; title: string }) {
+  handleSelectValue(val: { name?: string; title?: string }) {
     this._service.identifierInService = val.name // should we keep the identifierInService? read-write duplicate with name
     this._service.description = val.title
   }
