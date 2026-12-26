@@ -15,6 +15,9 @@ import {
   provideNgIconsConfig,
 } from '@ng-icons/core'
 import { matErrorOutlineOutline } from '@ng-icons/material-icons/outline'
+import { TranslatePipe } from '@ngx-translate/core'
+
+let nextContentId = 0
 
 @Component({
   selector: 'gn-ui-popup-alert',
@@ -22,7 +25,7 @@ import { matErrorOutlineOutline } from '@ng-icons/material-icons/outline'
   styleUrls: ['./popup-alert.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, NgIconComponent],
+  imports: [CommonModule, NgIconComponent, TranslatePipe],
   providers: [
     provideIcons({ matErrorOutlineOutline }),
     provideNgIconsConfig({
@@ -37,8 +40,10 @@ export class PopupAlertComponent implements OnInit {
   @Input() type: 'danger' | 'warning' | 'info' = 'info'
   @Input() position: 'top' | 'bottom' = 'top'
   @ViewChild('content') content: ElementRef
+  @ViewChild('message') message: ElementRef<HTMLElement>
   expanded = false
   timeout = null
+  contentId = `gn-ui-popup-alert-content-${nextContentId++}`
 
   get showDuration() {
     const chars = this.content.nativeElement.innerHTML.length
@@ -63,5 +68,26 @@ export class PopupAlertComponent implements OnInit {
       this.expanded = false
       this.changeDetector.detectChanges()
     }, this.showDuration)
+  }
+
+  collapse() {
+    clearTimeout(this.timeout)
+    this.expanded = false
+    this.changeDetector.detectChanges()
+  }
+
+  handlePointerLeave() {
+    if (this.expanded && !this.hasFocusWithin()) this.expandAndClose()
+  }
+
+  handleFocusOut(event: FocusEvent) {
+    const next = event.relatedTarget as Node | null
+    if (this.expanded && !this.message.nativeElement.contains(next))
+      this.expandAndClose()
+  }
+
+  private hasFocusWithin() {
+    const message = this.message?.nativeElement
+    return !!message && message.contains(message.ownerDocument.activeElement)
   }
 }

@@ -1,3 +1,10 @@
-<span #popoverContent>
+<span
+  #popoverContent
+  [attr.tabindex]="label ? 0 : null"
+  [attr.role]="label ? 'button' : null"
+  [attr.aria-label]="label || null"
+  (keydown.enter)="show()"
+  (keydown.space)="showWithSpace($event)"
+>
   <ng-content></ng-content>
 </span>

@@ -1,5 +1,6 @@
 <div class="h-full relative container">
   <div
+    #message
     class="pointer-events-auto absolute text-white flex flex-row p-2 rounded message"
     role="alert"
     [ngClass]="{
@@ -11,10 +12,28 @@
       'bg-blue-500': type === 'info',
     }"
     (mouseenter)="expand()"
-    (mouseleave)="expandAndClose()"
+    (mouseleave)="handlePointerLeave()"
+    (focusin)="expand()"
+    (focusout)="handleFocusOut($event)"
+    (keydown.escape)="collapse()"
   >
-    <ng-icon class="mr-2 shrink-0 select-none" [name]="icon"></ng-icon>
-    <div class="grow" #content [ngClass]="{ invisible: !expanded }">
+    <button
+      type="button"
+      class="mr-2 shrink-0 flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      [attr.aria-expanded]="expanded"
+      [attr.aria-controls]="contentId"
+      [attr.aria-label]="'ui.moreInfo' | translate"
+      (click)="expand()"
+      data-test="popupAlertToggle"
+    >
+      <ng-icon class="select-none" [name]="icon" aria-hidden="true"></ng-icon>
+    </button>
+    <div
+      class="grow"
+      #content
+      [id]="contentId"
+      [ngClass]="{ invisible: !expanded }"
+    >
       <ng-content></ng-content>
     </div>
   </div>

@@ -20,7 +20,7 @@ import {
   type ValidatorMapperKeys,
 } from '@geonetwork-ui/util/shared'
 import { CommonModule } from '@angular/common'
-import { TranslateDirective } from '@ngx-translate/core'
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { matInfoOutline } from '@ng-icons/material-icons/outline'
 
@@ -36,6 +36,7 @@ import { matInfoOutline } from '@ng-icons/material-icons/outline'
     ProgressBarComponent,
     MetadataQualityItemComponent,
     TranslateDirective,
+    TranslatePipe,
     NgIcon,
   ],
   providers: [

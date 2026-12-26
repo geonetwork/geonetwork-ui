@@ -14,7 +14,21 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core'
-import tippy, { Instance } from 'tippy.js'
+import tippy, { Instance, Plugin } from 'tippy.js'
+
+const hideOnEscape: Plugin = {
+  name: 'hideOnEscape',
+  defaultValue: true,
+  fn({ hide }) {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') hide()
+    }
+    return {
+      onShow: () => document.addEventListener('keydown', onKeyDown),
+      onHide: () => document.removeEventListener('keydown', onKeyDown),
+    }
+  },
+}
 
 @Component({
   selector: 'gn-ui-popover',
@@ -32,6 +46,8 @@ export class PopoverComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() content: string | TemplateRef<any>
   @Input() theme:
     'light' | 'light-border' | 'translucent' | 'material' | 'dark' | ''
+  /** Accessible name of the content, needed when it cannot take the focus by itself, e.g. an icon */
+  @Input() label: string
 
   private tippyInstance: Instance
   private view: EmbeddedViewRef<any>
@@ -57,6 +73,10 @@ export class PopoverComponent implements AfterViewInit, OnChanges, OnDestroy {
       content: this.getContent(),
       allowHTML: true,
       theme: this.theme,
+      interactive: true,
+      appendTo: () => document.body,
+      aria: { content: 'describedby', expanded: false },
+      plugins: [hideOnEscape],
     })
   }
 
@@ -73,6 +93,16 @@ export class PopoverComponent implements AfterViewInit, OnChanges, OnDestroy {
         this.tippyInstance.setContent(this.getContent())
       }
     }
+  }
+
+  show() {
+    this.tippyInstance?.show()
+  }
+
+  showWithSpace(event: Event) {
+    if (!this.label) return
+    event.preventDefault()
+    this.show()
   }
 
   ngOnDestroy(): void {
