@@ -37,6 +37,22 @@ describe('RecordPreviewFeedComponent', () => {
   it('abstract is stripped', () => {
     expect(component.abstract).toBe('abstract')
   })
+  it('keeps the favorite control out of the record link', () => {
+    fixture.componentRef.setInput('linkHref', '/dataset/abcd')
+    fixture.detectChanges()
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
+      '[data-test="recordLink"]'
+    )
+    expect(link.getAttribute('href')).toBe('/dataset/abcd')
+    expect(link.textContent.trim()).toBe('abcd')
+    expect(link.children.length).toBe(1)
+    expect(fixture.nativeElement.querySelectorAll('a').length).toBe(1)
+  })
+  it('does not put the abstract blocks in a paragraph', () => {
+    expect(
+      fixture.nativeElement.querySelector('p gn-ui-markdown-parser')
+    ).toBeNull()
+  })
   it('gives a text alternative to the download and map icons', () => {
     const transform = jest
       .spyOn(TranslatePipe.prototype, 'transform')
