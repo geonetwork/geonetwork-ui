@@ -30,7 +30,7 @@ describe('navigation', () => {
     cy.title().should('eq', 'Home | Datahub')
     waitForResults()
     cy.get('datahub-navigation-menu')
-      .contains('button', 'Organizations')
+      .contains('[data-cy="navigationTab"]', 'Organizations')
       .click(WITHOUT_SCROLLING)
     cy.title().should('eq', 'Organizations | Datahub')
     cy.visit('/search')
@@ -48,7 +48,7 @@ describe('navigation', () => {
     cy.step('should display the menu at the bottom of the screen')
     cy.get('datahub-navigation-menu .fixed')
       .should('be.visible')
-      .contains('button', 'Catalog')
+      .contains('[data-cy="navigationTab"]', 'Catalog')
       .click(WITHOUT_SCROLLING)
     cy.url().should('include', '/search')
 

@@ -19,12 +19,14 @@ it('gn-datahub', () => {
   cy.step('should display the search bar and header buttons')
   cy.get('gn-ui-fuzzy-search', { timeout: 6000 }) // we use a higher timeout because the web component takes a while to boot in dev mode
     .should('be.visible')
-  cy.get('datahub-navigation-menu').find('button').should('have.length', 3)
+  cy.get('datahub-navigation-menu')
+    .find('[data-cy="navigationTab"]')
+    .should('have.length', 3)
 
   cy.step('should use the language given in the attribute')
   cy.get('gn-datahub').invoke('attr', 'text-language', 'fr')
   cy.get('datahub-navigation-menu')
-    .find('button')
+    .find('[data-cy="navigationTab"]')
     .eq(1)
     .should('contain', 'Catalogue')
 
@@ -33,7 +35,7 @@ it('gn-datahub', () => {
   )
   cy.get('gn-datahub').invoke('removeAttr', 'text-language')
   cy.get('datahub-navigation-menu')
-    .find('button')
+    .find('[data-cy="navigationTab"]')
     .eq(1)
     .invoke('text')
     .invoke('trim')
@@ -48,7 +50,10 @@ it('gn-datahub', () => {
   cy.get('gn-ui-figure').should('have.length', 2)
 
   // navigate to organization & show results
-  cy.get('datahub-navigation-menu').find('button').eq(2).click({ force: true })
+  cy.get('datahub-navigation-menu')
+    .find('[data-cy="navigationTab"]')
+    .eq(2)
+    .click({ force: true })
   cy.get('gn-ui-organisations-filter').should('be.visible')
   cy.get('gn-ui-organisations')
     .find('gn-ui-organisation-preview')
@@ -59,7 +64,10 @@ it('gn-datahub', () => {
   cy.url().should('contain', '#/organisations')
 
   // navigate to search & show results
-  cy.get('datahub-navigation-menu').find('button').eq(1).click({ force: true })
+  cy.get('datahub-navigation-menu')
+    .find('[data-cy="navigationTab"]')
+    .eq(1)
+    .click({ force: true })
   cy.get('gn-ui-results-list').should('be.visible')
   cy.get('gn-ui-results-list gn-ui-results-list-item').should(
     'have.length.above',
@@ -128,7 +136,7 @@ it('gn-datahub keyword filter', () => {
   })
   cy.visit('/webcomponents/gn-datahub.html')
   cy.get('datahub-navigation-menu', { timeout: 6000 })
-    .find('button')
+    .find('[data-cy="navigationTab"]')
     .eq(1)
     .click({ force: true })
 

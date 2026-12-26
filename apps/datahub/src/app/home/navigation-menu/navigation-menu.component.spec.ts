@@ -72,9 +72,15 @@ describe('NavigationMenuComponent', () => {
     it('is a navigation landmark', () => {
       expect(fixture.nativeElement.getAttribute('role')).toBe('navigation')
     })
+    it('makes the tabs links, as they change page', () => {
+      const tabs: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('[data-cy="navigationTab"]')
+      )
+      expect(tabs.map((tab) => tab.tagName)).toEqual(['A', 'A', 'A'])
+    })
     it('marks the tab of the current page', () => {
       const tabs: HTMLElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll('button')
+        fixture.nativeElement.querySelectorAll('[data-cy="navigationTab"]')
       )
       expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual([
         null,

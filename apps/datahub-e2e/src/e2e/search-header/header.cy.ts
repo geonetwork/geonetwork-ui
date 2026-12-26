@@ -16,16 +16,18 @@ describe('header', () => {
     ).should('be.visible')
 
     cy.step('should hide the navigation menu when scrolling down')
-    cy.get('datahub-navigation-menu').find('button').as('menuButtons')
-    cy.get('@menuButtons').eq(0).should('be.visible')
+    cy.get('datahub-navigation-menu')
+      .find('[data-cy="navigationTab"]')
+      .as('menuTabs')
+    cy.get('@menuTabs').eq(0).should('be.visible')
     cy.scrollTo(0, 1000)
-    cy.get('@menuButtons').eq(0).should('not.be.visible')
+    cy.get('@menuTabs').eq(0).should('not.be.visible')
 
     const pages = ['/news', '/search', '/organisations']
     pages.forEach((page, i) => {
       cy.visit('/')
       cy.step(`should open the ${page} page from the navigation menu`)
-      cy.get('@menuButtons').eq(i).click(withoutScrolling)
+      cy.get('@menuTabs').eq(i).click(withoutScrolling)
       cy.url().should('include', page)
     })
   })

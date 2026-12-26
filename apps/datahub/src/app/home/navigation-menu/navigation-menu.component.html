@@ -11,21 +11,22 @@
 
 <ng-template #tabLinksButtons>
   @for (l of tabLinks; track l) {
-    <button
+    <a
       [routerLink]="l.link"
       [ngClass]="
         (activeLink$ | async).link === l.link
           ? 'decoration-primary'
           : 'decoration-transparent hover:decoration-primary transition-colors'
       "
-      class="py-4 uppercase truncate underline decoration-4 underline-offset-[19px]"
+      class="py-4 uppercase truncate text-center underline decoration-4 underline-offset-[19px]"
       [attr.aria-current]="
         (activeLink$ | async).link === l.link ? 'page' : null
       "
       [style.color]="foregroundColor"
+      data-cy="navigationTab"
       translate
     >
       {{ l.label }}
-    </button>
+    </a>
   }
 </ng-template>

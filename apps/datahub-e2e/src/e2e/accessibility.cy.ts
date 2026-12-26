@@ -7,18 +7,13 @@ describe('accessibility', () => {
       'have.length.gt',
       0
     )
-    cy.checkAccessibility(['button-name'])
+    cy.checkAccessibility()
   })
 
   it('should not add issues to the search page', () => {
     cy.visit('/search')
     cy.get('gn-ui-results-list-item').should('have.length', 10)
-    cy.checkAccessibility([
-      'aria-valid-attr-value',
-      'button-name',
-      'color-contrast',
-      'nested-interactive',
-    ])
+    cy.checkAccessibility()
   })
 
   it('should not add issues to the record page', () => {
@@ -28,11 +23,7 @@ describe('accessibility', () => {
     cy.checkAccessibility([
       'aria-progressbar-name',
       'aria-tab-name',
-      'aria-valid-attr-value',
-      'button-name',
-      'color-contrast',
       'image-alt',
-      'label',
       'scrollable-region-focusable',
     ])
   })
@@ -40,11 +31,6 @@ describe('accessibility', () => {
   it('should not add issues to the organizations page', () => {
     cy.visit('/organisations')
     cy.get('gn-ui-organisation-preview').should('have.length.gt', 0)
-    cy.checkAccessibility([
-      'aria-valid-attr-value',
-      'button-name',
-      'color-contrast',
-      'label',
-    ])
+    cy.checkAccessibility()
   })
 })

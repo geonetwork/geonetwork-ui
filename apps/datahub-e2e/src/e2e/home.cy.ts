@@ -7,7 +7,7 @@ describe('home', () => {
 
     cy.step('should select the right tab')
     cy.get('datahub-navigation-menu')
-      .find('button')
+      .find('[data-cy="navigationTab"]')
       .eq(0)
       .should('have.class', 'decoration-primary')
 
@@ -43,12 +43,12 @@ describe('home', () => {
 
     cy.visit('/')
     cy.step('should open the search page from the datasets figure')
-    cy.get('[href="/search"]').click()
+    cy.get('datahub-key-figures [href="/search"]').click()
     cy.url().should('include', '/search')
 
     cy.visit('/')
     cy.step('should open the organizations page from the organizations figure')
-    cy.get('[href="/organisations"]').click()
+    cy.get('datahub-key-figures [href="/organisations"]').click()
     cy.url().should('include', '/organisations')
   })
 

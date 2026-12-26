@@ -68,7 +68,7 @@ describe('datasets', () => {
 
     cy.step('should select the right tab')
     cy.get('datahub-navigation-menu')
-      .find('button')
+      .find('[data-cy="navigationTab"]')
       .eq(1)
       .should('have.class', 'decoration-primary')
 

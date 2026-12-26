@@ -33,7 +33,7 @@ describe('organizations', () => {
   it('should list the organizations', () => {
     cy.step('should select the right tab')
     cy.get('datahub-navigation-menu')
-      .find('button')
+      .find('[data-cy="navigationTab"]')
       .eq(2)
       .should('have.class', 'decoration-primary')
 
