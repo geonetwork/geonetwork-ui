@@ -150,306 +150,253 @@ export function evaluate(expression: string): {
   return evaluateInternal(trimmedExpression, context)
 }
 
+interface ParserState {
+  expression: string
+  pos: number
+  symbol: string | null
+  evaluator: ExpressionEvaluator
+  context: CompilationContext
+}
+
+/**
+ * A rule reads one element at the current position. It returns:
+ * - `false` if this position is not for it: the next rule is tried
+ * - `true` if it did read something: parsing goes on from the new position
+ * - an error message: parsing stops there
+ */
+type ParserRule = (state: ParserState) => boolean | string
+
+const LETTER = /[a-zA-Z]/
+const DIGIT = /[0-9]/
+
+const startsWith = ({ expression, pos }: ParserState, token: string) =>
+  readNext(expression, pos, token.length) === token
+
+function readWhile(state: ParserState, pattern: RegExp): string {
+  const start = state.pos
+  while (
+    state.pos < state.expression.length &&
+    pattern.test(readNext(state.expression, state.pos))
+  ) {
+    state.pos++
+  }
+  return state.expression.substring(start, state.pos)
+}
+
+function compile(
+  expression: string,
+  context: CompilationContext
+): ExpressionEvaluator {
+  return evaluateInternal(expression, context).evaluator
+}
+
+function compileOperand(
+  state: ParserState,
+  operator: string
+): ExpressionEvaluator {
+  const operand = readUntilNextOperator(state.expression, state.pos, operator)
+  state.pos += operand.length
+  return compile(operand, state.context)
+}
+
+const endReachedBefore = (what: string) =>
+  `Reached end of expression before finding ${what}`
+
+function readWhitespace(state: ParserState) {
+  if (!/\s/.test(readNext(state.expression, state.pos))) return false
+  state.pos++
+  return true
+}
+
+function readBooleanLiteral(state: ParserState) {
+  const literal = ['true', 'false'].find((token) => startsWith(state, token))
+  if (!literal) return false
+  state.pos += literal.length
+  state.evaluator = () => literal === 'true'
+  return true
+}
+
+function readSymbol(state: ParserState) {
+  const name = readWhile(state, LETTER)
+  if (!name) return false
+  state.symbol = name
+  return true
+}
+
+// no support for arguments for now (not needed)
+function readFunctionCall(state: ParserState) {
+  if (!state.symbol || !startsWith(state, TOKEN_FUNCTION_CALL_START))
+    return false
+  state.pos++
+  if (!startsWith(state, TOKEN_FUNCTION_CALL_END)) {
+    return `Expected token '${TOKEN_FUNCTION_CALL_END}' at position ${state.pos}, got '${readNext(state.expression, state.pos)}' instead`
+  }
+  state.pos++
+  state.evaluator = getFunctionEvaluator(state.symbol, state.context)
+  state.symbol = null
+  return true
+}
+
+const hasOwn = (target: object, key: string) =>
+  Object.prototype.hasOwnProperty.call(target, key)
+
+function readPropertyAccess(state: ParserState) {
+  if (!state.symbol || !startsWith(state, TOKEN_PROPERTY_ACCESS)) return false
+  state.pos++
+  const property = readWhile(state, LETTER)
+  if (!property) {
+    return `Expected a property name after '${TOKEN_PROPERTY_ACCESS}' at position ${state.pos}, got '${readNext(state.expression, state.pos)}' instead`
+  }
+  const variable = state.symbol
+  state.evaluator = ({ globals }) =>
+    hasOwn(globals, variable) && hasOwn(globals[variable], property)
+      ? globals[variable][property]
+      : undefined
+  state.symbol = null
+  return true
+}
+
+// we have a symbol but did not do either function call or property access => error
+function rejectLoneSymbol({ symbol, expression, pos }: ParserState) {
+  return symbol
+    ? `Expected a function call or property access after symbol '${symbol}' at position ${pos}, got '${readNext(expression, pos)}' instead`
+    : false
+}
+
+function readGroup(state: ParserState) {
+  if (!startsWith(state, TOKEN_GROUP_START)) return false
+  state.pos++
+  const group = readUntil(state.expression, state.pos, TOKEN_GROUP_END)
+  if (group === null)
+    return endReachedBefore(`expected token '${TOKEN_GROUP_END}'`)
+  state.pos += group.length + 1
+  state.evaluator = compile(group, state.context)
+  return true
+}
+
+function readComparison(state: ParserState) {
+  const operator = TOKEN_OPERATOR_LOGICAL.find((token) =>
+    startsWith(state, token)
+  )
+  if (!operator) return false
+  state.pos += operator.length
+  const isEqual = operator === '=='
+  const left = state.evaluator
+  const right = compileOperand(state, operator)
+  state.evaluator = (context) => (left(context) == right(context)) === isEqual
+  return true
+}
+
+function readBooleanOperator(state: ParserState) {
+  const operator = TOKEN_OPERATOR_BOOLEAN.find((token) =>
+    startsWith(state, token)
+  )
+  if (!operator) return false
+  state.pos += operator.length
+  const left = state.evaluator
+  const right = compileOperand(state, operator)
+  state.evaluator =
+    operator === '&&'
+      ? (context) => Boolean(left(context) && right(context))
+      : (context) => Boolean(left(context) || right(context))
+  return true
+}
+
+function readNot(state: ParserState) {
+  if (!startsWith(state, TOKEN_OPERATOR_NOT)) return false
+  state.pos++
+  const operand = compileOperand(state, TOKEN_OPERATOR_NOT)
+  state.evaluator = (context) => !operand(context)
+  return true
+}
+
+function readTernary(state: ParserState) {
+  if (!startsWith(state, TOKEN_OPERATOR_TERNARY_FIRST)) return false
+  state.pos++
+  const ifTrueExpression = readUntil(
+    state.expression,
+    state.pos,
+    TOKEN_OPERATOR_TERNARY_SECOND
+  )
+  if (ifTrueExpression === null)
+    return endReachedBefore(`expected token '${TOKEN_OPERATOR_TERNARY_SECOND}'`)
+  state.pos += ifTrueExpression.length + 1
+  const condition = state.evaluator
+  const ifTrue = compile(ifTrueExpression, state.context)
+  const ifFalse = compileOperand(state, TOKEN_OPERATOR_TERNARY_FIRST)
+  state.evaluator = (context) =>
+    condition(context) ? ifTrue(context) : ifFalse(context)
+  return true
+}
+
+function readStringLiteral(state: ParserState) {
+  const quote = TOKEN_STRING_LITERAL.find((token) => startsWith(state, token))
+  if (!quote) return false
+  state.pos++
+  const literal = readUntil(state.expression, state.pos, quote)
+  if (literal === null)
+    return endReachedBefore(
+      `corresponding closing token ${quote} for string literal`
+    )
+  state.pos += literal.length + 1
+  state.evaluator = () => literal
+  return true
+}
+
+function readNumberLiteral(state: ParserState) {
+  const literal = readWhile(state, DIGIT)
+  if (!literal) return false
+  const value = parseInt(literal, 10)
+  state.evaluator = () => value
+  return true
+}
+
+function rejectUnknown({ expression, pos }: ParserState) {
+  return `Unexpected character '${readNext(expression, pos)}' at position ${pos}`
+}
+
+const PARSER_RULES: ParserRule[] = [
+  readWhitespace,
+  readBooleanLiteral,
+  readSymbol,
+  readFunctionCall,
+  readPropertyAccess,
+  rejectLoneSymbol,
+  readGroup,
+  readComparison,
+  readBooleanOperator,
+  readNot,
+  readTernary,
+  readStringLiteral,
+  readNumberLiteral,
+  rejectUnknown,
+]
+
+function applyRules(state: ParserState): boolean | string {
+  for (const rule of PARSER_RULES) {
+    const result = rule(state)
+    if (result !== false) return result
+  }
+  return false
+}
+
 function evaluateInternal(
   expression: string,
-  currentContext: CompilationContext
+  context: CompilationContext
 ): { evaluator: ExpressionEvaluator; errors: string[] } {
-  let pos = 0
-  let currentSymbol = null
-  let currentEvaluator: ExpressionEvaluator = () => undefined
-
-  while (pos < expression.length) {
-    const isWhitespace = /\s/.test(readNext(expression, pos))
-    if (isWhitespace) {
-      pos++
-      continue
-    }
-
-    // BOOLEAN LITERAL
-    const isBooleanLiteral =
-      readNext(expression, pos, 4) === 'true' ||
-      readNext(expression, pos, 5) === 'false'
-    if (isBooleanLiteral) {
-      const literal = readNext(expression, pos, 4) === 'true' ? 'true' : 'false'
-      pos += literal.length
-      const booleanLiteral = literal === 'true'
-      currentEvaluator = () => booleanLiteral
-      continue
-    }
-
-    // SYMBOL (NAME)
-    const isSymbol = /[a-zA-Z]/.test(readNext(expression, pos))
-    if (isSymbol) {
-      currentSymbol = ''
-      while (pos < expression.length) {
-        if (!/[a-zA-Z]/.test(readNext(expression, pos))) {
-          break
-        }
-        currentSymbol += readNext(expression, pos)
-        pos++
-      }
-      continue
-    }
-
-    // FUNCTION CALL
-    const isFunctionCall =
-      currentSymbol && readNext(expression, pos) === TOKEN_FUNCTION_CALL_START
-    if (isFunctionCall) {
-      pos++
-      // no support for arguments for now (not needed)
-      if (readNext(expression, pos) !== TOKEN_FUNCTION_CALL_END) {
-        currentContext.errors.push(
-          `Expected token '${TOKEN_FUNCTION_CALL_END}' at position ${pos}, got '${readNext(expression, pos)}' instead`
-        )
-        break
-      }
-      pos++
-      currentEvaluator = getFunctionEvaluator(currentSymbol, currentContext)
-      currentSymbol = null
-      continue
-    }
-
-    // PROPERTY ACCESS (single level)
-    const isPropertyAccess =
-      currentSymbol && readNext(expression, pos) === TOKEN_PROPERTY_ACCESS
-    if (isPropertyAccess) {
-      pos++
-      if (!/[a-zA-Z]/.test(readNext(expression, pos))) {
-        currentContext.errors.push(
-          `Expected a property name after '${TOKEN_PROPERTY_ACCESS}' at position ${pos}, got '${readNext(expression, pos)}' instead`
-        )
-        break
-      }
-      let propertyName = ''
-      while (pos < expression.length) {
-        if (!/[a-zA-Z]/.test(readNext(expression, pos))) {
-          break
-        }
-        propertyName += readNext(expression, pos)
-        pos++
-      }
-      const variableName = currentSymbol
-      currentEvaluator = (context) => {
-        if (
-          !Object.prototype.hasOwnProperty.call(context.globals, variableName)
-        ) {
-          return undefined
-        }
-        if (
-          !Object.prototype.hasOwnProperty.call(
-            context.globals[variableName],
-            propertyName
-          )
-        ) {
-          return undefined
-        }
-        return context.globals[variableName][propertyName]
-      }
-      currentSymbol = null
-      continue
-    }
-
-    // we have a symbol but did not do either function call or property access => error
-    if (currentSymbol) {
-      currentContext.errors.push(
-        `Expected a function call or property access after symbol '${currentSymbol}' at position ${pos}, got '${readNext(expression, pos)}' instead`
-      )
+  const state: ParserState = {
+    expression,
+    pos: 0,
+    symbol: null,
+    evaluator: () => undefined,
+    context,
+  }
+  while (state.pos < expression.length) {
+    const result = applyRules(state)
+    if (typeof result === 'string') {
+      context.errors.push(result)
       break
     }
-
-    // GROUP OPERATOR
-    const isGroupStart = readNext(expression, pos) === TOKEN_GROUP_START
-    if (isGroupStart) {
-      pos++
-      const groupExpression = readUntil(expression, pos, TOKEN_GROUP_END)
-      if (groupExpression === null) {
-        currentContext.errors.push(
-          `Reached end of expression before finding expected token '${TOKEN_GROUP_END}'`
-        )
-        break
-      }
-      pos += groupExpression.length + 1
-      currentEvaluator = evaluateInternal(
-        groupExpression,
-        currentContext
-      ).evaluator
-      continue
-    }
-
-    // LOGICAL OPERATORS
-    const isLogicalOperator = TOKEN_OPERATOR_LOGICAL.some(
-      (token) => readNext(expression, pos, token.length) === token
-    )
-    if (isLogicalOperator) {
-      const matchingOperator = TOKEN_OPERATOR_LOGICAL.find(
-        (token) => readNext(expression, pos, token.length) === token
-      )
-      const isEqual = matchingOperator.startsWith('=')
-      pos += matchingOperator.length
-      const comparedEvaluator = currentEvaluator
-      const comparedToExpression = readUntilNextOperator(
-        expression,
-        pos,
-        matchingOperator
-      )
-      pos += comparedToExpression.length
-      const comparedToEvaluator = evaluateInternal(
-        comparedToExpression,
-        currentContext
-      ).evaluator
-
-      currentEvaluator = (context) => {
-        return (
-          (comparedEvaluator(context) == comparedToEvaluator(context)) ===
-          isEqual
-        )
-      }
-      continue
-    }
-
-    // BOOLEAN OPERATORS
-    const isBooleanOperator = TOKEN_OPERATOR_BOOLEAN.some(
-      (token) => readNext(expression, pos, token.length) === token
-    )
-    if (isBooleanOperator) {
-      const matchingOperator = TOKEN_OPERATOR_BOOLEAN.find(
-        (token) => readNext(expression, pos, token.length) === token
-      )
-      const isAnd = matchingOperator === '&&'
-      pos += matchingOperator.length
-      const leftEvaluator = currentEvaluator
-      const rightExpression = readUntilNextOperator(
-        expression,
-        pos,
-        matchingOperator
-      )
-      pos += rightExpression.length
-      const rightEvaluator = evaluateInternal(
-        rightExpression,
-        currentContext
-      ).evaluator
-
-      currentEvaluator = (context) => {
-        return isAnd
-          ? Boolean(leftEvaluator(context) && rightEvaluator(context))
-          : Boolean(leftEvaluator(context) || rightEvaluator(context))
-      }
-      continue
-    }
-
-    // PREFIX OPERATORS
-    const isNotOperator = readNext(expression, pos) === TOKEN_OPERATOR_NOT
-    if (isNotOperator) {
-      pos++
-      const operandExpression = readUntilNextOperator(
-        expression,
-        pos,
-        TOKEN_OPERATOR_NOT
-      )
-      pos += operandExpression.length
-      const operandEvaluator = evaluateInternal(
-        operandExpression,
-        currentContext
-      ).evaluator
-
-      currentEvaluator = (context) => {
-        return !operandEvaluator(context)
-      }
-      continue
-    }
-
-    // TERNARY OPERATOR
-    const isTernary = readNext(expression, pos) === TOKEN_OPERATOR_TERNARY_FIRST
-    if (isTernary) {
-      if (!currentEvaluator) {
-        currentContext.errors.push(
-          `Expected an expression before '${TOKEN_OPERATOR_TERNARY_FIRST}' at position ${pos} but could not find any`
-        )
-        break
-      }
-      pos++
-      const ifTrueExpression = readUntil(
-        expression,
-        pos,
-        TOKEN_OPERATOR_TERNARY_SECOND
-      )
-      if (ifTrueExpression === null) {
-        currentContext.errors.push(
-          `Reached end of expression before finding expected token '${TOKEN_OPERATOR_TERNARY_SECOND}'`
-        )
-        break
-      }
-      pos += ifTrueExpression.length + 1
-
-      const ifFalseExpression = readUntilNextOperator(
-        expression,
-        pos,
-        TOKEN_OPERATOR_TERNARY_FIRST
-      )
-      pos += ifFalseExpression.length
-
-      const conditionEvaluator = currentEvaluator
-      const ifTrueEvaluator = evaluateInternal(
-        ifTrueExpression,
-        currentContext
-      ).evaluator
-      const ifFalseEvaluator = evaluateInternal(
-        ifFalseExpression,
-        currentContext
-      ).evaluator
-      currentEvaluator = (context) => {
-        if (conditionEvaluator(context)) {
-          return ifTrueEvaluator(context)
-        }
-        return ifFalseEvaluator(context)
-      }
-      continue
-    }
-
-    // STRING LITERAL
-    const isStringLiteral = TOKEN_STRING_LITERAL.some(
-      (token) => readNext(expression, pos) === token
-    )
-    if (isStringLiteral) {
-      const openingToken = readNext(expression, pos)
-      pos++
-      const literal = readUntil(expression, pos, openingToken)
-      if (literal === null) {
-        currentContext.errors.push(
-          `Reached end of expression before finding corresponding closing token ${openingToken} for string literal`
-        )
-        break
-      }
-      pos += literal.length + 1
-      currentEvaluator = () => literal
-      continue
-    }
-
-    // NUMBER LITERAL
-    const isNumberLiteral = /[0-9]/.test(readNext(expression, pos))
-    if (isNumberLiteral) {
-      let literal = ''
-      while (pos < expression.length) {
-        if (!/[0-9]/.test(readNext(expression, pos))) {
-          break
-        }
-        literal += readNext(expression, pos)
-        pos++
-      }
-      const numberLiteral = parseInt(literal, 10)
-      currentEvaluator = () => numberLiteral
-      continue
-    }
-
-    // could not figure out what that was: leave
-    currentContext.errors.push(
-      `Unexpected character '${readNext(expression, pos)}' at position ${pos}`
-    )
-    break
   }
-
-  return {
-    evaluator: currentEvaluator,
-    errors: currentContext.errors,
-  }
+  return { evaluator: state.evaluator, errors: context.errors }
 }
