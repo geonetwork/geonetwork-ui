@@ -1,4 +1,7 @@
 describe('header', () => {
+  // the header moves when the page scrolls, and the click would miss the button
+  const withoutScrolling = { scrollBehavior: false } as const
+
   const search = (text: string) =>
     cy.get('gn-ui-fuzzy-search').find('input').type(`{selectall}{del}${text}`)
 
@@ -23,7 +26,7 @@ describe('header', () => {
     pages.forEach((page, i) => {
       cy.visit('/')
       cy.step(`should open the ${page} page from the navigation menu`)
-      cy.get('@menuButtons').eq(i).click()
+      cy.get('@menuButtons').eq(i).click(withoutScrolling)
       cy.url().should('include', page)
     })
   })
@@ -79,7 +82,9 @@ describe('header', () => {
     )
     search('velo')
     cy.get('mat-option').should('have.length', 1)
-    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').click()
+    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').click(
+      withoutScrolling
+    )
     cy.get('gn-ui-fuzzy-search').find('input').should('have.value', '')
     cy.url().should('include', '/news')
 
@@ -88,11 +93,13 @@ describe('header', () => {
     cy.get('mat-option').should('have.length', 1)
     cy.get(
       'gn-ui-fuzzy-search [data-test="autocomplete-submit-btn"] button'
-    ).click()
+    ).click(withoutScrolling)
     shouldShowSearchResults()
 
     cy.step('should display all the records again when clearing the search')
-    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').click()
+    cy.get('gn-ui-fuzzy-search [data-test="clear-btn"] button').click(
+      withoutScrolling
+    )
     cy.get('gn-ui-record-preview-row').should('have.length.gt', 1)
 
     cy.step('should display the results and close suggestions on enter')
