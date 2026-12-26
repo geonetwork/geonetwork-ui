@@ -286,7 +286,7 @@ export class MapViewComponent implements AfterViewInit {
       return of([])
     }),
     tap((styles) => {
-      if (this._styleFromConfig && this._styleFromConfig <= styles.length) {
+      if (this._styleFromConfig && this._styleFromConfig < styles.length) {
         this.selectedStyleId$.next(this._styleFromConfig)
       } else {
         this.selectedStyleId$.next(0)
@@ -325,7 +325,8 @@ export class MapViewComponent implements AfterViewInit {
       isWmsStyleMode && Array.isArray(styles)
         ? (styles[styleIdx] as LayerStyle)?.name
         : undefined
-    )
+    ),
+    distinctUntilChanged()
   )
 
   selectedLink$ = combineLatest([
@@ -337,6 +338,7 @@ export class MapViewComponent implements AfterViewInit {
     map(([src, styles, styleIdx, isWmsStyleMode]) =>
       !isWmsStyleMode && styles.length ? styles[styleIdx] : src
     ),
+    distinctUntilChanged(),
     shareReplay(1)
   )
 
@@ -362,6 +364,7 @@ export class MapViewComponent implements AfterViewInit {
       }
       return of('')
     }),
+    distinctUntilChanged(),
     shareReplay(1)
   )
 
