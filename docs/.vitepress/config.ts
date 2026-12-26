@@ -143,6 +143,7 @@ function sidebarForDevelopers() {
         { text: 'Routing', link: '/developers/routing' },
         { text: 'State management', link: '/developers/state-management' },
         { text: 'Testing', link: '/developers/testing' },
+        { text: 'Code quality', link: '/developers/code-quality' },
         { text: 'Writing components', link: '/developers/writing-components' },
       ],
     },
