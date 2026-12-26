@@ -130,7 +130,9 @@
             <gn-ui-sortable-list
               [items]="attribute.values"
               [elementTemplate]="valueTemplate"
-              (itemsOrderChange)="updateAttribute(index, { values: $event })"
+              (itemsOrderChange)="
+                updateAttribute(index, { values: $any($event) })
+              "
               data-test="feature-catalog-attribute-value-list"
             ></gn-ui-sortable-list>
             <ng-template

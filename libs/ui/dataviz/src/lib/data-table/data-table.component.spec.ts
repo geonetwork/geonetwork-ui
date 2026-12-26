@@ -1,4 +1,3 @@
-import { ChangeDetectionStrategy } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatSort } from '@angular/material/sort'
 import {
@@ -44,11 +43,7 @@ describe('DataTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [provideI18n()],
-    })
-      .overrideComponent(DataTableComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {

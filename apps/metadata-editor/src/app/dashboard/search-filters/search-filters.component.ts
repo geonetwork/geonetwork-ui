@@ -37,7 +37,7 @@ import {
     }),
   ],
   templateUrl: './search-filters.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./search-filters.component.css'],
 })
 export class SearchFiltersComponent implements OnInit {

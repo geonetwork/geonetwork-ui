@@ -51,7 +51,7 @@ import {
     NgIconComponent,
     ButtonComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({
       iconoirNavArrowDown,

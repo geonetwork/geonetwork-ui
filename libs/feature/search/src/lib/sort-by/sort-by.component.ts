@@ -26,7 +26,7 @@ interface SortChoice {
   selector: 'gn-ui-sort-by',
   templateUrl: './sort-by.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, DropdownSelectorComponent, TranslatePipe],
 })
 export class SortByComponent implements OnInit {

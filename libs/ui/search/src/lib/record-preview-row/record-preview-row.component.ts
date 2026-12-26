@@ -19,7 +19,7 @@ import { RecordPreviewComponent } from '../record-preview/record-preview.compone
 export class RecordPreviewRowComponent extends RecordPreviewComponent {
   protected elementRef: ElementRef
 
-  size = 'L'
+  size: 'L' | 'S' = 'L'
   constructor() {
     const elementRef = inject(ElementRef)
 

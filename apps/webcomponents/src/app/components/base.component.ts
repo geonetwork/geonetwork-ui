@@ -39,7 +39,7 @@ export const DefaultProviders = [
 @Component({
   selector: 'wc-base',
   template: `<div></div>`,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class BaseComponent implements OnChanges, OnInit {

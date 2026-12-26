@@ -20,7 +20,7 @@ import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
     }),
   ],
   templateUrl: './page-error.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './page-error.component.css',
 })
 export class PageErrorComponent {}

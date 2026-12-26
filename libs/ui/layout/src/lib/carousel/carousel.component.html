@@ -5,5 +5,7 @@
 </div>
 <gn-ui-pagination-dots
   [containerClass]="'absolute ' + stepsContainerClass"
-  [listComponent]="this"
+  [currentPage]="currentPage"
+  [pagesCount]="pagesCount"
+  (pageChange)="goToPage($event)"
 ></gn-ui-pagination-dots>

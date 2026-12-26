@@ -65,7 +65,7 @@ import { Observable, of, take } from 'rxjs'
     CheckboxComponent,
     ButtonComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideIcons({ iconoirUser, iconoirLock, iconoirTranslate, matMoreVert }),
   ],

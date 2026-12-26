@@ -9,7 +9,7 @@ import { FORMATS, getFormatName } from './md-formats'
   selector: 'gn-ui-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class AppComponent {
@@ -36,7 +36,7 @@ export class AppComponent {
   onRecordNativeReceived(record: CatalogRecord) {
     this.formComponent.record = record
   }
-  onFileSelect(event: InputEvent) {
+  onFileSelect(event: Event) {
     const files = (event.target as HTMLInputElement).files
     if (files.length === 0) {
       console.warn('no file selected')

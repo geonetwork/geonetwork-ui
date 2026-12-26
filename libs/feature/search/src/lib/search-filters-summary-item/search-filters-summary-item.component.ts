@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   Input,
   OnInit,
@@ -41,7 +42,7 @@ interface DisplayedValue {
   standalone: true,
   imports: [CommonModule, BadgeComponent],
   templateUrl: './search-filters-summary-item.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./search-filters-summary-item.component.css'],
 })
 export class SearchFiltersSummaryItemComponent implements OnInit {
@@ -50,6 +51,7 @@ export class SearchFiltersSummaryItemComponent implements OnInit {
   private fieldsService = inject(FieldsService)
   private dateService = inject(DateService)
   private translate = inject(TranslateService)
+  private changeDetector = inject(ChangeDetectorRef)
 
   @Input() fieldName: string
   fieldType: FieldType
@@ -78,15 +80,17 @@ export class SearchFiltersSummaryItemComponent implements OnInit {
   translateLabel() {
     const labelKey = `search.filters.summaryLabel.${this.fieldName}`
     const fallbackKey = `search.filters.${this.fieldName}`
-    this.translate.get(labelKey).subscribe((value: string) => {
-      if (value === labelKey) {
-        this.translate.get(fallbackKey).subscribe((fallbackValue: string) => {
-          this.translatedLabel = fallbackValue
-        })
-      } else {
-        this.translatedLabel = value
-      }
-    })
+    this.translate
+      .get(labelKey)
+      .pipe(
+        switchMap((label: string) =>
+          label === labelKey ? this.translate.get(fallbackKey) : of(label)
+        )
+      )
+      .subscribe((label: string) => {
+        this.translatedLabel = label
+        this.changeDetector.markForCheck()
+      })
   }
 
   getReadableValues(fieldValues: FieldValue[] | DateRange[]): DisplayedValue[] {

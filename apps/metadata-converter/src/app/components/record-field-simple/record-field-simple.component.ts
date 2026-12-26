@@ -16,10 +16,10 @@ type ValueModel = string | URL | Date | number
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class RecordFieldSimpleComponent {
+export class RecordFieldSimpleComponent<T extends ValueModel = ValueModel> {
   @Input() label: string
-  @Input() fieldValue: ValueModel
-  @Output() fieldValueChange = new EventEmitter<ValueModel>()
+  @Input() fieldValue: T
+  @Output() fieldValueChange = new EventEmitter<T>()
   @Input() readonly = false
   @Input() type: 'text' | 'rich' | 'url' | 'date' | 'number' = 'text'
   @Input() options?: string[]
@@ -28,6 +28,9 @@ export class RecordFieldSimpleComponent {
     map(() => undefined)
   )
 
+  get dateValue() {
+    return this.fieldValue as Date
+  }
   get hasOptions() {
     return Array.isArray(this.options)
   }
@@ -50,30 +53,30 @@ export class RecordFieldSimpleComponent {
     return !this.hasOptions && !this.isMissing && this.type === 'number'
   }
 
-  toDate(date: string) {
-    return new Date(date)
+  toDate(date: string): T {
+    return new Date(date) as T
   }
 
-  toURL(url: string) {
-    return new URL(url, window.location.toString())
+  toURL(url: string): T {
+    return new URL(url, window.location.toString()) as T
   }
 
-  toNumber(number: string) {
-    return parseFloat(number) || 0
+  toNumber(number: string): T {
+    return (parseFloat(number) || 0) as T
   }
 
   addValue() {
     switch (this.type) {
       case 'url':
-        this.fieldValue = new URL('', window.location.toString())
+        this.fieldValue = new URL('', window.location.toString()) as T
         break
       case 'date':
-        this.fieldValue = new Date()
+        this.fieldValue = new Date() as T
         break
       case 'rich':
       case 'text':
       default:
-        this.fieldValue = ''
+        this.fieldValue = '' as T
     }
     this.fieldValueChange.emit(this.fieldValue)
   }

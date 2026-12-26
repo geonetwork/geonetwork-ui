@@ -90,9 +90,9 @@ export class GpfApiDlComponent implements OnInit {
     format: GpfApiDlTermBucket[]
     category: GpfApiDlTermBucket[]
   }
-  bucketPromisesZone: Choice[]
-  bucketPromisesFormat: Choice[]
-  bucketPromisesCrs: Choice[]
+  bucketPromisesZone: Choice<string>[]
+  bucketPromisesFormat: Choice<string>[]
+  bucketPromisesCrs: Choice<string>[]
 
   @Input() set apiLink(value: DatasetServiceDistribution) {
     this.apiBaseUrl = value ? value.url.href : undefined

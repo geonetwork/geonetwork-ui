@@ -40,7 +40,7 @@ export type ResultsListShowMoreStrategy = 'auto' | 'button' | 'none'
   templateUrl: './results-list.container.component.html',
   styleUrls: ['./results-list.container.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ResultsListComponent,

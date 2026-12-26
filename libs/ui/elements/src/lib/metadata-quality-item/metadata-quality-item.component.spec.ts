@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MetadataQualityItemComponent } from './metadata-quality-item.component'
 import { By } from '@angular/platform-browser'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('MetadataQualityInfoComponent', () => {
@@ -15,11 +14,7 @@ describe('MetadataQualityInfoComponent', () => {
           fallbackLang: null,
         }),
       ],
-    })
-      .overrideComponent(MetadataQualityItemComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {

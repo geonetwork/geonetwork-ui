@@ -16,7 +16,7 @@ import {
 } from '@angular/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { SearchFacade } from '../state/search.facade'
-import { FieldAvailableValue, FieldValue } from '../utils/service/fields'
+import { Choice } from '@geonetwork-ui/ui/inputs'
 import { SearchService } from '../utils/service/search.service'
 import { FieldsService } from '../utils/service/fields.service'
 import {
@@ -35,7 +35,7 @@ marker('search.filters.recordKind.reuse')
   templateUrl: './results-hits.container.component.html',
   styleUrls: ['./results-hits.container.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     ResultsHitsNumberComponent,
@@ -49,8 +49,8 @@ export class ResultsHitsContainerComponent implements OnInit {
 
   @Input() displayRecordKindFilter = true
   fieldName = 'recordKind'
-  filterChoices$: Observable<FieldAvailableValue[]>
-  selected$: Observable<FieldValue[]>
+  filterChoices$: Observable<Choice<string>[]>
+  selected$: Observable<string[]>
 
   ngOnInit() {
     this.selected$ = this.searchFacade.searchFilters$.pipe(
@@ -61,11 +61,11 @@ export class ResultsHitsContainerComponent implements OnInit {
       filter((selected) => !!selected),
       startWith([]),
       catchError(() => of([]))
-    ) as Observable<FieldValue[]>
+    ) as Observable<string[]>
 
-    this.filterChoices$ = <Observable<FieldAvailableValue[]>>(
-      this.fieldsService.getAvailableValues(this.fieldName)
-    )
+    this.filterChoices$ = this.fieldsService.getAvailableValues(
+      this.fieldName
+    ) as Observable<Choice<string>[]>
   }
 
   onSelectionChanged(values: string[]) {

@@ -2,9 +2,9 @@
   @if (!hideButton) {
     <div class="sm:absolute sm:inset-0">
       <gn-ui-button
-        (buttonClick)="listComponent.goToNextPage()"
+        (buttonClick)="pageChange.emit(currentPage + 1)"
         type="secondary"
-        [disabled]="listComponent.isLastPage"
+        [disabled]="isLastPage"
         extraClass="lg:m-auto !p-[22px]"
       >
         <span class="uppercase font-medium tracking-widest" translate
@@ -22,20 +22,19 @@
       >
       <input
         type="number"
-        [ngModel]="listComponent.currentPage"
+        [ngModel]="currentPage"
         [min]="1"
-        [max]="listComponent.pagesCount"
+        [max]="pagesCount"
         (ngModelChange)="setPage($event)"
         class="border border-gray-300 rounded w-[54px] h-[34px] pl-[12px] mr-3 text-center"
       />
       <span class="mr-3 text-sm text-gray-900"
-        ><span translate>pagination.pageOf</span>
-        {{ listComponent.pagesCount }}</span
+        ><span translate>pagination.pageOf</span> {{ pagesCount }}</span
       >
       <gn-ui-button
-        (buttonClick)="listComponent.goToPrevPage()"
+        (buttonClick)="pageChange.emit(currentPage - 1)"
         class="mr-2"
-        [disabled]="listComponent.isFirstPage"
+        [disabled]="isFirstPage"
         [type]="'light'"
         extraClass="!px-[3px]"
         data-cy="prev-page"
@@ -43,8 +42,8 @@
         <ng-icon name="matChevronLeft"></ng-icon>
       </gn-ui-button>
       <gn-ui-button
-        (buttonClick)="listComponent.goToNextPage()"
-        [disabled]="listComponent.isLastPage"
+        (buttonClick)="pageChange.emit(currentPage + 1)"
+        [disabled]="isLastPage"
         [type]="'light'"
         extraClass="!px-[3px]"
         data-cy="next-page"

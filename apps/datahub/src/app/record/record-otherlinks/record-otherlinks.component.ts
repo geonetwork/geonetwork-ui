@@ -16,7 +16,9 @@ import { CommonModule } from '@angular/common'
 import { ExternalLinkCardComponent } from '@geonetwork-ui/ui/elements'
 import { LetDirective } from '@ngrx/component'
 import { TranslateDirective } from '@ngx-translate/core'
+import { Observable } from 'rxjs'
 import { map } from 'rxjs/operators'
+import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import { getIsMobile } from '@geonetwork-ui/util/shared'
 
 @Component({
@@ -39,7 +41,7 @@ export class RecordOtherlinksComponent implements AfterViewInit {
   facade = inject(MdViewFacade)
   private changeDetector = inject(ChangeDetectorRef)
 
-  otherLinks$ = this.facade.otherLinks$
+  otherLinks$ = this.facade.otherLinks$ as Observable<DatasetOnlineResource[]>
 
   isMobile$ = getIsMobile()
 

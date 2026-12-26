@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Input,
-  Type,
-} from '@angular/core'
+import { ChangeDetectorRef, Component, Input, Type } from '@angular/core'
 import {
   ComponentFixture,
   fakeAsync,
@@ -198,7 +192,6 @@ describe('MapViewComponent', () => {
   let fixture: ComponentFixture<MapViewComponent>
   let mdViewFacade
   let mapComponent: MockMapContainerComponent
-  let keepOnPush = false
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -239,13 +232,6 @@ describe('MapViewComponent', () => {
         },
       ],
     })
-    if (!keepOnPush) {
-      TestBed.overrideComponent(MapViewComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-    }
     await TestBed.compileComponents()
     mdViewFacade = TestBed.inject(MdViewFacade)
   })
@@ -1222,8 +1208,6 @@ describe('MapViewComponent', () => {
   describe('with the OnPush change detection', () => {
     let count$: Subject<boolean>
     let dropdownComponent: DropdownSelectorComponent
-    beforeAll(() => (keepOnPush = true))
-    afterAll(() => (keepOnPush = false))
     beforeEach(fakeAsync(() => {
       const mdViewService = TestBed.inject(
         MdViewService

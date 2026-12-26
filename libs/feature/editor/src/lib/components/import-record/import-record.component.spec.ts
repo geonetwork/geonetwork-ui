@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ImportRecordComponent } from './import-record.component'
-import { ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core'
+import { ChangeDetectorRef } from '@angular/core'
 import { Router } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { NotificationsService } from '@geonetwork-ui/feature/notifications'
@@ -33,13 +33,7 @@ describe('ImportRecordComponent', () => {
           ChangeDetectorRef
         ),
       ],
-    })
-      .overrideComponent(ImportRecordComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(ImportRecordComponent)
 

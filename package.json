@@ -14,6 +14,7 @@
     "apps": "nx affected:apps",
     "libs": "nx affected:libs",
     "lint:all": "nx run-many --all --target=lint",
+    "lint:prune": "nx run-many --all --target=lint --parallel=1 --prune-suppressions",
     "test:all": "TEST_HIDE_CONSOLE=1 nx run-many --all --target=test",
     "affected:dep-graph": "nx affected:dep-graph",
     "affected": "nx affected",

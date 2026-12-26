@@ -1,4 +1,3 @@
-import { ChangeDetectionStrategy } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { SearchHeaderComponent } from './search-header.component'
@@ -27,13 +26,7 @@ describe('SearchHeaderComponent', () => {
           currentRoute$: of(null),
         }),
       ],
-    })
-      .overrideComponent(SearchHeaderComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(SearchHeaderComponent)
     component = fixture.componentInstance

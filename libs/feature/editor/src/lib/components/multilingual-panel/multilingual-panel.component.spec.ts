@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MultilingualPanelComponent } from './multilingual-panel.component'
-import { of } from 'rxjs'
+import { of, Subject } from 'rxjs'
+import { MatDialogRef } from '@angular/material/dialog'
 import { EditorFacade } from '../../+state/editor.facade'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
@@ -94,6 +95,41 @@ describe('MultilingualPanelComponent', () => {
       component.selectedLanguages = ['en', 'fr']
       component.validateTranslations()
       expect(spy).toHaveBeenCalledWith(['en', 'fr'])
+    })
+  })
+
+  describe('confirmation dialog', () => {
+    let closed: Subject<boolean>
+    const getDisplayedLanguages = () =>
+      fixture.nativeElement.querySelectorAll('[data-test="langSwitch"]').length
+
+    const closeDialog = (confirmed: boolean) => {
+      fixture.detectChanges()
+      closed.next(confirmed)
+      fixture.detectChanges()
+    }
+
+    beforeEach(() => {
+      closed = new Subject()
+      jest.spyOn(component.dialog, 'open').mockReturnValue({
+        afterClosed: () => closed,
+      } as MatDialogRef<unknown>)
+      fixture.nativeElement
+        .querySelector('[data-test="activateSelection"]')
+        .click()
+      fixture.detectChanges()
+      component.switchMultilingual()
+    })
+    it('should display the languages of the record again when cancelled', () => {
+      expect(getDisplayedLanguages()).toBe(0)
+      closeDialog(false)
+      expect(getDisplayedLanguages()).toBe(3)
+    })
+    it('should not be multilingual any more when confirmed', () => {
+      closeDialog(true)
+      expect(
+        fixture.nativeElement.querySelector('[data-test="activateSelection"]')
+      ).toBeNull()
     })
   })
 

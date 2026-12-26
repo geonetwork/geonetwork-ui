@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, DebugElement } from '@angular/core'
+import { DebugElement } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 
@@ -17,9 +17,7 @@ describe('AvatarComponent', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.overrideComponent(AvatarComponent, {
-      set: { changeDetection: ChangeDetectionStrategy.Default },
-    }).compileComponents()
+    await TestBed.compileComponents()
 
     fixture = TestBed.createComponent(AvatarComponent)
     component = fixture.componentInstance
@@ -33,7 +31,7 @@ describe('AvatarComponent', () => {
   describe('Behavior', () => {
     describe('When existing url', () => {
       beforeEach(() => {
-        component.avatarUrl = 'url'
+        fixture.componentRef.setInput('avatarUrl', 'url')
         initDebugElements()
       })
       it('the <img> is displayed', () => {
@@ -48,8 +46,8 @@ describe('AvatarComponent', () => {
     })
     describe('When the url is on error', () => {
       beforeEach(() => {
-        component.avatarUrl = 'url'
-        component.avatarPlaceholder = 'urlBis'
+        fixture.componentRef.setInput('avatarUrl', 'url')
+        fixture.componentRef.setInput('avatarPlaceholder', 'urlBis')
         initDebugElements()
         jest.spyOn(component, 'hideImage')
         img.triggerEventHandler('error')
@@ -65,7 +63,7 @@ describe('AvatarComponent', () => {
     })
     describe('When no url is given', () => {
       beforeEach(() => {
-        component.avatarUrl = undefined
+        fixture.componentRef.setInput('avatarUrl', undefined)
         initDebugElements()
       })
       it('the <img> is not displayed', () => {

@@ -6,7 +6,7 @@ import { getThemeConfig } from '@geonetwork-ui/util/app-config'
   selector: 'md-editor-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class AppComponent implements OnInit {

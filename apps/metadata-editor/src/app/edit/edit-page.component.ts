@@ -47,7 +47,7 @@ marker('editor.record.form.bottomButtons.next')
   templateUrl: './edit-page.component.html',
   styleUrls: ['./edit-page.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RecordFormComponent,
     CommonModule,

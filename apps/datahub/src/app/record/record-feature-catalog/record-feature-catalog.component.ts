@@ -21,7 +21,7 @@ import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay'
   selector: 'datahub-record-feature-catalog',
   templateUrl: './record-feature-catalog.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     TranslateDirective,

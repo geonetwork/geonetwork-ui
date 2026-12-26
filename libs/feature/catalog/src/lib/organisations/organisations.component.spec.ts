@@ -1,8 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  DebugElement,
-  NO_ERRORS_SCHEMA,
-} from '@angular/core'
+import { DebugElement, NO_ERRORS_SCHEMA } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { firstValueFrom, of } from 'rxjs'
@@ -46,11 +42,7 @@ describe('OrganisationsComponent', () => {
         },
       ],
       schemas: [NO_ERRORS_SCHEMA],
-    })
-      .overrideComponent(OrganisationsComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(OrganisationsComponent)
     component = fixture.componentInstance

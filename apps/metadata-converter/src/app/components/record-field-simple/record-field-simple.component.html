@@ -33,7 +33,7 @@
         <input
           type="datetime-local"
           [readonly]="readonly"
-          [ngModel]="fieldValue?.toISOString().substring(0, 16)"
+          [ngModel]="dateValue?.toISOString().substring(0, 16)"
           (ngModelChange)="fieldValueChange.next(toDate($event))"
         />
       }

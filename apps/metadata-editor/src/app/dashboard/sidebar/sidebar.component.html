@@ -50,11 +50,7 @@
     @if (organisations$ | async; as organisations) {
       @if (organisations[0]?.name) {
         @if (organisations[0].logoUrl?.href) {
-          <gn-ui-button
-            type="default"
-            class="flex flex-col items-center gap-2"
-            [routerLink]="['/organizations', organisations[0].id]"
-          >
+          <gn-ui-button type="default" class="flex flex-col items-center gap-2">
             <img
               [src]="$safeNavigationMigration(organisations[0].logoUrl?.href)"
               alt="Organization logo"

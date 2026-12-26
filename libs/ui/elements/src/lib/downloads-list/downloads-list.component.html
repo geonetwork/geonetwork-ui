@@ -12,7 +12,10 @@
       </div>
       @if ((isMobile$ | async) === false && _list?.pagesCount > 1) {
         <gn-ui-previous-next-buttons
-          [listComponent]="_list"
+          [isFirstPage]="_list.isFirstPage"
+          [isLastPage]="_list.isLastPage"
+          (previousPage)="_list.goToPrevPage()"
+          (nextPage)="_list.goToNextPage()"
         ></gn-ui-previous-next-buttons>
       }
     </div>

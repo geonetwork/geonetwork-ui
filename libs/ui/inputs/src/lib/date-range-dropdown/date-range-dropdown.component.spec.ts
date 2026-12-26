@@ -1,4 +1,3 @@
-import { ChangeDetectionStrategy } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import {
   DateAdapter,
@@ -20,13 +19,7 @@ describe('DateRangeDropdownComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DateRangeDropdownComponent],
       providers: [provideI18n()],
-    })
-      .overrideComponent(DateRangeDropdownComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(DateRangeDropdownComponent)
     component = fixture.componentInstance
@@ -42,14 +35,16 @@ describe('DateRangeDropdownComponent', () => {
       expect(component.selectedDatesCount).toBe(0)
     })
     it('is one for an open interval', () => {
-      component.dateRange = { start: new Date('2024-01-15') }
+      fixture.componentRef.setInput('dateRange', {
+        start: new Date('2024-01-15'),
+      })
       expect(component.selectedDatesCount).toBe(1)
     })
     it('is two for a closed interval', () => {
-      component.dateRange = {
+      fixture.componentRef.setInput('dateRange', {
         start: new Date('2024-01-15'),
         end: new Date('2024-03-28'),
-      }
+      })
       expect(component.selectedDatesCount).toBe(2)
     })
   })
@@ -135,7 +130,9 @@ describe('DateRangeDropdownComponent', () => {
 
     beforeEach(() => {
       // local, not UTC: the input value is the local calendar day
-      component.dateRange = { start: new Date(2024, 0, 15) }
+      fixture.componentRef.setInput('dateRange', {
+        start: new Date(2024, 0, 15),
+      })
       component.openOverlay()
       fixture.detectChanges()
       panel = document.querySelector('[data-test="date-range-panel"]')
@@ -206,10 +203,10 @@ describe('DateRangeDropdownComponent', () => {
       expect(startInput().getAttribute('aria-invalid')).toBe('true')
     })
     it('rejects a typed bound that would cross the other one', () => {
-      component.dateRange = {
+      fixture.componentRef.setInput('dateRange', {
         ...component.dateRange,
         end: new Date(2024, 2, 28),
-      }
+      })
       fixture.detectChanges()
 
       type(startInput(), asTyped(new Date(2024, 5, 1)))
@@ -251,7 +248,9 @@ describe('DateRangeDropdownComponent', () => {
       expect(panel.querySelector('[data-test="end-date-calendar"]')).toBeFalsy()
     })
     it('unfolds the other calendar when the bound is toggled', () => {
-      component.toggleBound('end')
+      panel
+        .querySelector<HTMLElement>('[data-test="end-date-toggle"] button')
+        .click()
       fixture.detectChanges()
       expect(
         panel.querySelector('[data-test="start-date-calendar"]')
@@ -284,10 +283,10 @@ describe('DateRangeDropdownComponent', () => {
     it('resets both bounds and notifies the parent', () => {
       const dateRangeChange = jest.fn()
       component.dateRangeChange.subscribe(dateRangeChange)
-      component.dateRange = {
+      fixture.componentRef.setInput('dateRange', {
         start: new Date('2024-01-15'),
         end: new Date('2024-03-28'),
-      }
+      })
 
       component.clearDates(new MouseEvent('click'))
 
@@ -297,7 +296,9 @@ describe('DateRangeDropdownComponent', () => {
       expect(dateRangeChange).toHaveBeenCalledWith({})
     })
     it('does not open the dropdown when the clear icon is clicked', () => {
-      component.dateRange = { start: new Date('2024-01-15') }
+      fixture.componentRef.setInput('dateRange', {
+        start: new Date('2024-01-15'),
+      })
       fixture.detectChanges()
       const clearIcon = (
         fixture.nativeElement as HTMLElement

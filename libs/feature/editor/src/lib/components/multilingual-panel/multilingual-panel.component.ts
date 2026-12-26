@@ -79,7 +79,7 @@ const extraFlagMap: { [key: string]: string } = {
     }),
   ],
   templateUrl: './multilingual-panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './multilingual-panel.component.css',
 })
 export class MultilingualPanelComponent implements OnDestroy {
@@ -255,6 +255,7 @@ export class MultilingualPanelComponent implements OnDestroy {
           this.selectedLanguages = this.recordLanguages
         }
         this.editTranslations = false
+        this.cdr.markForCheck()
       })
     )
   }

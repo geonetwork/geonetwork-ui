@@ -1,6 +1,8 @@
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
+  inject,
   Input,
   Output,
   ChangeDetectionStrategy,
@@ -17,10 +19,12 @@ import { FORMATS, getFormatName } from '../../md-formats'
   selector: 'gn-ui-status',
   templateUrl: './status.component.html',
   styleUrls: ['./status.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class StatusComponent {
+  private changeDetector = inject(ChangeDetectorRef)
+
   _currentRecord: CatalogRecord
   @Input() set recordNative(value: CatalogRecord) {
     this._currentRecord = value
@@ -51,7 +55,14 @@ export class StatusComponent {
 
   currentConverter: BaseConverter<string> = null
 
-  status = 'Standing by.'
+  private _status = 'Standing by.'
+  get status() {
+    return this._status
+  }
+  set status(value: string) {
+    this._status = value
+    this.changeDetector.markForCheck()
+  }
 
   startLoadingFile() {
     this.status = 'Loading file from url...'

@@ -1,4 +1,3 @@
-import { ChangeDetectionStrategy } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { barbieUserFixture } from '@geonetwork-ui/common/fixtures'
@@ -16,11 +15,7 @@ describe('UserPreviewComponent', () => {
   beforeEach(() => MockBuilder(UserPreviewComponent).mock(MatTooltip))
 
   beforeEach(async () => {
-    await TestBed.overrideComponent(UserPreviewComponent, {
-      set: {
-        changeDetection: ChangeDetectionStrategy.Default,
-      },
-    }).compileComponents()
+    await TestBed.compileComponents()
 
     fixture = TestBed.createComponent(UserPreviewComponent)
     component = fixture.componentInstance

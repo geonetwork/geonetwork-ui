@@ -1,12 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { InternalLinkCardComponent } from './internal-link-card.component'
 import { By } from '@angular/platform-browser'
-import {
-  ChangeDetectionStrategy,
-  Component,
-  NO_ERRORS_SCHEMA,
-  TemplateRef,
-} from '@angular/core'
+import { Component, NO_ERRORS_SCHEMA, TemplateRef } from '@angular/core'
 import {
   CatalogRecord,
   Organization,
@@ -94,11 +89,7 @@ describe('InternalLinkCardComponent', () => {
           size: '1.2em',
         }),
       ],
-    })
-      .overrideComponent(InternalLinkCardComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(InternalLinkCardComponent)
     component = fixture.componentInstance

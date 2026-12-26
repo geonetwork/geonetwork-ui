@@ -52,9 +52,9 @@ describe('SearchPageComponent', () => {
 
   describe('navigate to metadata record', () => {
     it('calls searchRouter goToMetdata with md record', () => {
-      component.onMetadataSelection(datasetRecordsFixture[0])
+      component.onMetadataSelection(datasetRecordsFixture()[0])
       expect(RouterFacadeMock.goToMetadata).toHaveBeenCalledWith(
-        datasetRecordsFixture[0]
+        datasetRecordsFixture()[0]
       )
     })
   })

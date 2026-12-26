@@ -30,7 +30,7 @@ import { CellPopinComponent } from '../cell-popin/cell-popin.component'
   ],
   providers: [provideIcons({ iconoirExpand })],
   templateUrl: './truncated-text.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [],
 })
 export class TruncatedTextComponent implements AfterViewInit, OnDestroy {
@@ -39,7 +39,7 @@ export class TruncatedTextComponent implements AfterViewInit, OnDestroy {
 
   @Input() text = ''
   @Input() extraClass = ''
-  @Input() scrollContainer!: ElementRef
+  @Input() scrollContainer!: ElementRef | HTMLElement
   @Input() cdkScrollContainer!: CdkScrollable
 
   @ViewChild('textElement') textElement: ElementRef<HTMLElement>

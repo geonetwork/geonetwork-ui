@@ -6,7 +6,7 @@ import {
   tick,
 } from '@angular/core/testing'
 import { ChartViewComponent } from './chart-view.component'
-import { ChangeDetectionStrategy, NO_ERRORS_SCHEMA } from '@angular/core'
+import { NO_ERRORS_SCHEMA } from '@angular/core'
 import { DataService } from '../service/data.service'
 import { firstValueFrom, of, throwError } from 'rxjs'
 import { By } from '@angular/platform-browser'
@@ -101,13 +101,7 @@ describe('ChartViewComponent', () => {
         },
       ],
       schemas: [NO_ERRORS_SCHEMA],
-    })
-      .overrideComponent(ChartViewComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     dataService = TestBed.inject(DataService)
     fixture = TestBed.createComponent(ChartViewComponent)
@@ -115,7 +109,7 @@ describe('ChartViewComponent', () => {
     fixture.detectChanges()
   })
   beforeEach(fakeAsync(() => {
-    component.link = aSetOfLinksFixture().dataCsv()
+    fixture.componentRef.setInput('link', aSetOfLinksFixture().dataCsv())
     flushMicrotasks()
     chartComponent = fixture.debugElement.query(
       By.directive(ChartComponent)
@@ -175,12 +169,12 @@ describe('ChartViewComponent', () => {
     })
     describe('presence of userChartConfig', () => {
       it('should set the props accordingly to the user config', () => {
-        component.userChartConfig = {
+        fixture.componentRef.setInput('userChartConfig', {
           xProperty: 'propStr2',
           yProperty: 'propDate1',
           aggregation: 'average',
           chartType: 'line-interpolated',
-        }
+        })
         fixture.detectChanges()
         expect(chartComponent.labelProperty).toBe('distinct(propStr2)')
         expect(chartComponent.valueProperty).toBe('average(propDate1)')
@@ -192,10 +186,10 @@ describe('ChartViewComponent', () => {
   describe('when link changes', () => {
     beforeEach(fakeAsync(() => {
       jest.clearAllMocks()
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         url: new URL('http://changed/'),
-      }
+      })
       flushMicrotasks()
     }))
     it('recreates the dataset reader and sets aggregation to sum', () => {
@@ -207,10 +201,10 @@ describe('ChartViewComponent', () => {
     beforeEach(fakeAsync(() => {
       jest.clearAllMocks()
       component.aggregation$.next('average')
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         url: new URL('http://changed/'),
-      }
+      })
       flushMicrotasks()
     }))
     it('recreates the dataset reader', () => {
@@ -275,7 +269,7 @@ describe('ChartViewComponent', () => {
   describe('when chart type changes', () => {
     beforeEach(fakeAsync(() => {
       jest.clearAllMocks()
-      component.chartType = 'line'
+      fixture.componentRef.setInput('chartType', 'line')
       flushMicrotasks()
       fixture.detectChanges()
     }))
@@ -339,10 +333,10 @@ describe('ChartViewComponent', () => {
     beforeEach(fakeAsync(() => {
       dataService.getDataset = () =>
         throwError(() => new Error('could not open dataset'))
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         url: new URL('http://changed/'),
-      }
+      })
       flushMicrotasks()
       fixture.detectChanges()
     }))
@@ -360,10 +354,10 @@ describe('ChartViewComponent', () => {
 
   describe('dataset fails on properties info', () => {
     beforeEach(fakeAsync(() => {
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         url: new URL('http://error-props/'),
-      }
+      })
       flushMicrotasks()
       fixture.detectChanges()
     }))
@@ -382,10 +376,10 @@ describe('ChartViewComponent', () => {
 
   describe('no fitting property for x', () => {
     beforeEach(fakeAsync(() => {
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         url: new URL('http://server.org/no-string-props/'),
-      }
+      })
       flushMicrotasks()
       fixture.detectChanges()
     }))
@@ -398,10 +392,10 @@ describe('ChartViewComponent', () => {
     let aggChoicesComponent: DropdownSelectorComponent
     beforeEach(fakeAsync(() => {
       component.aggregation$.next('sum')
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         url: new URL('http://server.org/no-number-props/more-results/'),
-      }
+      })
       component.yProperty$.next('')
       flushMicrotasks()
       fixture.detectChanges()
@@ -440,8 +434,8 @@ describe('ChartViewComponent', () => {
   describe('when cache is deactivated', () => {
     beforeEach(fakeAsync(() => {
       jest.clearAllMocks()
-      component.cacheActive = false
-      component.link = aSetOfLinksFixture().dataCsv()
+      fixture.componentRef.setInput('cacheActive', false)
+      fixture.componentRef.setInput('link', aSetOfLinksFixture().dataCsv())
       fixture.detectChanges()
       tick(500)
       flushMicrotasks()
@@ -456,10 +450,10 @@ describe('ChartViewComponent', () => {
   })
   describe('When link is restricted', () => {
     it('shows an error message', () => {
-      component.link = {
+      fixture.componentRef.setInput('link', {
         ...aSetOfLinksFixture().dataCsv(),
         accessRestricted: true,
-      }
+      })
       fixture.detectChanges()
       expect(component.error).toEqual('dataset.error.restrictedAccess')
     })

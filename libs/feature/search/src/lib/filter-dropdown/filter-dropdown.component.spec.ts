@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, NO_ERRORS_SCHEMA } from '@angular/core'
+import { NO_ERRORS_SCHEMA } from '@angular/core'
 import {
   ComponentFixture,
   fakeAsync,
@@ -9,6 +9,7 @@ import { By } from '@angular/platform-browser'
 import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs'
 import { SearchFacade } from '../state/search.facade'
 import { FieldsService } from '../utils/service/fields.service'
+import { FieldType } from '../utils/service/fields'
 import { SearchService } from '../utils/service/search.service'
 import { FilterDropdownComponent } from './filter-dropdown.component'
 import {
@@ -84,26 +85,25 @@ describe('FilterDropdownComponent', () => {
         },
         MockProvider(NotificationsService),
       ],
-    })
-      .overrideComponent(FilterDropdownComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
-    fixture = TestBed.createComponent(FilterDropdownComponent)
     facade = TestBed.inject(SearchFacade) as any
     searchService = TestBed.inject(SearchService)
     fieldsService = TestBed.inject(FieldsService)
-    component = fixture.componentInstance
+    createComponent('Org', 'values')
+  })
 
-    component.fieldName = 'Org'
+  function createComponent(fieldName: string, fieldType: FieldType) {
+    fieldsService.getFieldType = () => fieldType
+    fixture?.destroy()
+    fixture = TestBed.createComponent(FilterDropdownComponent)
+    component = fixture.componentInstance
+    fixture.componentRef.setInput('fieldName', fieldName)
     fixture.detectChanges()
     dropdown = fixture.debugElement.query(
       By.directive(DropdownMultiselectComponent)
-    ).componentInstance
-  })
+    )?.componentInstance
+  }
 
   it('should create', () => {
     expect(component).toBeTruthy()
@@ -119,8 +119,7 @@ describe('FilterDropdownComponent', () => {
       ).toBeFalsy()
     })
     it('displays daterange-dropdown for fields of type dateRange', () => {
-      component.fieldType = 'dateRange'
-      fixture.detectChanges()
+      createComponent('Org', 'dateRange')
       expect(
         fixture.debugElement.query(By.directive(DropdownMultiselectComponent))
       ).toBeFalsy()
@@ -129,8 +128,7 @@ describe('FilterDropdownComponent', () => {
       ).toBeTruthy()
     })
     it('displays spatial-extent-dropdown for fields of type spatialExtent', () => {
-      component.fieldType = 'spatialExtent'
-      fixture.detectChanges()
+      createComponent('Org', 'spatialExtent')
       expect(
         fixture.debugElement.query(By.directive(DropdownMultiselectComponent))
       ).toBeFalsy()
@@ -145,9 +143,7 @@ describe('FilterDropdownComponent', () => {
 
   describe('#spatial-extent-dropdown', () => {
     it('applies a selected location', () => {
-      component.fieldName = 'spatialExtent'
-      component.fieldType = 'spatialExtent'
-      fixture.detectChanges()
+      createComponent('spatialExtent', 'spatialExtent')
       spatialExtentDropdown = fixture.debugElement.query(
         By.directive(SpatialExtentDropdownComponent)
       ).componentInstance
@@ -204,8 +200,7 @@ describe('FilterDropdownComponent', () => {
         ]
         beforeEach(() => {
           fieldsService.getAvailableValues = () => of(values)
-          component.ngOnInit()
-          fixture.detectChanges()
+          createComponent('Org', 'values')
         })
         it('reads choices from the search response', () => {
           expect(dropdown.choices).toEqual(values)
@@ -214,8 +209,7 @@ describe('FilterDropdownComponent', () => {
       describe('no available values', () => {
         beforeEach(() => {
           fieldsService.getAvailableValues = () => of([])
-          component.ngOnInit()
-          fixture.detectChanges()
+          createComponent('Org', 'values')
         })
         it('uses an empty array', () => {
           expect(dropdown.choices).toEqual([])
@@ -229,8 +223,7 @@ describe('FilterDropdownComponent', () => {
         ]
         beforeEach(() => {
           fieldsService.getAvailableValues = () => of(values)
-          component.ngOnInit()
-          fixture.detectChanges()
+          createComponent('Org', 'values')
         })
         it('converts values to string', () => {
           expect(dropdown.choices).toEqual([
@@ -270,8 +263,7 @@ describe('FilterDropdownComponent', () => {
         fieldsService.buildFiltersFromFieldValues = () => {
           throw new Error('blah')
         }
-        component.ngOnInit()
-        fixture.detectChanges()
+        createComponent('Org', 'values')
       })
       it('still gives an array for choices', () => {
         expect(dropdown.choices).toEqual([])
@@ -287,9 +279,7 @@ describe('FilterDropdownComponent', () => {
     const end = new Date('2021-01-02')
 
     beforeEach(() => {
-      component.fieldType = 'dateRange'
-      component.fieldName = 'someDateField'
-      fixture.detectChanges()
+      createComponent('someDateField', 'dateRange')
       dateRangeDropdown = fixture.debugElement.query(
         By.directive(DateRangeDropdownComponent)
       ).componentInstance
@@ -351,9 +341,7 @@ describe('FilterDropdownComponent', () => {
     const bbox: BoundingBox = [1, 2, 3, 4]
 
     beforeEach(() => {
-      component.fieldType = 'spatialExtent'
-      component.fieldName = 'someGeometryField'
-      fixture.detectChanges()
+      createComponent('someGeometryField', 'spatialExtent')
       spatialExtentDropdown = fixture.debugElement.query(
         By.directive(SpatialExtentDropdownComponent)
       ).componentInstance

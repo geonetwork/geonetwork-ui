@@ -6,6 +6,7 @@ import {
 } from '@geonetwork-ui/feature/search'
 import { allSearchFields, RecordsListComponent } from './records-list.component'
 import { By } from '@angular/platform-browser'
+import { AsyncPipe } from '@angular/common'
 import { Router } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 import { datasetRecordsFixture } from '@geonetwork-ui/common/fixtures'
@@ -40,7 +41,7 @@ describe('RecordsListComponent', () => {
   let searchService: SearchService
   let searchFacade: SearchFacade
 
-  beforeEach(() => MockBuilder(RecordsListComponent))
+  beforeEach(() => MockBuilder(RecordsListComponent).keep(AsyncPipe))
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -97,7 +98,8 @@ describe('RecordsListComponent', () => {
     })
     it('displays pagination', () => {
       expect(pagination).toBeTruthy()
-      expect(pagination.listComponent).toBe(component)
+      expect(pagination.currentPage).toBe(currentPage)
+      expect(pagination.pagesCount).toBe(totalPages)
     })
     describe('when click on a record', () => {
       const uniqueIdentifier = 123
@@ -127,7 +129,7 @@ describe('RecordsListComponent', () => {
     })
     describe('when click on pagination', () => {
       beforeEach(() => {
-        component.goToPage(3)
+        pagination.pageChange.emit(3)
       })
       it('paginates', () => {
         expect(searchService.setPage).toHaveBeenCalledWith(3)

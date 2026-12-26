@@ -1,8 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  NO_ERRORS_SCHEMA,
-} from '@angular/core'
+import { Component, NO_ERRORS_SCHEMA } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ExpandablePanelComponent } from './expandable-panel.component'
@@ -55,11 +51,7 @@ describe('ExpandablePanelComponent: Basic tests', () => {
     await TestBed.configureTestingModule({
       imports: [ExpandablePanelComponent],
       schemas: [NO_ERRORS_SCHEMA],
-    })
-      .overrideComponent(ExpandablePanelComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(ExpandablePanelComponent)
     component = fixture.componentInstance
@@ -85,7 +77,7 @@ describe('ExpandablePanelComponent: Basic tests', () => {
 
   describe('simple title rendering', () => {
     it('shows simple title when no template is provided', () => {
-      component.title = 'Simple Title'
+      fixture.componentRef.setInput('title', 'Simple Title')
       fixture.detectChanges()
       const titleElement = fixture.debugElement.query(
         By.css('[data-cy="expandable-panel-title"]')
@@ -97,7 +89,7 @@ describe('ExpandablePanelComponent: Basic tests', () => {
   describe('content rendering', () => {
     describe('when collapsed', () => {
       beforeEach(() => {
-        component.collapsed = true
+        fixture.componentRef.setInput('collapsed', true)
         fixture.detectChanges()
       })
       it('hides content completely', () => {
@@ -109,7 +101,7 @@ describe('ExpandablePanelComponent: Basic tests', () => {
     })
     describe('when not collapsed', () => {
       beforeEach(() => {
-        component.collapsed = false
+        fixture.componentRef.setInput('collapsed', false)
         fixture.detectChanges()
       })
       it('shows content', () => {

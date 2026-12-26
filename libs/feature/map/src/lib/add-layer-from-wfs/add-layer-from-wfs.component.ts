@@ -18,7 +18,7 @@ import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
   templateUrl: './add-layer-from-wfs.component.html',
   styleUrls: ['./add-layer-from-wfs.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TextInputComponent,
     ButtonComponent,

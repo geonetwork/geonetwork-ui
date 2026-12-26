@@ -9,7 +9,7 @@ import {
   inject,
 } from '@angular/core'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
-import { DatasetRecord } from '@geonetwork-ui/common/domain/model/record'
+import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { AnchorLinkDirective } from '@geonetwork-ui/ui/layout'
 import { getIsMobile } from '@geonetwork-ui/util/shared'
@@ -51,7 +51,7 @@ marker('record.metadata.userFeedbacks')
 export class NavigationBarComponent {
   private recordService = inject(RecordService)
 
-  @Input() metadata: DatasetRecord
+  @Input() metadata: CatalogRecord
   @ViewChild('navBar', { static: false }) mobileMenuRef: ElementRef
   displayMobileMenu = false
   anchorLinks = [

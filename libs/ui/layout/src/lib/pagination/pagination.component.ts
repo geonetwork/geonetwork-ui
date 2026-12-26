@@ -1,4 +1,10 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+} from '@angular/core'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { NgIcon, provideIcons } from '@ng-icons/core'
 import { FormsModule } from '@angular/forms'
@@ -8,7 +14,6 @@ import {
 } from '@ng-icons/material-icons/baseline'
 
 import { TranslateDirective } from '@ngx-translate/core'
-import { Paginable } from '../paginable.interface'
 
 @Component({
   selector: 'gn-ui-pagination',
@@ -16,7 +21,7 @@ import { Paginable } from '../paginable.interface'
   styleUrls: ['./pagination.component.css'],
   standalone: true,
   imports: [ButtonComponent, NgIcon, FormsModule, TranslateDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({
       matChevronLeft,
@@ -25,16 +30,27 @@ import { Paginable } from '../paginable.interface'
   ],
 })
 export class PaginationComponent {
-  @Input() listComponent: Paginable
+  /** 1-based */
+  @Input({ required: true }) currentPage: number
+  @Input({ required: true }) pagesCount: number
   @Input() hideButton = false
+  /** the page to show (1-based) */
+  @Output() pageChange = new EventEmitter<number>()
+
+  get isFirstPage() {
+    return this.currentPage <= 1
+  }
+  get isLastPage() {
+    return this.currentPage >= this.pagesCount
+  }
 
   private applyPageBounds(page: number): number {
     // make sure this works with NaN inputs as well by adding `|| 1`
-    return Math.max(1, Math.min(this.listComponent.pagesCount, page || 1))
+    return Math.max(1, Math.min(this.pagesCount, page || 1))
   }
 
   setPage(newPage) {
     if (!Number.isInteger(newPage)) return
-    this.listComponent.goToPage(this.applyPageBounds(newPage))
+    this.pageChange.emit(this.applyPageBounds(newPage))
   }
 }

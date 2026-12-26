@@ -22,7 +22,7 @@ export const FILTER_SUMMARY_IGNORE_LIST = new InjectionToken<string[]>(
   imports: [CommonModule, SearchFiltersSummaryItemComponent, TranslatePipe],
   templateUrl: './search-filters-summary.component.html',
   styleUrls: ['./search-filters-summary.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
 })
 export class SearchFiltersSummaryComponent implements OnInit {

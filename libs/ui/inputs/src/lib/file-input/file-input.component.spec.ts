@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FileInputComponent } from './file-input.component'
 import { By } from '@angular/platform-browser'
 import { UrlInputComponent } from '../url-input/url-input.component'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 
 describe('FileInputComponent', () => {
@@ -12,19 +11,13 @@ describe('FileInputComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [provideI18n()],
-    })
-      .overrideComponent(FileInputComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FileInputComponent)
     component = fixture.componentInstance
-    component.maxSizeMB = 10
+    fixture.componentRef.setInput('maxSizeMB', 10)
     fixture.detectChanges()
   })
 
@@ -55,7 +48,7 @@ describe('FileInputComponent', () => {
 
   describe('upload ongoing', () => {
     beforeEach(() => {
-      component.uploadProgress = 12
+      fixture.componentRef.setInput('uploadProgress', 12)
       fixture.detectChanges()
     })
     it('disables the url input', () => {

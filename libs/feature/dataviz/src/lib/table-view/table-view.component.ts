@@ -62,7 +62,7 @@ export class TableViewComponent {
       if (!link) return of(undefined)
       if (link.accessRestricted) {
         this.handleError('dataset.error.restrictedAccess')
-        return of([])
+        return of(undefined)
       }
       this.loading = true
       return this.getDatasetReader(link).pipe(

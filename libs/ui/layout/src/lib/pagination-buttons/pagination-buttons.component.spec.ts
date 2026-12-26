@@ -1,20 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
+import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { PaginationButtonsComponent } from './pagination-buttons.component'
-import { Paginable } from '../paginable.interface'
-
-class MockPaginable implements Paginable {
-  currentPage = 1
-  pagesCount = 5
-  isFirstPage = true
-  isLastPage = false
-  goToPage = jest.fn()
-  goToPrevPage = jest.fn()
-  goToNextPage = jest.fn()
-}
 
 describe('PaginationButtonsComponent', () => {
   let component: PaginationButtonsComponent
   let fixture: ComponentFixture<PaginationButtonsComponent>
+  let requestedPage: number
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -23,7 +15,9 @@ describe('PaginationButtonsComponent', () => {
 
     fixture = TestBed.createComponent(PaginationButtonsComponent)
     component = fixture.componentInstance
-    component.listComponent = new MockPaginable()
+    fixture.componentRef.setInput('currentPage', 2)
+    fixture.componentRef.setInput('pagesCount', 5)
+    component.pageChange.subscribe((page) => (requestedPage = page))
     fixture.detectChanges()
   })
 
@@ -43,7 +37,7 @@ describe('PaginationButtonsComponent', () => {
       })
     })
     it('should access next page on click', () => {
-      expect(component.listComponent.goToNextPage).toHaveBeenCalled()
+      expect(requestedPage).toBe(3)
     })
   })
   describe('when using previous arrow', () => {
@@ -58,51 +52,61 @@ describe('PaginationButtonsComponent', () => {
       })
     })
     it('should access previous page on click', () => {
-      expect(component.listComponent.goToPrevPage).toHaveBeenCalled()
+      expect(requestedPage).toBe(1)
     })
   })
-  describe('when accessing first page', () => {
-    beforeEach(() => {
-      component.listComponent.isFirstPage = true
-      fixture.detectChanges()
+  describe('arrows', () => {
+    const isDisabled = (icon: string) =>
+      fixture.debugElement
+        .queryAll(By.directive(ButtonComponent))
+        .find((button) => button.query(By.css(`ng-icon[name="${icon}"]`)))
+        .componentInstance.disabled
+
+    it('are enabled between the first and the last page', () => {
+      expect(isDisabled('iconoirNavArrowLeft')).toBe(false)
+      expect(isDisabled('iconoirNavArrowRight')).toBe(false)
     })
-    it('is should disable the previous arrow', () => {
-      const paginationButtons =
-        fixture.nativeElement.querySelectorAll('gn-ui-button')
-      paginationButtons.forEach((buttonElement) => {
-        const ngIcon = buttonElement.querySelector('ng-icon')
-        if (ngIcon && ngIcon.textContent.trim() === 'chevron_left') {
-          const prevBtn = buttonElement.disabled
-          expect(prevBtn).toBeTruthy()
-        }
-      })
+    it('disables the previous arrow on the first page', () => {
+      fixture.componentRef.setInput('currentPage', 1)
+      fixture.detectChanges()
+      expect(isDisabled('iconoirNavArrowLeft')).toBe(true)
+    })
+    it('disables the next arrow on the last page', () => {
+      fixture.componentRef.setInput('currentPage', 5)
+      fixture.detectChanges()
+      expect(isDisabled('iconoirNavArrowRight')).toBe(true)
     })
   })
-  describe('when accessing last page', () => {
-    beforeEach(() => {
-      component.listComponent.isLastPage = true
+  describe('visible pages', () => {
+    it('follows the current page and the page count', () => {
+      expect(component.visiblePages).toEqual([1, 2, 3, 4, 5])
+      fixture.componentRef.setInput('pagesCount', 20)
+      fixture.componentRef.setInput('currentPage', 10)
       fixture.detectChanges()
-    })
-    it('is should disable the next arrow', () => {
-      const paginationButtons =
-        fixture.nativeElement.querySelectorAll('gn-ui-button')
-      paginationButtons.forEach((buttonElement) => {
-        const ngIcon = buttonElement.querySelector('ng-icon')
-        if (ngIcon && ngIcon.textContent.trim() === 'chevron_right') {
-          const nextBtn = buttonElement.disabled
-          expect(nextBtn).toBeTruthy()
-        }
-      })
+      expect(component.visiblePages).toEqual([
+        1,
+        '...',
+        8,
+        9,
+        10,
+        11,
+        12,
+        '...',
+        20,
+      ])
+      expect(
+        fixture.nativeElement.querySelector('[data-test=page-10]').className
+      ).toContain('gn-ui-btn-black')
     })
   })
   describe('when clicking on page button', () => {
     beforeEach(() => {
       const paginationButton =
-        fixture.nativeElement.querySelector('[data-test=page-2]')
+        fixture.nativeElement.querySelector('[data-test=page-4]')
       paginationButton.dispatchEvent(new Event('buttonClick'))
     })
     it('should access the requested page', () => {
-      expect(component.listComponent.goToPage).toHaveBeenCalledWith(2)
+      expect(requestedPage).toBe(4)
     })
   })
 })

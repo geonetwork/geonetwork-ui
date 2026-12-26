@@ -137,7 +137,7 @@ export class ChartViewComponent {
   error = null
   errorInfo = null
 
-  typeChoices: DropdownChoice[] = [
+  typeChoices: DropdownChoice<InputChartType>[] = [
     { label: 'chart.type.bar', value: 'bar' },
     { label: 'chart.type.barHorizontal', value: 'bar-horizontal' },
     { label: 'chart.type.line', value: 'line' },
@@ -145,7 +145,7 @@ export class ChartViewComponent {
     { label: 'chart.type.pie', value: 'pie' },
   ]
 
-  get aggregationChoices() {
+  get aggregationChoices(): DropdownChoice<FieldAggregation[0]>[] {
     if (!this.yProperty$.value) {
       return [{ label: 'chart.aggregation.count', value: 'count' }]
     }
@@ -155,7 +155,7 @@ export class ChartViewComponent {
       { label: 'chart.aggregation.min', value: 'min' },
       { label: 'chart.aggregation.average', value: 'average' },
       { label: 'chart.aggregation.count', value: 'count' },
-    ] as DropdownChoice[]
+    ]
   }
 
   dataset$: Observable<BaseReader> = this.currentLink$.pipe(

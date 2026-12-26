@@ -19,7 +19,7 @@ import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
   templateUrl: './add-layer-from-wms.component.html',
   styleUrls: ['./add-layer-from-wms.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TextInputComponent,
     CommonModule,

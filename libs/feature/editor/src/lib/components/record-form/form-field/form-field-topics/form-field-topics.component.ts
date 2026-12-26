@@ -19,7 +19,7 @@ import { ISO_TOPICS } from '../../../../fields.config'
   standalone: true,
   imports: [BadgeComponent, TranslatePipe, DropdownMultiselectComponent],
   templateUrl: './form-field-topics.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './form-field-topics.component.css',
 })
 export class FormFieldTopicsComponent {

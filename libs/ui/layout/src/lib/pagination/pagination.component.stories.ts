@@ -88,7 +88,7 @@ export const Primary: StoryObj<PaginationComponent> = {
   render: (args) => ({
     props: args,
     template: `
-<gn-ui-pagination [hideButton]='hideButton' [listComponent]="list"></gn-ui-pagination>
+<gn-ui-pagination [hideButton]='hideButton' [currentPage]="list.currentPage" [pagesCount]="list.pagesCount" (pageChange)="list.goToPage($event)"></gn-ui-pagination>
 <gn-ui-mock-list #list></gn-ui-mock-list>`,
   }),
 }

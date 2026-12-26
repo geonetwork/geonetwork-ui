@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-2">
   <gn-ui-image-input
     [maxSizeMB]="MAX_UPLOAD_SIZE_MB"
-    [previewUrl]="firstOverview.url"
+    [previewUrl]="firstOverview.url?.toString()"
     [altText]="firstOverview.description"
     (fileChange)="handleFileChange($event)"
     (urlChange)="handleUrlChange($event)"

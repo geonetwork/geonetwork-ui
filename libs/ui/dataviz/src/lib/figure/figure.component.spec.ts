@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, NO_ERRORS_SCHEMA } from '@angular/core'
+import { NO_ERRORS_SCHEMA } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FigureComponent } from './figure.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
@@ -20,22 +20,19 @@ describe('FigureComponent', () => {
           matPerson,
         }),
       ],
-    })
-      .overrideComponent(FigureComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
   })
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FigureComponent)
     component = fixture.componentInstance
-    component.title = 'Average population in European countries'
-    component.icon = 'matPerson'
-    component.figure = '1020500'
-    component.unit = 'hab.'
+    fixture.componentRef.setInput(
+      'title',
+      'Average population in European countries'
+    )
+    fixture.componentRef.setInput('icon', 'matPerson')
+    fixture.componentRef.setInput('figure', '1020500')
+    fixture.componentRef.setInput('unit', 'hab.')
     fixture.detectChanges()
     compiled = fixture.nativeElement as HTMLElement
   })
@@ -87,7 +84,7 @@ describe('FigureComponent', () => {
 
   describe('without unit', () => {
     beforeEach(() => {
-      component.unit = undefined
+      fixture.componentRef.setInput('unit', undefined)
     })
     it('does not have undefined in the tooltip', () => {
       const title = compiled.querySelector(
@@ -101,7 +98,7 @@ describe('FigureComponent', () => {
 
   describe('secondary color', () => {
     beforeEach(() => {
-      component.color = 'secondary'
+      fixture.componentRef.setInput('color', 'secondary')
       fixture.detectChanges()
     })
     it('icon is secondary color', () => {

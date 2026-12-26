@@ -20,6 +20,8 @@ GeoNetwork-UI as a regular dependency. No forking, no git submodules, just NPM.
 This also means that whenever new functionalities from GeoNetwork-UI are needed the version of the dependency can be
 bumped accordingly.
 
+The [migration guide](./migration) lists what to change in the application when the version is bumped.
+
 ## What does the NPM package for GeoNetwork-UI contain?
 
 The [`geonetwork-ui` NPM package](https://www.npmjs.com/package/geonetwork-ui) contains:

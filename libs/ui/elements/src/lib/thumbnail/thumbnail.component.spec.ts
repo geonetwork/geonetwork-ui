@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, DebugElement } from '@angular/core'
+import { DebugElement } from '@angular/core'
 import {
   ComponentFixture,
   fakeAsync,
@@ -14,9 +14,7 @@ describe('ThumbnailComponent', () => {
   let de: DebugElement
 
   beforeEach(async () => {
-    await TestBed.overrideComponent(ThumbnailComponent, {
-      set: { changeDetection: ChangeDetectionStrategy.Default },
-    }).compileComponents()
+    await TestBed.compileComponents()
   })
 
   beforeEach(() => {
@@ -34,7 +32,7 @@ describe('ThumbnailComponent', () => {
       let img
       let root
       beforeEach(fakeAsync(() => {
-        component.thumbnailUrl = null
+        fixture.componentRef.setInput('thumbnailUrl', null)
         fixture.detectChanges()
         img = de.query(By.css('img'))
         root = de.query(By.css('div'))
@@ -59,7 +57,7 @@ describe('ThumbnailComponent', () => {
       let img
       let root
       beforeEach(() => {
-        component.thumbnailUrl = url
+        fixture.componentRef.setInput('thumbnailUrl', url)
         fixture.detectChanges()
         img = de.query(By.css('img'))
         root = de.query(By.css('div'))
@@ -86,8 +84,8 @@ describe('ThumbnailComponent', () => {
       let img
       let root
       beforeEach(() => {
-        component.thumbnailUrl = url
-        component.fit = 'contain'
+        fixture.componentRef.setInput('thumbnailUrl', url)
+        fixture.componentRef.setInput('fit', 'contain')
         fixture.detectChanges()
         img = de.query(By.css('img'))
         root = de.query(By.css('div'))
@@ -112,7 +110,7 @@ describe('ThumbnailComponent', () => {
   })
   describe('When different size of img are provided', () => {
     beforeEach(() => {
-      component.thumbnailUrl = 'http://test.com/img.png'
+      fixture.componentRef.setInput('thumbnailUrl', 'http://test.com/img.png')
       fixture.detectChanges()
       Object.defineProperties(component.imgElement.nativeElement, {
         naturalWidth: {
@@ -132,7 +130,7 @@ describe('ThumbnailComponent', () => {
           value: 150,
         },
       })
-      component.setObjectFit()
+      component.imgElement.nativeElement.dispatchEvent(new Event('load'))
       fixture.detectChanges()
       expect(component.imgElement.nativeElement.style.objectFit).toEqual(
         'scale-down'
@@ -147,7 +145,7 @@ describe('ThumbnailComponent', () => {
           value: 150,
         },
       })
-      component.setObjectFit()
+      component.imgElement.nativeElement.dispatchEvent(new Event('load'))
       fixture.detectChanges()
       expect(component.imgElement.nativeElement.style.objectFit).toEqual(
         'cover'
@@ -160,7 +158,7 @@ describe('ThumbnailComponent', () => {
     let root
     beforeEach(() => {
       component.placeholderUrl = placeholderUrl
-      component.thumbnailUrl = null
+      fixture.componentRef.setInput('thumbnailUrl', null)
       fixture.detectChanges()
       img = de.query(By.css('img'))
       root = de.query(By.css('div'))
@@ -182,7 +180,7 @@ describe('ThumbnailComponent', () => {
     let img
     let root
     beforeEach(() => {
-      component.thumbnailUrl = url
+      fixture.componentRef.setInput('thumbnailUrl', url)
       component.placeholderUrl = placeholderUrl
       fixture.detectChanges()
       img = de.query(By.css('img'))
@@ -209,8 +207,8 @@ describe('ThumbnailComponent', () => {
     let img
     let root
     beforeEach(() => {
-      component.thumbnailUrl = [url, orgLogoUrl]
-      component.fit = ['cover', 'contain']
+      fixture.componentRef.setInput('thumbnailUrl', [url, orgLogoUrl])
+      fixture.componentRef.setInput('fit', ['cover', 'contain'])
       component.placeholderUrl = placeholderUrl
       fixture.detectChanges()
       img = de.query(By.css('img'))
@@ -250,7 +248,7 @@ describe('ThumbnailComponent', () => {
     let img
     let root
     beforeEach(() => {
-      component.thumbnailUrl = url
+      fixture.componentRef.setInput('thumbnailUrl', url)
       component.placeholderUrl = placeholderUrl
       fixture.detectChanges()
       img = de.query(By.css('img'))
@@ -276,8 +274,8 @@ describe('ThumbnailComponent', () => {
     describe('at least one is truthy', () => {
       beforeEach(() => {
         component.placeholderUrl = placeholderUrl
-        component.thumbnailUrl = [null, undefined, url]
-        component.fit = ['cover', 'contain', 'contain']
+        fixture.componentRef.setInput('thumbnailUrl', [null, undefined, url])
+        fixture.componentRef.setInput('fit', ['cover', 'contain', 'contain'])
         fixture.detectChanges()
         img = de.query(By.css('img'))
       })
@@ -290,8 +288,8 @@ describe('ThumbnailComponent', () => {
     describe('no truthy url', () => {
       beforeEach(() => {
         component.placeholderUrl = placeholderUrl
-        component.thumbnailUrl = [null, undefined]
-        component.fit = ['cover', 'contain']
+        fixture.componentRef.setInput('thumbnailUrl', [null, undefined])
+        fixture.componentRef.setInput('fit', ['cover', 'contain'])
         fixture.detectChanges()
         img = de.query(By.css('img'))
       })

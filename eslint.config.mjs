@@ -1,5 +1,4 @@
 import nx from '@nx/eslint-plugin'
-import angular from 'angular-eslint'
 import eslintPluginNoOnlyTests from 'eslint-plugin-no-only-tests'
 
 export default [
@@ -115,24 +114,35 @@ export default [
     },
   },
   {
+    files: ['**/*.ts', '**/*.js'],
+    ignores: [
+      '**/*.spec.ts',
+      '**/*.stories.ts',
+      '**/*.cy.ts',
+      '**/*-e2e/**',
+      '**/cypress/**',
+      '**/common/fixtures/**',
+      '**/*.config.{ts,js}',
+    ],
+    rules: {
+      complexity: ['error', 15],
+      'max-lines-per-function': [
+        'error',
+        { max: 80, skipBlankLines: true, skipComments: true },
+      ],
+      'max-lines': [
+        'error',
+        { max: 500, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
     files: ['**/*.spec.ts', '**/*.cy.ts'],
     rules: {
       'no-only-tests/no-only-tests': 'error',
     },
   },
 ]
-
-// The legacy `plugin:@nx/angular-template` config did not include the
-// template accessibility rules, which `flat/angular-template` now enables.
-// Keep them off for parity with the eslintrc setup; to be enabled separately.
-const templateAccessibilityOff = {
-  files: ['**/*.html'],
-  rules: Object.fromEntries(
-    angular.configs.templateAccessibility.flatMap((config) =>
-      Object.keys(config.rules ?? {}).map((rule) => [rule, 'off'])
-    )
-  ),
-}
 
 // Rules for the projects with Angular code, to add after the base config
 export const angularConfig = ({ directivePrefix, componentPrefix }) => [
@@ -157,9 +167,8 @@ export const angularConfig = ({ directivePrefix, componentPrefix }) => [
         },
       ],
       '@angular-eslint/prefer-standalone': 'off',
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
     },
   },
   ...nx.configs['flat/angular-template'],
-  templateAccessibilityOff,
 ]

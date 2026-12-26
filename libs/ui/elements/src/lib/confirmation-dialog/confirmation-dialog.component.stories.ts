@@ -22,7 +22,7 @@ import { ConfirmationDialogComponent } from './confirmation-dialog.component'
     }
   `,
   imports: [ButtonComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class LaunchDialogComponent {
   private _dialog = inject(MatDialog)

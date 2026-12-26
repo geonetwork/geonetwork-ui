@@ -121,6 +121,12 @@ describe('AddLayerFromFileComponent', () => {
       await component.handleFileChange(file) // await this
     })
 
+    it('should display a success message', () => {
+      fixture.detectChanges()
+      expect(fixture.nativeElement.textContent).toContain(
+        'File successfully added to map'
+      )
+    })
     it('should add the layer', () => {
       expect(mapFacade.applyContext).toHaveBeenCalledWith({
         ...mapCtxFixture(),

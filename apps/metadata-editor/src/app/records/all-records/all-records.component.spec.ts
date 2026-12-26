@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { RouterFacade } from '@geonetwork-ui/feature/router'
 import { FieldsService, SearchFacade } from '@geonetwork-ui/feature/search'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs'
 import { barbieUserFixture } from '@geonetwork-ui/common/fixtures'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -52,10 +51,6 @@ describe('AllRecordsComponent', () => {
           RouterFacade
         ),
       ],
-    }).overrideComponent(AllRecordsComponent, {
-      set: {
-        changeDetection: ChangeDetectionStrategy.Default,
-      },
     })
 
     MockInstance(

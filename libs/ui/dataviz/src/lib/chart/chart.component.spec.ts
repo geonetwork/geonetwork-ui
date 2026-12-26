@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { charItemFixture } from './chart.fixtures'
 import { ChartComponent } from './chart.component'
 import { Chart } from 'chart.js'
-import { ChangeDetectionStrategy } from '@angular/core'
 
 jest.mock('chart.js')
 Chart.register = jest.fn()
@@ -18,13 +17,7 @@ describe('ChartComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ChartComponent],
-    })
-      .overrideComponent(ChartComponent, {
-        set: {
-          changeDetection: ChangeDetectionStrategy.Default,
-        },
-      })
-      .compileComponents()
+    }).compileComponents()
 
     fixture = TestBed.createComponent(ChartComponent)
     component = fixture.componentInstance

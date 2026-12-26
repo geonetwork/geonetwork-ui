@@ -1,6 +1,8 @@
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
+  inject,
   Input,
   Output,
   ViewChild,
@@ -21,10 +23,12 @@ export type DragAndDropFileInputError = 'invalid-extension' | 'file-too-large'
   templateUrl: './drag-and-drop-file-input.component.html',
   styleUrls: ['./drag-and-drop-file-input.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgxDropzoneModule, NgIcon],
 })
 export class DragAndDropFileInputComponent {
+  private changeDetector = inject(ChangeDetectorRef)
+
   @Input() placeholder = placeholder
   @Input() accept = '*'
   @Input() maxFileSizeMb: number | null = null
@@ -69,5 +73,6 @@ export class DragAndDropFileInputComponent {
 
   clear() {
     this.selectedFile = null
+    this.changeDetector.markForCheck()
   }
 }

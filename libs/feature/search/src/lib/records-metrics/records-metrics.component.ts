@@ -15,7 +15,6 @@ import {
   Aggregations,
   TermBucket,
 } from '@geonetwork-ui/common/domain/model/search'
-import { RecordMetric } from '@geonetwork-ui/api/metadata-converter'
 import { RecordMetricComponent } from '@geonetwork-ui/ui/search'
 import { CommonModule } from '@angular/common'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -25,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core'
   templateUrl: './records-metrics.component.html',
   styleUrls: ['./records-metrics.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RecordMetricComponent, TranslatePipe],
 })
 export class RecordsMetricsComponent implements OnInit {
@@ -34,7 +33,7 @@ export class RecordsMetricsComponent implements OnInit {
   @Input() field: string
   @Input() count = 10
   @Input() queryString = '+isTemplate:n'
-  @Output() metricSelect = new EventEmitter<RecordMetric>()
+  @Output() metricSelect = new EventEmitter<TermBucket>()
   results$: Observable<TermBucket[]>
 
   ngOnInit(): void {

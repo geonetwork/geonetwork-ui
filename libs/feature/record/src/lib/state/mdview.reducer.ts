@@ -13,7 +13,7 @@ export const METADATA_VIEW_FEATURE_STATE_KEY = 'metadataView'
 export interface MetadataViewState {
   loadingFull: boolean
   error: { notFound?: boolean; otherError?: string } | null
-  metadata?: Partial<CatalogRecord>
+  metadata?: CatalogRecord
   related?: CatalogRecord[]
   linkedRecords?: LinkedRecord[]
   userFeedbacks?: UserFeedback[]
@@ -48,7 +48,7 @@ const metadataViewReducer = createReducer(
   on(MetadataViewActions.setIncompleteMetadata, (state, { incomplete }) => ({
     ...state,
     error: null,
-    metadata: incomplete,
+    metadata: incomplete as CatalogRecord,
   })),
   on(MetadataViewActions.loadFullMetadataSuccess, (state, { full }) => ({
     ...state,

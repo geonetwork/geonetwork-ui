@@ -1,0 +1,126 @@
+---
+outline: deep
+---
+
+# Migrating a Custom Application
+
+This page lists the changes of the [NPM package](./custom-app) which need a change in the applications using it.
+
+## 3.0
+
+### Pagination components receive values instead of the list
+
+The pagination components used to receive the whole list component (`[listComponent]`) and to read its properties. Angular could
+not know when these properties changed, so these components had to be checked all the time. They now receive the state of the list, and
+tell which page is requested.
+
+| Component                     | Before            | After                                                           |
+| ----------------------------- | ----------------- | --------------------------------------------------------------- |
+| `gn-ui-pagination`            | `[listComponent]` | `[currentPage]`, `[pagesCount]`, `(pageChange)`                 |
+| `gn-ui-pagination-buttons`    | `[listComponent]` | `[currentPage]`, `[pagesCount]`, `(pageChange)`                 |
+| `gn-ui-pagination-dots`       | `[listComponent]` | `[currentPage]`, `[pagesCount]`, `(pageChange)`                 |
+| `gn-ui-previous-next-buttons` | `[listComponent]` | `[isFirstPage]`, `[isLastPage]`, `(previousPage)`, `(nextPage)` |
+
+The page numbers are still 1-based. The other inputs (`hideButton`, `containerClass`, `displayLabels`) do not change.
+
+If the build of your application fails with `Can't bind to 'listComponent' since it isn't a known property of 'gn-ui-pagination'`, follow one of these examples.
+
+#### A component which paginates its own content
+
+```html
+<!-- before -->
+<gn-ui-pagination [listComponent]="this"></gn-ui-pagination>
+
+<!-- after -->
+<gn-ui-pagination [currentPage]="currentPage" [pagesCount]="pagesCount" (pageChange)="goToPage($event)"></gn-ui-pagination>
+```
+
+The component does not have to implement `Paginable` any more. Here is all it needs:
+
+```ts
+@Component({
+  selector: 'app-my-list',
+  templateUrl: './my-list.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PaginationComponent],
+})
+export class MyListComponent {
+  @Input() items: string[] = []
+  pageSize = 10
+  currentPage = 1
+
+  get pagesCount() {
+    return Math.ceil(this.items.length / this.pageSize)
+  }
+  get visibleItems() {
+    const start = (this.currentPage - 1) * this.pageSize
+    return this.items.slice(start, start + this.pageSize)
+  }
+
+  goToPage(page: number) {
+    this.currentPage = page
+  }
+}
+```
+
+#### The results of a search
+
+The values come from the `SearchFacade`, so there is nothing to keep in the component:
+
+```html
+<gn-ui-pagination-buttons [currentPage]="searchFacade.currentPage$ | async" [pagesCount]="searchFacade.totalPages$ | async" (pageChange)="searchService.setPage($event)"></gn-ui-pagination-buttons>
+```
+
+#### Buttons next to a carousel or a block list
+
+`CarouselComponent` and `BlockListComponent` keep the same properties and methods:
+
+```html
+<!-- before -->
+<gn-ui-previous-next-buttons [listComponent]="list"></gn-ui-previous-next-buttons>
+
+<!-- after -->
+<gn-ui-previous-next-buttons [isFirstPage]="list.isFirstPage" [isLastPage]="list.isLastPage" (previousPage)="list.goToPrevPage()" (nextPage)="list.goToNextPage()"></gn-ui-previous-next-buttons>
+
+<gn-ui-block-list #list (listChanges)="updateView()">...</gn-ui-block-list>
+```
+
+The content of the list is known after the first display. If the component around it uses the `OnPush` strategy, refresh it with the `listChanges`
+event of the block list, or `currentStepChange` for the carousel:
+
+```ts
+private changeDetector = inject(ChangeDetectorRef)
+
+updateView() {
+  this.changeDetector.detectChanges()
+}
+```
+
+### All the components use the `OnPush` strategy
+
+A component is checked again when one of its inputs receives **another value**, when an event comes from its template, or when an observable
+used with `async` emits. Two habits do not work any more:
+
+- changing the content of an object or an array given to a component; give a new one instead:
+
+  ```ts
+  // before
+  this.choices.push(newChoice)
+  // after
+  this.choices = [...this.choices, newChoice]
+  ```
+
+- writing an input from the code (`component.title = 'new title'`), often seen in the unit tests; use the reference of the component instead:
+
+  ```ts
+  fixture.componentRef.setInput('title', 'new title')
+  fixture.detectChanges()
+  ```
+
+### More precise types
+
+These changes only concern the types, nothing changes when the application runs.
+
+- `DropdownSelectorComponent`, `AutocompleteComponent`, `SortableListComponent`, `InlineFilterComponent` and `FormFieldSimpleComponent` know the type of their
+  values: `(selectValue)="onChange($event)"` receives the type of the choices instead of `unknown`. The casts which were needed can be removed.
+- `metricSelect` of `RecordsMetricsComponent` is typed as what it emits: `{ term: string, count: number }`.

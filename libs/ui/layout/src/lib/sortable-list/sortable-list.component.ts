@@ -41,12 +41,12 @@ let nextKey = 0
   ],
   providers: [provideIcons({ matDragHandleOutline, matCloseOutline })],
 })
-export class SortableListComponent implements OnChanges {
+export class SortableListComponent<T = unknown> implements OnChanges {
   @Input() elementTemplate: TemplateRef<unknown>
-  @Input() items: unknown[]
-  @Output() itemsOrderChange = new EventEmitter<unknown[]>()
+  @Input() items: T[]
+  @Output() itemsOrderChange = new EventEmitter<T[]>()
 
-  rows: { key: number; item: unknown }[] = []
+  rows: { key: number; item: T }[] = []
   addedIndex: number | null = null // never set on the first render: don't wrap the list in an @if
 
   ngOnChanges({ items }: SimpleChanges) {

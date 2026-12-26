@@ -349,7 +349,7 @@
     <p>
       <gn-ui-record-field-simple
         label="Status"
-        [(fieldValue)]="record.status"
+        [(fieldValue)]="datasetRecord.status"
         (confirm)="emitChangedRecord()"
         [options]="statusOptions"
       ></gn-ui-record-field-simple>
@@ -357,7 +357,7 @@
     <p>
       <gn-ui-record-field-simple
         label="Spatial Representation Type"
-        [(fieldValue)]="record.spatialRepresentation"
+        [(fieldValue)]="datasetRecord.spatialRepresentation"
         (confirm)="emitChangedRecord()"
         [options]="['grid', 'vector', 'tin', 'table', 'point']"
       ></gn-ui-record-field-simple>
@@ -365,7 +365,7 @@
     <p>
       <gn-ui-record-field-simple
         label="Lineage"
-        [(fieldValue)]="record.lineage"
+        [(fieldValue)]="datasetRecord.lineage"
         (confirm)="emitChangedRecord()"
         [type]="'rich'"
       ></gn-ui-record-field-simple>
@@ -373,7 +373,7 @@
     <p>
       <gn-ui-record-field-array
         label="Distributions"
-        [(fieldValue)]="record.distributions"
+        [(fieldValue)]="datasetRecord.onlineResources"
         [itemTemplate]="distributionTpl"
         (confirm)="emitChangedRecord()"
         [defaultItem]="getOnlineResourceForType('download')"

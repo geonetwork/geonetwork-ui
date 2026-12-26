@@ -23,7 +23,7 @@ import { TranslateService } from '@ngx-translate/core'
   templateUrl: './results-table-container.component.html',
   styleUrls: ['./results-table-container.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, ResultsTableComponent],
 })
 export class ResultsTableContainerComponent implements OnDestroy {

@@ -12,7 +12,7 @@ import { CopyTextButtonComponent } from '@geonetwork-ui/ui/inputs'
   imports: [MatTooltipModule, NgIcon, TranslatePipe, CopyTextButtonComponent],
   templateUrl: './metadata-doi.component.html',
   styleUrl: './metadata-doi.component.css',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({
       matOpenInNew,

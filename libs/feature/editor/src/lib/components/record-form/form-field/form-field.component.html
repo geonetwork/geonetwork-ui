@@ -31,7 +31,7 @@
           data-test="recordTitleInput"
           class="grow font-title text-3xl font-normal overflow-hidden text-black/80"
           [value]="valueAsString"
-          (change)="valueChange.emit($event.target.value)"
+          (change)="valueChange.emit(titleInput.value)"
           [placeholder]="
             'editor.record.form.field.title.placeholder'
               | translate: { recordKind }
