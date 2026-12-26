@@ -88,13 +88,20 @@
         <div class="flex flex-row mt-3">
           @if (isDownloadable) {
             <ng-icon
-              class="text-primary opacity-45 mr-3"
+              class="text-primary mr-3"
               name="matCloudDownloadOutline"
+              role="img"
+              [attr.aria-label]="'record.action.download' | translate"
             >
             </ng-icon>
           }
           @if (isViewable) {
-            <ng-icon class="text-primary opacity-45 mr-3" name="matMapOutline">
+            <ng-icon
+              class="text-primary mr-3"
+              name="matMapOutline"
+              role="img"
+              [attr.aria-label]="'record.action.view' | translate"
+            >
             </ng-icon>
           }
         </div>

@@ -1,7 +1,7 @@
-<div class="h-full relative text-gray-300">
+<div class="h-full relative text-gray-800">
   <input
     #input
-    class="peer h-full appearance-none border border-gray-300 rounded w-full p-2 pl-10 text-gray-700 leading-tight hover:border-primary focus:text-primary focus:outline-none focus:border-primary focus:border-2"
+    class="peer h-full appearance-none border border-gray-800 rounded w-full p-2 pl-10 text-main placeholder-gray-900 leading-tight hover:border-primary focus:text-primary focus:outline-none focus:border-primary focus:border-2"
     type="text"
     [value]="value"
     [placeholder]="placeholder"
@@ -16,7 +16,7 @@
   @if (rawChange | async) {
     <button
       type="button"
-      class="text-primary-lightest hover:text-primary absolute transition-all duration-100 inset-y-0 right-0 pr-2.5"
+      class="text-primary hover:text-primary-darker absolute transition-all duration-100 inset-y-0 right-0 pr-2.5"
       [attr.aria-label]="'ui.clear' | translate"
       (click)="clear()"
     >

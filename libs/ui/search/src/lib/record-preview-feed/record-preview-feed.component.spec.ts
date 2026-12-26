@@ -37,4 +37,19 @@ describe('RecordPreviewFeedComponent', () => {
   it('abstract is stripped', () => {
     expect(component.abstract).toBe('abstract')
   })
+  it('gives a text alternative to the download and map icons', () => {
+    const transform = jest
+      .spyOn(TranslatePipe.prototype, 'transform')
+      .mockImplementation((key: string) => key)
+    fixture.componentRef.setInput('record', {
+      ...component.record,
+      extras: { hasDownloads: true, hasMaps: true },
+    })
+    fixture.detectChanges()
+    const icons = Array.from(
+      fixture.nativeElement.querySelectorAll('ng-icon[role=img]')
+    ).map((icon: HTMLElement) => icon.getAttribute('aria-label'))
+    expect(icons).toEqual(['record.action.download', 'record.action.view'])
+    transform.mockRestore()
+  })
 })

@@ -17,7 +17,11 @@ import {
   matHomeWorkOutline,
   matMapOutline,
 } from '@ng-icons/material-icons/outline'
-import { TranslateDirective, TranslateService } from '@ngx-translate/core'
+import {
+  TranslateDirective,
+  TranslatePipe,
+  TranslateService,
+} from '@ngx-translate/core'
 import Duration from 'duration-relativetimeformat'
 import { RecordPreviewComponent } from '../record-preview/record-preview.component'
 
@@ -35,6 +39,7 @@ marker('record.was.created.time')
     ThumbnailComponent,
     MarkdownParserComponent,
     TranslateDirective,
+    TranslatePipe,
   ],
   viewProviders: [
     provideIcons({

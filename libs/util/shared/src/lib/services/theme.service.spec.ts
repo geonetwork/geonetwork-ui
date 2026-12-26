@@ -65,6 +65,7 @@ describe('ThemeService', () => {
           )
         })
         it('keeps the usual gray ramp', () => {
+          expect(cssColor('gray-800')).toBe('rgb(136 136 137)')
           expect(cssColor('gray-900')).toBe('rgb(114 113 114)')
           expect(cssColor('gray-950')).toBe('rgb(100 100 101)')
         })
@@ -81,6 +82,18 @@ describe('ThemeService', () => {
               chroma.contrast('#666', 'white')
             )
           }
+        })
+      })
+      describe('when the gray ramp is too light for borders and icons', () => {
+        beforeEach(() => {
+          ThemeService.applyCssVariables('red', 'green', '#888', 'white')
+        })
+        it('darkens gray-800 until it reaches 3:1', () => {
+          const color = cssColor('gray-800')
+          expect(chroma.contrast(color, 'white')).toBeGreaterThanOrEqual(3)
+          expect(chroma.contrast(color, 'white')).toBeLessThan(
+            chroma.contrast('#888', 'white')
+          )
         })
       })
       describe('when the main color itself is too light', () => {
