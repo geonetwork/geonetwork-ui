@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { EditNotificationsService } from './edit-notifications.service'
 import { EditPageComponent } from './edit-page.component'
 import { ActivatedRoute, Router } from '@angular/router'
 import {
@@ -58,7 +59,7 @@ describe('EditPageComponent', () => {
   let router: Router
 
   beforeEach(() => {
-    return MockBuilder(EditPageComponent)
+    return MockBuilder(EditPageComponent).keep(EditNotificationsService)
   })
 
   beforeEach(async () => {

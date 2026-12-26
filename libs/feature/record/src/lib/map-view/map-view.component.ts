@@ -8,9 +8,8 @@ import {
   inject,
 } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
-import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { getLinkId, getLinkLabel } from '@geonetwork-ui/util/shared'
-import { WmsEndpoint, LayerStyle } from '@camptocamp/ogc-client'
+import { LayerStyle } from '@camptocamp/ogc-client'
 import {
   BehaviorSubject,
   combineLatest,
@@ -19,7 +18,6 @@ import {
   Observable,
   of,
   startWith,
-  throwError,
   withLatestFrom,
 } from 'rxjs'
 import {
@@ -32,16 +30,11 @@ import {
   tap,
 } from 'rxjs/operators'
 import { MdViewFacade } from '../state/mdview.facade'
-import { DataService } from '@geonetwork-ui/feature/dataviz'
-import {
-  DatasetOnlineResource,
-  DatasetServiceDistribution,
-} from '@geonetwork-ui/common/domain/model/record'
+import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
 import {
   createViewFromLayer,
   MapContext,
   MapContextLayer,
-  MapContextLayerWms,
   SourceLoadErrorEvent,
 } from '@geospatial-sdk/core'
 import {
@@ -76,6 +69,7 @@ import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 import { FetchError, readDatasetError } from '@geonetwork-ui/data-fetcher'
 import { DatavizConfigModel } from '@geonetwork-ui/common/domain/model'
 import { MdViewService } from '../service/mdview.service'
+import { MapViewSources } from './map-view-sources'
 
 marker('map.dropdown.placeholder')
 marker('wfs.feature.limit')
@@ -112,11 +106,10 @@ marker('map.style.default')
 })
 export class MapViewComponent implements AfterViewInit {
   private mdViewFacade = inject(MdViewFacade)
-  private mapUtils = inject(MapUtilsService)
-  private dataService = inject(DataService)
   private changeRef = inject(ChangeDetectorRef)
   private translateService = inject(TranslateService)
   private mdViewService = inject(MdViewService)
+  private sources = new MapViewSources()
 
   linkFromConfig$ = new BehaviorSubject<DatasetOnlineResource | null>(null)
   _selectedChoice: string | null = null
@@ -236,54 +229,14 @@ export class MapViewComponent implements AfterViewInit {
 
   styleLinks$: Observable<(LayerStyle | DatasetOnlineResource)[]> =
     this.selectedSourceLink$.pipe(
-      switchMap((src) => {
-        if (
-          src &&
-          src.type === 'service' &&
-          src.accessServiceProtocol === 'tms'
-        ) {
-          return from(
-            // WARNING: when using "getGeodataLinksFromTms", make sure to add error handling to prevent the rest of the logic from failing
-            // this may happen when TMS endpoint is in error
-            this.dataService.getGeodataLinksFromTms(
-              src as DatasetServiceDistribution,
-              false
-            )
-          ).pipe(
-            // We need to check for maplibre-style links because when a TMS service has no styles,
-            // getGeodataLinksFromTms returns the original TMS link, which isn't a maplibre-style link
-            map(
-              (links) =>
-                links?.filter(
-                  (link) =>
-                    link.type === 'service' &&
-                    link.accessServiceProtocol === 'maplibre-style'
-                ) || []
-            ),
-            catchError((error) => {
-              this.handleError(error)
-              return of([])
-            })
-          )
-        }
-        if (
-          src &&
-          src.type === 'service' &&
-          src.accessServiceProtocol === 'wms'
-        ) {
-          return from(new WmsEndpoint(src.url.toString()).isReady()).pipe(
-            map((endpoint) => {
-              const layer = endpoint.getLayerByName(src.name as string)
-              return layer?.styles || []
-            }),
-            catchError((error) => {
-              this.handleError(error)
-              return of([])
-            })
-          )
-        }
-        return of([])
-      }),
+      switchMap((link) =>
+        this.sources.getStyles(link).pipe(
+          catchError((error) => {
+            this.handleError(error)
+            return of([])
+          })
+        )
+      ),
       tap((styles) => {
         if (this._styleFromConfig && this._styleFromConfig < styles.length) {
           this.selectedStyleId$.next(this._styleFromConfig)
@@ -346,29 +299,7 @@ export class MapViewComponent implements AfterViewInit {
   )
 
   wmsMimeType$ = this.selectedSourceLink$.pipe(
-    switchMap((link) => {
-      if (link?.type === 'service' && link?.accessServiceProtocol === 'wms') {
-        return from(
-          new WmsEndpoint(link.url.toString())
-            .isReady()
-            .then((endpoint) => {
-              return endpoint
-                .describeLayer(link.name as string)
-                .then((description) => {
-                  if (description) {
-                    return description.owsType === 'wfs'
-                      ? 'image/png'
-                      : 'image/jpeg'
-                  }
-                  const layer = endpoint.getLayerByName(link.name as string)
-                  return layer?.opaque ? 'image/jpeg' : 'image/png'
-                })
-            })
-            .catch(() => 'image/png')
-        )
-      }
-      return of('')
-    }),
+    switchMap((link) => this.sources.getWmsImageFormat(link)),
     distinctUntilChanged(),
     shareReplay(1)
   )
@@ -442,23 +373,9 @@ export class MapViewComponent implements AfterViewInit {
       view: null,
     }),
     withLatestFrom(this.mdViewFacade.metadata$),
-    map(([context, metadata]) => {
-      // overlay the record's declared spatial extent on top of the data layers
-      const extentLayer = this.mapUtils.getRecordExtentLayer(metadata)
-      const layers = extentLayer
-        ? [...context.layers, extentLayer]
-        : context.layers
-      // the view (initial zoom) is derived from the data layer or, as a
-      // fallback, from the record extent — independently from the overlay above
-      if (context.view) return { ...context, layers }
-      const extent = this.mapUtils.getRecordExtent(metadata)
-      const view = extent ? { extent } : null
-      return {
-        ...context,
-        layers,
-        view,
-      }
-    }),
+    map(([context, metadata]) =>
+      this.sources.addRecordExtent(context, metadata)
+    ),
     shareReplay(1)
   )
 
@@ -496,60 +413,9 @@ export class MapViewComponent implements AfterViewInit {
   }
 
   getLayerFromLink(link: DatasetOnlineResource): Observable<MapContextLayer> {
-    if (link.type === 'service' && link.accessServiceProtocol === 'wms') {
-      return of({
-        url: link.url.toString(),
-        type: 'wms',
-        name: link.name,
-      } as MapContextLayerWms)
-    } else if (
-      link.type === 'service' &&
-      link.accessServiceProtocol === 'tms'
-    ) {
-      // FIXME: here we're assuming that the TMS serves vector tiles only; should be checked with ogc-client first
-      return of({
-        url: link.url
-          .toString()
-          .replace(/\/?$/, `/${link.name}/{z}/{x}/{y}.pbf`),
-        type: 'xyz',
-        tileFormat: 'application/vnd.mapbox-vector-tile',
-        name: link.name,
-      })
-    } else if (
-      link.type === 'service' &&
-      link.accessServiceProtocol === 'maplibre-style'
-    ) {
-      return of({
-        type: 'maplibre-style',
-        name: link.name,
-        styleUrl: link.url.toString(),
-      })
-    } else if (
-      link.type === 'service' &&
-      link.accessServiceProtocol === 'wmts'
-    ) {
-      return of({
-        url: link.url.toString(),
-        type: 'wmts',
-        name: link.name as string,
-      })
-    } else if (
-      (link.type === 'service' &&
-        (link.accessServiceProtocol === 'wfs' ||
-          link.accessServiceProtocol === 'esriRest' ||
-          link.accessServiceProtocol === 'ogcFeatures')) ||
-      link.type === 'download'
-    ) {
-      const cacheActive = true // TODO implement whether should be true or false
-      return this.dataService.readAsGeoJson(link, cacheActive).pipe(
-        map((data) => ({
-          type: 'geojson',
-          data,
-        }))
-      )
-    }
-    return throwError(() => 'protocol not supported')
+    return this.sources.getLayer(link)
   }
+
   handleError(error: FetchError | Error | string) {
     const { key, params } = readDatasetError(error)
     this.error = this.translateService.instant(key, params)

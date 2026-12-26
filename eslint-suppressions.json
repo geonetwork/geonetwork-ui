@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "apps/metadata-editor/src/app/edit/edit-page.component.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "libs/api/metadata-converter/src/lib/fixtures/eu.dcat-ap.records.ts": {
     "max-lines": {
       "count": 1
@@ -82,11 +77,6 @@
   "libs/feature/editor/src/lib/components/record-form/form-field/field-focus.directive.spec.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 2
-    }
-  },
-  "libs/feature/record/src/lib/map-view/map-view.component.ts": {
-    "max-lines": {
-      "count": 1
     }
   },
   "libs/feature/search/src/lib/state/reducer.ts": {

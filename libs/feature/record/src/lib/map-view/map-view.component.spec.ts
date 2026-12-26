@@ -1360,7 +1360,7 @@ describe('MapViewComponent', () => {
   describe('map view extent', () => {
     describe('if no record extent', () => {
       beforeEach(fakeAsync(() => {
-        component['mapUtils'].getRecordExtent = jest.fn(() => null)
+        TestBed.inject(MapUtilsService).getRecordExtent = jest.fn(() => null)
 
         mdViewFacade.mapApiLinks$.next([])
         mdViewFacade.geoDataLinksWithGeometry$.next([

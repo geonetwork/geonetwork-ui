@@ -12,23 +12,15 @@ import {
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { ActivatedRoute, Router } from '@angular/router'
 import { marker } from '@biesbjerg/ngx-translate-extract-marker'
-import { PublicationVersionError } from '@geonetwork-ui/common/domain/model/error'
 import {
   EditorFacade,
   MetadataQualityPanelComponent,
   MultilingualPanelComponent,
   RecordFormComponent,
 } from '@geonetwork-ui/feature/editor'
-import {
-  NotificationsContainerComponent,
-  NotificationsService,
-} from '@geonetwork-ui/feature/notifications'
+import { NotificationsContainerComponent } from '@geonetwork-ui/feature/notifications'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
-import {
-  TranslateDirective,
-  TranslatePipe,
-  TranslateService,
-} from '@ngx-translate/core'
+import { TranslateDirective, TranslatePipe } from '@ngx-translate/core'
 import { combineLatest, filter, firstValueFrom, Subscription, take } from 'rxjs'
 import { map, skip } from 'rxjs/operators'
 import { SidebarComponent } from '../dashboard/sidebar/sidebar.component'
@@ -38,6 +30,7 @@ import { SpinningLoaderComponent } from '@geonetwork-ui/ui/widgets'
 import { SearchHeaderComponent } from '../dashboard/search-header/search-header.component'
 import { PageErrorComponent } from './components/page-error/page-error.component'
 import { DateService } from '@geonetwork-ui/util/shared'
+import { EditNotificationsService } from './edit-notifications.service'
 
 marker('editor.record.form.bottomButtons.comeBackLater')
 marker('editor.record.form.bottomButtons.previous')
@@ -70,8 +63,7 @@ marker('editor.record.form.bottomButtons.next')
 export class EditPageComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute)
   protected facade = inject(EditorFacade)
-  private notificationsService = inject(NotificationsService)
-  private translateService = inject(TranslateService)
+  private notifications = inject(EditNotificationsService)
   private router = inject(Router)
   private dateService = inject(DateService)
 
@@ -114,47 +106,7 @@ export class EditPageComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this.facade.saveError$.subscribe(async (error) => {
         const recordKind = await firstValueFrom(this.recordKind$)
-        if (error instanceof PublicationVersionError) {
-          this.notificationsService.showNotification(
-            {
-              type: 'error',
-              title: this.translateService.instant(
-                'editor.record.publishVersionError.title',
-                { recordKind }
-              ),
-              text: this.translateService.instant(
-                'editor.record.publishVersionError.body',
-                { currentVersion: error.detectedApiVersion, recordKind }
-              ),
-              closeMessage: this.translateService.instant(
-                'editor.record.publishVersionError.closeMessage',
-                { recordKind }
-              ),
-            },
-            undefined,
-            error
-          )
-        } else {
-          this.notificationsService.showNotification(
-            {
-              type: 'error',
-              title: this.translateService.instant(
-                'editor.record.publishError.title',
-                { recordKind }
-              ),
-              text: `${this.translateService.instant(
-                'editor.record.publishError.body',
-                { recordKind }
-              )} ${error.message}`,
-              closeMessage: this.translateService.instant(
-                'editor.record.publishError.closeMessage',
-                { recordKind }
-              ),
-            },
-            undefined,
-            error
-          )
-        }
+        this.notifications.showSaveError(error, recordKind)
       })
     )
 
@@ -162,20 +114,7 @@ export class EditPageComponent implements OnInit, OnDestroy {
       this.facade.saveSuccess$.subscribe(async () => {
         const recordKind = await firstValueFrom(this.recordKind$)
         if (!this.newRecord) {
-          this.notificationsService.showNotification(
-            {
-              type: 'success',
-              title: this.translateService.instant(
-                'editor.record.publishSuccess.title',
-                { recordKind }
-              ),
-              text: `${this.translateService.instant(
-                'editor.record.publishSuccess.body',
-                { recordKind }
-              )}`,
-            },
-            2500
-          )
+          this.notifications.showSaveSuccess(recordKind)
         }
       })
     )
