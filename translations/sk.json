@@ -774,6 +774,7 @@
   "tooltip.html.copy": "Kopírovať HTML",
   "tooltip.id.copy": "Kopírovať jedinečný identifikátor",
   "tooltip.url.copy": "Kopírovať URL",
+  "ui.loading": "Načítava sa…",
   "ui.readLess": "Čítať menej",
   "ui.readMore": "Čítať viac",
   "wfs.feature.limit": "",

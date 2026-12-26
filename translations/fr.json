@@ -774,6 +774,7 @@
   "tooltip.html.copy": "Copier le HTML",
   "tooltip.id.copy": "Copier l'identifiant unique",
   "tooltip.url.copy": "Copier l'URL",
+  "ui.loading": "Chargement…",
   "ui.readLess": "Réduire",
   "ui.readMore": "Lire la suite",
   "wfs.feature.limit": "Trop d'objets pour afficher la couche WFS !",

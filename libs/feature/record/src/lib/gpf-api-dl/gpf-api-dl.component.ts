@@ -6,7 +6,15 @@ import {
   OnInit,
 } from '@angular/core'
 import { DatasetServiceDistribution } from '@geonetwork-ui/common/domain/model/record'
-import { BehaviorSubject, combineLatest, map, mergeMap, Observable } from 'rxjs'
+import {
+  BehaviorSubject,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  Observable,
+  shareReplay,
+  switchMap,
+} from 'rxjs'
 import { HttpClient } from '@angular/common/http'
 import { Choice, DropdownSelectorComponent } from '@geonetwork-ui/ui/inputs'
 import { CommonModule } from '@angular/common'
@@ -130,22 +138,20 @@ export class GpfApiDlComponent implements OnInit {
     })
   )
 
-  listFilteredProduct$ = this.apiQueryUrl$.pipe(
-    mergeMap((url) => {
-      return this.getFilteredProduct$(url).pipe(
-        map((response) => response['entry'])
-      )
-    })
+  private filteredProducts$ = this.apiQueryUrl$.pipe(
+    distinctUntilChanged(),
+    switchMap((url) => this.getFilteredProduct$(url)),
+    shareReplay({ bufferSize: 1, refCount: true })
   )
 
-  pageMax$ = this.apiQueryUrl$.pipe(
-    mergeMap((url) => {
-      return this.getFilteredProduct$(url).pipe(
-        map((response) =>
-          Math.ceil(response['totalentries'] / Number(this.initialLimit))
-        )
-      )
-    })
+  listFilteredProduct$ = this.filteredProducts$.pipe(
+    map((response) => response['entry'])
+  )
+
+  pageMax$ = this.filteredProducts$.pipe(
+    map((response) =>
+      Math.ceil(response['totalentries'] / Number(this.initialLimit))
+    )
   )
 
   getFilteredProduct$(

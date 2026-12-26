@@ -93,6 +93,34 @@ describe('DatahubTemplatePageTitleStrategy', () => {
           'My Entity | Custom Pattern'
         )
       })
+
+      it('should say the page is loading until the entity title is known', () => {
+        titleSubject.next('')
+        service.updateTitle(RouterStateSnapshotMock as RouterStateSnapshot)
+
+        expect(translateService.get).toHaveBeenCalledWith('ui.loading')
+        expect(titleService.setTitle).toHaveBeenCalledWith(
+          'Entity Title Translation | Custom Pattern'
+        )
+      })
+    })
+
+    describe('after several navigations', () => {
+      beforeEach(() => {
+        jest.spyOn(service as any, 'buildTitle').mockReturnValue('entityTitle')
+        jest.spyOn(platformService, 'translateKey').mockReturnValue(of(null))
+        jest.spyOn(translateService, 'get').mockReturnValue(of(''))
+        for (let i = 0; i < 5; i++) {
+          service.updateTitle(RouterStateSnapshotMock as RouterStateSnapshot)
+        }
+        jest.mocked(titleService.setTitle).mockClear()
+      })
+      it('should set the title only once when the entity changes', () => {
+        titleSubject.next('My Entity')
+        expect(jest.mocked(titleService.setTitle).mock.calls).toEqual([
+          ['My Entity | Datahub'],
+        ])
+      })
     })
 
     describe('when pageTitle is defined (not "entityTitle")', () => {

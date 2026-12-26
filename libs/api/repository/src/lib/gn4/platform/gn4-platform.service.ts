@@ -45,7 +45,7 @@ import {
   shareReplay,
   tap,
 } from 'rxjs/operators'
-import { ltr } from 'semver'
+import { gt, ltr } from 'semver'
 import { Gn4SettingsService } from '../settings/gn4-settings.service'
 import { Gn4PlatformMapper } from './gn4-platform.mapper'
 
@@ -439,7 +439,7 @@ export class Gn4PlatformService implements PlatformServiceInterface {
       map(([text, version]) => {
         const parsed = JSON.parse(text)
 
-        if (version > this.gnParseVersion) {
+        if (gt(version, this.gnParseVersion)) {
           return parsed
         }
 

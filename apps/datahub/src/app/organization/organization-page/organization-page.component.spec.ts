@@ -8,6 +8,7 @@ import { RouterFacade } from '@geonetwork-ui/feature/router'
 import { MockBuilder, MockProvider } from 'ng-mocks'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { TitleService } from '../../router/datahub-title.service'
+import { TranslateService } from '@ngx-translate/core'
 
 const expectedOrganization = someOrganizationsFixture()[0]
 
@@ -101,6 +102,24 @@ describe('OrganizationPageComponent', () => {
           expectedOrganization.name
         )
       })
+    })
+    it('tells in the page title that the organization was not found', () => {
+      const titleService = TestBed.inject(TitleService)
+      const translate = TestBed.inject(TranslateService)
+      const orgService = TestBed.inject(OrganizationsServiceInterface) as any
+      const router = TestBed.inject(RouterFacade) as any
+      orgService.organisations$ = of([expectedOrganization])
+      router.pathParams$ = of({ name: 'unknown organization' })
+      jest.spyOn(translate, 'get').mockReturnValue(of('Not found'))
+      jest.spyOn(titleService, 'setTitle')
+
+      component.ngOnInit()
+      component.organization$.subscribe()
+
+      expect(translate.get).toHaveBeenCalledWith(
+        'search.error.organizationNotFound'
+      )
+      expect(titleService.setTitle).toHaveBeenCalledWith('Not found')
     })
   })
 })

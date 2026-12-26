@@ -15,7 +15,8 @@ import {
   getMetadataQualityConfig,
   MetadataQualityConfig,
 } from '@geonetwork-ui/util/app-config'
-import { Subscription, tap } from 'rxjs'
+import { Subscription, switchMap, take, tap, withLatestFrom } from 'rxjs'
+import { TranslateService } from '@ngx-translate/core'
 import { TitleService } from '../../router/datahub-title.service'
 import { RecordHeaderComponent } from '../record-header/record-header.component'
 import { RecordMetadataComponent } from '../record-metadata/record-metadata.component'
@@ -41,6 +42,7 @@ export class RecordPageComponent implements OnInit, OnDestroy {
   subscription: Subscription
   metadataQualityDisplay: boolean
   private meta = inject(Meta)
+  private translateService = inject(TranslateService)
 
   constructor() {
     document.documentElement.classList.add('record-page-active')
@@ -67,6 +69,22 @@ export class RecordPageComponent implements OnInit, OnDestroy {
           this.meta.removeTag('name="robots"')
         }
       })
+    )
+    this.subscription.add(
+      this.mdViewFacade.error$
+        .pipe(
+          withLatestFrom(this.mdViewFacade.metadata$),
+          switchMap(([error, metadata]) =>
+            error?.notFound
+              ? this.translateService
+                  .get('search.error.recordNotFound', {
+                    id: metadata?.uniqueIdentifier ?? '',
+                  })
+                  .pipe(take(1))
+              : []
+          )
+        )
+        .subscribe((title) => this.titleService.setTitle(title))
     )
   }
 

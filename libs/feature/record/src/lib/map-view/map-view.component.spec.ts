@@ -814,6 +814,39 @@ describe('MapViewComponent', () => {
           )
         })
       })
+      describe('when the style of the config does not exist', () => {
+        beforeEach(fakeAsync(() => {
+          jest
+            .spyOn(TestBed.inject(DataService), 'getGeodataLinksFromTms')
+            .mockResolvedValue(
+              ['style1', 'style2'].map((name) => ({
+                url: new URL(`http://abcd.com/tms/${name}.json`),
+                name,
+                type: 'service',
+                accessServiceProtocol: 'maplibre-style',
+              }))
+            )
+          component.datavizConfig = { view: 'map', styleTMSIndex: 2 }
+          mdViewFacade.mapApiLinks$.next([
+            {
+              url: new URL('http://abcd.com/tms'),
+              name: 'orthophoto',
+              type: 'service',
+              accessServiceProtocol: 'tms',
+            },
+          ])
+          mdViewFacade.geoDataLinksWithGeometry$.next([])
+          tick(200)
+          fixture.detectChanges()
+        }))
+        it('displays the layer with the first style', () => {
+          expect(mapComponent.context.layers).toEqual([
+            expect.objectContaining({
+              styleUrl: 'http://abcd.com/tms/style1.json',
+            }),
+          ])
+        })
+      })
     })
 
     describe('with a link using ESRI:REST protocol', () => {
@@ -1003,6 +1036,34 @@ describe('MapViewComponent', () => {
           accessServiceProtocol: 'wms',
         })
       })
+    })
+
+    describe('when selecting another link to load', () => {
+      let dataService: DataService
+      beforeEach(fakeAsync(() => {
+        dataService = TestBed.inject(DataService)
+        mdViewFacade.mapApiLinks$.next([])
+        mdViewFacade.geoDataLinksWithGeometry$.next(
+          ['layer1', 'layer2'].map((name) => ({
+            url: new URL('http://abcd.com/wfs'),
+            name,
+            type: 'service',
+            accessServiceProtocol: 'wfs',
+          }))
+        )
+        tick(200)
+        fixture.detectChanges()
+      }))
+      it('loads the data of each link once', fakeAsync(() => {
+        expect(dataService.readAsGeoJson).toHaveBeenCalledTimes(1)
+        dropdownComponent.selectValue.emit('layer2 (WFS)-http://abcd.com/wfs')
+        tick(200)
+        fixture.detectChanges()
+        expect(dataService.readAsGeoJson).toHaveBeenCalledTimes(2)
+        expect(
+          jest.mocked(dataService.readAsGeoJson).mock.lastCall[0]
+        ).toMatchObject({ name: 'layer2' })
+      }))
     })
 
     describe('when selecting a layer', () => {
