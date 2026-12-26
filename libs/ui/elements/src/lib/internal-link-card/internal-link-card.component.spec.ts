@@ -163,6 +163,12 @@ describe('InternalLinkCardComponent', () => {
       fixture.detectChanges()
     })
 
+    it('gives the kind of the record to screen readers', () => {
+      expect(
+        fixture.nativeElement.querySelector('gn-ui-kind-badge .sr-only')
+      ).toBeTruthy()
+    })
+
     it('should display record title', () => {
       const titleElement = fixture.debugElement.query(By.css('h4'))
       expect(titleElement).toBeTruthy()

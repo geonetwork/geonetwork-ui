@@ -96,8 +96,10 @@
           [contentTemplate]="customTemplate"
           class="pt-1"
         >
-          <ng-template #customTemplate></ng-template
-        ></gn-ui-kind-badge>
+          <ng-template #customTemplate let-label
+            ><span class="sr-only">{{ label }}</span></ng-template
+          ></gn-ui-kind-badge
+        >
         @if (metadataQualityDisplay) {
           <gn-ui-metadata-quality
             class="relative z-[2] flex items-center min-w-[113px]"

@@ -9,7 +9,12 @@
       aria-hidden="true"
     ></ng-icon>
     @if (contentTemplate) {
-      <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>
+      <ng-container
+        [ngTemplateOutlet]="contentTemplate"
+        [ngTemplateOutletContext]="{
+          $implicit: 'record.kind.' + displayKind | translate,
+        }"
+      ></ng-container>
     } @else {
       {{ 'record.kind.' + displayKind | translate }}
     }
