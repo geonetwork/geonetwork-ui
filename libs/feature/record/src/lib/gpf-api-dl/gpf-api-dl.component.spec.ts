@@ -5,6 +5,11 @@ import { Choice } from '@geonetwork-ui/ui/inputs'
 import { GpfApiDlComponent as GpfApiDlComponent } from './gpf-api-dl.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { MockBuilder } from 'ng-mocks'
+import { provideHttpClient } from '@angular/common/http'
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing'
 
 const mockDatasetServiceDistribution: DatasetServiceDistribution = {
   url: new URL('https://api.example.com/data'),
@@ -20,7 +25,11 @@ describe('GpfApiDlComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideI18n()],
+      providers: [
+        provideI18n(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents()
 
     fixture = TestBed.createComponent(GpfApiDlComponent)
@@ -139,6 +148,49 @@ describe('GpfApiDlComponent', () => {
         component.resetPage()
         expect(component.page$.getValue()).toBe(1)
       })
+    })
+  })
+
+  describe('requests of the list and of the page count', () => {
+    let http: HttpTestingController
+    let list: unknown
+    let pageMax: number
+
+    const pendingRequests = () => http.match(() => true)
+
+    beforeEach(() => {
+      http = TestBed.inject(HttpTestingController)
+      component.bucketPromisesZone = [
+        { value: 'D01', label: 'D01' },
+        { value: 'D02', label: 'D02' },
+      ]
+      component.listFilteredProduct$.subscribe((value) => (list = value))
+      component.pageMax$.subscribe((value) => (pageMax = value))
+      pendingRequests().forEach((request) =>
+        request.flush({ entry: ['initial'], totalentries: 1 })
+      )
+    })
+
+    it('sends one request when a filter changes', () => {
+      component.setZone('D01')
+      const requests = pendingRequests()
+      expect(requests.length).toBe(1)
+      requests[0].flush({ entry: ['D01'], totalentries: 101 })
+      expect(list).toEqual(['D01'])
+      expect(pageMax).toBe(3)
+    })
+
+    it('ignores the late answer of a previous filter', () => {
+      component.setZone('D01')
+      const previousRequests = pendingRequests()
+      component.setZone('D02')
+      pendingRequests().forEach((request) =>
+        request.flush({ entry: ['D02'], totalentries: 1 })
+      )
+      previousRequests
+        .filter((request) => !request.cancelled)
+        .forEach((request) => request.flush({ entry: ['D01'] }))
+      expect(list).toEqual(['D02'])
     })
   })
 })
