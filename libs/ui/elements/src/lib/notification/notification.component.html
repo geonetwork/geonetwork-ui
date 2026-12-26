@@ -1,8 +1,9 @@
 <div
   class="p-[16px] flex flex-row gap-[16px] items-start border border-gray-200 shadow-md rounded bg-background"
+  [attr.role]="type === 'error' || type === 'warning' ? 'alert' : 'status'"
 >
   <div
-    role="alert"
+    aria-hidden="true"
     class="rounded-full text-white p-[6px] w-[32px] h-[32px] flex shrink-0"
     [ngClass]="{
       'bg-red-500': type === 'error',

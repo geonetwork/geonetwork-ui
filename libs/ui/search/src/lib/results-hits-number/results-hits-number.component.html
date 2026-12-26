@@ -1,17 +1,13 @@
-@if (!loading) {
-  <div class="w-full">
-    <span
-      role="status"
-      data-cy="resultsHitsFound"
-      translate
-      [translateParams]="{ hits: hits }"
-      >results.records.hits.found</span
-    >
-    @if (hits === 0) {
-      <p
-        class="mt-4"
-        [innerHtml]="'results.records.hits.empty.help.html' | translate"
-      ></p>
+<div class="w-full">
+  <span role="status" data-cy="resultsHitsFound">
+    @if (!loading) {
+      {{ 'results.records.hits.found' | translate: { hits: hits } }}
     }
-  </div>
-}
+  </span>
+  @if (!loading && hits === 0) {
+    <p
+      class="mt-4"
+      [innerHtml]="'results.records.hits.empty.help.html' | translate"
+    ></p>
+  }
+</div>

@@ -20,4 +20,23 @@ describe('NotificationComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+  describe('live region', () => {
+    const region = (): HTMLElement => fixture.nativeElement.firstElementChild
+    it('announces errors and warnings at once, with their text', () => {
+      for (const type of ['error', 'warning']) {
+        fixture.componentRef.setInput('type', type)
+        fixture.componentRef.setInput('title', 'Oops')
+        fixture.detectChanges()
+        expect(region().getAttribute('role')).toBe('alert')
+        expect(region().textContent).toContain('Oops')
+      }
+    })
+    it('announces the other messages politely', () => {
+      for (const type of ['success', 'info']) {
+        fixture.componentRef.setInput('type', type)
+        fixture.detectChanges()
+        expect(region().getAttribute('role')).toBe('status')
+      }
+    })
+  })
 })

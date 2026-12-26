@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core'
+import { TranslateDirective } from '@ngx-translate/core'
 
 @Component({
   selector: 'gn-ui-spinning-loader',
@@ -6,5 +7,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core'
   styleUrls: ['./spinning-loader.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  imports: [TranslateDirective],
 })
 export class SpinningLoaderComponent {}

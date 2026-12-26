@@ -41,8 +41,11 @@ describe('ResultsHitsNumberComponent', () => {
       fixture.componentRef.setInput('loading', true)
       fixture.detectChanges()
     })
-    it('does not display', () => {
-      expect(de.query(By.css('.w-full'))).toBeFalsy()
+    it('keeps an empty status region, so that the next count is announced', () => {
+      const status = de.query(By.css('[role=status]'))
+      expect(status).toBeTruthy()
+      expect(status.nativeElement.textContent.trim()).toBe('')
+      expect(de.query(By.css('p'))).toBeFalsy()
     })
   })
 
@@ -60,9 +63,11 @@ describe('ResultsHitsNumberComponent', () => {
         fixture.detectChanges()
       })
       it('display the hits number', () => {
-        const span = de.query(By.css('span'))
+        const span = de.query(By.css('span[role=status]'))
         expect(span).toBeTruthy()
-        expect(span.nativeElement.innerHTML).toEqual('10 records found.')
+        expect(span.nativeElement.textContent.trim()).toEqual(
+          '10 records found.'
+        )
         expect(de.query(By.css('p'))).toBeFalsy()
       })
     })
@@ -72,9 +77,9 @@ describe('ResultsHitsNumberComponent', () => {
         fixture.detectChanges()
       })
       it('display that no record has been found', () => {
-        const span = de.query(By.css('span'))
+        const span = de.query(By.css('span[role=status]'))
         expect(span).toBeTruthy()
-        expect(span.nativeElement.innerHTML).toEqual(
+        expect(span.nativeElement.textContent.trim()).toEqual(
           'No documents match the specified search.'
         )
       })
