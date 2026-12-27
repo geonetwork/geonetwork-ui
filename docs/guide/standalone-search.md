@@ -17,21 +17,21 @@ To use the Standalone Search, you have to:
 - import the Standalone Search script exported by Angular (available via jsdelivr)
 - call `GNUI.init(options)` with the following options:
   - `apiUrl`: the URL of the GeoNetwork API to use
-  - `textLanguage`: the language to use for labels; can be either `localStorage` (will read the language from local storage as described in [this section](../developers/i18n.md#how-the-user-interface-language-is-detected)), `browser` (will use the browser language) or an ISO 639 language code (e.g. `en`)
+  - `textLanguage`: the language to use for labels; can be either `browser` (will use the browser language) or a 2-char code (e.g. `en`)
   - `metadataLanguage`: identical to the [`metadata_language` configuration option](./configure.md#global)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/geonetwork/geonetwork-ui@wc-dist-v2.6.0/gn-standalone-search.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/geonetwork/geonetwork-ui@wc-dist-v2.11.0/gn-standalone-search.js"></script>
 ...
 <script>
   GNUI.init({
     apiUrl: 'https://www.geocat.ch/geonetwork/srv/api',
-    textLanguage: 'en', //
-  });
+    textLanguage: 'en',
+  })
   GNUI.recordsRepository
     .search({
       filters: {
-        any: 'hello',
+        any: 'wasser',
         linkProtocol: '/OGC:WMT?S.*/',
       },
       offset: 0,
@@ -39,7 +39,7 @@ To use the Standalone Search, you have to:
       sort: ['desc', '_score'],
       fields: ['resourceTitleObject', 'link', 'uuid'],
     })
-    .subscribe({ records } => console.log(records))
+    .subscribe(({ records }) => console.log(records))
 </script>
 ```
 
@@ -47,4 +47,4 @@ To use the Standalone Search, you have to:
 
 The Standalone Search script is automatically built upon merges on main and for releases. These builds are made available via a jsdelivr CDN, which points at `wc-dist` branches in the github repository. There is a `wc-dist` branch for every release tag > `v2.6.0` as well as `wc-dist-main`.
 
-You can choose the version of the Standalone Search script you wish to use by indicating the corresponding value in the script's URL e.g. `wc-dist-v2.0.0`.
+You can choose the version of the Standalone Search script you wish to use by indicating the corresponding value in the script's URL e.g. `wc-dist-v2.11.0`. `wc-dist-main` is the development version: do not use it in production.

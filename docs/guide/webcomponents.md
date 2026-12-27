@@ -7,9 +7,6 @@ outline: deep
 Visit the online [demo page](https://geonetwork.github.io/geonetwork-ui/main/demo/webcomponents/).
 This directory contains [Web Components](https://developer.mozilla.org/en-US/docs/Web/Web_Components) relying on the same code as the full GeoNetwork UI, and which are available for use in third-party apps.
 
-Web Components are published through an Angular application `webcomponents` hosted in [`apps/webcomponents/src`](https://github.com/geonetwork/geonetwork-ui/tree/main/apps/webcomponents/src) folder. It's a common Angular application, the only difference is that all Angular components
-are registered as Web Components in the application module.
-
 All Web Components are prefixed with `gn-`.
 
 [Take a look at the live showcase!](../webcomponents/)
@@ -22,36 +19,164 @@ Web Components are made to be easily included in any context. To do so, you have
 - include your Web Component in the HTML content.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/geonetwork/geonetwork-ui@wc-dist-v2.0.0/gn-wc.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/geonetwork/geonetwork-ui@wc-dist-v2.11.0/gn-wc.js"></script>
 ...
 <gn-results-list api-url="https://dev.geo2france.fr/geonetwork/srv/api" catalog-url="https://dev.geo2france.fr/datahub/dataset/{uuid}" size="10" layout="ROW" show-more="button"></gn-results-list>
 ```
+
+See [below](#publication-and-versioning) how to choose the version.
 
 ::: tip
 The Web Components script also includes the [Standalone Search](./standalone-search.md).
 :::
 
-## Aggregated Records
+## Available Web Components
+
+| Web Component                                  | Description                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| [`gn-search-input`](#search-input)             | search field with suggestions                                |
+| [`gn-results-list`](#results-list)             | list of records                                              |
+| [`gn-aggregated-records`](#aggregated-records) | values of a field, along with their number of records        |
+| [`gn-figure-datasets`](#number-of-datasets)    | number of datasets in the catalog                            |
+| [`gn-dataset-view-table`](#views-of-a-dataset) | data of a dataset, as a table                                |
+| [`gn-dataset-view-chart`](#views-of-a-dataset) | data of a dataset, as a chart                                |
+| [`gn-dataset-view-map`](#views-of-a-dataset)   | data of a dataset, on a map                                  |
+| [`gn-map-viewer`](#map-viewer)                 | interactive map, to which layers of the catalog can be added |
+| [`gn-datahub`](#datahub)                       | the complete [Datahub](../apps/datahub) application          |
+
+::: warning
+`gn-facets` is deprecated: it does not display anything anymore, and will be removed in a future version. To let users filter records, use `gn-datahub` or `gn-aggregated-records`.
+:::
+
+### Common attributes
+
+All Web Components support the following attributes, except `gn-datahub` which [has its own](#datahub).
+
+| Attribute                                                               | Description                                                                                            |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `api-url`                                                               | URL of the GeoNetwork API, e.g. `https://my.host/geonetwork/srv/api`; **mandatory**                    |
+| `search-id`                                                             | name of the search the Web Component belongs to, see below                                             |
+| `primary-color`, `secondary-color`, `main-color` and `background-color` | see [the `[theme]` section](./configure.md#theme) of the configuration file; shades of grey by default |
+| `main-font` and `title-font`                                            | same; e.g. `main-font="'Inter', sans-serif"`. The fonts have to be loaded by the page                  |
+| `proxy-path`                                                            | see [Proxy](#proxy)                                                                                    |
+| `text-language` and `metadata-language`                                 | see [Internationalization](#internationalization)                                                      |
+
+If GeoNetwork is not on the same domain as the page, it has to accept [cross-origin requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS).
+
+::: warning Several Web Components in the same page
+
+- **All attributes above except `search-id` are shared by the whole page.** Give them the same value on each Web Component: it is not possible to use two catalogs, two themes or two languages in the same page.
+- Web Components with the same `search-id`, or without any, **share the same search**: a `gn-search-input` thus filters the `gn-results-list` of the page. To display two different lists, give them a different `search-id`.
+
+:::
+
+### Search input
+
+`gn-search-input` shows a search field with suggestions. See it [alone](../webcomponents/gn-search-input) or [along with a list of results](../webcomponents/gn-search-input.and-results).
+
+```html
+<gn-search-input api-url="https://www.geo2france.fr/geonetwork/srv/api" open-on-search="https://www.geo2france.fr/datahub/search?q=${search}" open-on-select="https://www.geo2france.fr/datahub/dataset/${uuid}"></gn-search-input>
+```
+
+| Attribute              | Description                                                                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `open-on-search`       | URL opened when validating the search; <code>${search}</code> is replaced by the text. If not set, the search is applied to the Web Components having the same `search-id`                                         |
+| `open-on-select`       | URL opened when clicking on a suggestion; <code>${uuid}</code> is replaced by the identifier of the record and <code>${kind}</code> by its type (`dataset`, `service` or `reuse`; requires version 3.0.0 or above) |
+| `placeholder`          | text shown in the empty field                                                                                                                                                                                      |
+| `force-track-position` | set it to `force` if the list of suggestions does not stay next to the field when the page moves                                                                                                                   |
+
+### Results list
+
+`gn-results-list` shows the records matching a search. [See it in action](../webcomponents/gn-results-list).
+
+| Attribute     | Description                                                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`      | `CARD` (default), `FEED`, `LIST`, `ROW`, `TEXT` or `TITLE`, in upper case; nothing is displayed with another value                                                                                                                                    |
+| `size`        | number of records; defaults to `10`                                                                                                                                                                                                                   |
+| `show-more`   | how to show the next records: `button`, `auto` (when scrolling to the end of the list) or `none` (default)                                                                                                                                            |
+| `catalog-url` | URL opened in a new tab when clicking on a record; <code>{uuid}</code> is replaced by the identifier of the record                                                                                                                                    |
+| `query`       | initial search: either a text or a JSON object. It is replaced when the user makes another search                                                                                                                                                     |
+| `filter`      | JSON object with the values accepted for each field of the [GeoNetwork search index](../developers/elasticsearch.md), e.g. <code>{"cl_hierarchyLevel.key": {"dataset": true}}</code>. It always applies, including when the user makes another search |
+
+::: warning
+The identifier of the record is written <code>{uuid}</code> in `catalog-url`, but <code>${uuid}</code> in the `open-on-select` attribute of `gn-search-input`.
+:::
+
+### Aggregated Records
 
 `gn-aggregated-records` shows the values of a field along with their number of records, for instance all available formats. Clicking on a value shows the corresponding records. [See it in action](../webcomponents/gn-aggregated-records).
+
+It requires version 3.0.0 or above: nothing is displayed with the previous ones.
 
 ```html
 <gn-aggregated-records api-url="https://www.geo2france.fr/geonetwork/srv/api" aggregation-field="format"></gn-aggregated-records>
 ```
 
-| Attribute                                                               | Description                                                                                                                                                               |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api-url`                                                               | URL of the GeoNetwork API, e.g. `https://my.host/geonetwork/srv/api`; **mandatory**                                                                                       |
-| `aggregation-field`                                                     | name of the field in the [GeoNetwork search index](../developers/elasticsearch.md), e.g. `format`, `cl_topic.default` (topics) or `tag.default` (keywords); **mandatory** |
-| `aggregation-max-count`                                                 | maximum number of values, sorted alphabetically; defaults to `20`                                                                                                         |
-| `primary-color`, `secondary-color`, `main-color` and `background-color` | see [the `[theme]` section](./configure.md#theme) of the configuration file                                                                                               |
-| `main-font` and `title-font`                                            | same                                                                                                                                                                      |
+| Attribute               | Description                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aggregation-field`     | name of the field in the [GeoNetwork search index](../developers/elasticsearch.md), e.g. `format`, `cl_topic.default` (topics) or `tag.default` (keywords); **mandatory** |
+| `aggregation-max-count` | maximum number of values, sorted alphabetically; defaults to `20`                                                                                                         |
 
-The attributes for the [proxy](#proxy) and the [languages](#internationalization) are supported as well.
+### Number of datasets
 
-::: warning
-`gn-facets` is deprecated: it does not display anything anymore, and will be removed in a future version. To let users filter records, use `gn-datahub` or the web component above.
-:::
+`gn-figure-datasets` shows the number of datasets in the catalog. It only has the common attributes. [See it in action](../webcomponents/gn-figure-datasets).
+
+### Views of a dataset
+
+`gn-dataset-view-table`, `gn-dataset-view-chart` and `gn-dataset-view-map` show the data of a dataset. If it has several sources of data, the first supported one is used. See the [table](../webcomponents/gn-dataset-view-table), the [chart](../webcomponents/gn-dataset-view-chart) and the [map](../webcomponents/gn-dataset-view-map) in action.
+
+```html
+<gn-dataset-view-chart api-url="https://my.host/geonetwork/srv/api" dataset-id="8c2f4e2b-8661-43eb-83f7-cfc9085e8d37" chart-type="bar" x-property="city" y-property="population" aggregation="sum" style="width: 100%; height: 500px"></gn-dataset-view-chart>
+```
+
+| Attribute     | Description                                                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dataset-id`  | identifier (UUID) of the record; it must be a dataset; **mandatory**                                                                               |
+| `chart-type`  | chart only: `bar`, `bar-horizontal`, `line`, `line-interpolated` or `pie`; **mandatory**                                                           |
+| `x-property`  | chart only: property used to group the data; defaults to the first text property                                                                   |
+| `y-property`  | chart only: property used to compute the values; defaults to the first numeric property                                                            |
+| `aggregation` | chart only: how to compute the values: `sum`, `min`, `max`, `average` or `count`; defaults to `sum`, or to `count` if there is no numeric property |
+
+The size of these Web Components has to be set, for instance with the `style` attribute as above. The data is read by the browser: its server has to accept cross-origin requests, otherwise use a [proxy](#proxy).
+
+### Map viewer
+
+`gn-map-viewer` shows an interactive map, to which users can add layers of the catalog. It only has the common attributes, and its size has to be set. [See it in action](../webcomponents/gn-map-viewer).
+
+### Datahub
+
+`gn-datahub` shows a complete [Datahub](../apps/datahub) application. [See it in action](../webcomponents/gn-datahub).
+
+```html
+<gn-datahub config-url="https://my.host/datahub-config.toml"></gn-datahub>
+```
+
+| Attribute       | Description                                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `config-url`    | URL of a [configuration file](./configure.md), which contains among others the URL of the GeoNetwork API and the colors; **mandatory** |
+| `text-language` | see [Internationalization](#internationalization)                                                                                      |
+
+Other attributes, such as `api-url` and the colors, are ignored: use the configuration file instead.
+
+The differences with the Datahub application are the following:
+
+- users cannot log in; the features which depend on it, such as comments and favorites, are not available
+- the current page is stored after a `#` in the address, e.g. `https://my.host/my-page#/search?q=road`
+
+### Changing attributes
+
+Attributes can be changed at any time with JavaScript, except the following ones, which are only read once: the [common attributes](#common-attributes) other than `text-language`, `dataset-id`, `aggregation-field` and `aggregation-max-count`.
+
+```html
+<button id="changeSizeBtn">Change size</button>
+<gn-results-list api-url="https://dev.geo2france.fr/geonetwork/srv/api"></gn-results-list>
+
+<script>
+  const wc = document.getElementsByTagName('gn-results-list')[0]
+  const btn = document.getElementById('changeSizeBtn')
+  btn.addEventListener('click', () => (wc.size = 3))
+</script>
+```
 
 ## Proxy
 
@@ -70,163 +195,35 @@ Web Components support the following attributes for handling internationalizatio
 
 The Web Component script is automatically built upon merges on main and for releases. These builds are made available via a jsdelivr CDN, which points at `wc-dist` branches in the github repository. There is a `wc-dist` branch for every release tag > `v2.0.0` as well as `wc-dist-main`.
 
-You can choose the version of the Web Component script you wish to use by indicating the corresponding value in the script's URL e.g. `wc-dist-v2.0.0`.
+You can choose the version of the Web Component script you wish to use by indicating the corresponding value in the script's URL e.g. `wc-dist-v2.11.0`. The available versions are the same as [the releases of GeoNetwork-UI](https://github.com/geonetwork/geonetwork-ui/releases).
 
-## Build
-
-Two static JS files can be built from the `webcomponents` project:
-
-- `gn-wc.js` contains all web components in GeoNetwork-UI
-- `gn-standalone-search.js` contains the Standalone Search only
-
-To build both artifacts in the `dist` folder:
-
-```bash
-npm run build:webcomponents
-```
-
-## Development
-
-Both bundles mentioned above can be built in dev mode, which means:
-
-- they will be rebuilt continuously when the source code changes
-- they will not be minified and thus easier to debug
-
-To start this dev mode:
-
-```bash
-npm run dev:webcomponents
-```
-
-::: info
-This command requires the `inotify` tool to be present on the system. If it's not the case, run the following command:
-
-```bash
-sudo apt-get install inotify-tools
-```
-
+::: warning
+`wc-dist-main` is the development version: it changes each time a change is merged. Do not use it in production.
 :::
-
-Then the Web Components can be tested on the docs like so:
-
-```bash
-npm run docs:dev
-```
-
-And then navigate to http://localhost:5173/webcomponents/
-
-## Create a new Web Component
-
-The architecture is designed so that you can export an Angular component to a custom element (e.g. Web Component),
-that is encapsulated with its style in a shadow DOM element, and can be embedded in any website.
-
-To export content as a Web Component you have to:
-
-- create a new folder in [`/apps/webcomponents/src/app/components`](https://github.com/geonetwork/geonetwork-ui/tree/main/apps/webcomponents/src/app/components), the folder name must start with `gn-`
-- create a new component in this folder, with same name, that will be exported, this component must have the following properties in the metadata decorator:
-
-```typescript
-{
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.ShadowDom
-}
-```
-
-- add your component in the application module [`webcomponents.module.ts`](https://github.com/geonetwork/geonetwork-ui/blob/main/apps/webcomponents/src/app/webcomponents.module.ts) `declarations` list.
-- register your component as a custom element in the `CUSTOM_ELEMENTS` array in application module [`webcomponents.module.ts`](https://github.com/geonetwork/geonetwork-ui/blob/main/apps/webcomponents/src/app/webcomponents.module.ts), the custom element identifier (i.e Web Component tag name) _must_ be the same as the component folder name
-
-```typescript
-const CUSTOM_ELEMENTS: any[] = [
-  [GnFacetsComponent, 'gn-facets'],
-  [GnResultsListComponent, 'gn-results-list'],
-  [GnAggregatedRecordsComponent, 'gn-aggregated-records'],
-]
-}
-```
-
-- Add stories for storybook to run it (angular and element stories)
-- Add a sample HTML file to show how to use it in a third party web page `${webcomponent_name}.sample.html` e.g. gn-results-list.sample.html
-
-## Update Web Component inputs
-
-You can handle angular custom elements input changes exactly as it's done for Angular component: within the `onChanges` implementation.
-
-Update Web Component input values from the source page:
-
-```html
-<div>
-  <button id="changeSizeBtn">Change size</button>
-</div>
-<gn-results-list api-url="https://dev.geo2france.fr/geonetwork/srv/api"></gn-results-list>
-
-<script>
-  const wc = document.getElementsByTagName('gn-results-list')[0]
-  const btn = document.getElementById('changeSizeBtn')
-  btn.addEventListener('click', () => (wc.size = 3))
-</script>
-```
-
-In your angular component, listen to these changes
-
-```typescript
-  private setSearch_() {
-    this.store.dispatch(
-      new SetSearch({ filters: { any: this.filter }, size: this.size })
-    )
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    super.ngOnChanges(changes)
-    this.setSearch_()
-  }
-```
-
-This process must follow some rules:
-
-- Don't call api request before the Web Component has initialized `API_BASE_PATH`
-- `ngOnChanges` is called the first time before `ngOnInit`, so put your init code in `ngOnchanges` instead.
-- Be sure to trigger the change detection when it is expected, because the Web Component execution (even though it's in an angular custom element) is outside an Angular zone, meaning the change detection is not triggered.
-
-```typescript
-  constructor(
-    private changeDetector: ChangeDetectorRef
-  ) {
-    super()
-  }
-
-  ngOnInit(): void {
-    super.ngOnInit()
-    setTimeout(() => {
-      // Be sure to update the source page when the state is updated
-      this.store.pipe(select(getSearchResultsLoading)).subscribe((v) => {
-        this.changeDetector.detectChanges()
-      })
-    })
-  }
-```
 
 ## HTML embedder
 
 The file [`wc-embedder.html`](https://github.com/geonetwork/geonetwork-ui/blob/main/tools/webcomponent/wc-embedder.html) can be used to wrap a geonetwork-ui Web Component into a full HTML page,
 for example to be used in an [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe).
 
-To use it, specify the name and attributes of the Web Component to be created when accessing the page:
+To use it, specify the version, the name and the attributes of the Web Component to be created when accessing the page:
 
 ```
-wc-embedder.html?e=gn-dataset-view-table&a=api-url=https://dev.geo2france.fr/geonetwork/srv/api&a=primary-color=%230f4395&a=secondary-color=%238bc832&a=main-color=%23555&a=background-color=%23fdfbff
+wc-embedder.html?v=v2.11.0&e=gn-dataset-view-table&a=api-url=https://dev.geo2france.fr/geonetwork/srv/api&a=dataset-id=8c2f4e2b-8661-43eb-83f7-cfc9085e8d37&a=primary-color=%230f4395&a=secondary-color=%238bc832&a=main-color=%23555&a=background-color=%23fdfbff
 ```
 
 > Note the `#` being encoded to `%23`
 
 The following query parameters are supported:
 
+- `v` (single, **mandatory**): version of the Web Components, such as `v2.11.0` (see [above](#publication-and-versioning)); nothing is displayed without it
 - `e` (single): element name, such as `gn-results-list`
 - `a` (multiple): attributes, specified in the following format: `a=attribute-name=attribute-value`
 
 The created element will be sized to take the full width and height of the page, thus allowing precise sizing when used in an iframe.
 
-The Web Components used are the latest ones distributed on the [`wc-dist` branch](https://github.com/geonetwork/geonetwork-ui/blob/wc-dist).
+The HTML embedder is available in all docker images, e.g. http://localhost:8080/datahub/wc-embedder.html. The Datahub can use it to let users share a view of the data: see the [`web_component_embedder_url` setting](./configure.md#global).
 
-The HTML Embedder is available in all docker images on the following path:
+## Contributing
 
-http://localhost:8080/APP_NAME/wc-embedder.html
+To build the Web Components or to create a new one, see [the documentation for developers](../developers/webcomponents.md).

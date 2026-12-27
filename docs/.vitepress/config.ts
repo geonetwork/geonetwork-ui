@@ -144,6 +144,7 @@ function sidebarForDevelopers() {
         { text: 'State management', link: '/developers/state-management' },
         { text: 'Testing', link: '/developers/testing' },
         { text: 'Writing components', link: '/developers/writing-components' },
+        { text: 'Web components', link: '/developers/webcomponents' },
       ],
     },
     {
