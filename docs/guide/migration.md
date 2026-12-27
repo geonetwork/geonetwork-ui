@@ -140,7 +140,7 @@ Buttons and links made of an icon only now have a translated name for screen rea
 
 This concerns the components which had no text before: application banner, notifications, badges, date pickers, search field, pagination,
 sortable list, truncated text, bubble with the full content of a table cell, preview of an image,
-message of an alert.
+message of an alert, loading indicator.
 
 ### The filter dropdowns are dialogs
 
