@@ -139,6 +139,22 @@ describe('MapContainerComponent', () => {
         },
       })
     })
+    it('disables tiles on WMS layers if specified', () => {
+      component['doNotTileWms'] = true
+      component['basemapLayers'] = [mapCtxLayerWmsFixture()]
+      const tiledLayer = { ...mapCtxLayerWmsFixture(), useTiles: true }
+      const context = {
+        layers: [mapCtxLayerWmsFixture(), tiledLayer, mapCtxLayerXyzFixture()],
+        view: null,
+      }
+      expect(component.processContext(context).layers).toEqual([
+        DEFAULT_BASEMAP_LAYER,
+        { ...mapCtxLayerWmsFixture(), useTiles: false },
+        { ...mapCtxLayerWmsFixture(), useTiles: false },
+        tiledLayer,
+        mapCtxLayerXyzFixture(),
+      ])
+    })
     it('applies map constraints if any', () => {
       component['mapViewConstraints'] = {
         maxZoom: 18,

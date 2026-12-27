@@ -511,11 +511,10 @@ The map section lets you customize how maps appear and behave across GeoNetwork-
 
 - `do_not_tile_wms` (optional)
 
-  ::: warning
-  This setting has had no effect since version 2.4.0: WMS layers are always tiled.
-  :::
+  If set to `true`, each WMS layer is requested as a single image instead of tiles. Defaults to `false` (WMS are tiled). This also applies to the `[[map_layer]]` sections.
 
-  Will not use tiling when requesting WMS services. Defaults to `false` (WMS are tiled). Not using tiles for WMS might incur performance loss since the client will not benefit from an eventual tile cache anymore. On the other hand, visual quality might improve in case a map tile server does not handle neighbouring tiles correctly, e.g. symbols or text being cropped at tile boundaries. This can be set true to prevent visual conflicts on tile borders, if the WMS server does not add a gutter, for example. gn-ui does not add a gutter on the client side, in order to allow server-side caching.
+  - Without tiles, symbols and labels are not cropped or repeated at the tile boundaries.
+  - With tiles, the client benefits from an eventual tile cache, and the user is told when the service returns an error, which is not the case for a single image. A margin of 20 pixels is requested around each tile, so symbols are rarely cropped.
 
 - `do_not_use_default_basemap` (optional)
 

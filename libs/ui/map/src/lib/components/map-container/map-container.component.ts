@@ -44,6 +44,7 @@ import type OlMap from 'ol/Map.js'
 import type { Feature } from 'geojson'
 import {
   BASEMAP_LAYERS,
+  DO_NOT_TILE_WMS,
   DO_NOT_USE_DEFAULT_BASEMAP,
   MAP_VIEW_CONSTRAINTS,
 } from './map-settings.token'
@@ -84,6 +85,7 @@ const DEFAULT_VIEW: MapContextView = {
 export class MapContainerComponent implements AfterViewInit, OnChanges {
   private doNotUseDefaultBasemap = inject(DO_NOT_USE_DEFAULT_BASEMAP)
   private basemapLayers = inject(BASEMAP_LAYERS)
+  private doNotTileWms = inject(DO_NOT_TILE_WMS)
   private mapViewConstraints = inject<{
     maxZoom?: number
     maxExtent?: Extent
@@ -257,6 +259,12 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
     }
     if (!this.doNotUseDefaultBasemap) {
       processed.layers = [DEFAULT_BASEMAP_LAYER, ...processed.layers]
+    }
+
+    if (this.doNotTileWms) {
+      processed.layers = processed.layers.map((layer) =>
+        layer.type === 'wms' ? { useTiles: false, ...layer } : layer
+      )
     }
 
     // Apply view constraints

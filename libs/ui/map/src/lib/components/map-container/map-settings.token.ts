@@ -5,6 +5,9 @@ export const DO_NOT_USE_DEFAULT_BASEMAP = new InjectionToken(
   'doNotUseDefaultBasemap',
   { factory: () => false }
 )
+export const DO_NOT_TILE_WMS = new InjectionToken<boolean>('doNotTileWms', {
+  factory: () => false,
+})
 export const BASEMAP_LAYERS = new InjectionToken<MapContextLayer[]>(
   'basemapLayers',
   { factory: () => [] }

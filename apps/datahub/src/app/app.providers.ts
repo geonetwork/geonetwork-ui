@@ -53,6 +53,7 @@ import {
 } from '@geonetwork-ui/feature/catalog'
 import {
   BASEMAP_LAYERS,
+  DO_NOT_TILE_WMS,
   DO_NOT_USE_DEFAULT_BASEMAP,
   MAP_VIEW_CONSTRAINTS,
 } from '@geonetwork-ui/ui/map'
@@ -166,6 +167,10 @@ export const DATAHUB_CONFIG_PROVIDERS: Array<Provider> = [
     useFactory: () =>
       getOptionalMapConfig()?.MAP_LAYERS.map(getMapContextLayerFromConfig) ??
       [],
+  },
+  {
+    provide: DO_NOT_TILE_WMS,
+    useFactory: () => getOptionalMapConfig()?.DO_NOT_TILE_WMS,
   },
   {
     provide: MAP_VIEW_CONSTRAINTS,

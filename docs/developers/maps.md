@@ -32,6 +32,7 @@ import { MapContainerComponent } from '@geonetwork-ui/ui/map'
 There are a couple of injection tokens that can be used to specify some map options:
 
 - `BASEMAP_LAYERS`: this allows specifying layers that will be added in the background of the map, regardless of the layers in the context; note that there is always a default background tile layer so that the map shown is never empty; this default background layer can be disabled by setting the `DO_NOT_USE_DEFAULT_BASEMAP` token to `true`
+- `DO_NOT_TILE_WMS`: if set to `true`, WMS layers are requested as a single image instead of tiles; a layer of the context can still choose with its `useTiles` property
 - `MAP_VIEW_CONSTRAINTS`: this allows specifying `maxZoom` and `maxExtent` options that will be applied regardless of the map context
 
 ## `MapStateContainerComponent`
