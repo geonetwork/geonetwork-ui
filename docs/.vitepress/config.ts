@@ -97,14 +97,7 @@ function sidebarGuides() {
     },
     {
       text: 'About',
-      items: [
-        { text: 'Vision', link: '/guide/vision' },
-        { text: 'Roadmap', link: '/guide/roadmap' },
-        { text: 'Contributors', link: '/guide/contributors' },
-        { text: 'Sponsors', link: '/guide/sponsors' },
-        { text: 'License', link: '/guide/license' },
-        { text: 'Maintenance', link: '/guide/maintenance' },
-      ],
+      items: [{ text: 'Sponsors', link: '/guide/sponsors' }],
     },
     {
       text: 'Reference',
@@ -153,8 +146,14 @@ function sidebarForDevelopers() {
           text: 'Development environment',
           link: '/developers/dev-environment',
         },
-        { text: 'Create a Pull Request', link: '/developers/create-a-pr' },
-        { text: 'Versioning', link: '/developers/versioning' },
+        {
+          text: 'Contribution guide',
+          link: 'https://github.com/geonetwork/geonetwork-ui/blob/main/CONTRIBUTING.md',
+        },
+        {
+          text: 'Versions and releases',
+          link: 'https://github.com/geonetwork/geonetwork-ui/blob/main/RELEASE.md',
+        },
       ],
     },
   ]

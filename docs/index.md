@@ -12,7 +12,7 @@ hero:
       link: guide/introduction.html#why-geonetwork-ui
     - theme: alt
       text: Getting started
-      link: guide/getting-started
+      link: guide/run
     - theme: alt
       text: Live examples
       link: guide/live-examples
@@ -29,7 +29,7 @@ features:
   - icon: ⚙️
     title: Integrate
     details: Use Web Components to integrate GeoNetwork-UI features into your website
-    link: webcomponents
+    link: webcomponents/
   - icon: 🎨
     title: Personalize
     details: A powerful theming system to really make it your own!
