@@ -181,7 +181,7 @@ Whenever designing a presentation component, the style values derived from the t
   }
   ```
 
-See the [ColorScale component on Storybook](https://geonetwork.github.io/geonetwork-ui/main/storybook/demo/?path=/docs/widgets-colorscalecomponent--docs) for a showcase of available theme-based color scales.
+See the <a href="../../storybook/demo/?path=/docs/widgets-colorscalecomponent--docs" target="_blank">ColorScale component on Storybook</a> for a showcase of available theme-based color scales.
 
 ::: info 👉 Rule of thumb
 

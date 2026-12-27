@@ -1,9 +1,15 @@
 import { defineConfig } from 'vitepress'
-import packageJson from '../../package.json'
+import {
+  GEONETWORK_UI_TAG_NAME,
+  GEONETWORK_UI_VERSION,
+} from '../../libs/util/shared/src/lib/gn-ui-version'
 import {
   getStandaloneSearchSamples,
   getWebcomponentSamples,
 } from './load-webcomponent-samples'
+
+const WEBSITE_URL = 'https://geonetwork.github.io/geonetwork-ui'
+const isRelease = GEONETWORK_UI_TAG_NAME === `v${GEONETWORK_UI_VERSION}`
 
 // https://vitepress.dev/reference/site-config
 export default async () => {
@@ -13,6 +19,19 @@ export default async () => {
         compilerOptions: {
           isCustomElement: (tag) => tag.startsWith('gn-'),
         },
+      },
+    },
+    markdown: {
+      config: (md) => {
+        // links to the source code point to the version being documented
+        const normalizeLink = md.normalizeLink
+        md.normalizeLink = (url) =>
+          normalizeLink(
+            url.replace(
+              /^(https:\/\/github\.com\/geonetwork\/geonetwork-ui\/(?:tree|blob))\/main\//,
+              `$1/${GEONETWORK_UI_TAG_NAME}/`
+            )
+          )
       },
     },
     title: 'GeoNetwork-UI',
@@ -33,10 +52,31 @@ export default async () => {
           activeMatch: '/webcomponents/',
         },
         {
-          text: `Version ${packageJson.version}`,
-          link: 'https://github.com/geonetwork/geonetwork-ui/releases',
+          text: `Version ${GEONETWORK_UI_VERSION}`,
+          items: [
+            {
+              text: 'Stable version',
+              link: `${WEBSITE_URL}/stable/docs/`,
+              target: '_self',
+              noIcon: true,
+            },
+            {
+              text: 'Development version',
+              link: `${WEBSITE_URL}/main/docs/`,
+              target: '_self',
+              noIcon: true,
+            },
+            {
+              text: 'Release notes',
+              link: 'https://github.com/geonetwork/geonetwork-ui/releases',
+            },
+          ],
         },
       ],
+
+      // read by the VersionBanner component
+      developmentVersion: isRelease ? null : GEONETWORK_UI_VERSION,
+      stableDocsUrl: `${WEBSITE_URL}/stable/docs/`,
 
       sidebar: {
         '/guide/': sidebarGuides(),
