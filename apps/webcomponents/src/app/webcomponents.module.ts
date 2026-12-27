@@ -31,6 +31,7 @@ import { FigureComponent } from '@geonetwork-ui/ui/dataviz'
 import { ButtonComponent } from '@geonetwork-ui/ui/inputs'
 import { GEONETWORK_UI_VERSION, PROXY_PATH } from '@geonetwork-ui/util/shared'
 import { EffectsModule } from '@ngrx/effects'
+import { TranslateDirective } from '@ngx-translate/core'
 import { StoreModule } from '@ngrx/store'
 import { StoreDevtoolsModule } from '@ngrx/store-devtools'
 import { BaseComponent } from './components/base.component'
@@ -93,6 +94,7 @@ const CUSTOM_ELEMENTS: [
     ChartViewComponent,
     MapViewComponent,
     ButtonComponent,
+    TranslateDirective,
     FigureComponent,
     FuzzySearchComponent,
     RecordsMetricsComponent,

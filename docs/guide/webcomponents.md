@@ -31,6 +31,28 @@ Web Components are made to be easily included in any context. To do so, you have
 The Web Components script also includes the [Standalone Search](./standalone-search.md).
 :::
 
+## Aggregated Records
+
+`gn-aggregated-records` shows the values of a field along with their number of records, for instance all available formats. Clicking on a value shows the corresponding records. [See it in action](../webcomponents/gn-aggregated-records).
+
+```html
+<gn-aggregated-records api-url="https://www.geo2france.fr/geonetwork/srv/api" aggregation-field="format"></gn-aggregated-records>
+```
+
+| Attribute                                                               | Description                                                                                                                                                               |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api-url`                                                               | URL of the GeoNetwork API, e.g. `https://my.host/geonetwork/srv/api`; **mandatory**                                                                                       |
+| `aggregation-field`                                                     | name of the field in the [GeoNetwork search index](../developers/elasticsearch.md), e.g. `format`, `cl_topic.default` (topics) or `tag.default` (keywords); **mandatory** |
+| `aggregation-max-count`                                                 | maximum number of values, sorted alphabetically; defaults to `20`                                                                                                         |
+| `primary-color`, `secondary-color`, `main-color` and `background-color` | see [the `[theme]` section](./configure.md#theme) of the configuration file                                                                                               |
+| `main-font` and `title-font`                                            | same                                                                                                                                                                      |
+
+The attributes for the [proxy](#proxy) and the [languages](#internationalization) are supported as well.
+
+::: warning
+`gn-facets` is deprecated: it does not display anything anymore, and will be removed in a future version. To let users filter records, use `gn-datahub` or the web component above.
+:::
+
 ## Proxy
 
 Web Components support the following attribute for handling proxification of URLs:

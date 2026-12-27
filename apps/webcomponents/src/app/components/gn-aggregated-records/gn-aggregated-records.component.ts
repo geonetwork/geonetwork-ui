@@ -4,7 +4,7 @@ import {
   Input,
   ViewEncapsulation,
 } from '@angular/core'
-import { BaseComponent } from '../base.component'
+import { BaseComponent, DefaultProviders } from '../base.component'
 
 @Component({
   selector: 'wc-gn-aggregated-records',
@@ -12,6 +12,7 @@ import { BaseComponent } from '../base.component'
   styleUrls: ['./gn-aggregated-records.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.ShadowDom,
+  providers: [DefaultProviders],
   standalone: false,
 })
 export class GnAggregatedRecordsComponent extends BaseComponent {
@@ -23,16 +24,15 @@ export class GnAggregatedRecordsComponent extends BaseComponent {
   @Input() backgroundColor = '#cecece'
   @Input() aggregationField: string
   @Input() aggregationMaxCount = 20
-  @Input() aggregationQueryString: string
 
-  activeFilter = null
+  activeValue: string | null = null
 
   setFilter(value: string) {
-    this.activeFilter = `+${this.aggregationField}:"${value}"`
-    this.facade.updateFilters({ any: this.activeFilter })
+    this.activeValue = value
+    this.facade.updateFilters({ [this.aggregationField]: { [value]: true } })
   }
 
   clearFilter() {
-    this.activeFilter = null
+    this.activeValue = null
   }
 }
