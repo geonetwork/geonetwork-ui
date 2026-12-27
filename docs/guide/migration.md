@@ -162,6 +162,13 @@ rows of the results, they are `h2` instead of `h4`.
 `gn-ui-internal-link-card` has a new `[headingLevel]` input (`4` by default, as before). Style sheets and tests which target these tags must be
 adapted.
 
+### The link of a record card no longer contains the card
+
+A link cannot contain buttons, such as the favorite star. In `gn-ui-internal-link-card` and `gn-ui-record-preview-feed`, the link is now a
+transparent layer above the card, and the content of the card is next to it. A click anywhere on the card still opens the record.
+
+A style sheet or a test which targets the card as `a.record-card` must now use `.record-card`.
+
 ### More precise types
 
 These changes only concern the types, nothing changes when the application runs.
