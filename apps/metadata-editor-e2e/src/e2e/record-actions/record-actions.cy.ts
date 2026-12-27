@@ -478,6 +478,7 @@ describe('record actions', () => {
     cy.get('gn-ui-form-field-online-resources').should('exist')
     cy.get('gn-ui-form-field-feature-catalog').should('not.exist')
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishDefault')
+    cy.get('md-editor-publish-button button').should('be.enabled')
     cy.get('md-editor-publish-button').click()
     cy.wait('@publishDefault')
       .its('request.body')
