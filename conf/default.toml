@@ -35,8 +35,11 @@ proxy_path = ""
 #  - ${lang2}, ${lang3}: indicates if and where the current language should be part of the login URL in language 2 or 3 letter code
 # Example to use the georchestra login page:
 # login_url = "/cas/login?service=${current_url}"
+
+# These optional URLs are only used in the metadata editor, by the logout button and by the link on the user name.
+# ${lang3} can be part of the second one. The default values are:
 # logout_url = "/geonetwork/signout"
-# settings_url = "/geonetwork/srv/\${lang3}/admin.console#/organization/users?userOrGroup="
+# settings_url = "/geonetwork/srv/${lang3}/admin.console#/organization/users?userOrGroup="
 
 # This optional URL should point to the static html page wc-embedder.html which allows to display a web component (like chart and table) via a permalink.
 # URLs can be indicated from the root of the same server starting with a "/" or as an external URL. Be conscious of potential CORS issues when using an external URL.
@@ -52,8 +55,9 @@ proxy_path = ""
 # Enables displaying a "contact block" wherever relevant in applications
 # contact_email = "opendata@mycompany.com"
 
-# Enable declare a specific reuse configuration in datahub
-# reuse_form_url = "http://path.to.reuseform.fr"
+# This optional URL should point to the metadata editor. If set, the datahub allows declaring a reuse of a dataset,
+# which is then completed in a simplified page of the metadata editor.
+# reuse_form_url = "/metadata-editor"
 
 ### VISUAL THEME
 
@@ -93,7 +97,7 @@ background_color = "#fdfbff"
 # Optional; Indicates whether the quick filter (by record kind dataset, service or reuse) below the search filters is displayed or not. Defaults to `true`.
 # record_kind_quick_filter = true
 
-# Optional; Indicates the number of elements per page ( datahub news, search, organization pages)
+# Optional; Indicates the number of records per page (datahub news and search pages). Defaults to 10.
 # limit = 5
 
 # Optional; specify a GeoJSON object to be used as filter: all records contained inside the geometry will be boosted on top,
@@ -102,11 +106,11 @@ background_color = "#fdfbff"
 # filter_geometry_url = "https://my.domain.org/assets/boundary.geojson"
 # filter_geometry_data = '{ "coordinates": [...], "type": "Polygon" }'
 
-# Optional; maximum size (in megabytes) allowed for a GeoJSON file imported through the spatial extent filter.
+# Optional; maximum size (in megabytes) allowed for a GeoJSON file imported through the spatial extent filter. No limit by default.
 # spatial_extent_max_file_size = 2
 
 # The advanced search filters available to the user can be customized with this setting.
-# The following fields can be used for filtering: 'organization', 'format', 'publicationYear', 'standard', 'inspireKeyword', 'keyword', 'topic', 'isSpatial', 'flags', 'license', 'resourceType', 'representationType', 'producerOrg', 'publisherOrg', 'changeDate', 'resourceCreationRevisionDate', 'temporalExtent'
+# The following fields can be used for filtering: 'organization', 'format', 'publicationYear', 'documentStandard', 'inspireKeyword', 'keyword', 'topic', 'isSpatial', 'flags', 'license', 'resourceType', 'representationType', 'producerOrg', 'publisherOrg', 'changeDate', 'resourceCreationRevisionDate', 'temporalExtent'
 # If not configured, the default values are 'organization', 'format', 'publicationYear', 'topic', 'isSpatial', 'license'
 # Note that some links in the datahub app set an 'organization' filter. So this field is needed to allow unsetting such filters.
 # WARNING: 'resourceType' filter has been deprecated, please use 'recordKind' instead. Breaking change: 'resourceType' filter won't retrieve featureCatalog anymore.
@@ -126,6 +130,7 @@ background_color = "#fdfbff"
 # GeonamesOptions and GeoplateformeOptions interfaces in the @geospatial-sdk/geocoding API
 # reference (https://camptocamp.github.io/geospatial-sdk/docs/api/) for the options supported
 # by each provider.
+# Results are limited to 5 by default, but not anymore once a provider is selected: set a limit as well.
 # geocoding_provider_options.index = "poi"
 # geocoding_provider_options.category = "administratif"
 # geocoding_provider_options.limit = 5
@@ -223,14 +228,14 @@ background_color = "#fdfbff"
 # Expressed in the map view projection (EPSG:3857)
 # max_extent = [-418263.418776, 5251529.591305, 961272.067714, 6706890.609855]
 
-# Optional; Will remove WFS from map layers if its features exceed the indicated number.
-# Data preview chart and table will be hidden in this case.
+# Optional; Will not display a WFS layer in the map and in the chart if it has more features than the indicated number.
+# The table is still displayed. No limit by default.
 # max_feature_count = 5000
 
 # Optional; URL template enabling to open map layers in an external viewer; if set, displays a button next to the map's layer drop down
 # The template must include the following placeholders, which allow the datahub to inject the correct values when adding a layer to a viewer:
 # ${service_url}: URL of the OWS or geojson file
-# ${service_type}: Type of the OWS or geojson file; currently supported WMS, WFS, GEOJSON
+# ${service_type}: Type of the OWS or geojson file; can be wms, wfs or geojson
 # ${layer_name}: Name of the layer
 # ${mime_type}: Preferred image format for WMS layers; resolves to image/png for WMS layers backed by vector data (WFS), image/jpeg otherwise; empty for non-WMS layers
 # Be careful to use englobing single quotes, if your template syntax includes JSON (with double quotes)
@@ -243,7 +248,7 @@ background_color = "#fdfbff"
 # Optional; if true, opens external viewer in new tab (default false)
 # external_viewer_open_new_tab = false
 
-# Optional; Will not tile WMS. False by default.
+# Optional; Will not tile WMS. False by default. This setting has had no effect since version 2.4.0.
 # do_not_tile_wms = false
 
 # Optional; if true, the default basemap will not be added to the map.
@@ -251,10 +256,11 @@ background_color = "#fdfbff"
 # do_not_use_default_basemap = false
 
 # One or several layers (as background or overlay) can be added to the map with the following properties:
-# - type (mandatory): Indicates the layer type. Possible values are 'xyz', 'wms', 'wfs', 'geojson'.
+# - type (mandatory): Indicates the layer type. Possible values are 'xyz', 'wms', 'wfs', 'geojson', 'maplibre-style'.
 # - url (mandatory for 'xyz', 'wms' and 'wfs' types): Layer endpoint URL.
 # - name (mandatory for 'wms' and 'wfs' types): indicates the layer name or feature type.
-# - data (for 'geojson' type only): inline GeoJSON data as string
+# - data (for 'geojson' type only): inline GeoJSON data as string; url can be used instead
+# - styleUrl (mandatory for 'maplibre-style' type): URL of the style; accessToken can be added if needed
 # Layer order in the config is the same as in the map, the first one being the bottom one.
 # Each layer is defined in its own [[map_layer]] section.
 # Example:

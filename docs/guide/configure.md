@@ -37,7 +37,26 @@ Some optional sections also have mandatory settings, which must be present in ea
 
 If one of these is missing, or if the file cannot be found or read, the page shows "The application could not start" followed by the reason. The `gn-datahub` web component stays empty instead, and the reason is only visible in the browser console.
 
-Settings which are not recognized are ignored, with a warning in the browser console.
+Settings which are not recognized are ignored, with a warning in the browser console. On the other hand, the _type_ of the values is not checked: write numbers and booleans without quotes. For instance, `limit = "5"` or `do_not_use_default_basemap = "false"` will not work as expected.
+
+Some sections depend on another one, which can be empty but must be present:
+
+- `[[map_layer]]` sections are ignored without a `[map]` section
+- `[[search_preset]]` and `[[custom_filter]]` sections are ignored without a `[search]` section
+
+### Settings used by each application
+
+The same file can be used for the Datahub and the Metadata Editor, but the latter only reads some of the settings:
+
+| Section                                              | Datahub                                                | Metadata Editor                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------- |
+| `[global]`                                           | all, except `logout_url` and `settings_url`            | `geonetwork4_api_url`, `login_url`, `logout_url` and `settings_url` |
+| `[theme]`                                            | all                                                    | all, except `header_foreground_color` and `thumbnail_placeholder`   |
+| `[search]`, `[[search_preset]]`, `[[custom_filter]]` | all                                                    | none                                                                |
+| `[metadata-quality]`                                 | all                                                    | none                                                                |
+| `[editing]`                                          | `new_record_default_language`, for the reuse form only | all                                                                 |
+| `[map]`, `[[map_layer]]`                             | all                                                    | none                                                                |
+| `[translations.xy]`                                  | all                                                    | all                                                                 |
 
 ### Sections
 
@@ -55,7 +74,9 @@ Settings which are not recognized are ignored, with a warning in the browser con
 
 - `languages` (optional)
 
-  This optional parameter defines the languages that will be provided in the UI language switcher. Available languages are listed [in this file](https://github.com/geonetwork/geonetwork-ui/blob/1533e02e24258814ef19f21e991a45e01fd06f36/libs/util/i18n/src/lib/i18n.constants.ts#L25).
+  This optional parameter defines the languages that will be provided in the UI language switcher. If not indicated, the language switcher is not shown.
+
+  Available languages are: `en`, `de`, `es`, `fr`, `it`, `nl`, `pt` and `sk`.
 
   Languages should be provided as ISO 639 codes in an array, for instance:
 
@@ -81,9 +102,9 @@ Settings which are not recognized are ignored, with a warning in the browser con
 
   This optional URL should point to the login page that allows authentication to the GeoNetwork-UI backend (e.g. GeoNetwork).
 
-  If not indicated, a default GeoNetwork login link is used.
+  If not indicated, the login page of GeoNetwork is used: `/geonetwork/srv/${lang3}/catalog.signin?redirect=${current_url}`. This default value only works if GeoNetwork is available under `/geonetwork` on the same domain.
 
-  The following three placeholders can be part of this URL:
+  The following placeholders can be part of this URL:
 
   - `${current_url}`: replaced by the current browser URL
 
@@ -96,6 +117,29 @@ Settings which are not recognized are ignored, with a warning in the browser con
   ```toml
   login_url = "/cas/login?service=${current_url}"
   ```
+
+- `logout_url` (optional, Metadata Editor only)
+
+  This optional URL is used by the logout button. If not indicated, the one of GeoNetwork is used: `/geonetwork/signout`.
+
+  The application calls this URL in the background, then goes to the root of the domain. This means that the URL has to be on the same domain as the application, or to accept [cross-origin requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS); otherwise the user is not redirected and an error is printed in the browser console.
+
+- `settings_url` (optional, Metadata Editor only)
+
+  This optional URL is opened when clicking on the user name. If not indicated, the user administration page of GeoNetwork is used: `/geonetwork/srv/${lang3}/admin.console#/organization/users?userOrGroup=`.
+
+  Only the `${lang3}` placeholder can be part of this URL.
+
+  ::: tip GeoNetwork is not available under `/geonetwork`, or login is handled by another service
+  The three URLs above have to be changed together. For instance, with GeoNetwork available under `/catalog` and a platform relying on CAS:
+
+  ```toml
+  login_url = "/cas/login?service=${current_url}"
+  logout_url = "/cas/logout"
+  settings_url = "/catalog/srv/${lang3}/admin.console#/organization/users?userOrGroup="
+  ```
+
+  :::
 
 - `web_component_embedder_url` (optional)
 
@@ -110,6 +154,14 @@ Settings which are not recognized are ignored, with a warning in the browser con
 - `contact_email` (optional)
 
   Enables displaying a "contact block" wherever relevant in applications.
+
+- `reuse_form_url` (optional)
+
+  Address of the Metadata Editor. If set, the Datahub offers a button on the datasets to declare a reuse; it is only shown to authenticated users who are allowed to edit records in at least one group. Once the form is filled, a reuse record is created and opened in a simplified page of the Metadata Editor. The records of reuses can also be edited and deleted from the Datahub.
+
+  ```toml
+  reuse_form_url = "/metadata-editor"
+  ```
 
 - `datahub_url` (optional)
 
@@ -149,13 +201,15 @@ All parameters in this section are expressed using CSS formats; references:
 
   These optional parameters indicate which background should be used for the main header and the text color used on top of the background. The color should be chosen to contrast well with the background (defaults to white).
 
+  By default, the background is an image provided with the application: `center /cover url('assets/img/header_bg.webp')`.
+
 * `thumbnail_placeholder` (optional)
 
   This optional parameter allows overriding the fallback image that should be used for thumbnails in case the metadata record has no thumbnail image URL or it fails to load.
 
 * `main_font` and `title_font` (optional)
 
-  These optional parameters allow changing fonts used in the app.
+  These optional parameters allow changing fonts used in the app. The default ones are _Rubik_ and _Readex Pro_ (for titles) in the Datahub, _Inter_ and _Petrona_ (for titles) in the Metadata Editor.
 
 * `fonts_stylesheet_url` (optional)
 
@@ -181,7 +235,7 @@ Indicates whether the quick filter (by record kind dataset, service or reuse) be
 
 - `limit` (optional)
 
-Indicates the number of elements displayed per page (e.g., on DataHub news, search, and organization pages). A high value may lead to performance issues and a lower EcoIndex score. The default is 10; a value of 5 is recommended for better EcoIndex performance.
+Indicates the number of records displayed per page in the news and search pages of the Datahub. A high value may lead to performance issues and a lower EcoIndex score. The default is 10; a value of 5 is recommended for better EcoIndex performance.
 
 - `filter_geometry_url` or `filter_geometry_data` (optional)
 
@@ -218,6 +272,8 @@ If the GeoJSON object contains multiple features, only the geometry of the first
 The advanced search filters available to the user can be customized with this setting.
 For a list of supported search fields, see [this documentation page](../guide/search-fields.md). Any unknown field will be ignored.
 
+By default, the filters are `'organization'`, `'format'`, `'publicationYear'`, `'topic'`, `'isSpatial'` and `'license'`.
+
 The filters should be provided as an array, for instance:
 
 ```toml
@@ -234,6 +290,10 @@ The `'spatialExtent'` filter offers both the import of a GeoJSON file and the se
 For a detailed explanation on the classification system, see [this documentation page](../guide/record-kind.md).
 
 ⚠️ **Breaking change**: Records of type featureCatalog are not retrieved anymore.
+
+- `spatial_extent_max_file_size` (optional)
+
+  Maximum size, in megabytes, of the GeoJSON files which can be imported in the `'spatialExtent'` filter. There is no limit by default.
 
 - `do_not_use_default_search_preset` (optional)
 
@@ -264,6 +324,19 @@ For a detailed explanation on the classification system, see [this documentation
   geocoding_provider_options.limit = 5
   ```
 
+  ::: warning Settings to define along with the provider
+  By default, the results are limited to 5. **This limit is lost as soon as `geocoding_provider` is set**: define `geocoding_provider_options.limit` as well (`geocoding_provider_options.maxRows` for `'geonames'`).
+
+  GeoNames limits the number of requests of each account, and the default account is shared by all the applications which do not define their own. In production, use another provider or [create an account](https://www.geonames.org/login), then use its name:
+
+  ```toml
+  geocoding_provider = "geonames"
+  geocoding_provider_options.username = "my_account"
+  geocoding_provider_options.maxRows = 5
+  ```
+
+  :::
+
   ::: tip
   Some options can take arrays of values (for instance `index` and `category` for the `geoplateforme` provider). If a single value is given, it does not have to be wrapped in an array.
   :::
@@ -276,7 +349,7 @@ For a detailed explanation on the classification system, see [this documentation
 
   The labels are:
 
-  - `main`: the name of the place, shown as the title of the result
+  - `main`: the name of the place, shown as the title of the result; defaults to `/label`
   - `secondary`: shown in a smaller, grey font above the main label; not shown by default
   - `tertiary`: appended to the main label, separated by a comma; not shown by default
 
@@ -392,6 +465,8 @@ This section contains settings for metadata editing behavior in the Metadata Edi
 
   If not set, defaults to the current UI language.
 
+  This setting is also used by the Datahub for the records created by the reuse form (see `reuse_form_url` above).
+
   ```toml
   [editing]
   new_record_default_language = "fr"
@@ -426,12 +501,19 @@ The map section lets you customize how maps appear and behave across GeoNetwork-
 
 - `max_feature_count` (optional)
 
-  Will remove WFS from map layers if its features exceed the indicated number. Data preview chart will also be disabled. A notification will inform the user that features will not be displayed on the map.
+  Will not display a WFS layer in the map and in the chart if it has more features than the indicated number. A message will inform the user that the preview is disabled.
+
+  There is no limit by default. The limit does not apply either to other types of data, nor when the service does not give the number of features.
+
   ::: info
   However, the table view will always display the features and, if supported by the service (should be WFS 2.0.0), will handle pagination.
   :::
 
 - `do_not_tile_wms` (optional)
+
+  ::: warning
+  This setting has had no effect since version 2.4.0: WMS layers are always tiled.
+  :::
 
   Will not use tiling when requesting WMS services. Defaults to `false` (WMS are tiled). Not using tiles for WMS might incur performance loss since the client will not benefit from an eventual tile cache anymore. On the other hand, visual quality might improve in case a map tile server does not handle neighbouring tiles correctly, e.g. symbols or text being cropped at tile boundaries. This can be set true to prevent visual conflicts on tile borders, if the WMS server does not add a gutter, for example. gn-ui does not add a gutter on the client side, in order to allow server-side caching.
 
@@ -440,12 +522,33 @@ The map section lets you customize how maps appear and behave across GeoNetwork-
   If set to `true`, the default basemap will not be added to the map. Defaults to `false` (base map is shown).
   Use `[[map_layer]]` sections to define your own custom layers (see below)
 
+- `external_viewer_url_template` (optional)
+
+  URL template allowing opening map layers in an external viewer; if set, applications such as the Datahub will offer a button next to the map viewer to open the currently-viewed layers in an external viewer.
+
+  The template must include the following placeholders, which allow applications to inject the correct values when generating the final URL:
+
+  - `${service_url}`: URL of the data file or web service providing the layer (URL-encoded)
+  - `${service_type}`: Type of layer; can be `wms`, `wfs` or `geojson`; the button is not shown for other types
+  - `${layer_name}`: Name of the layer
+  - `${mime_type}`: Preferred image format for WMS layers; resolves to `image/png` for WMS layers backed by vector data (WFS), `image/jpeg` otherwise; empty for non-WMS layers (URL-encoded)
+
+  Example for an integration with MapStore viewer:
+
+  ```toml
+  external_viewer_url_template = 'https://my.sdi.org/mapstore/#/?actions=[{"type":"CATALOG:ADD_LAYERS_FROM_CATALOGS","layers":["${layer_name}"],"sources":[{"url":"${service_url}","type":"${service_type}"}],"options":[{"format":"${mime_type}"}]}]'
+  ```
+
+- `external_viewer_open_new_tab` (optional)
+
+  If set to "true", the external viewer will open in a new tab when adding layers to it; if set to "false" (default), the external viewer will open in the same tab. Requires `external_viewer_url_template` to have any effect.
+
 #### `[[map_layer]]` (multiple, optional)
 
 One or several layers (as background or overlay) can be added to the map with the following properties:
 
-- `type` (mandatory): Indicates the layer type. Possible values are "xyz", "wms", "wfs", "geojson".
-- `url` (mandatory for "xyz", "wms" and "wfs" types): Layer endpoint URL.
+- `type` (mandatory): Indicates the layer type. Possible values are "xyz", "wms", "wfs", "geojson" and "maplibre-style".
+- `url` (mandatory for "xyz", "wms" and "wfs" types): Layer endpoint URL. For the "geojson" type: URL of the file, if `data` is not used.
 - `name` (mandatory for "wms" and "wfs" types): indicates the layer name or feature type.
 - `data` (for "geojson" type only): inline GeoJSON data as string.
 - `styleUrl` (mandatory for "maplibre-style" type only): Maplibre style URL.
@@ -479,27 +582,6 @@ type = "maplibre-style"
 styleUrl = "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/gris.json"
 accessToken = "token_if_needed" # optional
 ```
-
-- `external_viewer_url_template` (optional)
-
-  URL template allowing opening map layers in an external viewer; if set, applications such as the Datahub will offer a button next to the map viewer to open the currently-viewed layers in an external viewer.
-
-  The template must include the following placeholders, which allow applications to inject the correct values when generating the final URL:
-
-  - `${service_url}`: URL of the data file or web service providing the layer
-  - `${service_type}`: Type of layer; currently supported types are WMS, WFS, GEOJSON
-  - `${layer_name}`: Name of the layer
-  - `${mime_type}`: Preferred image format for WMS layers; resolves to `image/png` for WMS layers backed by vector data (WFS), `image/jpeg` otherwise; empty for non-WMS layers
-
-  Example for an integration with MapStore viewer:
-
-  ```toml
-  external_viewer_url_template = 'https://my.sdi.org/mapstore/#/?actions=[{"type":"CATALOG:ADD_LAYERS_FROM_CATALOGS","layers":["${layer_name}"],"sources":[{"url":"${service_url}","type":"${service_type}"}],"options":[{"format":"${mime_type}"}]}]'
-  ```
-
-- `external_viewer_open_new_tab` (optional)
-
-  If set to "true", the external viewer will open in a new tab when adding layers to it; if set to "false" (default), the external viewer will open in the same tab. Requires `external_viewer_url_template` to have any effect.
 
 #### `[translations.xy]`
 
@@ -546,6 +628,8 @@ As for translation keys, these are subject to change outside of major version bu
 ### Introduction
 
 Texts and translations are configured within Geonetwork, enabling users to easily update content through translation keys in the Geonetwork backoffice. GeoNetwork-UI takes advantage of this feature to translate or display specific content.
+
+The applications read these keys from the `gnui` translation package of the GeoNetwork API. If it cannot be loaded, the keys are ignored and a warning is printed in the browser console: _Error while loading gnui language package_.
 
 #### Application banner
 
