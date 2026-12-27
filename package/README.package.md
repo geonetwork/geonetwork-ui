@@ -45,4 +45,4 @@ export class AppModule {
 }
 ```
 
-Please read the documentation on [how to create a Custom Application](https://geonetwork.github.io/geonetwork-ui/main/docs/guide/custom-app.html) for more information!
+Please read the documentation on [how to create a Custom Application](https://geonetwork.github.io/geonetwork-ui/stable/docs/guide/custom-app.html) for more information!

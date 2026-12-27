@@ -10,7 +10,7 @@ End users are [invited](https://discourse.osgeo.org/t/about-the-geonetwork-ui-ca
 
 Developers should check out the [GitHub discussions](https://github.com/geonetwork/geonetwork-ui/discussions).
 
-To learn more about the project, visit the [GeoNetwork-UI website](https://geonetwork.github.io/geonetwork-ui/main/docs/)
+To learn more about the project, visit the [GeoNetwork-UI website](https://geonetwork.github.io/geonetwork-ui/stable/docs/) (or its [development version](https://geonetwork.github.io/geonetwork-ui/main/docs/))
 
 ## Getting started
 
@@ -36,9 +36,9 @@ You can start it with `npm run storybook`.
 
 You can either try complete applications or showcases of components using the following links:
 
-- [Storybook of UI components](https://geonetwork.github.io/geonetwork-ui/main/storybook/demo/)
-- [Metadata Converter app](https://geonetwork.github.io/geonetwork-ui/main/apps/metadata-converter/)
-- [Web Components demo](https://geonetwork.github.io/geonetwork-ui/main/docs/webcomponents/)
+- Storybook of UI components: [stable](https://geonetwork.github.io/geonetwork-ui/stable/storybook/demo/) | [development](https://geonetwork.github.io/geonetwork-ui/main/storybook/demo/)
+- Metadata Converter app: [stable](https://geonetwork.github.io/geonetwork-ui/stable/apps/metadata-converter/) | [development](https://geonetwork.github.io/geonetwork-ui/main/apps/metadata-converter/)
+- Web Components demo: [stable](https://geonetwork.github.io/geonetwork-ui/stable/docs/webcomponents/) | [development](https://geonetwork.github.io/geonetwork-ui/main/docs/webcomponents/)
 
 ## More information
 

@@ -46,7 +46,7 @@ proxy_path = ""
 
 # This optional parameter defines the languages that will be provided in a dropdown for the user to translate the UI.
 # Available languages are listed here: (https://github.com/geonetwork/geonetwork-ui/blob/main/libs/util/i18n/src/lib/i18n.constants.ts).
-# More information about the translation can be found in the docs (https://geonetwork.github.io/geonetwork-ui/main/docs/reference/i18n.html)
+# More information about the translation can be found in the docs (https://geonetwork.github.io/geonetwork-ui/stable/docs/developers/i18n.html)
 # languages = ['en', 'fr', 'de']
 
 # Enables displaying a "contact block" wherever relevant in applications
