@@ -154,6 +154,14 @@ Borders of the fields, secondary buttons and secondary texts use darker grays, a
 `gray-800`, `gray-900` and `gray-950` are now darkened, when needed, until they are readable on the background of the theme. They do not change with
 the default theme. The names of the colors do not change either: if your application overrides these colors, it keeps its own.
 
+### Headings of the record lists
+
+The titles of the records in the news feed, in the lists and in the cards of the results are `h3` instead of `h1`, so that a page has a single `h1`. In the
+rows of the results, they are `h2` instead of `h4`.
+
+`gn-ui-internal-link-card` has a new `[headingLevel]` input (`4` by default, as before). Style sheets and tests which target these tags must be
+adapted.
+
 ### More precise types
 
 These changes only concern the types, nothing changes when the application runs.
