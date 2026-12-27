@@ -128,6 +128,11 @@ used with `async` emits. Two habits do not work any more:
   fixture.detectChanges()
   ```
 
+### The animation of the favorite star is created when it plays
+
+`StarToggleComponent` no longer has an `overlay` property: the animated star only exists while its animation plays. Nothing to change if you only
+use the `gn-ui-star-toggle` tag.
+
 ### More precise types
 
 These changes only concern the types, nothing changes when the application runs.
