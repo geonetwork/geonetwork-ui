@@ -267,11 +267,6 @@
       "count": 1
     }
   },
-  "libs/ui/layout/src/lib/pagination-dots/pagination-dots.component.html": {
-    "@angular-eslint/template/elements-content": {
-      "count": 1
-    }
-  },
   "libs/ui/layout/src/lib/sortable-list/sortable-list.component.spec.ts": {
     "@angular-eslint/prefer-on-push-component-change-detection": {
       "count": 1
