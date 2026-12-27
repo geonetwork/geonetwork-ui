@@ -14,11 +14,30 @@ Most applications such as the [Datahub](../apps/datahub.md) rely on a file calle
 
 This file uses the [TOML format](https://toml.io/en/), which is an easy-to-read format composed of sections, each of them containing key-value pairs. Comments are also present in the default file to help customizing it.
 
+In a deployed application, the file is located at `assets/configuration/default.toml`. With Docker, see how to [provide a custom configuration file](./run.md#specifying-a-custom-configuration-file).
+
 Some additional notes:
 
 - Languages in the configuration should be specified using [two-letters ISO 639-1 codes](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes); 3-character codes might work but using them is not recommended
 - Tokens in URL templates are specified using the `${token_name}` syntax
 - In TOML, arrays of tables like `[[search_preset]]`, `[[custom_filter]]`, `[[map_layer]]` define sections themeselves. Note that any parameter defined after them is part of this section and not the thematic section before (like`[search]`or`[map]`).
+
+### Mandatory settings
+
+The Datahub and the Metadata Editor cannot start without the following settings:
+
+- in `[global]`: `geonetwork4_api_url`
+- in `[theme]`: `primary_color`, `secondary_color`, `main_color` and `background_color`
+
+Some optional sections also have mandatory settings, which must be present in each section of that name:
+
+- in `[[map_layer]]`: `type`
+- in `[[search_preset]]`: `name`
+- in `[[custom_filter]]`: `name` and `base_filter`
+
+If one of these is missing, or if the file cannot be found or read, the page shows "The application could not start" followed by the reason. The `gn-datahub` web component stays empty instead, and the reason is only visible in the browser console.
+
+Settings which are not recognized are ignored, with a warning in the browser console.
 
 ### Sections
 
