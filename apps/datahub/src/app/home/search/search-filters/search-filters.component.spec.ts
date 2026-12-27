@@ -162,6 +162,34 @@ describe('SearchFiltersComponent', () => {
     })
   })
 
+  describe('when the configuration has no search section', () => {
+    let searchConfigSpy: jest.SpyInstance
+    beforeEach(() => {
+      searchConfigSpy = jest
+        .spyOn(
+          jest.requireMock('@geonetwork-ui/util/app-config'),
+          'getOptionalSearchConfig'
+        )
+        .mockReturnValue(null)
+      fixture.detectChanges()
+    })
+    afterEach(() => {
+      searchConfigSpy.mockRestore()
+    })
+    it('shows the default filters', () => {
+      expect(component.searchConfig).toEqual([
+        { fieldName: 'format', title: 'search.filters.format' },
+        {
+          fieldName: 'publicationYear',
+          title: 'search.filters.publicationYear',
+        },
+        { fieldName: 'topic', title: 'search.filters.topic' },
+        { fieldName: 'isSpatial', title: 'search.filters.isSpatial' },
+        { fieldName: 'license', title: 'search.filters.license' },
+      ])
+    })
+  })
+
   describe('spatial filter button', () => {
     function getCheckToggleDebugElement() {
       return fixture.debugElement.queryAll(By.directive(CheckToggleComponent))

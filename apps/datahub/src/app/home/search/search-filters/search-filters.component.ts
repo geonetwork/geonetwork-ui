@@ -109,9 +109,10 @@ export class SearchFiltersComponent implements OnInit {
     if (this.platformService.supportsAuthentication()) {
       this.platformService.getMe().subscribe((user) => (this.userId = user?.id))
     }
-    const customFilters = getOptionalSearchConfig().CUSTOM_FILTERS
+    const searchConfig = getOptionalSearchConfig()
+    const customFilters = searchConfig?.CUSTOM_FILTERS
     const advancedFilters = (
-      getOptionalSearchConfig().ADVANCED_FILTERS || [
+      searchConfig?.ADVANCED_FILTERS || [
         'organization',
         'format',
         'publicationYear',
