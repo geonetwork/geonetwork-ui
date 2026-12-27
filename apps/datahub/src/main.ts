@@ -8,6 +8,7 @@ import { environment } from './environments/environment'
 import {
   getGlobalConfig,
   loadAppConfig,
+  showStartupError,
   TRANSLATE_WITH_OVERRIDES_CONFIG,
 } from '@geonetwork-ui/util/app-config'
 import { enableFallbackWithoutWorker } from '@camptocamp/ogc-client'
@@ -37,13 +38,13 @@ if (environment.production) {
   enableProdMode()
 }
 
-loadAppConfig().then(() => {
+const started = loadAppConfig().then(() => {
   if (getGlobalConfig().PROXY_PATH) {
     // disable worker in ogc-client to allow using a proxy with a Referer check
     enableFallbackWithoutWorker()
   }
 
-  bootstrapApplication(AppComponent, {
+  return bootstrapApplication(AppComponent, {
     providers: [
       provideZoneChangeDetection(),
       importProvidersFrom([
@@ -79,5 +80,6 @@ loadAppConfig().then(() => {
       provideGn4(),
       provideAnimations(),
     ],
-  }).catch((err) => console.error(err))
+  })
 })
+started.catch(showStartupError)

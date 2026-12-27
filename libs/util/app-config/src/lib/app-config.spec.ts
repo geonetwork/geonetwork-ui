@@ -9,6 +9,7 @@ import {
   getThemeConfig,
   isConfigLoaded,
   loadAppConfig,
+  showStartupError,
 } from './app-config'
 import {
   malformedConfigFixture,
@@ -604,6 +605,38 @@ my_key = "my value"
       expect(getOptionalMapConfig()).toBeNull()
       expect(getOptionalSearchConfig()).toBeNull()
       expect(getOptionalEditorConfig()).toBeNull()
+    })
+  })
+
+  describe('showStartupError', () => {
+    beforeEach(() => {
+      jest.spyOn(global.console, 'error').mockImplementation(() => undefined)
+      document.body.innerHTML = '<app-root></app-root>'
+    })
+    afterEach(() => {
+      document.body.innerHTML = ''
+    })
+    it('replaces the page with the reason of the failure', async () => {
+      fetchMock.get('end:default.toml', () => missingMandatoryConfigFixture())
+      await loadAppConfig().catch(showStartupError)
+
+      const alert = document.querySelector('[role=alert]')
+      expect(document.querySelector('app-root')).toBeNull()
+      expect(alert.textContent).toContain('The application could not start')
+      expect(alert.textContent).toContain(
+        'The [global] mandatory section is missing'
+      )
+      expect(alert.textContent).toContain('main_color')
+    })
+    it('also logs the error', () => {
+      const error = new Error('something failed')
+      showStartupError(error)
+      expect(console.error).toHaveBeenCalledWith(error)
+    })
+    it('does not interpret the reason as HTML', () => {
+      showStartupError(new Error('<img src="abc">'))
+      expect(document.querySelector('img')).toBeNull()
+      expect(document.querySelector('pre').textContent).toBe('<img src="abc">')
     })
   })
 })

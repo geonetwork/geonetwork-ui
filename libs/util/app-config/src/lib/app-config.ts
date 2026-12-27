@@ -439,6 +439,33 @@ ${issues.warnings.join('\n')}`)
     })
 }
 
+/**
+ * Replaces the page with an explanation when an application fails to start, e.g. because of an
+ * invalid configuration file; always in English, as translations are not available at this point
+ */
+export function showStartupError(error: unknown) {
+  console.error(error)
+
+  const title = document.createElement('h1')
+  title.textContent = 'The application could not start'
+  title.style.cssText = 'font-size: 1.5rem; font-weight: bold'
+  const explanation = document.createElement('p')
+  explanation.textContent =
+    'This is usually caused by a missing or invalid configuration file. If you manage this website, please check the details below.'
+  explanation.style.margin = '1rem 0'
+  const details = document.createElement('pre')
+  details.textContent = error instanceof Error ? error.message : String(error)
+  details.style.cssText =
+    'white-space: pre-wrap; padding: 1rem; background-color: #f1f1f1'
+
+  const container = document.createElement('div')
+  container.setAttribute('role', 'alert')
+  container.style.cssText =
+    'max-width: 50rem; margin: 4rem auto; padding: 0 1rem; font-family: sans-serif'
+  container.append(title, explanation, details)
+  document.body.replaceChildren(container)
+}
+
 export function isConfigLoaded() {
   return appConfigLoaded
 }
