@@ -139,7 +139,13 @@ Buttons and links made of an icon only now have a translated name for screen rea
 `No provider found for TranslateService`, add `provideI18n()` (from `@geonetwork-ui/util/i18n`) to their providers.
 
 This concerns the components which had no text before: application banner, notifications, badges, date pickers, search field, pagination,
-sortable list, truncated text, bubble with the full content of a table cell, preview of an image.
+sortable list, truncated text, bubble with the full content of a table cell, preview of an image,
+message of an alert.
+
+### The filter dropdowns are dialogs
+
+The panel opened by `gn-ui-dropdown-multiselect` and `gn-ui-date-range-dropdown` has the `dialog` role instead of `listbox`, because it contains
+a search field, check boxes or calendars. Tests which look for `[role=listbox]` in these panels must look for `[role=dialog]`.
 
 ### More precise types
 
