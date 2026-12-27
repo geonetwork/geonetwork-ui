@@ -30,11 +30,7 @@ program
 program
   .command('clear')
   .description('Clear all registered pipelines')
-  .option(
-    '--host <value>',
-    'ElasticSearch host, default is http://localhost:9090',
-    'http://localhost:9200'
-  )
+  .option('--host <value>', 'ElasticSearch host', 'http://localhost:9200')
   .option('--username <value>', 'ElasticSearch user', '')
   .option('--password <value>', 'ElasticSearch password', '')
   .action((options) => {

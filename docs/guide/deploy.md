@@ -26,22 +26,40 @@ This requires the relevant HTTP server to have a specific configuration for this
 
 The configuration must essentially let the HTTP server know that if a required resource is not available, the request must be redirected to the application `index.html` file.
 
+The docker images already include this configuration, as well as the cache and compression rules described below.
+
 ### NGINX
 
-For Nginx, edit your server configuration to redirect to the application `index.html` as fallback.
+The following example serves an application on `https://www.example.com/datahub/`, with its files in the `/var/www/datahub` directory:
 
-```text
-server{
+```nginx
+server {
     listen 80;
-    listen [::] 80;
-    server_name www.example.com example.com;
-    root /var/www/example;
-    index index.html;
-    location / {
-        try_files $uri$args $uri$args/ /index.html;
+    listen [::]:80;
+    server_name www.example.com;
+    root /var/www;
+
+    gzip on;
+    gzip_comp_level 6;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_vary on;
+    # also compress when this server is behind another one (reverse proxy, CDN...)
+    gzip_proxied any;
+    gzip_http_version 1.0;
+
+    location /datahub/ {
+        try_files $uri $uri/ /datahub/index.html;
+        add_header Cache-Control "no-cache";
+    }
+
+    # files named after their content, such as main-5FN4YML6.js
+    location ~ "^/datahub/[^/]+-[\w-]{8}\.(js|css)$" {
+        add_header Cache-Control "max-age=31536000, immutable";
     }
 }
 ```
+
+For an application served at the root of a domain, set `root` to the directory of the application and remove `/datahub` from the paths.
 
 ### Apache
 
@@ -59,10 +77,18 @@ RewriteEngine On
 RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -f [OR]
 RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} -d
 RewriteRule ^ - [L]
-RewriteRule ^ {link_to_angular}/index.html
+RewriteRule ^ /datahub/index.html
 ```
 
-Replace `{link_to_angular}/index.html` with your needs.
+Replace `/datahub/index.html` with the path of the application. The `.htaccess` file is only read if [`AllowOverride`](https://httpd.apache.org/docs/2.4/mod/core.html#allowoverride) allows it for this directory.
+
+### Cache and compression
+
+Whatever the HTTP server is, the following rules are recommended:
+
+- **Compress** the JavaScript, CSS, JSON and SVG files: the main script of the Datahub is more than three times smaller once compressed.
+- **Files with a hash in their name** at the root of the application (such as `main-5FN4YML6.js`) never change: they can be cached for one year, with `Cache-Control: max-age=31536000, immutable`.
+- **All other files**, and most importantly `index.html` and `assets/configuration/default.toml`, keep the same name when their content changes: use `Cache-Control: no-cache`, so that browsers always check whether they have a new version. Otherwise, users may still see the previous version of the application, or its previous configuration, after an update.
 
 ## Authentication
 
@@ -156,17 +182,18 @@ Once pipelines are registered, the GeoNetwork catalog should be fully reindexed 
 
 This will require having `node` installed on the device, as well as a direct HTTP access to the ElasticSearch instance (i.e. not just access to the GeoNetwork API).
 
-First clone the GeoNetwork-UI repository:
+First clone the GeoNetwork-UI repository and install the dependencies of the tools:
 
 ```shell
-git clone git@github.com:geonetwork/geonetwork-ui.git
-cd geonetwork-ui
+git clone https://github.com/geonetwork/geonetwork-ui.git
+cd geonetwork-ui/tools
+npm ci
 ```
 
 Then run the following script with the appropriate options:
 
 ```shell
-node tools/pipelines/register-es-pipelines.js register --host=http://localhost:9090
+node pipelines/register-es-pipelines.js register --host=http://localhost:9200
 ```
 
 The `--host` option is used to point to the ElasticSearch instance.
@@ -185,7 +212,8 @@ docker run --rm --env ES_HOST=http://localhost:9200 --network host geonetwork/ge
 
 Here the `ES_HOST` environment variable is used to point to the ElasticSearch instance. Note that this host will be used _from inside the docker container_, so to access an instance on `localhost` the `--network host` option is also required.
 
-The `RECORDS_INDEX` environment variable can be used to a different index name if it is not called `gn-records`.
+If ElasticSearch is secured, the `ES_USERNAME` and `ES_PASSWORD` environment variables can be used to pass HTTP Authentication.
+The `RECORDS_INDEX` environment variable can be used to specify a different index name if it is not called `gn-records`.
 
 ## Enabling user feedbacks
 

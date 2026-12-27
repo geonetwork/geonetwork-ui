@@ -14,8 +14,8 @@ To learn more about the project, visit the [GeoNetwork-UI website](https://geone
 
 ## Getting started
 
-Install first GeoNetwork 4 [from source](https://geonetwork-opensource.org/manuals/4.0.x/eng/users/install-guide/installing-from-source-code.html#building-running)
-or using [docker](https://github.com/geonetwork/docker-geonetwork/tree/master/4.0.1).
+Install GeoNetwork first, by following [its installation guide](https://docs.geonetwork-opensource.org/latest/install-guide/) or using [docker](https://hub.docker.com/_/geonetwork).
+See [the prerequisites](docs/guide/prerequisites.md) for the supported versions.
 
 Install [Node](https://nodejs.org/): using an LTS is recommended, the minimum required version is 24. Using [nvm](https://github.com/nvm-sh/nvm) makes this much simpler.
 
