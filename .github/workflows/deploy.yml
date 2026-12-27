@@ -1,21 +1,30 @@
 name: Deploy
-run-name: 🚀 Deploy to GitHub Pages for ${{ github.event_name == 'issue_comment' && 'PR' || '🌱' }} ${{github.event_name == 'issue_comment' && github.event.issue.number || github.ref_name}}
+run-name: 🚀 Deploy to GitHub Pages for ${{ github.event_name == 'issue_comment' && 'PR' || (github.event_name == 'release' && '🏷' || '🌱') }} ${{github.event_name == 'issue_comment' && github.event.issue.number || inputs.ref || github.ref_name}}
 
 env:
   NODE_VERSION: 24
 
 # This workflow runs whenever the "deploy affected apps" checkbox is checked (for PR)
 # or on every push to main
+# Releases are deployed to the "stable" directory; this can also be done manually for a given tag or branch
 on:
   push:
     branches:
       - main
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or branch to deploy to the "stable" directory (e.g. v2.11.0)'
+        required: true
   issue_comment:
     types:
       - edited
 
+# Comment events also have main as ref: without the comment id, editing any comment would cancel the deployment of main
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ github.event_name }}-${{ github.event.comment.id || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,21 +33,36 @@ jobs:
     name: Check whether a deploy was requested on a PR
     runs-on: ubuntu-latest
     outputs:
-      shouldRun: ${{ github.event_name != 'issue_comment' || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
-      ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || '' }}
+      shouldRun: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.newest-release.outputs.isNewest == 'true' || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
+      ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || inputs.ref || '' }}
 
     steps:
       - uses: xt0rted/pull-request-comment-branch@v1
         if: github.event_name == 'issue_comment'
         id: comment-branch
 
+      # A patch of an older version can be released after a newer version: it must not replace it.
+      # Pre-releases are left out as well.
+      - name: Check whether this release is the newest version
+        if: github.event_name == 'release'
+        id: newest-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select((.draft or .prerelease) | not) | .tag_name' | sort -V | tail -n 1)
+          echo "Newest version: $newest, this release: $TAG"
+          if [ "$newest" == "$TAG" ]; then echo "isNewest=true" >> "$GITHUB_OUTPUT"; fi
+
   gh-pages:
     needs: checks
-    if: github.event_name != 'issue_comment' || needs.checks.outputs.shouldRun
+    if: needs.checks.outputs.shouldRun
     name: Deploy docs, apps, Storybook to GitHub Pages
     runs-on: ubuntu-latest
     env:
-      BRANCH_NAME: ${{needs.checks.outputs.ref || 'main'}}
+      # this is also the name of the target directory
+      BRANCH_NAME: ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && 'stable' || needs.checks.outputs.ref || 'main' }}
 
     steps:
       - name: Dump GitHub event
@@ -93,11 +117,28 @@ jobs:
           echo '<html><head><meta http-equiv="refresh" content="0; url=../docs/webcomponents/"></head></html>' > dist/demo/index.html
           echo '<html><head><meta http-equiv="refresh" content="0; url=../../docs/webcomponents/"></head></html>' > dist/demo/webcomponents/index.html
 
+      # The gh-pages branch only has one commit, which is overwritten every time. If another deployment
+      # happened since the branch was cloned, the push is rejected and we start again from its result.
       - name: Deploy to directory ${{ env.BRANCH_NAME }}
+        env:
+          REPO_URL: https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          npx gh-pages --dist dist/ --dest ${{env.BRANCH_NAME}} --no-history --repo "https://${GITHUB_ACTOR}:${{secrets.GITHUB_TOKEN}}@github.com/${GITHUB_REPOSITORY}.git"
+          pages="$RUNNER_TEMP/gh-pages"
+          for _ in 1 2 3 4 5; do
+            rm -rf "$pages"
+            git clone --quiet --depth 1 --branch gh-pages "$REPO_URL" "$pages"
+            previous=$(git -C "$pages" rev-parse HEAD)
+            rm -rf "${pages:?}/$BRANCH_NAME"
+            mkdir -p "$pages/$BRANCH_NAME"
+            cp -r dist/. "$pages/$BRANCH_NAME"
+            git -C "$pages" checkout --quiet --orphan deploy
+            git -C "$pages" add --all
+            git -C "$pages" commit --quiet -m "Deploy $BRANCH_NAME"
+            git -C "$pages" push --force-with-lease="gh-pages:$previous" origin deploy:gh-pages && exit 0
+          done
+          exit 1
 
       - name: update PR comment
         uses: thollander/actions-comment-pull-request@v3

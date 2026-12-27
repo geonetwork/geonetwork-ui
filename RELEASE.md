@@ -56,6 +56,11 @@ Check the following links for the correct deployment of documentation and demons
 - https://geonetwork.github.io/geonetwork-ui/main/demo/
 - https://geonetwork.github.io/geonetwork-ui/main/storybook/demo/
 
+Once the release is created (see [below](#how-to-make-a-release)), also check that the stable website shows the new version:
+
+- https://geonetwork.github.io/geonetwork-ui/stable/docs/
+- https://geonetwork.github.io/geonetwork-ui/stable/storybook/demo/
+
 Once the version commit and tag are done and pushed, run the following commands to upgrade to an intermediary dev version:
 
 ```shell
@@ -89,6 +94,12 @@ Releases are made periodically when needed. Each release includes:
 When a release is created in GitHub, the CI automatically generates the associated artifacts which
 are then either attached to the release (archives) or pushed to Dockerhub (docker images).
 
+The documentation, Storybook and demos of the release are also deployed to the `stable` directory of the website. This is
+skipped for pre-releases, and for patches of an older version (e.g. `2.7.4` when `2.8.0` is already released).
+
+To deploy them manually, for example to publish a documentation fix without waiting for the next release, run the
+[Deploy workflow](https://github.com/geonetwork/geonetwork-ui/actions/workflows/deploy.yml) from the `main` branch with a tag or a patch branch as `ref`.
+
 To trigger this, simply push a git tag and then create a release from it as described here:
 https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release
 
@@ -116,6 +127,7 @@ git checkout -b 2.7.x v2.7.0
 Once the branch is created:
 
 - the `.github/workflows` should be adapted to run on push to the `2.7.x` branch instead of `main`
+- in `deploy.yml`, the default target directory should be `2.7.x` instead of `main` (leave `stable` as is)
 - adapt the `artifacts.yml` to
   - tag the docker image as `2.7.x` instead of `latest` (Tag all docker images on 2.7.x also as 2.7.x)
   - put the `dev-2.7.x` tag instead of `dev` (Publish NPM package with @dev-2.7.x tag)
