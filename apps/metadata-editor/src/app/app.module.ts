@@ -32,6 +32,7 @@ import {
   getThemeConfig,
   getOptionalEditorConfig,
   getOptionalSearchConfig,
+  TRANSLATE_WITH_OVERRIDES_CONFIG,
 } from '@geonetwork-ui/util/app-config'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import {
@@ -81,7 +82,7 @@ import { findConverterForStandard } from '@geonetwork-ui/api/metadata-converter'
     importProvidersFrom(FeatureSearchModule),
     importProvidersFrom(FeatureRecordModule),
     importProvidersFrom(FeatureEditorModule),
-    provideI18n(),
+    provideI18n(TRANSLATE_WITH_OVERRIDES_CONFIG),
     provideRepositoryUrl(() => getGlobalConfig().GN4_API_URL),
     importProvidersFrom(EffectsModule.forRoot()),
     provideGn4(),
