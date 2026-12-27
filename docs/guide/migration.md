@@ -133,6 +133,14 @@ used with `async` emits. Two habits do not work any more:
 `StarToggleComponent` no longer has an `overlay` property: the animated star only exists while its animation plays. Nothing to change if you only
 use the `gn-ui-star-toggle` tag.
 
+### More components use the translations
+
+Buttons and links made of an icon only now have a translated name for screen readers. If the unit tests of your application fail with
+`No provider found for TranslateService`, add `provideI18n()` (from `@geonetwork-ui/util/i18n`) to their providers.
+
+This concerns the components which had no text before: application banner, notifications, badges, date pickers, search field, pagination,
+sortable list, truncated text, bubble with the full content of a table cell, preview of an image.
+
 ### More precise types
 
 These changes only concern the types, nothing changes when the application runs.
