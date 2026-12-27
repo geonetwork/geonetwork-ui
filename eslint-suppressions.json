@@ -1,8 +1,5 @@
 {
   "apps/datahub/src/app/record/record-header/navigation-bar/navigation-bar.component.html": {
-    "@angular-eslint/template/click-events-have-key-events": {
-      "count": 1
-    },
     "@angular-eslint/template/interactive-supports-focus": {
       "count": 1
     }
@@ -142,11 +139,6 @@
       "count": 1
     }
   },
-  "libs/feature/notify-reuse/src/lib/notify-reuse-form/notify-reuse-form.component.html": {
-    "@angular-eslint/template/label-has-associated-control": {
-      "count": 3
-    }
-  },
   "libs/feature/record/src/lib/map-view/map-view.component.ts": {
     "max-lines": {
       "count": 1
@@ -181,22 +173,6 @@
     }
   },
   "libs/ui/elements/src/lib/image-input/image-input.component.html": {
-    "@angular-eslint/template/click-events-have-key-events": {
-      "count": 1
-    },
-    "@angular-eslint/template/interactive-supports-focus": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/image-overlay-preview/image-overlay-preview.component.html": {
-    "@angular-eslint/template/click-events-have-key-events": {
-      "count": 1
-    },
-    "@angular-eslint/template/interactive-supports-focus": {
-      "count": 1
-    }
-  },
-  "libs/ui/elements/src/lib/metadata-contact/metadata-contact.component.html": {
     "@angular-eslint/template/click-events-have-key-events": {
       "count": 1
     },
@@ -240,27 +216,11 @@
       "count": 1
     }
   },
-  "libs/ui/layout/src/lib/expandable-panel/expandable-panel.component.html": {
-    "@angular-eslint/template/click-events-have-key-events": {
-      "count": 1
-    },
-    "@angular-eslint/template/interactive-supports-focus": {
-      "count": 1
-    }
-  },
   "libs/ui/layout/src/lib/interactive-table/interactive-table.component.html": {
     "@angular-eslint/template/click-events-have-key-events": {
       "count": 1
     },
     "@angular-eslint/template/elements-content": {
-      "count": 1
-    },
-    "@angular-eslint/template/interactive-supports-focus": {
-      "count": 1
-    }
-  },
-  "libs/ui/layout/src/lib/max-lines/max-lines.component.html": {
-    "@angular-eslint/template/click-events-have-key-events": {
       "count": 1
     },
     "@angular-eslint/template/interactive-supports-focus": {
