@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitepress'
+import { defineConfigWithTheme, type DefaultTheme } from 'vitepress'
 import {
   GEONETWORK_UI_TAG_NAME,
   GEONETWORK_UI_VERSION,
@@ -7,13 +7,23 @@ import {
   getStandaloneSearchSamples,
   getWebcomponentSamples,
 } from './load-webcomponent-samples'
+import { getMinorVersion, getVersionMenu, STABLE_URL } from './versions'
 
-const WEBSITE_URL = 'https://geonetwork.github.io/geonetwork-ui'
 const isRelease = GEONETWORK_UI_TAG_NAME === `v${GEONETWORK_UI_VERSION}`
+
+// read by the theme
+const versionInfo = {
+  version: GEONETWORK_UI_VERSION,
+  isRelease,
+  // directory of the website; a development version is in the directory of its branch
+  directory: isRelease
+    ? getMinorVersion(GEONETWORK_UI_VERSION)
+    : GEONETWORK_UI_TAG_NAME,
+}
 
 // https://vitepress.dev/reference/site-config
 export default async () => {
-  return defineConfig({
+  return defineConfigWithTheme<DefaultTheme.Config & typeof versionInfo>({
     vue: {
       template: {
         compilerOptions: {
@@ -32,6 +42,20 @@ export default async () => {
               `$1/${GEONETWORK_UI_TAG_NAME}/`
             )
           )
+        // the code to copy uses the Web Components of the version being documented; in a development
+        // version it keeps the released version written in the page
+        if (isRelease) {
+          md.core.ruler.before(
+            'normalize',
+            'web-components-version',
+            (state) => {
+              state.src = state.src.replace(
+                /(wc-dist-|\?v=)v\d+\.\d+\.\d+/g,
+                `$1${GEONETWORK_UI_TAG_NAME}`
+              )
+            }
+          )
+        }
       },
     },
     title: 'GeoNetwork-UI',
@@ -51,32 +75,11 @@ export default async () => {
           link: '/webcomponents/',
           activeMatch: '/webcomponents/',
         },
-        {
-          text: `Version ${GEONETWORK_UI_VERSION}`,
-          items: [
-            {
-              text: 'Stable version',
-              link: `${WEBSITE_URL}/stable/docs/`,
-              target: '_self',
-              noIcon: true,
-            },
-            {
-              text: 'Development version',
-              link: `${WEBSITE_URL}/main/docs/`,
-              target: '_self',
-              noIcon: true,
-            },
-            {
-              text: 'Release notes',
-              link: 'https://github.com/geonetwork/geonetwork-ui/releases',
-            },
-          ],
-        },
+        // must stay last: it is replaced in `theme/index.ts` once the list of versions is loaded
+        getVersionMenu(versionInfo, []),
       ],
 
-      // read by the VersionBanner component
-      developmentVersion: isRelease ? null : GEONETWORK_UI_VERSION,
-      stableDocsUrl: `${WEBSITE_URL}/stable/docs/`,
+      ...versionInfo,
 
       sidebar: {
         '/guide/': sidebarGuides(),
@@ -100,6 +103,17 @@ export default async () => {
     },
 
     ignoreDeadLinks: 'localhostLinks',
+
+    // the same page exists in several versions: search engines should only show the stable one
+    transformHead: ({ pageData }) => [
+      [
+        'link',
+        {
+          rel: 'canonical',
+          href: `${STABLE_URL}/docs/${pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '.html')}`,
+        },
+      ],
+    ],
 
     transformPageData: (pageData, { siteConfig }) => {
       // make gn-datahub web component full width
@@ -153,6 +167,7 @@ function sidebarGuides() {
           text: 'Supported search fields',
           link: '/guide/search-fields',
         },
+        { text: 'Versions', link: '/guide/versions' },
       ],
     },
   ]
