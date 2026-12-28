@@ -42,7 +42,7 @@
     } @else {
       <div
         (click)="toggleMobileMenu()"
-        class="w-full flex justify-start items-start cursor-pointer"
+        class="w-full min-w-0 flex justify-start items-start cursor-pointer"
       >
         <button
           type="button"
@@ -72,7 +72,7 @@
             }
           </div>
         } @else {
-          <div class="h-[60px]">
+          <div class="h-[60px] min-w-0">
             @for (l of anchorLinks; track l) {
               <div>
                 <button
@@ -81,7 +81,7 @@
                   gnUiAnchorLinkDisabledClass="hidden"
                   gnUiAnchorLinkInViewClass="block"
                   gnUiAnchorLinkOutOfViewClass="hidden"
-                  class="h-[60px] px-3 py-3 rounded-md font-medium shrink text-wrap text-left uppercase"
+                  class="h-[60px] max-w-full px-3 py-3 rounded-md font-medium shrink text-wrap text-left uppercase overflow-hidden text-ellipsis"
                   translate
                   (click)="$event.stopPropagation(); $event.preventDefault()"
                   style="pointer-events: none"
@@ -92,7 +92,7 @@
             }
 
             <button
-              class="h-[60px] block px-3 py-3 rounded-md font-medium shrink text-wrap text-left uppercase"
+              class="h-[60px] max-w-full block px-3 py-3 rounded-md font-medium shrink text-wrap text-left uppercase overflow-hidden text-ellipsis"
               translate
             >
               navbar.mobile.menuTitle

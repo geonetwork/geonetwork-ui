@@ -1,7 +1,8 @@
 {
   "Add Layer As": "",
   "Enter to search": "",
-  "button.login": "",
+  "button.login": "Entrar",
+  "button.logout": "Sair",
   "catalog.figures.datasets": "recursos",
   "catalog.figures.organizations": "organizações",
   "chart.aggregation.average": "média",

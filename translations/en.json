@@ -2,6 +2,7 @@
   "Add Layer As": "",
   "Enter to search": "",
   "button.login": "Log in",
+  "button.logout": "Log out",
   "catalog.figures.datasets": "{count, plural, =0{record} one{record} other{records}}",
   "catalog.figures.organizations": "{count, plural, =0{organizations} one{organization} other{organizations}}",
   "chart.aggregation.average": "average",

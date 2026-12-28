@@ -38,6 +38,10 @@ proxy_path = ""
 # logout_url = "/geonetwork/signout"
 # settings_url = "/geonetwork/srv/\${lang3}/admin.console#/organization/users?userOrGroup="
 
+# Optional; if true, the Datahub shows a login button in its header, which leads to the login page (see "login_url") and back to the current page.
+# Once logged in, the button shows the user information and allows logging out (see "logout_url").
+# show_login_button = true
+
 # This optional URL should point to the static html page wc-embedder.html which allows to display a web component (like chart and table) via a permalink.
 # URLs can be indicated from the root of the same server starting with a "/" or as an external URL. Be conscious of potential CORS issues when using an external URL.
 # The default location in the dockerized datahub app for example is "/datahub/wc-embedder.html".

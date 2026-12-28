@@ -1,6 +1,11 @@
 import { UserModel } from '@geonetwork-ui/common/domain/model/user'
 import { Individual } from '@geonetwork-ui/common/domain/model/record'
-import { getIndividualDisplayName, toIndividual } from './user-display'
+import { createUserFixture } from '@geonetwork-ui/common/fixtures'
+import {
+  getIndividualDisplayName,
+  getUserDisplayName,
+  toIndividual,
+} from './user-display'
 
 describe('getIndividualDisplayName', () => {
   it('should return first and last name with org', () => {
@@ -21,6 +26,28 @@ describe('getIndividualDisplayName', () => {
       organization: { name: 'ACME' },
     }
     expect(getIndividualDisplayName(individual)).toBe('ACME')
+  })
+})
+
+describe('getUserDisplayName', () => {
+  it('should return the name and surname', () => {
+    expect(
+      getUserDisplayName(createUserFixture({ name: 'Jane', surname: 'Doe' }))
+    ).toBe('Jane Doe')
+  })
+
+  it('should ignore a missing part', () => {
+    expect(
+      getUserDisplayName(createUserFixture({ name: '', surname: 'Doe' }))
+    ).toBe('Doe')
+  })
+
+  it('should fall back to the username', () => {
+    expect(
+      getUserDisplayName(
+        createUserFixture({ name: '', surname: undefined, username: 'jdoe' })
+      )
+    ).toBe('jdoe')
   })
 })
 

@@ -80,6 +80,22 @@ Some additional notes:
   login_url = "/cas/login?service=${current_url}"
   ```
 
+- `logout_url` (optional)
+
+  This optional URL is used to log out from the GeoNetwork-UI backend. If not indicated, the default GeoNetwork logout link is used (`/geonetwork/signout`).
+
+- `show_login_button` (optional)
+
+  If set to `true`, the Datahub shows a login button in the header of all its pages. This is useful when the Datahub is published for a GeoNetwork sub-portal, as users can log in without going through the main portal.
+
+  The button leads to the login page (see `login_url`), which then redirects to the page the user was on. Once logged in, the button shows the name of the user; clicking it shows their information and lets them log out (see `logout_url`) while staying on the same page.
+
+  Disabled by default.
+
+  ```toml
+  show_login_button = true
+  ```
+
 - `web_component_embedder_url` (optional)
 
   This optional URL should point to the static html page [`wc-embedder.html`](https://github.com/geonetwork/geonetwork-ui/blob/1533e02e24258814ef19f21e991a45e01fd06f36/tools/webcomponent/wc-embedder.html) which allows displaying any GeoNetwork-UI web component (e.g. chart or table) via a permalink.

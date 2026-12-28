@@ -4,6 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { Router } from '@angular/router'
 import { someOrganizationsFixture } from '@geonetwork-ui/common/fixtures'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { MockComponent } from 'ng-mocks'
+import { LoginButtonComponent } from '../../login-button/login-button.component'
 import { OrganizationHeaderComponent } from './organization-header.component'
 
 jest.mock('@geonetwork-ui/util/app-config', () => ({
@@ -45,7 +47,12 @@ describe('OrganizationHeaderComponent', () => {
           useClass: LocationMock,
         },
       ],
-    }).compileComponents()
+    })
+      .overrideComponent(OrganizationHeaderComponent, {
+        remove: { imports: [LoginButtonComponent] },
+        add: { imports: [MockComponent(LoginButtonComponent)] },
+      })
+      .compileComponents()
     router = TestBed.inject(Router) as unknown as RouterMock
     location = TestBed.inject(Location) as unknown as LocationMock
   })

@@ -103,6 +103,7 @@ function parseGlobalSection(
       'login_url',
       'logout_url',
       'settings_url',
+      'show_login_button',
       'web_component_embedder_url',
       'languages',
       'contact_email',
@@ -127,6 +128,7 @@ function parseGlobalSection(
         LOGIN_URL: parsedGlobalSection.login_url,
         LOGOUT_URL: parsedGlobalSection.logout_url,
         SETTINGS_URL: parsedGlobalSection.settings_url,
+        SHOW_LOGIN_BUTTON: parsedGlobalSection.show_login_button,
         WEB_COMPONENT_EMBEDDER_URL:
           parsedGlobalSection.web_component_embedder_url,
         LANGUAGES: parsedGlobalSection.languages,

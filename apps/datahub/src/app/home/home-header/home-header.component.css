@@ -1,3 +1,9 @@
+datahub-login-button {
+  --gn-ui-button-rounded: 8px;
+  --gn-ui-button-height: 32px;
+  --gn-ui-button-bg-hover: var(--color-primary-lightest);
+  --gn-ui-button-padding: 4px;
+}
 ::ng-deep .mdc-menu-surface.mat-mdc-autocomplete-panel {
   margin-top: 10px !important;
   border-radius: 8px;

@@ -15,6 +15,7 @@ import { getIsMobile } from '@geonetwork-ui/util/shared'
 import { NgIcon, provideIcons, provideNgIconsConfig } from '@ng-icons/core'
 import { matEditNote } from '@ng-icons/material-icons/baseline'
 import { TranslateModule } from '@ngx-translate/core'
+import { LoginButtonComponent } from '../../../login-button/login-button.component'
 import { RecordService } from '../../record.service'
 
 @Component({
@@ -30,6 +31,7 @@ import { RecordService } from '../../record.service'
     ButtonComponent,
     FavoriteStarComponent,
     LanguageSwitcherComponent,
+    LoginButtonComponent,
   ],
   viewProviders: [
     provideIcons({ matEditNote }),

@@ -1,7 +1,8 @@
 {
   "Add Layer As": "",
   "Enter to search": "",
-  "button.login": "",
+  "button.login": "Inloggen",
+  "button.logout": "Uitloggen",
   "catalog.figures.datasets": "bronnen",
   "catalog.figures.organizations": "organisaties",
   "chart.aggregation.average": "gemiddelde",

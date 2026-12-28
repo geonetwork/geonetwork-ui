@@ -9,6 +9,7 @@ export interface GlobalConfig {
   LOGIN_URL?: string
   LOGOUT_URL?: string
   SETTINGS_URL?: string
+  SHOW_LOGIN_BUTTON?: boolean
   WEB_COMPONENT_EMBEDDER_URL?: string
   LANGUAGES?: string[]
   CONTACT_EMAIL?: string

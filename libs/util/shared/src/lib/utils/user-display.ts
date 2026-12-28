@@ -12,6 +12,10 @@ export function getIndividualDisplayName(individual: Individual): string {
   return individual.organization?.name ?? individual.email ?? ''
 }
 
+export function getUserDisplayName(user: UserModel): string {
+  return [user.name, user.surname].filter(Boolean).join(' ') || user.username
+}
+
 export function getAddressLines(address: string | undefined): string[] {
   return address
     ? address
