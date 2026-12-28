@@ -49,6 +49,7 @@ export type DateRange = { start?: Date; end?: Date }
 
 export const REFERENCE_DATASET_BOOST = 10
 export const KEYWORD_BOOST = 10
+const PARTIAL_MATCH_BOOST = 0.3
 
 @Injectable({
   providedIn: 'root',
@@ -467,7 +468,7 @@ export class ElasticsearchService {
           bool: {
             should: fields.map((field) => ({
               [type]: {
-                [field]: { value: text.trim(), case_insensitive: true },
+                [field]: { value: text, case_insensitive: true },
               },
             })),
           },
@@ -499,7 +500,7 @@ export class ElasticsearchService {
           fields: this.injectLangInQueryStringFields(ES_QUERY_FIELDS_PRIORITY),
         },
       })
-      should.push(this.keywordQuery('term', any, KEYWORD_BOOST))
+      should.push(this.keywordQuery('term', any.trim(), KEYWORD_BOOST))
     }
     // a spatial extent filter takes precedence over the preference geometry for boosting
     const spatialFilterExtent = this.findSpatialFilterExtent(fieldSearchFilters)
@@ -627,32 +628,43 @@ export class ElasticsearchService {
   }
 
   buildAutocompletePayload(query: string): EsSearchParams {
+    const { bool: mainQuery } = this.buildPayloadQuery({ any: query }, {})
     return {
       query: {
         bool: {
+          ...mainQuery,
           must: [
-            this.queryFilterOnValues('isTemplate', 'n'),
             {
-              bool: {
-                should: [
+              dis_max: {
+                queries: [
+                  // same scores as the `query_string` of the main search, but unfinished syntax (e.g. an unclosed quote)
+                  // does not make the request fail
+                  {
+                    multi_match: {
+                      query,
+                      operator: 'and',
+                      fields: this.injectLangInQueryStringFields(
+                        ES_QUERY_FIELDS_PRIORITY
+                      ),
+                    },
+                  },
                   {
                     multi_match: {
                       query,
                       type: 'bool_prefix',
+                      operator: 'and',
                       fields: this.injectLangInQueryStringFields({
                         'resourceTitleObject.${searchLang}': 4,
                         'resourceAbstractObject.${searchLang}': 3,
-                        resourceIdentifier: 1,
                       }),
+                      boost: PARTIAL_MATCH_BOOST,
                     },
                   },
-                  this.keywordQuery('prefix', query, 2),
+                  this.keywordQuery('prefix', query, PARTIAL_MATCH_BOOST),
                 ],
               },
             },
           ],
-          should: [this.referenceDatasetQuery()],
-          must_not: this.mustNotFilters(),
         },
       },
       _source: [

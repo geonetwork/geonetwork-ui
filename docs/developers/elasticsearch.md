@@ -50,18 +50,16 @@ Keywords are not part of the full-text fields because GeoNetwork indexes each of
 
 ## 2. Suggestion Search (Autocomplete)
 
-**Query Type:** `multi_match` (type: `bool_prefix`)
+**Query Type:** `dis_max` (the best of the queries below is kept)
 
-Used for autocomplete functionality. It prioritizes the title significantly but excludes general fields and lineage.
+Used for autocomplete functionality. The suggestions are ordered like the results of the main search:
 
-| Target Field            | Boost Value |
-| ----------------------- | ----------- |
-| **Title**               | 4           |
-| **Abstract**            | 3           |
-| **Keywords**            | 2           |
-| **Resource Identifier** | 1           |
+1. **Complete words** use the same fields, boosts and additional boosts as the main search. This part is a `multi_match` query, because the `query_string` of the main search fails on unfinished input such as an unclosed quote.
+2. **The word being typed** is searched in the title, the abstract and the beginning of keywords. This score is reduced (`PARTIAL_MATCH_BOOST`), so that records found only this way come after the others.
 
-Keywords match when they start with the search text (case is ignored). Reference datasets get the same boost as in the main search.
+All the words are required, as in the main search.
+
+The two lists can still differ: the suggestions do not use the active filters, the chosen sort order, nor the [filter geometry](../guide/configure.md).
 
 > **Source Definition:**
 >

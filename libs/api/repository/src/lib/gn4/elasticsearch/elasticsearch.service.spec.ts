@@ -1169,86 +1169,103 @@ describe('ElasticsearchService', () => {
   })
 
   describe('#buildAutocompletePayload', () => {
-    describe('given an autocomplete config', () => {
-      it('returns the search payload', () => {
-        const payload = service.buildAutocompletePayload('blarg')
-        expect(payload).toEqual({
-          _source: [
-            'resourceTitleObject',
-            'uuid',
-            'resourceType',
-            'cl_presentationForm',
-          ],
-
-          query: {
-            bool: {
-              must: [
-                {
-                  terms: {
-                    isTemplate: ['n'],
-                  },
-                },
-                {
-                  bool: {
-                    should: [
-                      {
-                        multi_match: {
-                          fields: [
-                            'resourceTitleObject.langfre^4',
-                            'resourceAbstractObject.langfre^3',
-                            'resourceIdentifier',
-                          ],
-                          query: 'blarg',
-                          type: 'bool_prefix',
-                        },
-                      },
-                      {
-                        constant_score: {
-                          filter: {
-                            bool: {
-                              should: [
-                                {
-                                  prefix: {
-                                    'tag.default': {
-                                      value: 'blarg',
-                                      case_insensitive: true,
-                                    },
-                                  },
-                                },
-                                {
-                                  prefix: {
-                                    'tag.langfre': {
-                                      value: 'blarg',
-                                      case_insensitive: true,
-                                    },
-                                  },
-                                },
-                              ],
-                            },
-                          },
-                          boost: 2,
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-              should: [referenceDatasetBoost],
-              must_not: [
-                {
-                  query_string: {
-                    query:
-                      'resourceType:featureCatalog AND !resourceType:(dataset OR document OR series) AND !cl_level.key:dataset',
-                  },
-                },
-              ],
-            },
-          },
-
-          from: 0,
-          size: 20,
-        })
+    it('returns the search payload', () => {
+      const payload = service.buildAutocompletePayload('blarg')
+      const keywordPrefix = (field: string) => ({
+        prefix: { [field]: { value: 'blarg', case_insensitive: true } },
       })
+      expect(payload).toEqual({
+        _source: [
+          'resourceTitleObject',
+          'uuid',
+          'resourceType',
+          'cl_presentationForm',
+        ],
+        query: {
+          bool: {
+            must: [
+              {
+                dis_max: {
+                  queries: [
+                    {
+                      multi_match: {
+                        fields: [
+                          'resourceTitleObject.langfre^5',
+                          'resourceAbstractObject.langfre^3',
+                          'lineageObject.langfre^2',
+                          'any.langfre',
+                          'uuid',
+                        ],
+                        operator: 'and',
+                        query: 'blarg',
+                      },
+                    },
+                    {
+                      multi_match: {
+                        boost: 0.3,
+                        fields: [
+                          'resourceTitleObject.langfre^4',
+                          'resourceAbstractObject.langfre^3',
+                        ],
+                        operator: 'and',
+                        query: 'blarg',
+                        type: 'bool_prefix',
+                      },
+                    },
+                    {
+                      constant_score: {
+                        boost: 0.3,
+                        filter: {
+                          bool: {
+                            should: [
+                              keywordPrefix('tag.default'),
+                              keywordPrefix('tag.langfre'),
+                            ],
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            should: [referenceDatasetBoost, keywordBoost('blarg')],
+            filter: [{ terms: { isTemplate: ['n'] } }],
+            must_not: [
+              {
+                query_string: {
+                  query:
+                    'resourceType:featureCatalog AND !resourceType:(dataset OR document OR series) AND !cl_level.key:dataset',
+                },
+              },
+            ],
+          },
+        },
+        from: 0,
+        size: 20,
+      })
+    })
+    it('uses the same fields and boosts as the main search', () => {
+      const suggestions =
+        service.buildAutocompletePayload('ocs2d oise').query['bool']
+      const results = service['buildPayloadQuery'](
+        { any: 'ocs2d oise' },
+        {}
+      ).bool
+      expect(suggestions.must[0].dis_max.queries[0].multi_match.fields).toEqual(
+        results.must[0].query_string['fields']
+      )
+      expect(suggestions.should).toEqual(results.should)
+      expect(suggestions.filter).toEqual(results.filter)
+      expect(suggestions.must_not).toEqual(results.must_not)
+    })
+    it('keeps the outer spaces to look for keyword prefixes, so that a blank text matches nothing', () => {
+      const { queries } =
+        service.buildAutocompletePayload('   ').query['bool'].must[0].dis_max
+      expect(
+        queries[2].constant_score.filter.bool.should[0].prefix['tag.default']
+          .value
+      ).toBe('   ')
     })
   })
 
