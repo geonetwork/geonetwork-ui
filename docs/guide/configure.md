@@ -72,6 +72,8 @@ Some additional notes:
 
   - `${lang2}`, `${lang3}`: replaced by the ISO-639 code of the current language, respectively in 2- or 3-characters format
 
+  When `${current_url}` or `${current_path}` is used as a query param, its value is URL-encoded, so that the user comes back to the exact same page (including search filters) after logging in.
+
   Example for a platform relying on CAS:
 
   ```toml

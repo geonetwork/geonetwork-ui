@@ -52,7 +52,21 @@ describe('AuthService', () => {
     })
     it('should construct a localised GN login URL by default', () => {
       expect(service.loginUrl).toEqual(
-        '/geonetwork/srv/fre/catalog.signin?redirect=http://localhost/'
+        '/geonetwork/srv/fre/catalog.signin?redirect=http%3A%2F%2Flocalhost%2F'
+      )
+    })
+  })
+  describe('login URL (default) from a page with query params', () => {
+    beforeEach(() => {
+      mockAppBaseHref = '/datahub'
+      mockLocationPath = '/search?q=bike&publisher=Abcd'
+      loginUrlTokenMock = undefined
+      service = TestBed.inject(AuthService)
+    })
+    it('should let the login page read the whole current URL', () => {
+      const loginUrl = new URL(service.loginUrl, 'http://localhost')
+      expect(loginUrl.searchParams.get('redirect')).toEqual(
+        'http://localhost/datahub/search?q=bike&publisher=Abcd'
       )
     })
   })
@@ -62,7 +76,9 @@ describe('AuthService', () => {
       service = TestBed.inject(AuthService)
     })
     it('should construct a login URL based on the injected value', () => {
-      expect(service.loginUrl).toEqual('fr/cas/login?service=http://localhost/')
+      expect(service.loginUrl).toEqual(
+        'fr/cas/login?service=http%3A%2F%2Flocalhost%2F'
+      )
     })
   })
   describe('login URL from config (starting with current url)', () => {
@@ -84,7 +100,7 @@ describe('AuthService', () => {
     })
     it('should construct a login URL based on the injected value', () => {
       expect(service.loginUrl).toEqual(
-        '/geonetwork/srv/fre/catalog.signin?redirect=/datahub/?org=Abcd&keywords=bla;bla&location'
+        '/geonetwork/srv/fre/catalog.signin?redirect=%2Fdatahub%2F%3Forg%3DAbcd%26keywords%3Dbla%3Bbla%26location'
       )
     })
   })
