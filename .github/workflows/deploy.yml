@@ -6,7 +6,8 @@ env:
 
 # This workflow runs whenever the "deploy affected apps" checkbox is checked (for PR)
 # or on every push to main
-# Releases are deployed to the "stable" directory; this can also be done manually for a given tag or branch
+# Releases are deployed to a directory named after their minor version (e.g. "2.11"), and the newest one to "stable" as well;
+# this can also be done manually for a given tag or patch branch
 on:
   push:
     branches:
@@ -16,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Tag or branch to deploy to the "stable" directory (e.g. v2.11.0)'
+        description: 'Tag or patch branch of the released version to deploy (e.g. v2.11.0 or 2.11.x)'
         required: true
   issue_comment:
     types:
@@ -33,7 +34,7 @@ jobs:
     name: Check whether a deploy was requested on a PR
     runs-on: ubuntu-latest
     outputs:
-      shouldRun: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || steps.newest-release.outputs.isNewest == 'true' || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
+      shouldRun: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && !github.event.release.prerelease) || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
       ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || inputs.ref || '' }}
 
     steps:
@@ -41,28 +42,14 @@ jobs:
         if: github.event_name == 'issue_comment'
         id: comment-branch
 
-      # A patch of an older version can be released after a newer version: it must not replace it.
-      # Pre-releases are left out as well.
-      - name: Check whether this release is the newest version
-        if: github.event_name == 'release'
-        id: newest-release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          newest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select((.draft or .prerelease) | not) | .tag_name' | sort -V | tail -n 1)
-          echo "Newest version: $newest, this release: $TAG"
-          if [ "$newest" == "$TAG" ]; then echo "isNewest=true" >> "$GITHUB_OUTPUT"; fi
-
   gh-pages:
     needs: checks
     if: needs.checks.outputs.shouldRun
     name: Deploy docs, apps, Storybook to GitHub Pages
     runs-on: ubuntu-latest
     env:
-      # this is also the name of the target directory
-      BRANCH_NAME: ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && 'stable' || needs.checks.outputs.ref || 'main' }}
+      # this is also the name of the target directory, except for releases (see below)
+      BRANCH_NAME: ${{ needs.checks.outputs.ref || 'main' }}
 
     steps:
       - name: Dump GitHub event
@@ -80,6 +67,35 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
+
+      # A patch branch has the version of the next patch (e.g. 2.11.1-dev): its website is published under
+      # the number of the last released patch, which is the version that people use.
+      # A patch of an older version can be released after a newer version: it must not replace "stable".
+      - name: Choose the target directories
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IS_RELEASE: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          if [ "$IS_RELEASE" == false ]; then
+            echo "DIRECTORIES=$BRANCH_NAME" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          version=$(node -p "require('./package.json').version")
+          minor=$(cut -d. -f1,2 <<< "$version")
+          releases=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select((.draft or .prerelease) | not) | .tag_name' | sort -V)
+          newest=$(tail -n 1 <<< "$releases")
+          newest_patch=$(grep "^v$minor\." <<< "$releases" | tail -n 1)
+          if [ -z "$newest_patch" ]; then echo "::error::Version $minor is not released yet"; exit 1; fi
+          if [[ "$version" == *-* ]]; then
+            version=${newest_patch#v}
+            npm version "$version" --no-git-tag-version --ignore-scripts
+          fi
+          directories=$minor
+          if [ "$newest_patch" == "$newest" ]; then directories="$minor stable"; fi
+          echo "Version: $version, directories: $directories"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "DIRECTORIES=$directories" >> "$GITHUB_ENV"
 
       - name: add initial comment
         uses: thollander/actions-comment-pull-request@v3
@@ -105,10 +121,14 @@ jobs:
       - name: Build Web Components artifacts
         run: npm run build:webcomponents && rm -rf dist/{webcomponents,standalone-search}
 
+      # The address of the docs is set when building them, so this is done once per target directory
       - name: Build docs & move all artifacts to dist folder
         run: |
-          npm run docs:build -- --base=/geonetwork-ui/${{env.BRANCH_NAME}}/docs/
-          mkdir -p dist/docs && mv docs/.vitepress/dist/* dist/docs
+          for directory in $DIRECTORIES; do
+            npm run docs:build -- --base="/geonetwork-ui/$directory/docs/"
+            mkdir -p "$RUNNER_TEMP/website/$directory"
+            mv docs/.vitepress/dist "$RUNNER_TEMP/website/$directory/docs"
+          done
           mkdir -p dist/dist && mv dist/gn-*.js dist/dist
 
       - name: Add redirection pages for old Web Components link
@@ -117,9 +137,26 @@ jobs:
           echo '<html><head><meta http-equiv="refresh" content="0; url=../docs/webcomponents/"></head></html>' > dist/demo/index.html
           echo '<html><head><meta http-equiv="refresh" content="0; url=../../docs/webcomponents/"></head></html>' > dist/demo/webcomponents/index.html
 
+      # The directory of a version is kept forever and the size of the website is limited to 1 GB:
+      # it only has the docs, which include the web components, and Storybook
+      - name: Add the artifacts to each target directory
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          for directory in $DIRECTORIES; do
+            target="$RUNNER_TEMP/website/$directory"
+            if [ -n "$VERSION" ] && [ "$directory" != stable ]; then
+              cp -r dist/storybook "$target"
+              echo "$VERSION" > "$target/version.txt"
+            else
+              cp -r dist/. "$target"
+            fi
+          done
+
       # The gh-pages branch only has one commit, which is overwritten every time. If another deployment
       # happened since the branch was cloned, the push is rejected and we start again from its result.
-      - name: Deploy to directory ${{ env.BRANCH_NAME }}
+      # versions.json is read by the version menu of the docs.
+      - name: Deploy to directory ${{ env.DIRECTORIES }}
         env:
           REPO_URL: https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
@@ -130,12 +167,15 @@ jobs:
             rm -rf "$pages"
             git clone --quiet --depth 1 --branch gh-pages "$REPO_URL" "$pages"
             previous=$(git -C "$pages" rev-parse HEAD)
-            rm -rf "${pages:?}/$BRANCH_NAME"
-            mkdir -p "$pages/$BRANCH_NAME"
-            cp -r dist/. "$pages/$BRANCH_NAME"
+            for directory in $DIRECTORIES; do
+              rm -rf "${pages:?}/$directory"
+              mkdir -p "$pages/$directory"
+              cp -r "$RUNNER_TEMP/website/$directory/." "$pages/$directory"
+            done
+            find "$pages" -mindepth 2 -maxdepth 2 -name version.txt -exec cat {} + | sort -rV | jq -nR '[inputs]' > "$pages/versions.json"
             git -C "$pages" checkout --quiet --orphan deploy
             git -C "$pages" add --all
-            git -C "$pages" commit --quiet -m "Deploy $BRANCH_NAME"
+            git -C "$pages" commit --quiet -m "Deploy $DIRECTORIES"
             git -C "$pages" push --force-with-lease="gh-pages:$previous" origin deploy:gh-pages && exit 0
           done
           exit 1
