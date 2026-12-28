@@ -1,12 +1,13 @@
 name: Deploy
-run-name: 🚀 Deploy to GitHub Pages for ${{ github.event_name == 'issue_comment' && 'PR' || '🌱' }} ${{github.event_name == 'issue_comment' && github.event.issue.number || (github.event_name == 'push' && github.ref_name || 'stable')}}
+run-name: 🚀 Deploy to GitHub Pages for ${{ github.event_name == 'issue_comment' && 'PR' || '🌱' }} ${{github.event_name == 'issue_comment' && github.event.issue.number || (github.event_name == 'workflow_dispatch' && 'stable' || github.ref_name)}}
 
 env:
   NODE_VERSION: 24
 
 # This workflow runs whenever the "deploy affected apps" checkbox is checked (for PR)
 # or on every push to main
-# The latest release is deployed to the "stable" directory when a release is published; this can also be done manually
+# Each release is deployed to a directory named after its minor version (e.g. "2.11"), and the latest one to "stable" as well;
+# for the latest release, this can also be done manually
 on:
   push:
     branches:
@@ -28,31 +29,43 @@ jobs:
     name: Check whether a deploy was requested on a PR
     runs-on: ubuntu-latest
     outputs:
-      shouldRun: ${{ github.event_name != 'issue_comment' || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
-      ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || steps.latest-release.outputs.tag || '' }}
+      shouldRun: ${{ (github.event_name != 'issue_comment' && !github.event.release.prerelease) || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
+      ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || steps.release.outputs.tag || '' }}
+      version: ${{ steps.release.outputs.version }}
+      directories: ${{ steps.release.outputs.directories }}
 
     steps:
       - uses: xt0rted/pull-request-comment-branch@v1
         if: github.event_name == 'issue_comment'
         id: comment-branch
 
-      - name: Find the latest release
+      # A patch of an older version can be released after a newer version: it must not replace "stable"
+      - name: Choose the target directories of the release
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-        id: latest-release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          tag=${TAG:-$latest}
+          version=${tag#v}
+          directories=$(cut -d. -f1,2 <<< "$version")
+          if [ "$tag" == "$latest" ]; then directories="$directories stable"; fi
+          {
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "directories=$directories"
+          } >> "$GITHUB_OUTPUT"
 
   gh-pages:
     needs: checks
-    if: github.event_name != 'issue_comment' || needs.checks.outputs.shouldRun
+    if: needs.checks.outputs.shouldRun
     name: Deploy docs, apps, Storybook to GitHub Pages
     runs-on: ubuntu-latest
     env:
-      # this is also the name of the target directory
-      BRANCH_NAME: ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && 'stable' || needs.checks.outputs.ref || 'main' }}
+      # Branches have a single directory, with the same name
+      DIRECTORIES: ${{ needs.checks.outputs.directories || needs.checks.outputs.ref || 'main' }}
 
     steps:
       - name: Dump GitHub event
@@ -95,10 +108,14 @@ jobs:
       - name: Build Web Components artifacts
         run: npm run build:webcomponents && rm -rf dist/{webcomponents,standalone-search}
 
+      # The address of the docs is set when building them, so this is done once per target directory
       - name: Build docs & move all artifacts to dist folder
         run: |
-          npm run docs:build -- --base=/geonetwork-ui/${{env.BRANCH_NAME}}/docs/
-          mkdir -p dist/docs && mv docs/.vitepress/dist/* dist/docs
+          for directory in $DIRECTORIES; do
+            npm run docs:build -- --base="/geonetwork-ui/$directory/docs/"
+            mkdir -p "$RUNNER_TEMP/website/$directory"
+            mv docs/.vitepress/dist "$RUNNER_TEMP/website/$directory/docs"
+          done
           mkdir -p dist/dist && mv dist/gn-*.js dist/dist
 
       - name: Add redirection pages for old Web Components link
@@ -107,11 +124,41 @@ jobs:
           echo '<html><head><meta http-equiv="refresh" content="0; url=../docs/webcomponents/"></head></html>' > dist/demo/index.html
           echo '<html><head><meta http-equiv="refresh" content="0; url=../../docs/webcomponents/"></head></html>' > dist/demo/webcomponents/index.html
 
-      - name: Deploy to directory ${{ env.BRANCH_NAME }}
+      # The directory of a version is kept forever and the size of the website is limited to 1 GB:
+      # it only has the docs, which include the web components, and Storybook
+      - name: Add the artifacts to each target directory
+        env:
+          VERSION: ${{ needs.checks.outputs.version }}
+        run: |
+          for directory in $DIRECTORIES; do
+            target="$RUNNER_TEMP/website/$directory"
+            if [ -n "$VERSION" ] && [ "$directory" != stable ]; then
+              cp -r dist/storybook "$target"
+              echo "$VERSION" > "$target/version.txt"
+            else
+              cp -r dist/. "$target"
+            fi
+          done
+
+      # The gh-pages branch only has one commit, which is overwritten every time.
+      # versions.json is read by the version menu of the docs.
+      - name: Deploy to directory ${{ env.DIRECTORIES }}
+        env:
+          REPO_URL: https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          npx gh-pages --dist dist/ --dest ${{env.BRANCH_NAME}} --no-history --repo "https://${GITHUB_ACTOR}:${{secrets.GITHUB_TOKEN}}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --quiet --depth 1 --branch gh-pages "$REPO_URL" "$RUNNER_TEMP/gh-pages"
+          cd "$RUNNER_TEMP/gh-pages"
+          for directory in $DIRECTORIES; do
+            rm -rf "$directory"
+            mkdir -p "$directory"
+            cp -r "$RUNNER_TEMP/website/$directory/." "$directory"
+          done
+          find . -mindepth 2 -maxdepth 2 -name version.txt -exec cat {} + | sort -rV | jq -nR '[inputs]' > versions.json
+          git add --all
+          git commit --quiet --amend --reset-author -m "Deploy $DIRECTORIES"
+          git push --quiet --force origin gh-pages
 
       - name: update PR comment
         uses: thollander/actions-comment-pull-request@v3
@@ -119,9 +166,9 @@ jobs:
         with:
           message: 'GitHub Pages links:
 
-            * (Documentation)[https://geonetwork.github.io/geonetwork-ui/${{env.BRANCH_NAME}}/docs/]
+            * (Documentation)[https://geonetwork.github.io/geonetwork-ui/${{env.DIRECTORIES}}/docs/]
 
-            * (Web components demo)[https://geonetwork.github.io/geonetwork-ui/${{env.BRANCH_NAME}}/docs/webcomponents/]
+            * (Web components demo)[https://geonetwork.github.io/geonetwork-ui/${{env.DIRECTORIES}}/docs/webcomponents/]
 
-            * (UI components storybook)[https://geonetwork.github.io/geonetwork-ui/${{env.BRANCH_NAME}}/storybook/demo/]'
+            * (UI components storybook)[https://geonetwork.github.io/geonetwork-ui/${{env.DIRECTORIES}}/storybook/demo/]'
           comment-tag: github-links
