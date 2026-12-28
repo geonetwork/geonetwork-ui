@@ -6,7 +6,7 @@ run-name: 🛡️ Run Trivy on ${{ github.event_name == 'pull_request' && 'PR' |
 
 on:
   push:
-    branches: ['main']
+    branches: ['2.11.x']
   pull_request:
     types: [opened, synchronize, ready_for_review]
 

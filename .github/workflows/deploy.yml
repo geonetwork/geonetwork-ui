@@ -5,13 +5,13 @@ env:
   NODE_VERSION: 24
 
 # This workflow runs whenever the "deploy affected apps" checkbox is checked (for PR)
-# or on every push to main
+# or on every push to 2.11.x
 # Releases are deployed to a directory named after their minor version (e.g. "2.11"), and the newest one to "stable" as well;
 # this can also be done manually for a given tag or patch branch
 on:
   push:
     branches:
-      - main
+      - 2.11.x
   release:
     types: [published]
   workflow_dispatch:
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # this is also the name of the target directory, except for releases (see below)
-      BRANCH_NAME: ${{ needs.checks.outputs.ref || 'main' }}
+      BRANCH_NAME: ${{ needs.checks.outputs.ref || '2.11.x' }}
 
     steps:
       - name: Dump GitHub event
@@ -114,7 +114,7 @@ jobs:
         run: npm run build:storybook
 
       - name: Build metadata-converter app
-        if: github.event_name != 'issue_comment' # This is not done on PR, only on main branch
+        if: github.event_name != 'issue_comment' # This is not done on PR, only on 2.11.x branch
         run: npx nx build metadata-converter --prod --base-href=./
 
         # This will move the artifacts to dist/dist so that it works for the docs website!
