@@ -35,7 +35,7 @@ These boosts are then added to the text score:
 | Record                                                                                        | Added to the score |
 | --------------------------------------------------------------------------------------------- | ------------------ |
 | One of its keywords is the whole search text (case is ignored)                                | 10                 |
-| It is marked as [reference dataset](../apps/editor.md#marking-a-dataset-as-reference-dataset) | 5                  |
+| It is marked as [reference dataset](../apps/editor.md#marking-a-dataset-as-reference-dataset) | 10                 |
 | It is close to the [filter geometry](../guide/configure.md)                                   | up to 12           |
 
 Keywords are not part of the full-text fields because GeoNetwork indexes each of them as a single, case-sensitive value (`keyword` type).
@@ -61,7 +61,7 @@ Used for autocomplete functionality. It prioritizes the title significantly but 
 | **Keywords**            | 2           |
 | **Resource Identifier** | 1           |
 
-Keywords match when they start with the search text (case is ignored).
+Keywords match when they start with the search text (case is ignored). Reference datasets get the same boost as in the main search.
 
 > **Source Definition:**
 >

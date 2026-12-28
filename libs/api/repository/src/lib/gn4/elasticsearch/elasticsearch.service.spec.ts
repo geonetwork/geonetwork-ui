@@ -1233,6 +1233,7 @@ describe('ElasticsearchService', () => {
                   },
                 },
               ],
+              should: [referenceDatasetBoost],
               must_not: [
                 {
                   query_string: {

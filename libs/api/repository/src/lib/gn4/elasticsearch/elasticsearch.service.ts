@@ -47,7 +47,7 @@ import { LineString } from 'ol/geom.js'
 
 export type DateRange = { start?: Date; end?: Date }
 
-export const REFERENCE_DATASET_BOOST = 5
+export const REFERENCE_DATASET_BOOST = 10
 export const KEYWORD_BOOST = 10
 
 @Injectable({
@@ -651,6 +651,7 @@ export class ElasticsearchService {
               },
             },
           ],
+          should: [this.referenceDatasetQuery()],
           must_not: this.mustNotFilters(),
         },
       },
