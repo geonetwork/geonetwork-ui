@@ -1,6 +1,6 @@
 // https://vitepress.dev/guide/custom-theme
 import { useData } from 'vitepress'
-import { h, onMounted, watch } from 'vue'
+import { h, onMounted } from 'vue'
 import Theme from 'vitepress/theme'
 import VersionBanner from './VersionBanner.vue'
 import {
@@ -32,19 +32,21 @@ export default {
     },
   },
   enhanceApp({ siteData }) {
-    // the version menu is the last one, see `config.ts`
-    watch(releasedVersions, (versions) => {
-      const { themeConfig } = siteData.value
-      siteData.value = {
-        ...siteData.value,
-        themeConfig: {
-          ...themeConfig,
-          nav: [
-            ...themeConfig.nav.slice(0, -1),
-            getVersionMenu(themeConfig, versions),
-          ],
-        },
-      }
-    })
+    // The version menu (the last one, see `config.ts`) is updated once the list of versions is loaded.
+    // `siteData` itself must not change at that time: VitePress would write the title of the page again.
+    const { themeConfig } = siteData.value
+    const versionMenu = {
+      ...themeConfig.nav.at(-1),
+      get items() {
+        return getVersionMenu(themeConfig, releasedVersions.value).items
+      },
+    }
+    siteData.value = {
+      ...siteData.value,
+      themeConfig: {
+        ...themeConfig,
+        nav: [...themeConfig.nav.slice(0, -1), versionMenu],
+      },
+    }
   },
 }

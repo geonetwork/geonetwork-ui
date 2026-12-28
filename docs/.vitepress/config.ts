@@ -75,7 +75,7 @@ export default async () => {
           link: '/webcomponents/',
           activeMatch: '/webcomponents/',
         },
-        // must stay last: it is replaced in `theme/index.ts` once the list of versions is loaded
+        // must stay last: it is updated in `theme/index.ts` once the list of versions is loaded
         getVersionMenu(versionInfo, []),
       ],
 
