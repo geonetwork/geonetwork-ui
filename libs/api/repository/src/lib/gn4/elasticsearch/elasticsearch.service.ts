@@ -48,6 +48,7 @@ import { LineString } from 'ol/geom.js'
 export type DateRange = { start?: Date; end?: Date }
 
 export const REFERENCE_DATASET_BOOST = 5
+export const KEYWORD_BOOST = 10
 
 @Injectable({
   providedIn: 'root',
@@ -435,6 +436,47 @@ export class ElasticsearchService {
     ]
   }
 
+  private referenceDatasetQuery(): Record<string, unknown> {
+    return {
+      constant_score: {
+        filter: {
+          term: {
+            'cat.keyword': REFERENCE_DATASET_CATEGORY,
+          },
+        },
+        boost: REFERENCE_DATASET_BOOST,
+      },
+    }
+  }
+
+  // Keywords are not analyzed in the index: a query on full-text fields only matches them with the exact same case.
+  // Here the whole search text is compared to each keyword (or to its beginning), ignoring case.
+  private keywordQuery(
+    type: 'term' | 'prefix',
+    text: string,
+    boost: number
+  ): Record<string, unknown> {
+    const queryLang = this.getQueryLang()
+    const fields = [
+      'tag.default',
+      ...(queryLang === '*' ? [] : [`tag.${queryLang}`]),
+    ]
+    return {
+      constant_score: {
+        filter: {
+          bool: {
+            should: fields.map((field) => ({
+              [type]: {
+                [field]: { value: text.trim(), case_insensitive: true },
+              },
+            })),
+          },
+        },
+        boost,
+      },
+    }
+  }
+
   private buildPayloadQuery(
     { any, ...fieldSearchFilters }: SearchFilters,
     configFilters: SearchFilters,
@@ -443,18 +485,7 @@ export class ElasticsearchService {
   ) {
     const must = [] as Record<string, unknown>[]
     const must_not = this.mustNotFilters()
-    const should = [
-      {
-        constant_score: {
-          filter: {
-            term: {
-              'cat.keyword': REFERENCE_DATASET_CATEGORY,
-            },
-          },
-          boost: REFERENCE_DATASET_BOOST,
-        },
-      },
-    ] as Record<string, unknown>[]
+    const should = [this.referenceDatasetQuery()] as Record<string, unknown>[]
     const filter = [this.queryFilterOnValues('isTemplate', 'n')] as Record<
       string,
       unknown
@@ -468,6 +499,7 @@ export class ElasticsearchService {
           fields: this.injectLangInQueryStringFields(ES_QUERY_FIELDS_PRIORITY),
         },
       })
+      should.push(this.keywordQuery('term', any, KEYWORD_BOOST))
     }
     // a spatial extent filter takes precedence over the preference geometry for boosting
     const spatialFilterExtent = this.findSpatialFilterExtent(fieldSearchFilters)
@@ -601,19 +633,24 @@ export class ElasticsearchService {
           must: [
             this.queryFilterOnValues('isTemplate', 'n'),
             {
-              multi_match: {
-                query,
-                type: 'bool_prefix',
-                fields: this.injectLangInQueryStringFields({
-                  'resourceTitleObject.${searchLang}': 4,
-                  'resourceAbstractObject.${searchLang}': 3,
-                  tag: 2,
-                  resourceIdentifier: 1,
-                }),
+              bool: {
+                should: [
+                  {
+                    multi_match: {
+                      query,
+                      type: 'bool_prefix',
+                      fields: this.injectLangInQueryStringFields({
+                        'resourceTitleObject.${searchLang}': 4,
+                        'resourceAbstractObject.${searchLang}': 3,
+                        resourceIdentifier: 1,
+                      }),
+                    },
+                  },
+                  this.keywordQuery('prefix', query, 2),
+                ],
               },
             },
           ],
-
           must_not: this.mustNotFilters(),
         },
       },

@@ -26,7 +26,6 @@ export const ES_SOURCE_SUMMARY = [
 export type EsQueryFieldsPriorityType = Record<string, number>
 export const ES_QUERY_FIELDS_PRIORITY = {
   'resourceTitleObject.${searchLang}': 5,
-  'tag.${searchLang}': 4,
   'resourceAbstractObject.${searchLang}': 3,
   'lineageObject.${searchLang}': 2,
   'any.${searchLang}': 1,

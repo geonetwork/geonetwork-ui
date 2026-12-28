@@ -23,16 +23,28 @@ This is the primary search function. It queries the following fields with specif
 | Target Field   | Boost Value |
 | -------------- | ----------- |
 | **Title**      | 5           |
-| **Keywords**   | 4           |
 | **Abstract**   | 3           |
 | **Lineage**    | 2           |
 | **All Fields** | 1           |
 | **UUID**       | 1           |
 
+Only the best matching field counts: the scores of the different fields are not added up.
+
+These boosts are then added to the text score:
+
+| Record                                                                                        | Added to the score |
+| --------------------------------------------------------------------------------------------- | ------------------ |
+| One of its keywords is the whole search text (case is ignored)                                | 10                 |
+| It is marked as [reference dataset](../apps/editor.md#marking-a-dataset-as-reference-dataset) | 5                  |
+| It is close to the [filter geometry](../guide/configure.md)                                   | up to 12           |
+
+Keywords are not part of the full-text fields because GeoNetwork indexes each of them as a single, case-sensitive value (`keyword` type).
+
 > **Source Definition:**
 >
 > - `geonetwork-ui/libs/api/repository/src/lib/gn4/elasticsearch/elasticsearch.service.ts`
 >   - `buildPayloadQuery`
+>   - `KEYWORD_BOOST` and `REFERENCE_DATASET_BOOST`
 > - `geonetwork-ui/libs/api/repository/src/lib/gn4/elasticsearch/constant.ts`
 >   - `ES_QUERY_FIELDS_PRIORITY`
 
@@ -48,6 +60,8 @@ Used for autocomplete functionality. It prioritizes the title significantly but 
 | **Abstract**            | 3           |
 | **Keywords**            | 2           |
 | **Resource Identifier** | 1           |
+
+Keywords match when they start with the search text (case is ignored).
 
 > **Source Definition:**
 >
