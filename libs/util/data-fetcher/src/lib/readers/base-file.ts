@@ -1,6 +1,6 @@
 import { DataItem, DatasetInfo, PropertyInfo } from '../model'
 import { generateSqlQuery } from '../engine/sql-utils'
-import { Engine, getEngine } from '../engine/duckdb'
+import type { Engine } from '../engine/duckdb'
 import { BaseReader } from './base'
 
 /**
@@ -30,7 +30,8 @@ export class BaseFileReader extends BaseReader {
 
   async load() {
     this.datasetId = this.generateDatasetId()
-    this.loadPromise_ = getEngine()
+    this.loadPromise_ = import('../engine/duckdb')
+      .then(({ getEngine }) => getEngine())
       .then((engine) => {
         this.engine = engine
         return this.getLoadQuery()

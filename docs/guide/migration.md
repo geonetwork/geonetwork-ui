@@ -37,6 +37,20 @@ const owner = record.ownerOrganization?.name ?? ''
 this.platformService.getMe().subscribe((user) => (this.userName = user?.name ?? ''))
 ```
 
+### DCAT-AP converter loaded on demand
+
+`DcatApConverter` now loads its fields mapping, and the `rdflib` library, on the first conversion. It is used as before, but it does not have
+the protected `readers` and `writers` properties any more. A class which extends it to change a field has to change the converted record instead:
+
+```ts
+export class MyConverter extends DcatApConverter {
+  async readRecord(document: string) {
+    const record = await super.readRecord(document)
+    return { ...record, title: record.title.trim() }
+  }
+}
+```
+
 ## 3.0
 
 ### Pagination components receive values instead of the list

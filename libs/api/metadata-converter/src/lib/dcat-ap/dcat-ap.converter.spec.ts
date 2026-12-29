@@ -82,6 +82,12 @@ describe('DCAT-AP converter', () => {
     })
   })
 
+  it('writes the record in the given format', async () => {
+    const turtleConverter = new DcatApConverter('text/turtle')
+    const output = await turtleConverter.writeRecord(GENERIC_DATASET_RECORD)
+    expect(output).toContain('@prefix dcat: <http://www.w3.org/ns/dcat#>')
+  })
+
   describe('idempotency', () => {
     describe('with a third-party XML record', () => {
       describe('when converting to a native record and back to XML', () => {
