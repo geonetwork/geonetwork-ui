@@ -1,5 +1,6 @@
 import { inject, Injectable, InjectionToken } from '@angular/core'
 import { toLang2, toLang3 } from '@geonetwork-ui/util/i18n'
+import { replaceUrlPlaceholder } from '@geonetwork-ui/util/shared'
 import { TranslateService } from '@ngx-translate/core'
 import { Location } from '@angular/common'
 
@@ -36,18 +37,11 @@ export class AuthService {
     if (baseUrl.startsWith('${current_url}?') && locationHasQueryParams) {
       baseUrl = baseUrl.replace('?', '&')
     }
+    const currentPath = this.location.prepareExternalUrl(this.location.path())
+    const currentUrl = new URL(currentPath, window.location.href).toString()
+    baseUrl = replaceUrlPlaceholder(baseUrl, '${current_url}', currentUrl)
+    baseUrl = replaceUrlPlaceholder(baseUrl, '${current_path}', currentPath)
     return baseUrl
-      .replace(
-        '${current_url}',
-        new URL(
-          this.location.prepareExternalUrl(this.location.path()),
-          window.location.href
-        ).toString()
-      )
-      .replace(
-        '${current_path}',
-        this.location.prepareExternalUrl(this.location.path())
-      )
       .replace('${lang2}', toLang2(this.translateService.getCurrentLang()))
       .replace('${lang3}', toLang3(this.translateService.getCurrentLang()))
   }

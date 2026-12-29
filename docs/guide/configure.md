@@ -72,10 +72,28 @@ Some additional notes:
 
   - `${lang2}`, `${lang3}`: replaced by the ISO-639 code of the current language, respectively in 2- or 3-characters format
 
+  When `${current_url}` or `${current_path}` is used as a query param, its value is URL-encoded, so that the user comes back to the exact same page (including search filters) after logging in.
+
   Example for a platform relying on CAS:
 
   ```toml
   login_url = "/cas/login?service=${current_url}"
+  ```
+
+- `logout_url` (optional)
+
+  This optional URL is used to log out from the GeoNetwork-UI backend. If not indicated, the default GeoNetwork logout link is used (`/geonetwork/signout`).
+
+- `show_login_button` (optional)
+
+  If set to `true`, the Datahub shows a login button in the header of all its pages. This is useful when the Datahub is published for a GeoNetwork sub-portal, as users can log in without going through the main portal.
+
+  The button leads to the login page (see `login_url`), which then redirects to the page the user was on. Once logged in, the button shows the name of the user; clicking it shows their information and lets them log out (see `logout_url`) while staying on the same page.
+
+  Disabled by default.
+
+  ```toml
+  show_login_button = true
   ```
 
 - `web_component_embedder_url` (optional)

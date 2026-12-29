@@ -14,6 +14,7 @@ import {
 } from '@geonetwork-ui/util/app-config'
 import {
   LOGIN_URL,
+  LOGOUT_URL,
   METADATA_LANGUAGE,
   provideRepositoryUrl,
 } from '@geonetwork-ui/api/repository'
@@ -95,6 +96,10 @@ export const DATAHUB_CONFIG_PROVIDERS: Array<Provider> = [
   {
     provide: LOGIN_URL,
     useFactory: () => getGlobalConfig().LOGIN_URL,
+  },
+  {
+    provide: LOGOUT_URL,
+    useFactory: () => getGlobalConfig().LOGOUT_URL,
   },
   {
     provide: WEB_COMPONENT_EMBEDDER_URL,

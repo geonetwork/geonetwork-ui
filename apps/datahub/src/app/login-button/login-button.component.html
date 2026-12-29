@@ -1,0 +1,10 @@
+@if (isEnabled) {
+  @if (session$ | async; as session) {
+    <gn-ui-user-account-button
+      [user]="session.user"
+      [loginUrl]="loginUrl$ | async"
+      [showLabel]="showLabel && (isMobile$ | async) === false"
+      (logout)="logOut()"
+    ></gn-ui-user-account-button>
+  }
+}

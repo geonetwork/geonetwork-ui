@@ -8,7 +8,8 @@ import { provideIcons } from '@ng-icons/core'
 import { matEdit } from '@ng-icons/material-icons/baseline'
 import { TranslateModule } from '@ngx-translate/core'
 import { RecordActionsComponent } from './record-actions.component'
-import { MockProvider } from 'ng-mocks'
+import { MockComponent, MockProvider } from 'ng-mocks'
+import { LoginButtonComponent } from '../../../login-button/login-button.component'
 import { RecordService } from '../../record.service'
 import { BehaviorSubject, of } from 'rxjs'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
@@ -66,8 +67,13 @@ describe('RecordActionsComponent', () => {
       ],
     })
       .overrideComponent(RecordActionsComponent, {
-        remove: { imports: [FavoriteStarComponent] },
-        add: { imports: [MockFavoriteStarComponent] },
+        remove: { imports: [FavoriteStarComponent, LoginButtonComponent] },
+        add: {
+          imports: [
+            MockFavoriteStarComponent,
+            MockComponent(LoginButtonComponent),
+          ],
+        },
       })
       .compileComponents()
 
@@ -138,6 +144,21 @@ describe('RecordActionsComponent', () => {
         By.css('gn-ui-language-switcher')
       )
       expect(switcher).not.toBeNull()
+    })
+  })
+
+  describe('Login button', () => {
+    it('should be the last action and follow the label visibility', () => {
+      component.metadata = { uniqueIdentifier: 'abc' } as any
+      component.showLabel = false
+      fixture.detectChanges()
+
+      const actions = fixture.nativeElement.firstElementChild.children
+      const loginButton = fixture.debugElement.query(
+        By.directive(LoginButtonComponent)
+      )
+      expect(actions[actions.length - 1]).toBe(loginButton.nativeElement)
+      expect(loginButton.componentInstance.showLabel).toBe(false)
     })
   })
 

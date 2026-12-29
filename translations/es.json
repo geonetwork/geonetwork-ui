@@ -1,7 +1,8 @@
 {
   "Add Layer As": "",
   "Enter to search": "",
-  "button.login": "",
+  "button.login": "Iniciar sesión",
+  "button.logout": "Cerrar sesión",
   "catalog.figures.datasets": "recursos",
   "catalog.figures.organizations": "organizaciones",
   "chart.aggregation.average": "promedio",

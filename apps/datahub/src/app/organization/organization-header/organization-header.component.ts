@@ -22,6 +22,7 @@ import {
   matOpenInNewOutline,
 } from '@ng-icons/material-icons/outline'
 import { TranslateDirective } from '@ngx-translate/core'
+import { LoginButtonComponent } from '../../login-button/login-button.component'
 
 @Component({
   selector: 'datahub-organization-header',
@@ -34,6 +35,7 @@ import { TranslateDirective } from '@ngx-translate/core'
     NgIconComponent,
     LanguageSwitcherComponent,
     ButtonComponent,
+    LoginButtonComponent,
   ],
   providers: [
     provideIcons({ matFolderOutline, matOpenInNewOutline, matArrowBack }),

@@ -18,3 +18,20 @@ export function removeSearchParams(
   toDelete.map((param) => urlObj.searchParams.delete(param))
   return urlObj.toString()
 }
+
+/**
+ * Replaces a placeholder in the URL; the value is encoded if the placeholder is in the search params
+ * @param url
+ * @param placeholder
+ * @param value
+ */
+export function replaceUrlPlaceholder(
+  url: string,
+  placeholder: string,
+  value: string
+): string {
+  const isInSearchParams = url.split(placeholder)[0].includes('?')
+  return url.replace(placeholder, () =>
+    isInSearchParams ? encodeURIComponent(value) : value
+  )
+}

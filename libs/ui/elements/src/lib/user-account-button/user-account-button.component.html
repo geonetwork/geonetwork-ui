@@ -1,0 +1,70 @@
+@if (user) {
+  <gn-ui-button
+    type="outline"
+    data-test="account-button"
+    [title]="displayName"
+    (buttonClick)="togglePanel()"
+    cdkOverlayOrigin
+    #panelOrigin="cdkOverlayOrigin"
+  >
+    <ng-icon name="iconoirProfileCircle"></ng-icon>
+    <span [class]="labelClass">{{ displayName }}</span>
+  </gn-ui-button>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="panelOrigin"
+    [cdkConnectedOverlayOpen]="panelOpen"
+    [cdkConnectedOverlayPositions]="panelPositions"
+    [cdkConnectedOverlayScrollStrategy]="panelScrollStrategy"
+    (overlayOutsideClick)="closePanel()"
+    (detach)="closePanel()"
+  >
+    <div
+      class="bg-white border border-gray-300 rounded shadow-lg w-72 max-w-full p-4 flex flex-col gap-4"
+      data-test="account-panel"
+      role="dialog"
+      [attr.aria-label]="displayName"
+      cdkTrapFocus
+      cdkTrapFocusAutoCapture
+    >
+      <div
+        class="flex flex-row items-center gap-3 outline-none"
+        tabindex="-1"
+        cdkFocusInitial
+      >
+        <gn-ui-avatar
+          class="w-10 h-10 shrink-0"
+          [avatarUrl]="user.profileIcon"
+        ></gn-ui-avatar>
+        <div class="min-w-0 text-sm break-words">
+          <p class="font-medium text-base text-black">{{ displayName }}</p>
+          @if (user.email) {
+            <p>{{ user.email }}</p>
+          }
+          @if (user.organisation) {
+            <p>{{ user.organisation }}</p>
+          }
+        </div>
+      </div>
+      <gn-ui-button
+        type="outline"
+        extraClass="w-full gap-2"
+        data-test="logout-button"
+        (buttonClick)="logout.emit()"
+      >
+        <ng-icon name="iconoirLogOut"></ng-icon>
+        {{ 'button.logout' | translate }}
+      </gn-ui-button>
+    </div>
+  </ng-template>
+} @else {
+  <a
+    class="gn-ui-btn-outline"
+    data-test="login-button"
+    [href]="loginUrl"
+    [title]="'button.login' | translate"
+  >
+    <ng-icon name="iconoirProfileCircle"></ng-icon>
+    <span [class]="labelClass">{{ 'button.login' | translate }}</span>
+  </a>
+}

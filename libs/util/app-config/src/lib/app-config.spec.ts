@@ -150,6 +150,7 @@ describe('app config utils', () => {
           LOGIN_URL: '/cas/login?service=',
           LOGOUT_URL: '/geonetwork/signout',
           SETTINGS_URL: '/geonetwork/settings',
+          SHOW_LOGIN_BUTTON: true,
           WEB_COMPONENT_EMBEDDER_URL: '/datahub/wc-embedder.html',
         })
       })

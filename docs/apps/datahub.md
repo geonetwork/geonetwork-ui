@@ -19,6 +19,7 @@ The **Datahub** application offers a very intuitive and easy-to-use search inter
   - Warning when the source is [restricted](../guide/online-resource-restricted.md)
 - Improved record data fetching through cache-based requests, using OGC-client's built-in caching and record's update frequency awareness [developer's guide](../developers/caching.md)
 - Using protocols such as WFS and OGC API - Features to offer a list of formats for download, as well as a tool for generating download URLs based on given parameters
+- Optional login button in the header, see `show_login_button` in the [configure guide](../guide/configure.md#global)
 - Ability for users to leave feedbacks on catalog record and for administrators to respond
 - Powerful theming system allowing custom colors, fonts and background images, see [configure guide](../guide/configure.md#theme)
 - Support both geo- and non-geo datasets
