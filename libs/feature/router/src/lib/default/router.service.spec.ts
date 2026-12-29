@@ -20,8 +20,6 @@ const routerConfigMock = {
   searchStateId: 'main',
   searchRouteComponent: SearchRouteComponent,
   recordRouteComponent: RecordRouteComponent,
-  serviceRouteComponent: RecordRouteComponent,
-  reuseRouteComponent: RecordRouteComponent,
   organizationRouteComponent: OrganizationRouteComponent,
 }
 const RouterMock = {

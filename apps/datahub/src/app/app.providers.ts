@@ -61,23 +61,13 @@ import {
   REUSE_FORM_URL,
 } from '@geonetwork-ui/feature/notify-reuse'
 import { DatahubRouterService } from './router/datahub-router.service'
-import { SearchPageComponent } from './home/search/search-page/search-page.component'
-import { RecordPageComponent } from './record/record-page/record-page.component'
-import { OrganizationPageComponent } from './organization/organization-page/organization-page.component'
 
 /**
  * These providers are separate because they are environment providers (not useable at Component-level)
  */
 export const DATAHUB_ROUTER_PROVIDERS = makeEnvironmentProviders([
   importProvidersFrom(
-    DefaultRouterModule.forRoot({
-      searchStateId: 'mainSearch',
-      searchRouteComponent: SearchPageComponent,
-      recordRouteComponent: RecordPageComponent,
-      serviceRouteComponent: RecordPageComponent,
-      reuseRouteComponent: RecordPageComponent,
-      organizationRouteComponent: OrganizationPageComponent,
-    })
+    DefaultRouterModule.forRoot({ searchStateId: 'mainSearch' })
   ),
   { provide: RouterService, useClass: DatahubRouterService },
 ])

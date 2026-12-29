@@ -96,6 +96,17 @@ updateView() {
 }
 ```
 
+### The router does not need the components of the pages
+
+The record pages are now recognized by the `metadataUuid` param of their route, and no longer by their component. In `DefaultRouterModule.forRoot()`:
+
+- remove `serviceRouteComponent` and `reuseRouteComponent`, which were never used;
+- `searchRouteComponent`, `recordRouteComponent` and `organizationRouteComponent` are now optional: they are only needed by the default routes of `RouterService`.
+
+The components of the pages are no longer in the NgRx state of the router: `RouterFacade.currentRoute$` still gives the params, the data and the address of the route, but not its `component`.
+
+The record of `MdViewFacade` is now closed when its page is left for any other page, and not only for the search.
+
 ### All the components use the `OnPush` strategy
 
 A component is checked again when one of its inputs receives **another value**, when an event comes from its template, or when an observable

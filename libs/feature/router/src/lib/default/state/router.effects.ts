@@ -1,6 +1,6 @@
 import { Location } from '@angular/common'
 import { inject, Injectable } from '@angular/core'
-import { ActivatedRouteSnapshot, Router } from '@angular/router'
+import { Router } from '@angular/router'
 import { MdViewActions } from '@geonetwork-ui/feature/record'
 import {
   FieldsService,
@@ -14,12 +14,13 @@ import {
   SortByEnum,
 } from '@geonetwork-ui/common/domain/model/search'
 import { Actions, createEffect, ofType } from '@ngrx/effects'
-import { navigation } from '@ngrx/router-store/data-persistence'
-import { of, pairwise, startWith } from 'rxjs'
+import { routerNavigatedAction } from '@ngrx/router-store'
+import { EMPTY, of, pairwise, startWith } from 'rxjs'
 import {
   filter,
   map,
   mergeMap,
+  skip,
   switchMap,
   take,
   tap,
@@ -146,26 +147,14 @@ export class RouterEffects {
    * a metadata record happens
    */
   navigateToMetadata$ = createEffect(() =>
-    this._actions$.pipe(
-      navigation(this.routerConfig.recordRouteComponent, {
-        run: (activatedRouteSnapshot: ActivatedRouteSnapshot) => {
-          return of(
-            MdViewActions.setIncompleteMetadata({
-              incomplete: {
-                uniqueIdentifier: activatedRouteSnapshot.params.metadataUuid,
-                title: '',
-              },
-            }),
-            MdViewActions.loadFullMetadata({
-              uuid: activatedRouteSnapshot.params.metadataUuid,
-            })
-          )
-        },
-
-        onError(a: ActivatedRouteSnapshot, e) {
-          console.error('Navigation failed', e)
-        },
-      })
+    this.facade.recordUuid$.pipe(
+      filter((uuid) => uuid !== null),
+      mergeMap((uuid) => [
+        MdViewActions.setIncompleteMetadata({
+          incomplete: { uniqueIdentifier: uuid, title: '' },
+        }),
+        MdViewActions.loadFullMetadata({ uuid }),
+      ])
     )
   )
 
@@ -199,14 +188,19 @@ export class RouterEffects {
   )
 
   /**
-   * This effect will close the metadata when a navigation to
-   * the search results happens
+   * This effect will close the metadata when a metadata record is
+   * left for another page, once this page is shown: until then the
+   * metadata is still on screen.
    */
-  navigateToSearch$ = createEffect(() =>
-    this._actions$.pipe(
-      navigation(this.routerConfig.searchRouteComponent, {
-        run: () => MdViewActions.closeMetadata(),
-      })
+  leaveMetadata$ = createEffect(() =>
+    this.facade.recordUuid$.pipe(
+      skip(1),
+      switchMap((uuid) =>
+        uuid === null
+          ? this._actions$.pipe(ofType(routerNavigatedAction), take(1))
+          : EMPTY
+      ),
+      map(() => MdViewActions.closeMetadata())
     )
   )
 

@@ -61,4 +61,17 @@ describe('navigation', () => {
       'Accroches vélos MEL'
     )
   })
+
+  it('should correct the address of a record without loading it twice', () => {
+    const uuid = '00487222-9fc0-490c-8f28-07dda6df08fc'
+    let loads = 0
+    cy.intercept('POST', '**/_search*', (req) => {
+      if (req.body.query.ids?.values.includes(uuid)) loads++
+    })
+    cy.visit(`/dataset/${uuid}`)
+    cy.location('pathname').should('eq', `/service/${uuid}`)
+    cy.get('datahub-record-page #resources')
+      .should('be.visible')
+      .then(() => expect(loads).to.eq(1))
+  })
 })

@@ -20,29 +20,18 @@ The interactions with other libraries should be done in the `router.effects` cla
 
 Examples of both direction interactions
 
-1. On a route change to a record uuid, the `DefaultRouter` dispatches an external load full record action.
+1. On a route change to a record, the router dispatches the external actions which load it. The route of a record is the one with a `metadataUuid` param, whatever its path and its component.
 
 ```ts
 navigateToMetadata$ = createEffect(() =>
-  this._actions$.pipe(
-    navigation(MetadataRouteComponent, {
-      run: (activatedRouteSnapshot: ActivatedRouteSnapshot) =>
-        MdViewActions.loadFullMetadata({
-          uuid: activatedRouteSnapshot.params.metadataUuid,
-        }),
-      onError(a: ActivatedRouteSnapshot, e) {
-        console.error('Navigation failed', e)
-      },
-    })
+  this.facade.recordUuid$.pipe(
+    filter((uuid) => uuid !== null),
+    map((uuid) => MdViewActions.loadFullMetadata({ uuid }))
   )
 )
 ```
 
-2. On a route change to new search filters, it forwards those filters to the search state
-
-```ts
-navigateWithFieldSearch$ = createEffect(() => this.facade.searchParams$.pipe(map((filters) => new SetFilters(routeParamsToState(filters), this.routerConfig.searchStateId))))
-```
+2. On a route change to new search filters, it forwards those filters to the search state (see `syncSearchState$`).
 
 ## Search
 
@@ -63,16 +52,4 @@ You need to provide the `RouterSearchService` as an implementation of `SearchSer
 
 Load `gnUiSearchRouterContainer` directive at the root of your application DOM to initiate the search state facade and to use the `RouterSearchService`.
 
-The mapping between search state and router state is done via a mapping object. You must update it to handle other keys.
-
-```js
-export enum ROUTE_PARAMS {
-  ANY = 'q',
-  PUBLISHER = 'publisher',
-}
-export type SearchRouteParams = Partial<Record<ROUTE_PARAMS, string>>
-export const ROUTE_PARAMS_MAPPING: SearchRouteParams = {
-  [ROUTE_PARAMS.ANY]: 'any',
-  [ROUTE_PARAMS.PUBLISHER]: 'OrgForResource',
-}
-```
+The mapping between the filters of the search state and the params of the route is done by the `FieldsService` of `feature-search`: each search field has its own param. `ROUTE_PARAMS` lists the other params, for the sort and the page.

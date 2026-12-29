@@ -38,7 +38,6 @@ import { StoreModule } from '@ngrx/store'
 import { AppComponent } from './app.component'
 import { appRoutes } from './app.routes'
 import { extModules } from './build-specifics'
-import { DashboardPageComponent } from './dashboard/dashboard-page.component'
 import { EditorRouterService } from './router.service'
 import { findConverterForStandard } from '@geonetwork-ui/api/metadata-converter'
 
@@ -59,14 +58,7 @@ import { findConverterForStandard } from '@geonetwork-ui/api/metadata-converter'
       initialNavigation: 'enabledBlocking',
       scrollPositionRestoration: 'disabled',
     }),
-    DefaultRouterModule.forRoot({
-      searchStateId: 'editor',
-      searchRouteComponent: DashboardPageComponent,
-      recordRouteComponent: null,
-      serviceRouteComponent: null,
-      reuseRouteComponent: null,
-      organizationRouteComponent: null,
-    }),
+    DefaultRouterModule.forRoot({ searchStateId: 'editor' }),
     ...extModules,
     SearchRouterContainerDirective,
   ],

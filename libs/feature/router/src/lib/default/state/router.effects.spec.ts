@@ -1,5 +1,4 @@
 import { Location } from '@angular/common'
-import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import {
   ActivatedRouteSnapshot,
@@ -14,8 +13,8 @@ import {
   SetFilters,
   SetSortBy,
 } from '@geonetwork-ui/feature/search'
+import { ROUTER_NAVIGATED } from '@ngrx/router-store'
 import { provideMockActions } from '@ngrx/effects/testing'
-import { routerNavigationAction } from '@ngrx/router-store'
 import { Action } from '@ngrx/store'
 import { cold, hot } from 'jasmine-marbles'
 import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs'
@@ -30,23 +29,15 @@ import { RouterService } from '../router.service'
 import { MockProvider } from 'ng-mocks'
 import { simpleServiceRecordFixture } from '@geonetwork-ui/common/fixtures'
 
-class SearchRouteComponent extends Component {}
-class MetadataRouteComponent extends Component {}
-class ServiceRouteComponent extends Component {}
-class ReuseRouteComponent extends Component {}
-
 const routerConfigMock = {
   searchStateId: 'main',
-  searchRouteComponent: SearchRouteComponent,
-  recordRouteComponent: MetadataRouteComponent,
-  serviceRouteComponent: ServiceRouteComponent,
-  reuseRouteComponent: ReuseRouteComponent,
 }
 
 class RouterFacadeMock {
   currentRoute$ = new BehaviorSubject<ActivatedRouteSnapshot>(null)
   routeMap = { dataset: 'dataset', service: 'service', reuse: 'reuse' }
   searchParams$ = new Subject<Params>()
+  recordUuid$: Observable<string | null> = new Subject<string | null>()
   updateSearch = jest.fn()
 }
 
@@ -131,34 +122,17 @@ describe('RouterEffects', () => {
   })
 
   describe('navigateToMetadata$', () => {
-    beforeEach(() => {
+    it('loads the record of the route', () => {
+      routerFacade.recordUuid$ = hot('a-b', { a: null, b: 'abcdef' })
       effects = TestBed.inject(fromEffects.RouterEffects)
-    })
-    it('should dispatch a loadFullMetadata action', () => {
-      actions = hot('-a', {
-        a: routerNavigationAction({
-          payload: {
-            routerState: {
-              root: {
-                routeConfig: {
-                  component: MetadataRouteComponent,
-                },
-                params: {
-                  metadataUuid: 'abcdef',
-                },
-              },
-            },
-          },
-        } as any),
-      })
-      const expected = hot('-(ba)', {
-        a: MdViewActions.loadFullMetadata({ uuid: 'abcdef' }),
-        b: MdViewActions.setIncompleteMetadata({
+      const expected = hot('--(ab)', {
+        a: MdViewActions.setIncompleteMetadata({
           incomplete: {
             uniqueIdentifier: 'abcdef',
             title: '',
           },
         }),
+        b: MdViewActions.loadFullMetadata({ uuid: 'abcdef' }),
       })
       expect(effects.navigateToMetadata$).toBeObservable(expected)
     })
@@ -231,29 +205,33 @@ describe('RouterEffects', () => {
     })
   })
 
-  describe('navigateToSearch$', () => {
-    beforeEach(() => {
+  describe('leaveMetadata$', () => {
+    const navigated = { type: ROUTER_NAVIGATED }
+
+    it('closes the record once another page is shown', () => {
+      routerFacade.recordUuid$ = hot('a--b----', { a: 'abcdef', b: null })
+      actions = hot('-n---n-n', { n: navigated })
       effects = TestBed.inject(fromEffects.RouterEffects)
+      const expected = hot('-----a--', { a: MdViewActions.closeMetadata() })
+      expect(effects.leaveMetadata$).toBeObservable(expected)
     })
-    it('should dispatch a loadFullMetadata action', () => {
-      actions = hot('-a', {
-        a: routerNavigationAction({
-          payload: {
-            routerState: {
-              root: {
-                routeConfig: {
-                  component: SearchRouteComponent,
-                },
-                params: {},
-              },
-            },
-          },
-        } as any),
+
+    it('does not close anything on the first page', () => {
+      routerFacade.recordUuid$ = hot('a--', { a: null })
+      actions = hot('-n-', { n: navigated })
+      effects = TestBed.inject(fromEffects.RouterEffects)
+      expect(effects.leaveMetadata$).toBeObservable(hot('---'))
+    })
+
+    it('does not close the record opened before the other page is shown', () => {
+      routerFacade.recordUuid$ = hot('a-b-c--', {
+        a: 'abcdef',
+        b: null,
+        c: 'ghijkl',
       })
-      const expected = hot('-a', {
-        a: MdViewActions.closeMetadata(),
-      })
-      expect(effects.navigateToSearch$).toBeObservable(expected)
+      actions = hot('-----n-', { n: navigated })
+      effects = TestBed.inject(fromEffects.RouterEffects)
+      expect(effects.leaveMetadata$).toBeObservable(hot('-------'))
     })
   })
 

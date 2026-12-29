@@ -37,6 +37,12 @@ export class RouterFacade {
     map(expandQueryParams)
   )
 
+  recordUuid$ = this.currentRoute$.pipe(
+    filter((route) => !!route),
+    map((route): string | null => route.params.metadataUuid ?? null),
+    distinctUntilChanged()
+  )
+
   routeMap = {
     dataset: ROUTER_ROUTE_DATASET,
     service: ROUTER_ROUTE_SERVICE,
