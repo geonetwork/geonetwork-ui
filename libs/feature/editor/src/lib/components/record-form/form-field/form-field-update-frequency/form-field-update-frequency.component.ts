@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   inject,
@@ -36,6 +37,7 @@ const initialListValues = updateFrequencyCodeValues.filter(
 })
 export class FormFieldUpdateFrequencyComponent implements OnInit {
   private translateService = inject(TranslateService)
+  private changeDetector = inject(ChangeDetectorRef)
 
   @Input() value: UpdateFrequency
   @Input() recordKind: RecordKind
@@ -48,6 +50,11 @@ export class FormFieldUpdateFrequencyComponent implements OnInit {
   }
 
   async ngOnInit() {
+    await this.initChoices()
+    this.changeDetector.markForCheck()
+  }
+
+  private async initChoices() {
     this.choices = await this.getInitialChoices()
     if (!this.planned) {
       return
