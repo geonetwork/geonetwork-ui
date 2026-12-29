@@ -1,11 +1,10 @@
-import { Location } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
   Input,
   inject,
 } from '@angular/core'
-import { Router } from '@angular/router'
+import { RouterFacade } from '@geonetwork-ui/feature/router'
 import { Organization } from '@geonetwork-ui/common/domain/model/record'
 import { LanguageSwitcherComponent } from '@geonetwork-ui/ui/catalog'
 import { ErrorType } from '@geonetwork-ui/ui/elements'
@@ -22,6 +21,7 @@ import {
   matOpenInNewOutline,
 } from '@ng-icons/material-icons/outline'
 import { TranslateDirective } from '@ngx-translate/core'
+import { ROUTER_ROUTE_ORGANIZATIONS } from '../../router/constants'
 
 @Component({
   selector: 'datahub-organization-header',
@@ -43,8 +43,7 @@ import { TranslateDirective } from '@ngx-translate/core'
   ],
 })
 export class OrganizationHeaderComponent {
-  private router = inject(Router)
-  private location = inject(Location)
+  private routerFacade = inject(RouterFacade)
 
   @Input() organization?: Organization
 
@@ -55,9 +54,7 @@ export class OrganizationHeaderComponent {
   showLanguageSwitcher = getGlobalConfig().LANGUAGES?.length > 0
 
   back() {
-    this.router.lastSuccessfulNavigation()?.previousNavigation
-      ? this.location.back()
-      : this.router.navigateByUrl('/organisations')
+    this.routerFacade.back(`/${ROUTER_ROUTE_ORGANIZATIONS}`)
   }
 
   protected readonly errorTypes = ErrorType

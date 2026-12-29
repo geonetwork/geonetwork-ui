@@ -1,6 +1,7 @@
-import { Injectable, inject } from '@angular/core'
-import { Router } from '@angular/router'
+import { Injectable } from '@angular/core'
+import { Routes } from '@angular/router'
 import { appRoutes } from './app.routes'
+import { RouterService } from '@geonetwork-ui/feature/router'
 import { getGlobalConfig } from '@geonetwork-ui/util/app-config'
 import {
   SortByEnum,
@@ -10,14 +11,12 @@ import {
 @Injectable({
   providedIn: 'root',
 })
-export class EditorRouterService {
-  private router = inject(Router)
-
-  initRoutes() {
-    this.router.resetConfig(appRoutes)
+export class EditorRouterService extends RouterService {
+  override buildRoutes(): Routes {
+    return appRoutes
   }
 
-  getSearchRoute(): string {
+  override getSearchRoute(): string {
     return 'catalog/search'
   }
 
@@ -28,7 +27,7 @@ export class EditorRouterService {
     ).toString()
   }
 
-  getDefaultSort(): SortByField {
+  override getDefaultSort(): SortByField {
     return SortByEnum.CHANGE_DATE
   }
 }

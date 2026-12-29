@@ -91,8 +91,11 @@ export class RouterFacade {
     this.store.dispatch(goAction(payload))
   }
 
-  back() {
-    this.store.dispatch(backAction())
+  /**
+   * @param fallbackPath where to go when the current page is the first one opened in the application
+   */
+  back(fallbackPath?: string) {
+    this.store.dispatch(backAction({ fallbackPath }))
   }
 
   forward() {

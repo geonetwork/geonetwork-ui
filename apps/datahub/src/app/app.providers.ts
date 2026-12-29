@@ -1,5 +1,7 @@
+import { Location } from '@angular/common'
 import {
   importProvidersFrom,
+  inject,
   makeEnvironmentProviders,
   Provider,
 } from '@angular/core'
@@ -72,6 +74,10 @@ export const DATAHUB_ROUTER_PROVIDERS = makeEnvironmentProviders([
   { provide: RouterService, useClass: DatahubRouterService },
 ])
 
+function linkTo(path: string): string {
+  return inject(Location).prepareExternalUrl(`/${path}`)
+}
+
 /**
  * These providers translate a loaded config from the `@geonetwork-ui/util/app-config` module
  * into DI token values used throughout the Datahub app
@@ -129,23 +135,24 @@ export const DATAHUB_CONFIG_PROVIDERS: Array<Provider> = [
   },
   {
     provide: RECORD_DATASET_URL_TOKEN,
-    useValue: `${ROUTER_ROUTE_DATASET}/\${uuid}`,
+    useFactory: () => linkTo(`${ROUTER_ROUTE_DATASET}/\${uuid}`),
   },
   {
     provide: RECORD_SERVICE_URL_TOKEN,
-    useValue: `${ROUTER_ROUTE_SERVICE}/\${uuid}`,
+    useFactory: () => linkTo(`${ROUTER_ROUTE_SERVICE}/\${uuid}`),
   },
   {
     provide: RECORD_REUSE_URL_TOKEN,
-    useValue: `${ROUTER_ROUTE_REUSE}/\${uuid}`,
+    useFactory: () => linkTo(`${ROUTER_ROUTE_REUSE}/\${uuid}`),
   },
   {
     provide: ORGANIZATION_PAGE_URL_TOKEN,
-    useValue: `${ROUTER_ROUTE_ORGANIZATION}/\${name}`,
+    useFactory: () => linkTo(`${ROUTER_ROUTE_ORGANIZATION}/\${name}`),
   },
   {
     provide: ORGANIZATION_URL_TOKEN,
-    useValue: `${ROUTER_ROUTE_SEARCH}?${ROUTE_PARAMS.PUBLISHER}=\${name}`,
+    useFactory: () =>
+      linkTo(`${ROUTER_ROUTE_SEARCH}?${ROUTE_PARAMS.PUBLISHER}=\${name}`),
   },
   {
     provide: DO_NOT_USE_DEFAULT_BASEMAP,

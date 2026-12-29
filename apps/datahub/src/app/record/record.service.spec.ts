@@ -1,7 +1,5 @@
-import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { Router } from '@angular/router'
-import { Location } from '@angular/common'
+import { RouterFacade } from '@geonetwork-ui/feature/router'
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs'
 import { RecordService } from './record.service'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
@@ -24,8 +22,7 @@ jest.mock('@geonetwork-ui/util/app-config', () => {
 
 describe('RecordService', () => {
   let service: RecordService
-  let routerMock: jest.Mocked<Router>
-  let locationMock: jest.Mocked<Location>
+  let routerFacadeMock: jest.Mocked<RouterFacade>
   let recordsRepoMock: jest.Mocked<RecordsRepositoryInterface>
   let platformServiceMock: jest.Mocked<PlatformServiceInterface>
   let userPermissions$: BehaviorSubject<any[]>
@@ -36,12 +33,7 @@ describe('RecordService', () => {
   } as unknown as CatalogRecord
 
   beforeEach(() => {
-    routerMock = {
-      navigateByUrl: jest.fn(),
-      lastSuccessfulNavigation: signal(null),
-    } as any
-
-    locationMock = {
+    routerFacadeMock = {
       back: jest.fn(),
     } as any
 
@@ -57,8 +49,7 @@ describe('RecordService', () => {
     TestBed.configureTestingModule({
       providers: [
         RecordService,
-        { provide: Router, useValue: routerMock },
-        { provide: Location, useValue: locationMock },
+        { provide: RouterFacade, useValue: routerFacadeMock },
         { provide: RecordsRepositoryInterface, useValue: recordsRepoMock },
         { provide: PlatformServiceInterface, useValue: platformServiceMock },
       ],
@@ -74,18 +65,9 @@ describe('RecordService', () => {
   })
 
   describe('back', () => {
-    it('should call location.back() if previous navigation exists', () => {
-      ;(routerMock as any).lastSuccessfulNavigation = signal({
-        previousNavigation: {},
-      })
+    it('should go back, or to the search if the record is the first page', () => {
       service.back()
-      expect(locationMock.back).toHaveBeenCalled()
-    })
-
-    it('should navigate to /search if no previous navigation exists', () => {
-      ;(routerMock as any).lastSuccessfulNavigation = signal(null)
-      service.back()
-      expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/search')
+      expect(routerFacadeMock.back).toHaveBeenCalledWith('/search')
     })
   })
 

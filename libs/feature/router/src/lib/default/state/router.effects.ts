@@ -219,7 +219,15 @@ export class RouterEffects {
     () =>
       this._actions$.pipe(
         ofType(RouterActions.backAction),
-        tap(() => this._location.back())
+        tap(({ fallbackPath }) => {
+          const isFirstPage =
+            !this._router.lastSuccessfulNavigation()?.previousNavigation
+          if (fallbackPath && isFirstPage) {
+            this._router.navigateByUrl(fallbackPath)
+          } else {
+            this._location.back()
+          }
+        })
       ),
     { dispatch: false }
   )

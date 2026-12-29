@@ -1,7 +1,5 @@
-import { signal } from '@angular/core'
-import { Location } from '@angular/common'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { Router } from '@angular/router'
+import { RouterFacade } from '@geonetwork-ui/feature/router'
 import { someOrganizationsFixture } from '@geonetwork-ui/common/fixtures'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { OrganizationHeaderComponent } from './organization-header.component'
@@ -18,36 +16,24 @@ jest.mock('@geonetwork-ui/util/app-config', () => ({
   },
 }))
 
-class RouterMock {
-  lastSuccessfulNavigation = signal(null)
-  navigateByUrl = jest.fn()
-}
-class LocationMock {
+class RouterFacadeMock {
   back = jest.fn()
 }
 
 describe('OrganizationHeaderComponent', () => {
   let component: OrganizationHeaderComponent
   let fixture: ComponentFixture<OrganizationHeaderComponent>
-  let router: RouterMock
-  let location: LocationMock
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [
         provideI18n(),
         {
-          provide: Router,
-          useClass: RouterMock,
-        },
-        {
-          provide: Location,
-          useClass: LocationMock,
+          provide: RouterFacade,
+          useClass: RouterFacadeMock,
         },
       ],
     }).compileComponents()
-    router = TestBed.inject(Router) as unknown as RouterMock
-    location = TestBed.inject(Location) as unknown as LocationMock
   })
 
   beforeEach(() => {
@@ -62,22 +48,11 @@ describe('OrganizationHeaderComponent', () => {
   })
 
   describe('#back', () => {
-    it('should call the back function of Location if previous navigation', () => {
-      router.lastSuccessfulNavigation.set({ previousNavigation: {} })
+    it('should go back, or to the organizations if this is the first page', () => {
       component.back()
-      expect(location.back).toHaveBeenCalled()
-    })
-
-    it('should call the navigateByUrl function of Router to /organisations if no previous navigation', () => {
-      router.lastSuccessfulNavigation.set({ previousNavigation: null })
-      component.back()
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/organisations')
-    })
-
-    it('should navigate to /organisations if there was no navigation yet', () => {
-      router.lastSuccessfulNavigation.set(null)
-      component.back()
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/organisations')
+      expect(TestBed.inject(RouterFacade).back).toHaveBeenCalledWith(
+        '/organisations'
+      )
     })
   })
 })

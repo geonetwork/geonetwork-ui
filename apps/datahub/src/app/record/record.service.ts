@@ -1,9 +1,11 @@
-import { Location } from '@angular/common'
 import { inject, Injectable } from '@angular/core'
-import { Router } from '@angular/router'
 import { CatalogRecord } from '@geonetwork-ui/common/domain/model/record'
 import { PlatformServiceInterface } from '@geonetwork-ui/common/domain/platform.service.interface'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
+import {
+  ROUTER_ROUTE_SEARCH,
+  RouterFacade,
+} from '@geonetwork-ui/feature/router'
 import { getGlobalConfig } from '@geonetwork-ui/util/app-config'
 import {
   BehaviorSubject,
@@ -17,17 +19,14 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class RecordService {
-  private router = inject(Router)
-  private location = inject(Location)
+  private routerFacade = inject(RouterFacade)
   private recordsRepository = inject(RecordsRepositoryInterface)
   private platformServiceInterface = inject(PlatformServiceInterface)
 
   metadata$ = new BehaviorSubject<CatalogRecord>(null)
 
   back(): void {
-    this.router.lastSuccessfulNavigation()?.previousNavigation
-      ? this.location.back()
-      : this.router.navigateByUrl('/search')
+    this.routerFacade.back(`/${ROUTER_ROUTE_SEARCH}`)
   }
 
   canEditFromUrl$ = this.metadata$.pipe(

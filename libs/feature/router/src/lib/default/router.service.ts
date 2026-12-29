@@ -5,7 +5,7 @@ import {
   ROUTER_ROUTE_REUSE,
   ROUTER_ROUTE_SEARCH,
   ROUTER_ROUTE_SERVICE,
-} from '.'
+} from './constants'
 import { Router, Routes } from '@angular/router'
 import { ROUTER_CONFIG, RouterConfigModel } from './router.config'
 import {
@@ -18,7 +18,7 @@ import {
 })
 export class RouterService {
   protected routerConfig = inject<RouterConfigModel>(ROUTER_CONFIG)
-  private router = inject(Router)
+  protected router = inject(Router)
 
   initRoutes() {
     this.router.resetConfig(this.buildRoutes())

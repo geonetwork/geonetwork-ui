@@ -12,5 +12,8 @@ export const goAction = createAction(
   '[Router] Go',
   props<RouterGoActionPayload>()
 )
-export const backAction = createAction('[Router] Back')
+export const backAction = createAction(
+  '[Router] Back',
+  props<{ fallbackPath?: string }>()
+)
 export const forwardAction = createAction('[Router] Forward')

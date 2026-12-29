@@ -7,7 +7,10 @@ import { SearchPageComponent } from '../home/search/search-page/search-page.comp
 import { RecordPageComponent } from '../record/record-page/record-page.component'
 
 import { DatahubRouterService } from './datahub-router.service'
-import { ROUTER_ROUTE_ORGANIZATION } from '@geonetwork-ui/feature/router'
+import {
+  ROUTER_CONFIG,
+  ROUTER_ROUTE_ORGANIZATION,
+} from '@geonetwork-ui/feature/router'
 import { OrganizationPageComponent } from '../organization/organization-page/organization-page.component'
 
 const RouterMock = {
@@ -91,6 +94,7 @@ describe('DatahubRouterService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        { provide: ROUTER_CONFIG, useValue: { searchStateId: 'mainSearch' } },
         {
           provide: Router,
           useValue: RouterMock,

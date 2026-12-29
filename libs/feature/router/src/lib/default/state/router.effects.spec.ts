@@ -76,7 +76,9 @@ describe('RouterEffects', () => {
 
   const RouterMock = {
     navigate: jest.fn(),
+    navigateByUrl: jest.fn(),
     currentNavigation: jest.fn(),
+    lastSuccessfulNavigation: jest.fn(),
   }
   const LocationMock = {
     back: jest.fn(),
@@ -277,13 +279,28 @@ describe('RouterEffects', () => {
     beforeEach(() => {
       effects = TestBed.inject(fromEffects.RouterEffects)
     })
-    it('should call location back', () => {
-      actions = hot('-a', { a: fromActions.backAction() })
-
-      effects.navigate$.subscribe(() => {
-        expect(location.back).toHaveBeenCalled()
+    it.each([
+      ['goes back', {}, '/search'],
+      ['goes back when there is no fallback', null, undefined],
+    ])('%s', (_, previousNavigation, fallbackPath) => {
+      RouterMock.lastSuccessfulNavigation.mockReturnValue({
+        previousNavigation,
       })
+      actions = of(fromActions.backAction({ fallbackPath }))
+      effects.navigateBack$.subscribe()
+      expect(location.back).toHaveBeenCalledTimes(1)
+      expect(router.navigateByUrl).not.toHaveBeenCalled()
     })
+    it.each([[null], [{ previousNavigation: null }]])(
+      'goes to the fallback from the first page (%j)',
+      (lastNavigation) => {
+        RouterMock.lastSuccessfulNavigation.mockReturnValue(lastNavigation)
+        actions = of(fromActions.backAction({ fallbackPath: '/search' }))
+        effects.navigateBack$.subscribe()
+        expect(router.navigateByUrl).toHaveBeenCalledWith('/search')
+        expect(location.back).not.toHaveBeenCalled()
+      }
+    )
   })
 
   describe('navigateForward$', () => {
