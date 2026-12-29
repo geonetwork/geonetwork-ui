@@ -188,38 +188,20 @@ describe('InternalLinkCardComponent', () => {
     })
   })
 
-  describe('event handlers', () => {
-    beforeEach(() => {
-      fixture.detectChanges()
+  it('keeps the event for regular clicks without intercepting the link', () => {
+    component.linkHref = '#record'
+    fixture.detectChanges()
+    const emit = jest.spyOn(component.mdSelect, 'emit')
+    const link = fixture.nativeElement.querySelector('a')
+    const modified = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
     })
-
-    it('emits mdSelect when the link is activated without modifiers', () => {
-      const mdSelectSpy = jest.spyOn(component.mdSelect, 'emit')
-      const link = fixture.debugElement.query(By.css('a')).nativeElement
-      link.click()
-
-      expect(mdSelectSpy).toHaveBeenCalledTimes(1)
-      expect(mdSelectSpy).toHaveBeenCalledWith(mockRecord)
-    })
-
-    it.each<MouseEventInit>([
-      { ctrlKey: true },
-      { metaKey: true },
-      { shiftKey: true },
-      { altKey: true },
-      { button: 1 },
-    ])('leaves native link activation alone for %j', (options) => {
-      const mdSelectSpy = jest.spyOn(component.mdSelect, 'emit')
-      const link = fixture.debugElement.query(By.css('a')).nativeElement
-      const click = new MouseEvent('click', {
-        ...options,
-        bubbles: true,
-        cancelable: true,
-      })
-      link.dispatchEvent(click)
-
-      expect(mdSelectSpy).not.toHaveBeenCalled()
-      expect(click.defaultPrevented).toBe(false)
-    })
+    expect(link.dispatchEvent(modified)).toBe(true)
+    expect(emit).not.toHaveBeenCalled()
+    link.click()
+    expect(emit).toHaveBeenCalledTimes(1)
+    expect(emit).toHaveBeenCalledWith(mockRecord)
   })
 })

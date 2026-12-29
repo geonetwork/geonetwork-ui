@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnInit,
   Output,
@@ -9,7 +10,6 @@ import {
   inject,
 } from '@angular/core'
 import { NgClass, NgTemplateOutlet } from '@angular/common'
-import { fromEvent, Subscription } from 'rxjs'
 import { iconoirBank } from '@ng-icons/iconoir'
 import {
   NgIconComponent,
@@ -23,7 +23,6 @@ import { MarkdownParserComponent } from '../markdown-parser/markdown-parser.comp
 import { MetadataQualityComponent } from '../metadata-quality/metadata-quality.component'
 import { ThumbnailComponent } from '../thumbnail/thumbnail.component'
 import {
-  isPlainPrimaryClick,
   removeWhitespace,
   stripHtml,
   type ValidatorMapperKeys,
@@ -70,7 +69,6 @@ export class InternalLinkCardComponent implements OnInit {
     return this._size
   }
   @Output() mdSelect = new EventEmitter<CatalogRecord>()
-  subscription = new Subscription()
 
   abstract: string
   cardClass: string
@@ -79,14 +77,19 @@ export class InternalLinkCardComponent implements OnInit {
 
   ngOnInit(): void {
     this.abstract = removeWhitespace(stripHtml(this.record?.abstract))
-    this.subscription.add(
-      fromEvent<MouseEvent>(this.elementRef.nativeElement, 'click').subscribe(
-        (event) => {
-          if (!isPlainPrimaryClick(event)) return
-          this.mdSelect.emit(this.record)
-        }
-      )
+  }
+
+  @HostListener('click', ['$event'])
+  onClick(event: MouseEvent) {
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
     )
+      return
+    this.mdSelect.emit(this.record)
   }
   get shouldShowThumbnail(): boolean {
     return this.size === 'L' || this.size === 'M'
