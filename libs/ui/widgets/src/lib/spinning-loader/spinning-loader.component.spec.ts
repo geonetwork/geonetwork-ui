@@ -21,4 +21,8 @@ describe('SpinningLoaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy()
   })
+  it('has a size, otherwise nothing is displayed', () => {
+    const svg = fixture.nativeElement.querySelector('svg')
+    expect([...svg.classList]).toEqual(expect.arrayContaining(['h-8', 'w-8']))
+  })
 })
