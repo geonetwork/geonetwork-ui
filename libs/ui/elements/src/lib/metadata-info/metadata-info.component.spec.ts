@@ -9,7 +9,7 @@ import {
   datasetRecordsFixture,
   simpleServiceRecordFixture,
 } from '@geonetwork-ui/common/fixtures'
-import { SpatialExtentComponent } from '@geonetwork-ui/ui/map'
+import { SpatialExtentComponent } from '@geonetwork-ui/ui/map/spatial-extent'
 import { MetadataInfoComponent } from './metadata-info.component'
 import { provideTranslateTestingService } from '@geonetwork-ui/util/i18n/test-translate-loader'
 
@@ -548,7 +548,7 @@ describe('MetadataInfoComponent', () => {
         )
         expect(displayedElement).toBeTruthy()
       })
-      it('should create the map only once the panel is opened, and keep it afterwards', () => {
+      it('should create the map only once the panel is opened, and keep it afterwards', async () => {
         const header = fixture.debugElement.query(
           By.css(
             '[data-test="spatial-extent-panel"] [data-cy="expandable-panel-header"]'
@@ -557,6 +557,7 @@ describe('MetadataInfoComponent', () => {
         expect(SpatialExtentStubComponent.created).toBe(0)
         header.click()
         fixture.detectChanges()
+        await fixture.whenStable()
         expect(SpatialExtentStubComponent.created).toBe(1)
         header.click()
         fixture.detectChanges()

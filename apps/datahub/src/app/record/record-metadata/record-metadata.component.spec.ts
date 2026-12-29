@@ -1,4 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing'
+import {
+  ComponentFixture,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import type { GroupModel } from '@geonetwork-ui/common/domain/model/user'
 import { OrganizationsServiceInterface } from '@geonetwork-ui/common/domain/organizations.service.interface'
@@ -27,6 +31,7 @@ import { provideI18n } from '@geonetwork-ui/util/i18n'
 import { MockBuilder, MockComponent } from 'ng-mocks'
 import { BehaviorSubject, of, Subject } from 'rxjs'
 import { RecordApisComponent } from '../record-apis/record-apis.component'
+import { RecordDataPreviewComponent } from '../record-data-preview/record-data-preview.component'
 import { RecordDownloadsComponent } from '../record-downloads/record-downloads.component'
 import { RecordInternalLinksComponent } from '../record-internal-links/record-internal-links.component'
 import { RecordOtherlinksComponent } from '../record-otherlinks/record-otherlinks.component'
@@ -354,6 +359,30 @@ describe('RecordMetadataComponent', () => {
       it('API component renders', () => {
         expect(apiComponent).toBeTruthy()
       })
+    })
+  })
+
+  describe('data preview', () => {
+    beforeEach(() => {
+      facade.isPresent$.next(true)
+      facade.metadata$.next({ ...SAMPLE_RECORD, kind: 'dataset' })
+      facade.mapApiLinks$.next(['link'])
+      fixture.detectChanges()
+    })
+
+    it('shows the component', () => {
+      expect(
+        fixture.debugElement.query(By.directive(RecordDataPreviewComponent))
+      ).toBeTruthy()
+    })
+
+    it('shows an error if the component cannot be loaded', async () => {
+      const [preview] = await fixture.getDeferBlocks()
+      await preview.render(DeferBlockState.Error)
+      expect(
+        fixture.debugElement.query(By.directive(ErrorComponent))
+          .componentInstance.type
+      ).toBe(ErrorType.RECEIVED_ERROR)
     })
   })
 

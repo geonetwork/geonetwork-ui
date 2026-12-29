@@ -33,7 +33,7 @@ import { matMailOutline } from '@ng-icons/material-icons/outline'
 import { GnUiLinkifyDirective } from './linkify.directive'
 import { GnUiHumanizeDateDirective } from '@geonetwork-ui/util/shared'
 
-import { SpatialExtentComponent } from '@geonetwork-ui/ui/map'
+import { SpatialExtentComponent } from '@geonetwork-ui/ui/map/spatial-extent'
 import { ContactPillComponent } from '../contact-pill/contact-pill.component'
 
 @Component({

@@ -53,6 +53,9 @@
         "libs/ui/inputs/src/lib/copy-text-button/copy-text-button.component.ts"
       ],
       "@geonetwork-ui/ui/map": ["libs/ui/map/src/index.ts"],
+      "@geonetwork-ui/ui/map/spatial-extent": [
+        "libs/ui/map/src/lib/components/spatial-extent/spatial-extent.component.ts"
+      ],
       "@geonetwork-ui/ui/search": ["libs/ui/search/src/index.ts"],
       "@geonetwork-ui/ui/widgets": ["libs/ui/widgets/src/index.ts"],
       "@geonetwork-ui/util/app-config": ["libs/util/app-config/src/index.ts"],

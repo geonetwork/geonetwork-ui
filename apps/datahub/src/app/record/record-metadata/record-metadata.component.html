@@ -83,9 +83,17 @@
       (displayMap$ | async) || (displayData$ | async) || (displayStac$ | async)
     ) {
       <section id="data-preview" class="mb-6">
-        <datahub-record-data-preview
-          [recordUuid]="metadataUuid$ | async"
-        ></datahub-record-data-preview>
+        @defer (on immediate) {
+          <datahub-record-data-preview
+            [recordUuid]="metadataUuid$ | async"
+          ></datahub-record-data-preview>
+        } @placeholder {
+          <div class="h-[915px] sm:h-[883px]"></div>
+        } @error {
+          <div class="container-lg px-4 lg:mx-auto">
+            <gn-ui-error [type]="errorTypes.RECEIVED_ERROR"></gn-ui-error>
+          </div>
+        }
       </section>
     }
     @if (displayCapabilities$ | async) {
