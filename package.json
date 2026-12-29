@@ -1,6 +1,10 @@
 {
   "name": "geonetwork-ui",
   "version": "2.12.0-dev",
+  "sideEffects": [
+    "*.css",
+    "**/cypress/support/*"
+  ],
   "engines": {
     "node": ">=24"
   },
