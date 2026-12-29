@@ -258,6 +258,22 @@ describe('MapContainerComponent', () => {
         { 'this is': 'a diff' }
       )
     })
+    it('reads the size of the map again before changing the view', async () => {
+      const olMap = await component.openlayersMap
+      const updateSize = jest.spyOn(olMap, 'updateSize')
+      ;(applyContextDiffToMap as jest.Mock).mockClear()
+      await component.ngOnChanges({
+        context: {
+          currentValue: mapCtxFixture(),
+          previousValue: null,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      })
+      expect(updateSize.mock.invocationCallOrder[0]).toBeLessThan(
+        (applyContextDiffToMap as jest.Mock).mock.invocationCallOrder[0]
+      )
+    })
     describe('resolvedExtentChange emission on view changes', () => {
       it('emits resolvedExtentChange when viewChanges is true and output is subscribed to', async () => {
         const emittedExtents: number[][] = []
