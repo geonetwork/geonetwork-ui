@@ -171,11 +171,12 @@ jobs:
           AFFECTED_APPS=$(npx nx show projects --affected --type=app | tr '\n' ',' | sed 's/,$//')
           AFFECTED_LIBS=$(npx nx show projects --affected --type=lib | tr '\n' ',' | sed 's/,$//')
           AFFECTED_E2E=$(npx nx show projects --affected --type=e2e | tr '\n' ',' | sed 's/,$//')
+          SKIP_WEBCOMPONENTS=$([[ $AFFECTED_APPS =~ "webcomponents" ]] && echo "false" || echo "true")
           echo "affected_apps=${AFFECTED_APPS}" >> "$GITHUB_OUTPUT"
           echo "affected_libs=${AFFECTED_LIBS}" >> "$GITHUB_OUTPUT"
           echo "skip_datahub=[\"$([[ $AFFECTED_E2E =~ "datahub-e2e" ]] && echo "false" || echo "true")\"]" >> "$GITHUB_OUTPUT"
           echo "skip_editor=[\"$([[ $AFFECTED_E2E =~ "metadata-editor-e2e" ]] && echo "false" || echo "true")\"]" >> "$GITHUB_OUTPUT"
-          echo "skip_webcomponents=[\"$([[ $AFFECTED_APPS =~ "webcomponents" ]] && echo "false" || echo "true")\"]" >> "$GITHUB_OUTPUT"
+          echo "skip_webcomponents=[\"${SKIP_WEBCOMPONENTS}\"]" >> "$GITHUB_OUTPUT"
           echo "skip_all_e2e=$( [[ -z $AFFECTED_E2E && $SKIP_WEBCOMPONENTS == "true" ]] && echo "true" || echo "false" )" >> "$GITHUB_OUTPUT"
 
   affected-recap:
