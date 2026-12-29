@@ -127,6 +127,7 @@ export class AutocompleteComponent<T = AutocompleteItem>
 
   displayWithFnInternal = (item?: T) => {
     if (item === null || item === undefined) return null
+    if (item === '') return ''
     return this.displayWithFn(item)
   }
 

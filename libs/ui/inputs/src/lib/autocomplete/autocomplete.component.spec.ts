@@ -361,6 +361,13 @@ describe('AutocompleteComponent', () => {
           component.handleSelection(selectionEvent)
           expect(component.inputRef.nativeElement.value).toEqual('')
         })
+        it('does not ask how to display the empty text', async () => {
+          component.displayWithFn = jest.fn()
+          component.clearOnSelection = true
+          component.handleSelection(selectionEvent)
+          await Promise.resolve()
+          expect(component.displayWithFn).not.toHaveBeenCalledWith('')
+        })
       })
     })
   })
