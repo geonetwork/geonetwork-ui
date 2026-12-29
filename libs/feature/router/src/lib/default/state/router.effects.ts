@@ -27,6 +27,7 @@ import {
   withLatestFrom,
 } from 'rxjs/operators'
 import * as RouterActions from './router.actions'
+import { RouterGoActionPayload } from './router.actions'
 import { RouterFacade } from './router.facade'
 import { ROUTE_PARAMS } from '../constants'
 import { sortByFromString, sortByToString } from '@geonetwork-ui/util/shared'
@@ -47,10 +48,11 @@ export class RouterEffects {
     () =>
       this._actions$.pipe(
         ofType(RouterActions.goAction),
-        tap(({ path, query: queryParams, queryParamsHandling }) => {
+        tap(({ path, query: queryParams, queryParamsHandling, info }) => {
           this._router.navigate([path], {
             queryParams,
             queryParamsHandling,
+            info,
           })
         })
       ),
@@ -151,7 +153,10 @@ export class RouterEffects {
       filter((uuid) => uuid !== null),
       mergeMap((uuid) => [
         MdViewActions.setIncompleteMetadata({
-          incomplete: { uniqueIdentifier: uuid, title: '' },
+          incomplete: {
+            uniqueIdentifier: uuid,
+            title: this.getRecordTitle(),
+          },
         }),
         MdViewActions.loadFullMetadata({ uuid }),
       ])
@@ -186,6 +191,12 @@ export class RouterEffects {
       ),
     { dispatch: false }
   )
+
+  private getRecordTitle(): string {
+    const info = this._router.currentNavigation()?.extras
+      .info as RouterGoActionPayload['info']
+    return info?.recordTitle ?? ''
+  }
 
   /**
    * This effect will close the metadata when a metadata record is

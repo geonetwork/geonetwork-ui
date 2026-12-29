@@ -5,6 +5,7 @@ export interface RouterGoActionPayload {
   path: string
   query?: Record<string, unknown>
   queryParamsHandling?: QueryParamsHandling
+  info?: { recordTitle: string }
 }
 
 export const goAction = createAction(

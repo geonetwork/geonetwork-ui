@@ -62,6 +62,28 @@ describe('navigation', () => {
     )
   })
 
+  it('should show the title of a record while it is loading', () => {
+    cy.visit('/search?q=velo')
+    waitForResults()
+
+    let sendRecord: () => void
+    const canSend = new Cypress.Promise<void>((resolve) => {
+      sendRecord = resolve
+    })
+    cy.intercept('POST', '**/_search*', (req) => {
+      if (req.body.query.ids?.values.includes('accroche_velos')) return canSend
+    })
+    cy.get('gn-ui-results-list-item').click()
+    cy.get('datahub-record-header h1').should(
+      'contain.text',
+      'Accroches vélos MEL'
+    )
+    cy.get('datahub-record-downloads')
+      .should('not.exist')
+      .then(() => sendRecord())
+    cy.get('datahub-record-downloads').should('be.visible')
+  })
+
   it('should correct the address of a record without loading it twice', () => {
     const uuid = '00487222-9fc0-490c-8f28-07dda6df08fc'
     let loads = 0

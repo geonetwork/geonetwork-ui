@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core'
-import { MdViewActions } from '@geonetwork-ui/feature/record'
 import { RouterService } from '../router.service'
 import { RouterReducerState } from '@ngrx/router-store'
 import { select, Store } from '@ngrx/store'
@@ -59,10 +58,8 @@ export class RouterFacade {
       .subscribe(() => {
         this.go({
           path: `${selectedRoute}/${metadata.uniqueIdentifier}`,
+          info: { recordTitle: metadata.title },
         })
-        this.store.dispatch(
-          MdViewActions.setIncompleteMetadata({ incomplete: metadata })
-        )
       })
   }
 

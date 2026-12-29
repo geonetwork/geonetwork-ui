@@ -76,6 +76,7 @@ describe('RouterEffects', () => {
 
   const RouterMock = {
     navigate: jest.fn(),
+    currentNavigation: jest.fn(),
   }
   const LocationMock = {
     back: jest.fn(),
@@ -122,6 +123,21 @@ describe('RouterEffects', () => {
   })
 
   describe('navigateToMetadata$', () => {
+    it('keeps the title given by the list the record was opened from', () => {
+      RouterMock.currentNavigation.mockReturnValue({
+        extras: { info: { recordTitle: 'My record' } },
+      })
+      routerFacade.recordUuid$ = hot('b', { b: 'abcdef' })
+      effects = TestBed.inject(fromEffects.RouterEffects)
+      const expected = hot('(ab)', {
+        a: MdViewActions.setIncompleteMetadata({
+          incomplete: { uniqueIdentifier: 'abcdef', title: 'My record' },
+        }),
+        b: MdViewActions.loadFullMetadata({ uuid: 'abcdef' }),
+      })
+      expect(effects.navigateToMetadata$).toBeObservable(expected)
+    })
+
     it('loads the record of the route', () => {
       routerFacade.recordUuid$ = hot('a-b', { a: null, b: 'abcdef' })
       effects = TestBed.inject(fromEffects.RouterEffects)
