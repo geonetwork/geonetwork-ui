@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { ServiceCapabilitiesComponent } from './service-capabilities.component'
 import { WfsFeatureTypeFull, WmsLayerFull } from '@camptocamp/ogc-client'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
+import { SpinningLoaderComponent } from '@geonetwork-ui/ui/widgets'
 import { getLayers } from '@geonetwork-ui/util/shared'
 
 jest.mock('@geonetwork-ui/util/shared', () => ({
@@ -42,6 +44,24 @@ describe('ServiceCapabilitiesComponent', () => {
       fixture.detectChanges()
       expect(fixture.nativeElement.textContent).toContain('Rivers')
       expect(fixture.nativeElement.textContent).toContain('Lakes')
+    })
+
+    it('should stop loading and display no layer when the service cannot be read', async () => {
+      jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+      ;(getLayers as jest.Mock).mockRejectedValue(new Error('unreachable'))
+      fixture = TestBed.createComponent(ServiceCapabilitiesComponent)
+      fixture.componentRef.setInput('apiLinks', [
+        { url: new URL('http://my.org/wms'), accessServiceProtocol: 'wms' },
+      ])
+      fixture.detectChanges()
+      await fixture.componentInstance.loadLayers()
+      expect(
+        fixture.debugElement.query(By.directive(SpinningLoaderComponent))
+      ).toBeNull()
+      const layerList = fixture.debugElement.query(
+        By.css('[data-test="layer-list"]')
+      )
+      expect(layerList.queryAll(By.css('gn-ui-button'))).toHaveLength(0)
     })
   })
 

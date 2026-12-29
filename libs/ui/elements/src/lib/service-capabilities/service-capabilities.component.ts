@@ -128,11 +128,16 @@ export class ServiceCapabilitiesComponent implements OnInit {
       this.apiLinks[0].accessServiceProtocol !== 'ogcFeatures'
     ) {
       this.loading = true
-      this.availableLayers = await getLayers(
-        this.apiLinks[0].url.href,
-        this.apiLinks[0].accessServiceProtocol,
-        true
-      )
+      try {
+        this.availableLayers = await getLayers(
+          this.apiLinks[0].url.href,
+          this.apiLinks[0].accessServiceProtocol,
+          true
+        )
+      } catch (error) {
+        console.warn(error)
+        this.availableLayers = []
+      }
       this.loading = false
       this.filteredLayers = this.availableLayers
       this.cdr.detectChanges()
