@@ -30,6 +30,7 @@ import { RecordApisComponent } from '../record-apis/record-apis.component'
 import { RecordDownloadsComponent } from '../record-downloads/record-downloads.component'
 import { RecordInternalLinksComponent } from '../record-internal-links/record-internal-links.component'
 import { RecordOtherlinksComponent } from '../record-otherlinks/record-otherlinks.component'
+import { RecordUserFeedbacksComponent } from '../record-user-feedbacks/record-user-feedbacks.component'
 import { RecordMetadataComponent } from './record-metadata.component'
 import { RecordService } from '../record.service'
 
@@ -42,6 +43,7 @@ const SAMPLE_RECORD = {
 
 class MdViewFacadeMock {
   isPresent$ = new BehaviorSubject(false)
+  isIncomplete$ = new BehaviorSubject(false)
   metadata$ = new BehaviorSubject(SAMPLE_RECORD)
   downloadLinks$ = new BehaviorSubject([])
   apiLinks$ = new BehaviorSubject([])
@@ -505,6 +507,39 @@ describe('RecordMetadataComponent', () => {
           )
         })
       })
+    })
+  })
+
+  describe('sections below the resources', () => {
+    const getDisplayedSections = () =>
+      ['#linked-records', '#user-feedbacks', 'datahub-record-internal-links']
+        .map((selector) => fixture.nativeElement.querySelector(selector))
+        .filter((section) => section && !section.closest('.hidden'))
+
+    beforeEach(() => {
+      facade.isPresent$.next(true)
+      facade.isIncomplete$.next(true)
+      facade.related$.next([{ title: 'title' }])
+      facade.linkedRecords$.next([
+        { record: { title: 'a sibling' }, relation: 'sibling' },
+      ])
+      fixture.detectChanges()
+    })
+
+    it('are not displayed before the complete record', () => {
+      expect(getDisplayedSections()).toEqual([])
+    })
+
+    it('load the comments before the complete record', () => {
+      expect(
+        fixture.debugElement.query(By.directive(RecordUserFeedbacksComponent))
+      ).toBeTruthy()
+    })
+
+    it('are displayed with the complete record', () => {
+      facade.isIncomplete$.next(false)
+      fixture.detectChanges()
+      expect(getDisplayedSections()).toHaveLength(3)
     })
   })
 

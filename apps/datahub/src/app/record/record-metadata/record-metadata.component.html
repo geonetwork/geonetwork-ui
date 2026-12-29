@@ -140,7 +140,8 @@
         <datahub-record-feature-catalog></datahub-record-feature-catalog>
       </section>
     }
-    @if (displayLinked$ | async) {
+    @let isComplete = (metadataViewFacade.isIncomplete$ | async) === false;
+    @if (isComplete && (displayLinked$ | async)) {
       <section id="linked-records" class="bg-primary/10 pb-3">
         <div class="container-lg px-4 lg:mx-auto">
           <datahub-record-linked-records></datahub-record-linked-records>
@@ -151,7 +152,12 @@
       (metadataViewFacade.isPresent$ | async) === true &&
       (feedbacksAllowed$ | async) === true
     ) {
-      <section id="user-feedbacks" #userFeedbacks class="pb-10">
+      <section
+        id="user-feedbacks"
+        #userFeedbacks
+        class="pb-10"
+        [class.hidden]="!isComplete"
+      >
         @if ((metadataViewFacade.isPresent$ | async) === true) {
           <div>
             <div class="container-lg px-4 lg:mx-auto">
@@ -164,7 +170,7 @@
         }
       </section>
     }
-    @if (displayRelated$ | async) {
+    @if (isComplete && (displayRelated$ | async)) {
       <section class="pt-6">
         <div class="py-10 mt-[32px] bg-gray-100">
           <div class="container-lg px-4 lg:mx-auto">
