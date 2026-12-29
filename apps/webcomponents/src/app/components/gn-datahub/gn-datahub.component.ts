@@ -112,6 +112,10 @@ export class GnDatahubComponent implements OnInit, OnChanges {
     this.configReady$ = loadAppConfig(this.configUrl).then(() => {
       standaloneConfigurationObject.apiConfiguration.basePath =
         getGlobalConfig().GN4_API_URL
+      // some languages were loaded before the config: reload them to include its custom translations
+      this.translate
+        .getLangs()
+        .forEach((lang) => this.translate.reloadLang(lang))
       this.router.initialNavigation()
       return true
     })

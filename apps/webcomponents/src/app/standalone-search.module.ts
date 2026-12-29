@@ -12,7 +12,6 @@ import {
   provideI18n,
   TRANSLATE_DEFAULT_CONFIG,
 } from '@geonetwork-ui/util/i18n'
-import { EmbeddedTranslateLoader } from '@geonetwork-ui/util/i18n/embedded-translate-loader'
 import { TranslateLoader, TranslateService } from '@ngx-translate/core'
 import { METADATA_LANGUAGE, provideGn4 } from '@geonetwork-ui/api/repository'
 import { RecordsRepositoryInterface } from '@geonetwork-ui/common/domain/repository/records-repository.interface'
@@ -24,6 +23,7 @@ import {
   StandaloneConfiguration,
   standaloneConfigurationObject,
 } from './configuration'
+import { EmbeddedWithOverridesTranslateLoader } from './embedded-with-overrides.translate.loader'
 
 @NgModule({
   providers: [
@@ -42,7 +42,7 @@ import {
         ...TRANSLATE_DEFAULT_CONFIG,
         loader: {
           provide: TranslateLoader,
-          useClass: EmbeddedTranslateLoader,
+          useClass: EmbeddedWithOverridesTranslateLoader,
         },
         fallbackLang: DEFAULT_LANG,
       },
