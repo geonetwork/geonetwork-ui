@@ -62,10 +62,127 @@ GeoNetwork-UI as an NPM package is **not compatible with Server-Side Rendering!*
 If using a **standalone app**, all the providers usually defined in the app module of a non-standalone app should be instead provided in the `ApplicationConfig` given to `bootstrapApplication`.
 :::
 
-### Step 2: Enable Zone.js
+### Step 2: Adjust the Typescript configuration
 
-Since version 21, Angular creates _zoneless_ applications by default. GeoNetwork-UI still relies on [Zone.js](https://angular.dev/guide/zoneless) for change detection:
-without it, some components will not refresh when their data changes.
+Some dependencies of GeoNetwork-UI will trigger an error by the Angular compiler. To suppress these errors, add
+the following settings to the `tsconfig.json` file at the root of your project:
+
+```json
+{
+  "compilerOptions": {
+    // ...
+    "skipLibCheck": true
+  }
+}
+```
+
+### Step 3: Adjust the Angular configuration (for GeoNetwork-UI dev, optional)
+
+Add the following settings to the `angular.json` file at the root of your project:
+
+```json
+  // ...
+  "architect": {
+    "build": {
+      // ...
+      "configurations": {
+        "production": {
+          // ..
+        },
+        "development": {
+          // ..
+          "preserveSymlinks": true,
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+  }
+```
+
+The `preserveSymlinks` setting is important if you're working in dev mode and use a symbolic link to point
+to a dev build of GeoNetwork-UI.
+
+### Step 4: Install Tailwind 3
+
+[Tailwind CSS](https://v3.tailwindcss.com/) is used for styling across the whole of GeoNetwork-UI, and is a mandatory dependency.
+
+To install and initialize it:
+
+```shell
+npm install -D tailwindcss@3 postcss autoprefixer
+npx tailwindcss init
+```
+
+Note that this is taken from the Tailwind CSS setup guide.
+
+Then, adjust the `tailwind.config.js` file like so:
+
+```js
+const baseConfig = require('geonetwork-ui/tailwind.base.config.js')
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  ...baseConfig,
+  content: ['./node_modules/geonetwork-ui/**/*.mjs', './src/**/*.{html,ts}'],
+}
+```
+
+Here we are inheriting from the GeoNetwork-UI base Tailwind config, which provides many essential things like theme colors etc.
+
+### Step 5: Install other mandatory dependencies
+
+[Angular Material](https://material.angular.io/) and [ngx-translate](https://github.com/ngx-translate/core) are other dependencies essential for many GeoNetwork-UI components. To install them:
+
+```shell
+npm install --save \
+  @angular/material \
+  @angular/material-date-fns-adapter \
+  @angular/cdk \
+  @ngrx/component \
+  @ngrx/effects \
+  @ngrx/router-store \
+  @ngrx/store \
+  @ngrx/store-devtools \
+  @ngrx/operators \
+  @ngx-translate/core \
+  @ngx-translate/http-loader
+```
+
+### Step 6: Install the `geonetwork-ui` package
+
+Run:
+
+```shell
+npm install --save geonetwork-ui
+```
+
+### Step 7: Include the GeoNetwork-UI stylesheet
+
+GeoNetwork-UI comes with its own stylesheet, which you should include at the top of your application `style.css` file like so:
+
+```css
+@import 'geonetwork-ui/style.css';
+```
+
+### Step 8: Initialize the color theme
+
+GeoNetwork-UI lets users define their own theme based on primary and secondary colors for instance. By default, no theme is specified
+so UI components might not render properly. To define a theme, call the following function on the application module (or standalone component) constructor:
+
+```ts
+export class AppModule {
+  constructor() {
+    // change colors as you see fit!
+    ThemeService.applyCssVariables('#e73f51', '#c2e9dc', '#212029', '#fdfbff')
+  }
+}
+```
+
+### Step 9: Enable Zone.js
+
+Since version 21, Angular creates _zoneless_ applications by default. In theory GeoNetwork-UI works in a zoneless application,
+but some components may occasionally not refresh when their data changes. Until GeoNetwork-UI is migrated to zoneless too, we recommend
+enabling [Zone.js](https://angular.dev/guide/zoneless) in your application.
 
 Install it:
 
@@ -93,122 +210,6 @@ bootstrapApplication(AppComponent, {
     // ...
   ],
 })
-```
-
-### Step 3: Adjust the Typescript configuration
-
-Some dependencies of GeoNetwork-UI will trigger an error by the Angular compiler. To suppress these errors, add
-the following settings to the `tsconfig.json` file at the root of your project:
-
-```json
-{
-  "compilerOptions": {
-    // ...
-    "skipLibCheck": true
-  }
-}
-```
-
-### Step 4: Adjust the Angular configuration (for GeoNetwork-UI dev, optional)
-
-Add the following settings to the `angular.json` file at the root of your project:
-
-```json
-  // ...
-  "architect": {
-    "build": {
-      // ...
-      "configurations": {
-        "production": {
-          // ..
-        },
-        "development": {
-          // ..
-          "preserveSymlinks": true,
-        }
-      },
-      "defaultConfiguration": "production"
-    },
-  }
-```
-
-The `preserveSymlinks` setting is important if you're working in dev mode and use a symbolic link to point
-to a dev build of GeoNetwork-UI.
-
-### Step 5: Install Tailwind 3
-
-[Tailwind CSS](https://v3.tailwindcss.com/) is used for styling across the whole of GeoNetwork-UI, and is a mandatory dependency.
-
-To install and initialize it:
-
-```shell
-npm install -D tailwindcss@3 postcss autoprefixer
-npx tailwindcss init
-```
-
-Note that this is taken from the Tailwind CSS setup guide.
-
-Then, adjust the `tailwind.config.js` file like so:
-
-```js
-const baseConfig = require('geonetwork-ui/tailwind.base.config.js')
-
-/** @type {import('tailwindcss').Config} */
-export default {
-  ...baseConfig,
-  content: ['./node_modules/geonetwork-ui/**/*.mjs', './src/**/*.{html,ts}'],
-}
-```
-
-Here we are inheriting from the GeoNetwork-UI base Tailwind config, which provides many essential things like theme colors etc.
-
-### Step 6: Install other mandatory dependencies
-
-[Angular Material](https://material.angular.io/) and [ngx-translate](https://github.com/ngx-translate/core) are other dependencies essential for many GeoNetwork-UI components. To install them:
-
-```shell
-npm install --save \
-  @angular/material \
-  @angular/material-date-fns-adapter \
-  @angular/cdk \
-  @ngrx/component \
-  @ngrx/effects \
-  @ngrx/router-store \
-  @ngrx/store \
-  @ngrx/store-devtools \
-  @ngrx/operators \
-  @ngx-translate/core \
-  @ngx-translate/http-loader
-```
-
-### Step 7: Install the `geonetwork-ui` package
-
-Run:
-
-```shell
-npm install --save geonetwork-ui
-```
-
-### Step 8: Include the GeoNetwork-UI stylesheet
-
-GeoNetwork-UI comes with its own stylesheet, which you should include at the top of your application `style.css` file like so:
-
-```css
-@import 'geonetwork-ui/style.css';
-```
-
-### Step 9: Initialize the color theme
-
-GeoNetwork-UI lets users define their own theme based on primary and secondary colors for instance. By default, no theme is specified
-so UI components might not render properly. To define a theme, call the following function on the application module (or standalone component) constructor:
-
-```ts
-export class AppModule {
-  constructor() {
-    // change colors as you see fit!
-    ThemeService.applyCssVariables('#e73f51', '#c2e9dc', '#212029', '#fdfbff')
-  }
-}
 ```
 
 ### That's it! 🎉
