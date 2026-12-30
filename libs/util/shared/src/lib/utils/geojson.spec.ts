@@ -195,6 +195,16 @@ describe('geojson utils', () => {
   })
 
   describe('bboxToGeometry', () => {
+    it('splits a box that crosses the antimeridian', () => {
+      expect(bboxToGeometry([170, -10, -175, 10])).toEqual({
+        type: 'GeometryCollection',
+        geometries: [
+          bboxToGeometry([170, -10, 180, 10]),
+          bboxToGeometry([-180, -10, -175, 10]),
+        ],
+      })
+    })
+
     it('builds a closed polygon ring from a bounding box', () => {
       expect(bboxToGeometry([0, 0, 1, 1])).toEqual({
         type: 'Polygon',

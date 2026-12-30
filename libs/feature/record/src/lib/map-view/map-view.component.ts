@@ -7,7 +7,7 @@ import {
   ViewChild,
   inject,
 } from '@angular/core'
-import { toSignal } from '@angular/core/rxjs-interop'
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { getLinkId, getLinkLabel } from '@geonetwork-ui/util/shared'
 import { WmsEndpoint, LayerStyle } from '@camptocamp/ogc-client'
@@ -189,9 +189,9 @@ export class MapViewComponent implements AfterViewInit {
       )
       return links.length
         ? links.map((link) => ({
-            label: getLinkLabel(link),
-            value: getLinkId(link),
-          }))
+          label: getLinkLabel(link),
+          value: getLinkId(link),
+        }))
         : [{ label: 'map.dropdown.placeholder', value: '' }]
     })
   )
@@ -302,17 +302,17 @@ export class MapViewComponent implements AfterViewInit {
     map(([links, isWmsStyleMode]) =>
       links.length
         ? links.map((link, index) => ({
-            label: isWmsStyleMode
-              ? (link as LayerStyle).title || (link as LayerStyle).name
-              : getLinkLabel(link as DatasetOnlineResource),
-            value: index,
-          }))
+          label: isWmsStyleMode
+            ? (link as LayerStyle).title || (link as LayerStyle).name
+            : getLinkLabel(link as DatasetOnlineResource),
+          value: index,
+        }))
         : [
-            {
-              label: this.translateService.instant('map.style.default'),
-              value: 0,
-            },
-          ]
+          {
+            label: this.translateService.instant('map.style.default'),
+            value: 0,
+          },
+        ]
     )
   )
 
@@ -400,10 +400,10 @@ export class MapViewComponent implements AfterViewInit {
         map((layer) =>
           layer.type === 'wms'
             ? {
-                ...layer,
-                ...(wmsStyleName && { style: wmsStyleName }),
-                ...(wmsMimeType && { format: wmsMimeType }),
-              }
+              ...layer,
+              ...(wmsStyleName && { style: wmsStyleName }),
+              ...(wmsMimeType && { format: wmsMimeType }),
+            }
             : layer
         ),
         map((layer) => [layer]),
@@ -416,7 +416,7 @@ export class MapViewComponent implements AfterViewInit {
     })
   )
 
-  mapContext$: Observable<MapContext> = this.currentLayers$.pipe(
+  private readonly dataMapContext$ = this.currentLayers$.pipe(
     switchMap((layers) =>
       from(createViewFromLayer(layers[0])).pipe(
         catchError(() => of(null)), // could not zoom on the layer: use the record extent
@@ -450,7 +450,45 @@ export class MapViewComponent implements AfterViewInit {
         layers,
         view,
       }
-    }),
+    })
+  )
+
+  private readonly stacCollectionExtentLayer$ =
+    this.mdViewFacade.stacLinks$.pipe(
+      map((links) => links[0]?.url.href),
+      distinctUntilChanged(),
+      switchMap((url) => {
+        if (!url) return of(null)
+
+        // Follow the items endpoint's parent link to the collection extent.
+        return from(
+          this.dataService.getItemsFromStacApi(url, { limit: 1 })
+        ).pipe(
+          switchMap((document) => {
+            const parentUrl = this.dataService.getStacParentUrl(url, document)
+            return parentUrl
+              ? this.dataService.getStacCollectionExtent(parentUrl)
+              : of(null)
+          }),
+          map((bbox) =>
+            bbox ? this.mapUtils.getStacCollectionExtentLayer(bbox) : null
+          ),
+          catchError(() => of(null)),
+          startWith(null)
+        )
+      }),
+      startWith(null)
+    )
+
+  readonly mapContext$: Observable<MapContext> = combineLatest([
+    this.dataMapContext$,
+    this.stacCollectionExtentLayer$,
+  ]).pipe(
+    map(([context, layer]) =>
+      layer ? { ...context, layers: [...context.layers, layer] } : context
+    ),
+    distinctUntilChanged(),
+    takeUntilDestroyed(),
     shareReplay(1)
   )
 

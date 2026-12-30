@@ -6,11 +6,13 @@ import { lastValueFrom } from 'rxjs'
 import { MockProvider } from 'ng-mocks'
 import { Location } from '@angular/common'
 import { DatasetOnlineResource } from '@geonetwork-ui/common/domain/model/record'
+import { StacEndpoint } from '@camptocamp/ogc-client'
 
 const newEndpointCall = jest.fn()
 
 jest.mock('@camptocamp/ogc-client', () => ({
   _newEndpointCall: jest.fn(),
+  StacEndpoint: { fromUrl: jest.fn() },
   TmsEndpoint: class {
     constructor(private url) {
       newEndpointCall(url)
@@ -237,6 +239,35 @@ describe('DataService', () => {
 
     it('should be created', () => {
       expect(service).toBeTruthy()
+    })
+
+    it('returns the horizontal extent of the overall STAC collection bounding box', async () => {
+      const url = 'https://example.com/collection'
+      jest.mocked(StacEndpoint.fromUrl).mockResolvedValueOnce({
+        type: 'Collection',
+        data: {
+          type: 'Collection',
+          stac_version: '1.0.0',
+          id: 'collection',
+          description: 'STAC collection',
+          license: 'CC0-1.0',
+          links: [],
+          extent: {
+            spatial: {
+              bbox: [
+                [-10, -5, 0, 15, 20, 200],
+                [1, 2, 3, 4],
+              ],
+            },
+            temporal: { interval: [[null, null]] },
+          },
+        },
+      })
+
+      await expect(service.getStacCollectionExtent(url)).resolves.toEqual([
+        -10, -5, 15, 20,
+      ])
+      expect(StacEndpoint.fromUrl).toHaveBeenCalledWith(url)
     })
 
     describe('#getDownloadLinksFromWfs', () => {

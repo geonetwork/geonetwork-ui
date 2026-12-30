@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  output,
+} from '@angular/core'
 import { StacItem } from '@camptocamp/ogc-client'
 
 @Component({
@@ -11,4 +16,5 @@ import { StacItem } from '@camptocamp/ogc-client'
 })
 export class StacItemsResultGridComponent {
   @Input() items: StacItem[] = []
+  readonly itemHover = output<StacItem | null>()
 }

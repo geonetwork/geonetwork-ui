@@ -49,6 +49,7 @@
     <!-- Keep grid outside ngIf to keep items$ observable alive -->
     <gn-ui-stac-items-result-grid
       [items]="items$ | async"
+      (itemHover)="onItemHover($event)"
     ></gn-ui-stac-items-result-grid>
     <div
       *ngIf="(items$ | async)?.length > 0; else noResultsOrError"

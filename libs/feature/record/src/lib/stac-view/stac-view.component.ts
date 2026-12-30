@@ -17,10 +17,13 @@ import {
   CheckToggleComponent,
 } from '@geonetwork-ui/ui/inputs'
 import {
+  DEFAULT_SPATIAL_EXTENT_STYLE,
   MapContainerComponent,
   prioritizePageScroll,
 } from '@geonetwork-ui/ui/map'
 import { Extent, MapContext } from '@geospatial-sdk/core/dist/model'
+import type { MapContextLayerGeojson } from '@geospatial-sdk/core'
+import type { Feature } from 'geojson'
 import { StacItemsResultGridComponent } from '@geonetwork-ui/ui/elements'
 import { NgIconComponent, provideIcons } from '@ng-icons/core'
 import { matDeleteOutline } from '@ng-icons/material-icons/outline'
@@ -33,13 +36,17 @@ import { DataService } from '@geonetwork-ui/feature/dataviz'
 import {
   BehaviorSubject,
   catchError,
+  combineLatest,
   debounceTime,
   distinctUntilChanged,
+  filter,
   from,
   map,
   Observable,
   of,
   shareReplay,
+  startWith,
+  Subject,
   switchMap,
   take,
   tap,
@@ -55,9 +62,18 @@ import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { PreviousNextButtonsComponent } from '@geonetwork-ui/ui/layout'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
 import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
+import { bboxToGeometry, to2dBoundingBox } from '@geonetwork-ui/util/shared'
 
 const STAC_ITEMS_PER_PAGE = 12
 const DEBOUNCE_TIME_MS = 500
+const ITEM_EXTENT_STYLE = {
+  ...DEFAULT_SPATIAL_EXTENT_STYLE,
+  'circle-radius': 4,
+  'circle-fill-color': '#0071EB',
+  'stroke-color': 'hsla(21, 98%, 53%, 0.98)',
+  'stroke-width': 2,
+  'fill-color': 'hsla(21, 98%, 53%, 0.15)',
+}
 
 export interface StacFilterState {
   temporalExtent: DatasetTemporalExtent | null
@@ -103,10 +119,8 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   nextPageUrl: string
 
   error$ = new BehaviorSubject<string | null>(null)
-  mapContext$ = new BehaviorSubject<MapContext>({
-    layers: [],
-    view: null,
-  })
+  private readonly mapView$ = new BehaviorSubject<MapContext['view']>(null)
+  private readonly hoveredItem$ = new Subject<StacItem | null>()
   filterState$ = new BehaviorSubject<StacFilterState>({
     temporalExtent: null,
     spatialExtent: null,
@@ -135,12 +149,12 @@ export class StacViewComponent implements OnInit, AfterViewInit {
     shareReplay({ bufferSize: 1, refCount: false })
   )
 
-  items$: Observable<StacItem[]> = this.filterState$.pipe(
+  private readonly itemsPage$ = this.filterState$.pipe(
     debounceTime(DEBOUNCE_TIME_MS),
     distinctUntilChanged((prev, curr) => areFilterStatesEqual(prev, curr)),
     switchMap((filterState) => {
       if (filterState.pageUrl === null) {
-        return of([])
+        return of(null)
       }
 
       this.error$.next(null)
@@ -152,19 +166,102 @@ export class StacViewComponent implements OnInit, AfterViewInit {
       ).pipe(
         tap((stacDocument) => {
           this.previousPageUrl =
-            stacDocument.links.find((link) => link.rel === 'previous')?.href ||
+            stacDocument.links?.find((link) => link.rel === 'previous')?.href ||
             null
           this.nextPageUrl =
-            stacDocument.links.find((link) => link.rel === 'next')?.href || null
+            stacDocument.links?.find((link) => link.rel === 'next')?.href ||
+            null
         }),
-        map((stacDocument) => stacDocument.features),
+        map((document) => ({ document, url: filterState.pageUrl })),
         catchError((err) => {
           this.handleError(err)
-          return of([])
+          return of(null)
         })
       )
     }),
-    shareReplay({ bufferSize: 1, refCount: false })
+    shareReplay({ bufferSize: 1, refCount: true })
+  )
+
+  readonly items$ = this.itemsPage$.pipe(
+    map((page) => page?.document.features ?? []),
+    shareReplay({ bufferSize: 1, refCount: true })
+  )
+
+  private readonly collectionExtentLayer$ = this.itemsPage$.pipe(
+    map(
+      (page) =>
+        page && this.dataService.getStacParentUrl(page.url, page.document)
+    ),
+    filter(Boolean),
+    distinctUntilChanged(),
+    switchMap((url) =>
+      from(this.dataService.getStacCollectionExtent(url)).pipe(
+        map((bbox) =>
+          bbox ? this.mapUtils.getStacCollectionExtentLayer(bbox) : null
+        ),
+        catchError(() => of(null))
+      )
+    ),
+    startWith(null)
+  )
+
+  private readonly itemExtentLayers$ = this.items$.pipe(
+    switchMap((items) => {
+      const footprints = new Map<StacItem, Feature>()
+      for (const item of items) {
+        if (!item.bbox) continue
+
+        footprints.set(item, {
+          type: 'Feature',
+          geometry: bboxToGeometry(to2dBoundingBox(item.bbox)),
+          properties: {},
+        })
+      }
+
+      const layer: MapContextLayerGeojson = {
+        type: 'geojson',
+        id: 'stac-item-extents',
+        label: 'Spatial extents',
+        data: { type: 'FeatureCollection', features: [...footprints.values()] },
+        style: ITEM_EXTENT_STYLE,
+      }
+      const layers = footprints.size ? [layer] : []
+
+      return this.hoveredItem$.pipe(
+        startWith(null),
+        map((item) => {
+          const footprint = item && footprints.get(item)
+          if (!footprint) return layers
+
+          return [
+            ...layers,
+            {
+              ...layer,
+              id: 'stac-item-highlight',
+              data: { type: 'FeatureCollection', features: [footprint] },
+              style: {
+                ...ITEM_EXTENT_STYLE,
+                'stroke-color': 'rgba(235, 12, 12, 0.86)',
+                'fill-color': 'rgba(235, 12, 12, 0.43)',
+                'circle-fill-color': 'red',
+              },
+            } satisfies MapContextLayerGeojson,
+          ]
+        })
+      )
+    }),
+    startWith([])
+  )
+
+  readonly mapContext$: Observable<MapContext> = combineLatest([
+    this.mapView$,
+    this.itemExtentLayers$,
+    this.collectionExtentLayer$,
+  ]).pipe(
+    map(([view, itemLayers, collectionLayer]) => ({
+      view,
+      layers: collectionLayer ? [collectionLayer, ...itemLayers] : itemLayers,
+    }))
   )
 
   ngOnInit() {
@@ -198,12 +295,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
           temporalExtent: this.initialTemporalExtent,
         })
 
-        this.mapContext$.next({
-          ...this.mapContext$.value,
-          view: {
-            extent: spatialExtent,
-          },
-        })
+        this.mapView$.next({ extent: spatialExtent })
       })
 
     this.metadataViewFacade.stacLinks$
@@ -225,6 +317,10 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   async ngAfterViewInit() {
     const map = await this.mapContainer.openlayersMap
     prioritizePageScroll(map.getInteractions())
+  }
+
+  onItemHover(item: StacItem | null) {
+    this.hoveredItem$.next(item)
   }
 
   onTemporalExtentChange(extent: DatasetTemporalExtent | null) {
@@ -256,12 +352,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   }
 
   onResetFilters() {
-    this.mapContext$.next({
-      ...this.mapContext$.value,
-      view: {
-        extent: this.initialSpatialExtent,
-      },
-    })
+    this.mapView$.next({ extent: this.initialSpatialExtent })
 
     this.filterState$.next({
       temporalExtent: this.initialTemporalExtent,

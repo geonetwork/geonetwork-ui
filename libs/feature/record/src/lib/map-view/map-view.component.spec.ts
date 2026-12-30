@@ -117,11 +117,14 @@ class MdViewFacadeMock {
   mapApiLinks$ = new Subject()
   geoDataLinksWithGeometry$ = new Subject()
   metadata$ = of({ title: 'abcd' })
+  stacLinks$ = new Subject()
 }
 
 class MapUtilsServiceMock {
   getRecordExtent = jest.fn(() => recordMapExtent)
   getRecordExtentLayer = jest.fn(() => null)
+  getStacCollectionExtentLayer =
+    MapUtilsService.prototype.getStacCollectionExtentLayer
 }
 
 const SAMPLE_GEOJSON = {
@@ -139,6 +142,9 @@ const SAMPLE_GEOJSON = {
 }
 
 class DataServiceMock {
+  getItemsFromStacApi = jest.fn()
+  getStacParentUrl = DataService.prototype.getStacParentUrl
+  getStacCollectionExtent = jest.fn()
   getDownloadUrlsFromWfs = jest.fn((url) => of(url.toString() + '?download'))
   getDownloadUrlFromEsriRest = jest.fn((url) => url + '?download')
   readAsGeoJson = jest.fn(({ url }) =>
@@ -284,6 +290,35 @@ describe('MapViewComponent', () => {
       })
     }))
   })
+
+  it('overlays the STAC collection extent and clears it when the record has no STAC link', fakeAsync(() => {
+    const dataService = TestBed.inject(DataService)
+    jest.mocked(dataService.getItemsFromStacApi).mockResolvedValue({
+      type: 'FeatureCollection',
+      features: [],
+      links: [{ rel: 'parent', href: 'https://example.com/collection' }],
+    })
+    jest
+      .mocked(dataService.getStacCollectionExtent)
+      .mockResolvedValue([-10, -5, 15, 20])
+    mdViewFacade.stacLinks$.next([
+      { url: new URL('https://example.com/collection/items') },
+    ])
+    tick()
+    fixture.detectChanges()
+
+    expect(mapComponent.context.layers).toEqual([
+      expect.objectContaining({
+        id: 'stac-collection-extent',
+        style: expect.objectContaining({ 'stroke-color': '#1680f9' }),
+      }),
+    ])
+    expect(mapComponent.context.view).toEqual(emptyMapContext.view)
+
+    mdViewFacade.stacLinks$.next([])
+    fixture.detectChanges()
+    expect(mapComponent.context).toEqual(emptyMapContext)
+  }))
 
   describe('record spatial extent overlay', () => {
     const extentLayer = {
