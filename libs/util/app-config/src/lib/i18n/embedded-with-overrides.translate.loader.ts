@@ -1,9 +1,6 @@
-import {
-  getCustomTranslations,
-  isConfigLoaded,
-} from '@geonetwork-ui/util/app-config'
-import { EmbeddedTranslateLoader } from '@geonetwork-ui/util/i18n/embedded-translate-loader'
 import { map } from 'rxjs/operators'
+import { getCustomTranslations, isConfigLoaded } from '../app-config'
+import { EmbeddedTranslateLoader } from '@geonetwork-ui/util/i18n/embedded-translate-loader'
 
 /**
  * This loader extends the embedded one with the custom translations defined in the app configuration

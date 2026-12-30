@@ -14,3 +14,6 @@ advanced_filters = ['keyword']
 [metadata-quality]
 
 [map]
+
+[translations.en]
+datahub.header.datasets = "My custom catalog"

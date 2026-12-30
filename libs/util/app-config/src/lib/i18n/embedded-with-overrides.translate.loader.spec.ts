@@ -1,14 +1,11 @@
-import {
-  _reset,
-  appConfigWithTranslationFixture,
-  loadAppConfig,
-} from '@geonetwork-ui/util/app-config'
+import { _reset, loadAppConfig } from '../app-config'
+import { appConfigWithTranslationFixture } from '../fixtures'
 import fetchMock from '@fetch-mock/jest'
 import { firstValueFrom } from 'rxjs'
 import { EmbeddedWithOverridesTranslateLoader } from './embedded-with-overrides.translate.loader'
 
 jest.mock(
-  '../../../../translations/fr.json',
+  '../../../../../../translations/fr.json',
   () => ({
     'first.label': '',
     'second.label': 'Deuxième libellé.',

@@ -59,6 +59,9 @@
       "@geonetwork-ui/ui/search": ["libs/ui/search/src/index.ts"],
       "@geonetwork-ui/ui/widgets": ["libs/ui/widgets/src/index.ts"],
       "@geonetwork-ui/util/app-config": ["libs/util/app-config/src/index.ts"],
+      "@geonetwork-ui/util/app-config/embedded-with-overrides-translate-loader": [
+        "libs/util/app-config/src/lib/i18n/embedded-with-overrides.translate.loader.ts"
+      ],
       "@geonetwork-ui/util/i18n": ["libs/util/i18n/src/index.ts"],
       "@geonetwork-ui/util/i18n/date-locales": [
         "libs/util/i18n/src/lib/date-locales.ts"
