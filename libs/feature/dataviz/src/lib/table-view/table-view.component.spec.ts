@@ -8,7 +8,6 @@ import {
 } from '@angular/core/testing'
 import { TableViewComponent } from './table-view.component'
 import { delay, firstValueFrom, of, throwError } from 'rxjs'
-import { ChangeDetectionStrategy } from '@angular/core'
 import { By } from '@angular/platform-browser'
 import { DataService } from '../service/data.service'
 import { aSetOfLinksFixture } from '@geonetwork-ui/common/fixtures'
@@ -71,11 +70,7 @@ describe('TableViewComponent', () => {
           useClass: DataServiceMock,
         },
       ],
-    })
-      .overrideComponent(TableViewComponent, {
-        set: { changeDetection: ChangeDetectionStrategy.Default },
-      })
-      .compileComponents()
+    }).compileComponents()
     dataService = TestBed.inject(DataService)
     fixture = TestBed.createComponent(TableViewComponent)
     component = fixture.componentInstance
@@ -180,6 +175,30 @@ describe('TableViewComponent', () => {
           expect(data).toEqual(SAMPLE_DATA_ITEMS_GEOJSON)
         })
       })
+    })
+  })
+  describe('when the columns are known after the table is displayed', () => {
+    let tableComponent: DataTableComponent
+
+    beforeEach(fakeAsync(() => {
+      const dataset = new DatasetCsvReaderMock()
+      dataset.properties = firstValueFrom(
+        of([{ name: 'propNum1', type: 'number' }]).pipe(delay(100))
+      )
+      dataService.getDataset = jest.fn(() => of(dataset as never))
+      component.link = aSetOfLinksFixture().dataCsv()
+      fixture.detectChanges()
+      tableComponent = fixture.debugElement.query(
+        By.directive(DataTableComponent)
+      ).componentInstance
+      tick(100)
+      fixture.detectChanges()
+    }))
+
+    it('passes the columns to the table', () => {
+      expect(tableComponent.featureAttributes).toEqual([
+        { label: 'Proper name', value: 'propNum1' },
+      ])
     })
   })
   describe('error when loading data', () => {

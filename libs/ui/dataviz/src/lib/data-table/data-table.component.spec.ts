@@ -66,6 +66,14 @@ describe('DataTableComponent', () => {
     component.dataset = dataset
   })
 
+  it('shows the columns of the dataset when no attributes are given', async () => {
+    component.featureAttributes = null
+    fixture.detectChanges()
+    await dataset.properties
+    expect(component.columnNames).toEqual(['id', 'firstName', 'lastName'])
+    expect(component.error).toBeNull()
+  })
+
   it('should create', () => {
     fixture.detectChanges()
     expect(component).toBeTruthy()

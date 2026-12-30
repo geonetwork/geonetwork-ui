@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   Input,
   inject,
@@ -44,8 +45,9 @@ import { CommonModule } from '@angular/common'
 export class TableViewComponent {
   private dataService = inject(DataService)
   private translateService = inject(TranslateService)
+  private changeDetector = inject(ChangeDetectorRef)
 
-  featureAttributes = []
+  featureAttributes: { value: string; label: string }[] | null = null
   @Input() featureCatalog: DatasetFeatureCatalog
   @Input() cacheActive = true
   @Input() set link(value: DatasetOnlineResource) {
@@ -108,6 +110,7 @@ export class TableViewComponent {
   }
 
   setProperties(dataset: BaseReader) {
+    this.featureAttributes = null
     dataset.properties.then((properties) => {
       const updatedProperties = properties.map((p) => {
         let label = p.name
@@ -123,6 +126,7 @@ export class TableViewComponent {
         return { value: p.name, label }
       })
       this.featureAttributes = updatedProperties
+      this.changeDetector.markForCheck()
     })
   }
 }

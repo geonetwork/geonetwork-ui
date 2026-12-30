@@ -75,11 +75,14 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges {
   private translateService = inject(TranslateService)
 
   columnsFromFeatureCatalog: TableColumn[] = null
-  @Input() set featureAttributes(value: { value: string; label: string }[]) {
-    this.columnsFromFeatureCatalog = value.map((attrs) => ({
-      name: attrs.value,
-      label: attrs.label,
-    }))
+  @Input() set featureAttributes(
+    value: { value: string; label: string }[] | null
+  ) {
+    this.columnsFromFeatureCatalog =
+      value?.map((attrs) => ({
+        name: attrs.value,
+        label: attrs.label,
+      })) ?? null
   }
   columnsFromDataset: TableColumn[] = []
   @Input() set dataset(value: BaseReader) {
