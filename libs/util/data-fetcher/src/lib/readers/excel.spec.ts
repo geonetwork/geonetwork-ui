@@ -118,6 +118,16 @@ describe('Excel parsing', () => {
           })
         })
       })
+      describe('spatial extension', () => {
+        it('is not loaded for this format', async () => {
+          await reader.read()
+          const engine = await getEngine()
+          const [extension] = await engine.queryItems(
+            "SELECT loaded FROM duckdb_extensions() WHERE extension_name = 'spatial'"
+          )
+          expect(extension.properties['loaded']).toBe(false)
+        })
+      })
       describe('Caching', () => {
         let engine: Engine
         beforeEach(async () => {
@@ -310,6 +320,16 @@ describe('Excel parsing', () => {
         })
       })
 
+      describe('spatial extension', () => {
+        it('is not loaded for this format', async () => {
+          await reader.read()
+          const engine = await getEngine()
+          const [extension] = await engine.queryItems(
+            "SELECT loaded FROM duckdb_extensions() WHERE extension_name = 'spatial'"
+          )
+          expect(extension.properties['loaded']).toBe(false)
+        })
+      })
       describe('Caching', () => {
         let engine: Engine
         beforeEach(async () => {

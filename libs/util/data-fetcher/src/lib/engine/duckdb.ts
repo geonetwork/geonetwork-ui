@@ -41,6 +41,7 @@ const typesMapping: Record<string, PropertyInfo['type']> = {
 export class Engine {
   private db: duckdb.AsyncDuckDB
   private init_: Promise<Engine>
+  private spatial_: Promise<void>
 
   private async makeInit(): Promise<Engine> {
     const bundle = await duckdb.selectBundle(JSDELIVR_BUNDLES)
@@ -62,7 +63,6 @@ export class Engine {
     // setup duckdb options
     const conn = await this.db.connect()
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    await conn.query(`INSTALL spatial; LOAD spatial;`)
     await conn.query(`SET TimeZone = '${timezone}';`)
     await conn.query(`SET threads = 1;`)
     // await conn.query(`SET memory_limit = '2GB';`) // used for experimenting when we encounter memory issues
@@ -76,6 +76,23 @@ export class Engine {
       this.init_ = this.makeInit()
     }
     return this.init_
+  }
+
+  private async makeSpatial(): Promise<void> {
+    const conn = await this.db.connect()
+    await conn.query(`INSTALL spatial; LOAD spatial;`)
+    conn.close()
+  }
+
+  /**
+   * Loads the `spatial` extension (several MB) the first time it is called.
+   * Readers have to call this before using spatial functions, e.g. `st_read`.
+   */
+  loadSpatial(): Promise<void> {
+    if (!this.spatial_) {
+      this.spatial_ = this.makeSpatial()
+    }
+    return this.spatial_
   }
 
   /**

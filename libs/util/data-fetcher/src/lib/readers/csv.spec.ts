@@ -565,6 +565,19 @@ describe('CSV parsing', () => {
     })
   })
 
+  describe('spatial extension', () => {
+    it('is not loaded for this format', async () => {
+      const reader = new CsvReader('http://localfile/fixtures/rephytox.csv')
+      await reader.load()
+      await reader.read()
+      const engine = await getEngine()
+      const [extension] = await engine.queryItems(
+        "SELECT loaded FROM duckdb_extensions() WHERE extension_name = 'spatial'"
+      )
+      expect(extension.properties['loaded']).toBe(false)
+    })
+  })
+
   describe('Caching', () => {
     let engine: Engine
     beforeEach(async () => {
