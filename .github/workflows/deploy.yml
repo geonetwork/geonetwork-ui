@@ -63,6 +63,9 @@ jobs:
     if: needs.checks.outputs.shouldRun
     name: Deploy docs, apps, Storybook to GitHub Pages
     runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      queue: max
     env:
       # Branches have a single directory, with the same name
       DIRECTORIES: ${{ needs.checks.outputs.directories || needs.checks.outputs.ref || 'main' }}

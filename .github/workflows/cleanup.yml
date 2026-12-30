@@ -33,6 +33,9 @@ jobs:
   storybook-cleanup:
     name: Delete storybook files on Github Pages
     runs-on: ubuntu-latest
+    concurrency:
+      group: gh-pages
+      queue: max
 
     steps:
       - name: Checkout
