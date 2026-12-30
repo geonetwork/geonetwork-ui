@@ -20,7 +20,8 @@ export class DatahubTemplatePageTitleStrategy extends TitleStrategy {
   override updateTitle(routerState: RouterStateSnapshot) {
     const pageTitle = this.buildTitle(routerState)
 
-    if (!(pageTitle === 'entityTitle')) {
+    const isEntityTitle = pageTitle === 'entityTitle'
+    if (!isEntityTitle) {
       this.titleService.setTitle(null)
     }
 
@@ -30,7 +31,7 @@ export class DatahubTemplatePageTitleStrategy extends TitleStrategy {
           .translateKey('datahub-page-title-pattern')
           .pipe(catchError(() => of(null))),
         translatedPageTitle: this.translateService
-          .get(pageTitle)
+          .get(isEntityTitle ? 'datahub.pageTitle.notFound' : pageTitle)
           .pipe(catchError(() => of(pageTitle))),
         translatedEntityTitle: this.titleService.title$.pipe(
           catchError(() => of(null))

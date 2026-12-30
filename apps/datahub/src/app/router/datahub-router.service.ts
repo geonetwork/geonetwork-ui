@@ -27,6 +27,7 @@ import { marker } from '@biesbjerg/ngx-translate-extract-marker'
 marker('datahub.pageTitle.home')
 marker('datahub.pageTitle.recordSearch')
 marker('datahub.pageTitle.organizations')
+marker('datahub.pageTitle.notFound')
 
 @Injectable({
   providedIn: 'root',
