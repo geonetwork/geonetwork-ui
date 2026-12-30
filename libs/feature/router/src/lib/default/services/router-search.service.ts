@@ -58,7 +58,10 @@ export class RouterSearchService implements SearchServiceI {
         [ROUTE_PARAMS.SORT]: sortByToString(SortByEnum.RELEVANCY),
       }
     }
-    this.facade.updateSearch(newParams as SearchRouteParams)
+    this.facade.updateSearch({
+      ...newParams,
+      [ROUTE_PARAMS.PAGE]: undefined,
+    } as SearchRouteParams)
   }
 
   setSortBy(sortBy: SortByField) {

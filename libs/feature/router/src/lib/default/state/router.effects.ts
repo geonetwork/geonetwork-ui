@@ -74,6 +74,10 @@ export class RouterEffects {
           ROUTE_PARAMS.PAGE in newParams
             ? parseInt(newParams[ROUTE_PARAMS.PAGE])
             : 1
+        const filters =
+          JSON.stringify(oldFilters) === JSON.stringify(newFilters)
+            ? null
+            : newFilters
         if (oldParams !== null) {
           const oldSort =
             ROUTE_PARAMS.SORT in oldParams
@@ -86,14 +90,10 @@ export class RouterEffects {
             ROUTE_PARAMS.PAGE in oldParams
               ? parseInt(oldParams[ROUTE_PARAMS.PAGE])
               : 1
-          if (pageNumber === oldPage) {
+          if (pageNumber === oldPage && filters === null) {
             pageNumber = null
           }
         }
-        const filters =
-          JSON.stringify(oldFilters) === JSON.stringify(newFilters)
-            ? null
-            : newFilters
         return [sortBy, pageNumber, filters] as const
       }),
       mergeMap(([sortBy, pageNumber, filters]) => {

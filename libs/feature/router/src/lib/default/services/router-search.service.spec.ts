@@ -150,6 +150,11 @@ describe('RouterSearchService', () => {
         publisher: ['mel'],
       })
     })
+    it('removes the page from the params', () => {
+      expect(
+        (routerFacade.updateSearch as jest.Mock).mock.calls[0][0]
+      ).toHaveProperty('_page', undefined)
+    })
     describe('when setting a full text criteria', () => {
       beforeEach(() => {
         const state = {

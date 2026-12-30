@@ -365,6 +365,25 @@ describe('RouterEffects', () => {
         expect(effects.syncSearchState$).toBeObservable(expected)
       })
     })
+    describe('when the filters change but not the page number', () => {
+      beforeEach(() => {
+        routerFacade.searchParams$ = hot('-a----b', {
+          a: initialParams,
+          b: { ...initialParams, q: 'other' },
+        })
+        effects = TestBed.inject(fromEffects.RouterEffects)
+      })
+      it('dispatches the Paginate action again, as the filters reset the page', () => {
+        const expected = hot('-(abc)(de)', {
+          a: new SetFilters({ any: 'any' }, 'main'),
+          b: new SetSortBy(['desc', 'createDate'], 'main'),
+          c: new Paginate(2, 'main'),
+          d: new SetFilters({ any: 'other' }, 'main'),
+          e: new Paginate(2, 'main'),
+        })
+        expect(effects.syncSearchState$).toBeObservable(expected)
+      })
+    })
     describe('when only the sort param changes', () => {
       beforeEach(() => {
         routerFacade.searchParams$ = hot('-a----b----c', {
