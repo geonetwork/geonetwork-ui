@@ -51,8 +51,6 @@ import { RouterModule, TitleStrategy } from '@angular/router'
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { DATAHUB_ROUTER_PROVIDERS } from '@geonetwork-ui/apps/datahub/app.providers.ts'
 import { NoopTitleStrategy } from './noop-title-strategy.service'
-import { TranslateLoader } from '@ngx-translate/core'
-import { EmbeddedWithOverridesTranslateLoader } from '@geonetwork-ui/util/app-config/embedded-with-overrides-translate-loader'
 
 const CUSTOM_ELEMENTS: [
   new (...args) => BaseComponent | GnDatahubComponent,
@@ -120,11 +118,6 @@ const CUSTOM_ELEMENTS: [
       StoreDevtoolsModule.instrument({ connectInZone: true }),
       EffectsModule.forRoot()
     ),
-    // this replaces the loader of the StandaloneSearchModule, as gn-datahub uses an app config
-    {
-      provide: TranslateLoader,
-      useClass: EmbeddedWithOverridesTranslateLoader,
-    },
     {
       provide: PROXY_PATH,
       useFactory: standaloneConfigurationObject.proxyPathFactory,
