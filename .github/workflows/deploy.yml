@@ -1,21 +1,25 @@
 name: Deploy
-run-name: 🚀 Deploy to GitHub Pages for ${{ github.event_name == 'issue_comment' && 'PR' || '🌱' }} ${{github.event_name == 'issue_comment' && github.event.issue.number || github.ref_name}}
+run-name: 🚀 Deploy to GitHub Pages for ${{ github.event_name == 'issue_comment' && 'PR' || '🌱' }} ${{github.event_name == 'issue_comment' && github.event.issue.number || (github.event_name == 'push' && github.ref_name || 'stable')}}
 
 env:
   NODE_VERSION: 24
 
 # This workflow runs whenever the "deploy affected apps" checkbox is checked (for PR)
 # or on every push to main
+# The latest release is deployed to the "stable" directory when a release is published; this can also be done manually
 on:
   push:
     branches:
       - main
+  release:
+    types: [published]
+  workflow_dispatch:
   issue_comment:
     types:
       - edited
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,12 +29,21 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       shouldRun: ${{ github.event_name != 'issue_comment' || (contains(github.event.changes.body.from, '- [ ] 🚀 Build and deploy storybook and demo on GitHub Pages') && contains(github.event.comment.body, '- [x] 🚀 Build and deploy storybook and demo on GitHub Pages')) || '' }}
-      ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || '' }}
+      ref: ${{ github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_ref || steps.latest-release.outputs.tag || '' }}
 
     steps:
       - uses: xt0rted/pull-request-comment-branch@v1
         if: github.event_name == 'issue_comment'
         id: comment-branch
+
+      - name: Find the latest release
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        id: latest-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   gh-pages:
     needs: checks
@@ -38,7 +51,8 @@ jobs:
     name: Deploy docs, apps, Storybook to GitHub Pages
     runs-on: ubuntu-latest
     env:
-      BRANCH_NAME: ${{needs.checks.outputs.ref || 'main'}}
+      # this is also the name of the target directory
+      BRANCH_NAME: ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && 'stable' || needs.checks.outputs.ref || 'main' }}
 
     steps:
       - name: Dump GitHub event
