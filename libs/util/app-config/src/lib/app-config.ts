@@ -19,6 +19,7 @@ import {
   MapConfig,
   MetadataQualityConfig,
   SearchConfig,
+  StacConfig,
   ThemeConfig,
 } from './model'
 import {
@@ -66,6 +67,12 @@ let editorConfig: EditorConfig = null
 
 export function getOptionalEditorConfig(): EditorConfig | null {
   return editorConfig
+}
+
+let stacConfig: StacConfig | null = null
+
+export function getStacConfig(): StacConfig | null {
+  return stacConfig
 }
 
 let metadataQualityConfig: MetadataQualityConfig = null
@@ -372,6 +379,26 @@ function parseEditingSection(
       } as EditorConfig)
 }
 
+function parseStacSection(
+  parsed: Record<string, unknown>,
+  { warnings, errors }: ConfigIssues
+): StacConfig | null {
+  const section = parseConfigSection(
+    parsed,
+    'stac',
+    [],
+    ['item_url_template'],
+    warnings,
+    errors
+  )
+  if (!section) return null
+
+  const template = section.item_url_template
+  return {
+    ITEM_URL_TEMPLATE: typeof template === 'string' ? template : undefined,
+  }
+}
+
 const SECTION_PARSERS: {
   [name in ConfigSectionName]: (
     parsed: Record<string, unknown>,
@@ -384,6 +411,7 @@ const SECTION_PARSERS: {
   search: parseSearchSection,
   metadataQuality: parseMetadataQualitySection,
   editor: parseEditingSection,
+  stac: parseStacSection,
   translations: (parsed) =>
     parseTranslationsConfigSection(
       parsed,
@@ -436,6 +464,7 @@ ${issues.warnings.join('\n')}`)
       searchConfig = config.search ?? null
       metadataQualityConfig = config.metadataQuality ?? null
       editorConfig = config.editor ?? null
+      stacConfig = config.stac ?? null
       customTranslations = config.translations ?? {}
       appConfigLoaded = true
       return parsed
@@ -453,6 +482,7 @@ export function _reset() {
   searchConfig = null
   metadataQualityConfig = null
   editorConfig = null
+  stacConfig = null
   customTranslations = null
   appConfigLoaded = false
 }

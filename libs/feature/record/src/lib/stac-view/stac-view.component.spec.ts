@@ -4,7 +4,10 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing'
-import { StacViewComponent } from './stac-view.component'
+import {
+  STAC_ITEM_URL_TEMPLATE,
+  StacViewComponent,
+} from './stac-view.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import {
   DatasetTemporalExtent,
@@ -136,6 +139,11 @@ describe('StacViewComponent', () => {
     await TestBed.configureTestingModule({
       providers: [
         provideI18n(),
+        {
+          provide: STAC_ITEM_URL_TEMPLATE,
+          useValue:
+            'https://stac.example.org/item/${item_id}?collection=${collection}',
+        },
         MockProvider(DataService, {
           getItemsFromStacApi: jest
             .fn()
@@ -593,6 +601,40 @@ describe('StacViewComponent', () => {
     })
   })
 
+  it.each([null, 'javascript:${item_id}'])(
+    'displays items without links when the URL template is %p',
+    fakeAsync((template) => {
+      TestBed.overrideProvider(STAC_ITEM_URL_TEMPLATE, { useValue: template })
+      const dataService = TestBed.inject(DataService)
+      jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
+        ...mockStacDocument,
+        type: 'FeatureCollection',
+        features: [
+          {
+            ...mockStacDocument.features[0],
+            collection: 'collection',
+            type: 'Feature',
+            geometry: null,
+            links: [],
+            bbox: [1, 2, 3, 4],
+          },
+        ],
+      })
+
+      createTestComponent()
+      tick(500)
+      fixture.detectChanges()
+
+      const card = ngMocks.find('[data-test="stac-item-card"]').nativeElement
+      expect(card.hasAttribute('href')).toBe(false)
+      const map = ngMocks.findInstance(MockMapContainerComponent)
+      expect(map.context.layers[0]).toMatchObject({
+        id: 'stac-item-extents',
+        clickable: false,
+      })
+    })
+  )
+
   it('links cards and footprints to the same items and keeps the collection extent across hover and pagination', fakeAsync(() => {
     const open = jest.spyOn(window, 'open').mockImplementation(() => null)
     const dataService = TestBed.inject(DataService)
@@ -710,7 +752,7 @@ describe('StacViewComponent', () => {
     map.featuresClick.emit(baseLayer.data.features)
     expect(open).toHaveBeenCalledTimes(1)
     expect(open).toHaveBeenLastCalledWith(
-      'https://browser.stac.teledetection.fr/collections/first-collection/items/item1',
+      'https://stac.example.org/item/item1?collection=first-collection',
       '_blank',
       'noopener'
     )
@@ -719,15 +761,15 @@ describe('StacViewComponent', () => {
       'a[data-test="stac-item-card"]'
     )
     expect(firstCard.nativeElement.getAttribute('href')).toBe(
-      'https://browser.stac.teledetection.fr/collections/first-collection/items/item1'
+      'https://stac.example.org/item/item1?collection=first-collection'
     )
     expect(secondCard.nativeElement.getAttribute('href')).toBe(
-      'https://browser.stac.teledetection.fr/collections/second%20collection/items/item%2F2'
+      'https://stac.example.org/item/item%2F2?collection=second%20collection'
     )
     expect(secondCard.nativeElement.getAttribute('target')).toBe('_blank')
     expect(secondCard.nativeElement.getAttribute('rel')).toBe('noopener')
     expect(cardWithoutBbox.nativeElement.getAttribute('href')).toBe(
-      'https://browser.stac.teledetection.fr/collections/second%20collection/items/item-without-bbox'
+      'https://stac.example.org/item/item-without-bbox?collection=second%20collection'
     )
     secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseenter'))
     fixture.detectChanges()
@@ -755,7 +797,7 @@ describe('StacViewComponent', () => {
     map.featuresClick.emit(highlight.data.features)
     expect(open).toHaveBeenCalledTimes(2)
     expect(open).toHaveBeenLastCalledWith(
-      'https://browser.stac.teledetection.fr/collections/second%20collection/items/item%2F2',
+      'https://stac.example.org/item/item%2F2?collection=second%20collection',
       '_blank',
       'noopener'
     )

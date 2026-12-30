@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  InjectionToken,
   OnInit,
   ViewChild,
 } from '@angular/core'
@@ -62,12 +63,17 @@ import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { PreviousNextButtonsComponent } from '@geonetwork-ui/ui/layout'
 import { FetchError } from '@geonetwork-ui/data-fetcher'
 import { PopupAlertComponent } from '@geonetwork-ui/ui/widgets'
-import { bboxToGeometry, to2dBoundingBox } from '@geonetwork-ui/util/shared'
+import {
+  bboxToGeometry,
+  isHttpUrl,
+  to2dBoundingBox,
+} from '@geonetwork-ui/util/shared'
 
 const STAC_ITEMS_PER_PAGE = 12
 const DEBOUNCE_TIME_MS = 500
-const STAC_BROWSER_COLLECTIONS_URL =
-  'https://browser.stac.teledetection.fr/collections/'
+export const STAC_ITEM_URL_TEMPLATE = new InjectionToken<string>(
+  'STAC item URL template'
+)
 const ITEM_EXTENT_STYLE = {
   ...DEFAULT_SPATIAL_EXTENT_STYLE,
   'circle-radius': 4,
@@ -110,6 +116,9 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   private metadataViewFacade = inject(MdViewFacade)
   private mapUtils = inject(MapUtilsService)
   private translateService = inject(TranslateService)
+  private readonly itemUrlTemplate = inject(STAC_ITEM_URL_TEMPLATE, {
+    optional: true,
+  })
 
   @ViewChild('mapContainer') mapContainer: MapContainerComponent
 
@@ -188,10 +197,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
     map((page) =>
       (page?.document.features ?? []).map((item) => ({
         ...item,
-        stacItemUrl:
-          item.collection && item.id
-            ? `${STAC_BROWSER_COLLECTIONS_URL}${encodeURIComponent(item.collection)}/items/${encodeURIComponent(item.id)}`
-            : null,
+        stacItemUrl: this.getItemUrl(item),
       }))
     ),
     shareReplay({ bufferSize: 1, refCount: true })
@@ -228,12 +234,15 @@ export class StacViewComponent implements OnInit, AfterViewInit {
         })
       }
 
+      const features = [...footprints.values()]
       const layer: MapContextLayerGeojson = {
         type: 'geojson',
         id: 'stac-item-extents',
         label: 'Spatial extents',
-        data: { type: 'FeatureCollection', features: [...footprints.values()] },
-        clickable: true,
+        data: { type: 'FeatureCollection', features },
+        clickable: features.some(
+          (feature) => !!feature.properties?.stacItemUrl
+        ),
         style: ITEM_EXTENT_STYLE,
       }
       const layers = footprints.size ? [layer] : []
@@ -250,6 +259,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
               ...layer,
               id: 'stac-item-highlight',
               data: { type: 'FeatureCollection', features: [footprint] },
+              clickable: !!footprint.properties?.stacItemUrl,
               style: {
                 ...ITEM_EXTENT_STYLE,
                 'stroke-color': 'rgba(235, 12, 12, 0.86)',
@@ -334,13 +344,19 @@ export class StacViewComponent implements OnInit, AfterViewInit {
     this.hoveredItem$.next(item)
   }
 
+  private getItemUrl({ collection, id }: StacItem): string | null {
+    if (!this.itemUrlTemplate || !collection || !id) return null
+
+    const url = this.itemUrlTemplate
+      .replaceAll('${collection}', encodeURIComponent(collection))
+      .replaceAll('${item_id}', encodeURIComponent(id))
+    return isHttpUrl(url) ? url : null
+  }
+
   onFootprintClick(features: Feature[]) {
     for (const { properties } of features) {
       const url: unknown = properties?.stacItemUrl
-      if (
-        typeof url === 'string' &&
-        url.startsWith(STAC_BROWSER_COLLECTIONS_URL)
-      ) {
+      if (isHttpUrl(url)) {
         window.open(url, '_blank', 'noopener')
         return
       }

@@ -212,6 +212,14 @@ background_color = "#fdfbff"
 # Accepted values: "iso19139" (default) or "iso19115-3".
 # new_record_standard = "iso19115-3"
 
+### STAC SETTINGS
+
+[stac]
+# Optional URL template for opening an item from the results or its map footprint.
+# ${collection} and ${item_id} are replaced with the URL-encoded STAC identifiers.
+# If omitted, items are displayed without links to an external browser.
+item_url_template = 'https://browser.stac.teledetection.fr/collections/${collection}/items/${item_id}'
+
 ### MAP SETTINGS
 
 # The map section allows to customize how maps are configured.
