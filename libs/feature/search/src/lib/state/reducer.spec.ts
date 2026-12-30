@@ -174,6 +174,23 @@ describe('Search Reducer', () => {
     })
   })
 
+  describe('actions changing the results', () => {
+    it.each([
+      new fromActions.SetFilters({ any: 'abcd' }),
+      new fromActions.UpdateFilters({ any: 'abcd' }),
+      new fromActions.SetSearch({ filters: { any: 'abcd' }, currentPage: 2 }),
+      new fromActions.SetFavoritesOnly(true),
+      new fromActions.SetSpatialFilterEnabled(true),
+    ])('$type goes back to the first page', (action) => {
+      const onThirdPage = reducerSearch(
+        initialStateSearch,
+        new fromActions.Paginate(3)
+      )
+      const state = reducerSearch(onThirdPage, action)
+      expect(state.params.currentPage).toBe(0)
+    })
+  })
+
   describe('Set result layout action', () => {
     it('should set result layout', () => {
       const action = new fromActions.SetResultsLayout('CARD')

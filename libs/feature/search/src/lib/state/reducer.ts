@@ -116,6 +116,7 @@ export function reducerSearch(
         params: {
           ...state.params,
           filters: { ...action.payload },
+          currentPage: 0,
         },
       }
     }
@@ -128,6 +129,7 @@ export function reducerSearch(
             ...state.params.filters,
             ...action.payload,
           },
+          currentPage: 0,
         },
       }
     }
@@ -137,6 +139,7 @@ export function reducerSearch(
         ...state,
         params: {
           ...action.payload,
+          currentPage: 0,
         },
       }
     }
@@ -155,6 +158,7 @@ export function reducerSearch(
         params: {
           ...state.params,
           favoritesOnly: action.favoritesOnly,
+          currentPage: 0,
         },
       }
     }
@@ -334,6 +338,7 @@ export function reducerSearch(
         params: {
           ...state.params,
           useSpatialFilter: action.enabled,
+          currentPage: 0,
         },
       }
     }

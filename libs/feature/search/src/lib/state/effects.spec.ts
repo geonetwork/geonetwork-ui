@@ -123,32 +123,6 @@ describe('Effects', () => {
     expect(effects).toBeTruthy()
   })
 
-  describe('resetPagination$', () => {
-    it('resets pagination on filters change', () => {
-      actions$ = hot('-a-', { a: new SetFilters({ any: 'abcd', other: 'ef' }) })
-      const expected = hot('-b-', {
-        b: new Paginate(1),
-      })
-      expect(effects.resetPagination$).toBeObservable(expected)
-    })
-    it('resets pagination on filters update', () => {
-      actions$ = hot('-a-', { a: new UpdateFilters({ any: 'abcd' }) })
-      const expected = hot('-b-', {
-        b: new Paginate(1),
-      })
-      expect(effects.resetPagination$).toBeObservable(expected)
-    })
-    it('resets pagination on filters update', () => {
-      actions$ = hot('-a-', {
-        a: new SetSearch({ filters: { any: 'abcd' } } as any, 'main'),
-      })
-      const expected = hot('-b-', {
-        b: new Paginate(1, 'main'),
-      })
-      expect(effects.resetPagination$).toBeObservable(expected)
-    })
-  })
-
   describe('requestNewResults$', () => {
     let testScheduler: TestScheduler
     beforeEach(() => {

@@ -14,7 +14,6 @@ import {
   AddResults,
   ClearError,
   ClearResults,
-  Paginate,
   PAGINATE,
   PatchResultsAggregations,
   REQUEST_MORE_ON_AGGREGATION,
@@ -61,19 +60,6 @@ export class SearchEffects {
   filterGeometry$ = this.filterGeometry
     ? from(this.filterGeometry).pipe(shareReplay())
     : undefined
-
-  resetPagination$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SET_FILTERS,
-        UPDATE_FILTERS,
-        SET_SEARCH,
-        SET_FAVORITES_ONLY,
-        SET_SPATIAL_FILTER_ENABLED
-      ),
-      map((action: SearchActions) => new Paginate(1, action.id))
-    )
-  )
 
   private actionsWithNewResults$ = this.actions$.pipe(
     ofType(
