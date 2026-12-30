@@ -130,8 +130,6 @@ const CUSTOM_ELEMENTS: [
       provide: TitleStrategy,
       useClass: NoopTitleStrategy,
     },
-    // keep the overlays in the container of each web component: as inline
-    // popovers, they would inherit the font size of the element opening them
     { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
   ],
 })
