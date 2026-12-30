@@ -82,8 +82,6 @@ describe('home', () => {
   })
 })
 
-// not nested in 'home': its cy.visit('/') would let the anonymous app
-// overwrite the session cookie set by cy.login()
 describe('home: my favorites button', () => {
   beforeEach(() => {
     cy.login()
