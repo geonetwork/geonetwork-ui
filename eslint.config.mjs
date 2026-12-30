@@ -115,9 +115,8 @@ export default [
   },
 ]
 
-// The legacy `plugin:@nx/angular-template` config did not include the
-// template accessibility rules, which `flat/angular-template` now enables.
-// Keep them off for parity with the eslintrc setup; to be enabled separately.
+// FIXME: technical debt! The accessibility rules of the templates should be
+// enabled: fix the errors they report, then remove this block.
 const templateAccessibilityOff = {
   files: ['**/*.html'],
   rules: Object.fromEntries(
