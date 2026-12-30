@@ -1,5 +1,39 @@
 import 'cypress-real-events'
 
+const stacCollectionId = 'sentinel2-l2a-sen2cor'
+const stacCollectionUrl = new URL(
+  `/collections/${stacCollectionId}`,
+  'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr'
+)
+const stacItemDatetime = '2025-10-29T07:12:21.025Z'
+
+function hasFootprintStroke(
+  canvases: JQuery<HTMLCanvasElement>,
+  color: [number, number, number],
+  tolerance = 4
+) {
+  return canvases.toArray().some((canvas) => {
+    const context = canvas.getContext('2d')
+    if (!context || !canvas.width || !canvas.height) return false
+
+    // The test footprints cross the horizontal centerline of the map.
+    const { data } = context.getImageData(
+      0,
+      Math.floor(canvas.height / 2),
+      canvas.width,
+      1
+    )
+    for (let offset = 0; offset < data.length; offset += 4) {
+      const matchesStroke = color.every(
+        (channel, index) =>
+          Math.abs(data[offset + index] - channel) <= tolerance
+      )
+      if (matchesStroke && data[offset + 3] >= 200) return true
+    }
+    return false
+  })
+}
+
 beforeEach(() => {
   // TMS stubs
   cy.intercept(
@@ -88,7 +122,21 @@ beforeEach(() => {
     }
   )
 
-  //STAC stubs
+  // STAC stubs
+  cy.intercept('GET', stacCollectionUrl.href, {
+    body: {
+      type: 'Collection',
+      stac_version: '1.1.0',
+      id: stacCollectionId,
+      description: 'Sentinel-2 test collection',
+      license: 'proprietary',
+      extent: {
+        spatial: { bbox: [[-66, -10, 28, 43]] },
+        temporal: { interval: [['2016-01-02T10:54:42.030Z', stacItemDatetime]] },
+      },
+      links: [],
+    },
+  })
   cy.intercept(
     'GET',
     'https://stacapi-cdos.apps.okd.crocc.meso.umontpellier.fr/collections/sentinel2-l2a-sen2cor/items?limit=12&datetime=2016-01-02T10%3A54%3A42.030Z%2F2025-10-29T07%3A12%3A21.025Z',
@@ -356,7 +404,7 @@ describe('Preview section', () => {
     const noDateDate = '2025-11-12T07:31:51.024000Z'
 
     // Visit a dataset with STAC links and temporal extents
-    cy.visit('/dataset/sentinel2-l2a-sen2cor')
+    cy.visit(`/dataset/${stacCollectionId}`)
 
     // aliases
     cy.get('datahub-record-metadata')
@@ -494,6 +542,164 @@ describe('Preview section', () => {
     // it should display items corresponding to no new date range filter
     cy.get('@firstItemId').should('have.text', noDateId)
     cy.get('@firstItemDate').should('have.text', noDateDate)
+  })
+
+  it('draws STAC footprints and links items to the configured browser', () => {
+    const itemId = 'scene 01+preview'
+    const itemUrl =
+      'https://stac-browser.example.test/collections/sentinel2-l2a-sen2cor/items/scene%2001%2Bpreview'
+    const collectionStroke: [number, number, number] = [22, 128, 249]
+    const highlightStroke: [number, number, number] = [235, 12, 12]
+    const geojsonUrl = 'https://data.example.test/stac-preview.geojson'
+
+    cy.intercept('GET', '/assets/configuration/default.toml', {
+      fixture: 'config-with-stac-item-url.toml',
+    })
+
+    // Give the STAC record a data source so both preview tabs are available.
+    cy.intercept(
+      'POST',
+      '/geonetwork/srv/api/search/records/_search?bucket=bucket&relatedType=fcats&relatedType=hassources&relatedType=siblings&relatedType=associated',
+      (request) => {
+        request.continue((response) => {
+          for (const { _source } of response.body.hits.hits) {
+            if (_source.uuid !== stacCollectionId) continue
+            _source.link.push({
+              name: 'Preview data',
+              protocol: 'WWW:DOWNLOAD:application/geo+json',
+              url: geojsonUrl,
+            })
+          }
+        })
+      }
+    )
+    cy.intercept('GET', geojsonUrl, {
+      body: {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [-86, -16],
+                [48, 51],
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    cy.intercept(
+      {
+        method: 'GET',
+        hostname: stacCollectionUrl.hostname,
+        pathname: `${stacCollectionUrl.pathname}/items`,
+        query: { limit: '1' },
+      },
+      {
+        body: {
+          type: 'FeatureCollection',
+          links: [{ rel: 'parent', href: stacCollectionUrl.pathname }],
+          features: [],
+        },
+      }
+    ).as('stacCollectionProbe')
+    cy.intercept(
+      {
+        method: 'GET',
+        hostname: stacCollectionUrl.hostname,
+        pathname: `${stacCollectionUrl.pathname}/items`,
+        query: { limit: '12' },
+      },
+      {
+        body: {
+          type: 'FeatureCollection',
+          links: [{ rel: 'parent', href: stacCollectionUrl.href }],
+          features: [
+            {
+              type: 'Feature',
+              stac_version: '1.1.0',
+              id: itemId,
+              collection: stacCollectionId,
+              bbox: [-25, 10, -10, 30],
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [-25, 10],
+                    [-10, 10],
+                    [-10, 30],
+                    [-25, 30],
+                    [-25, 10],
+                  ],
+                ],
+              },
+              properties: { datetime: stacItemDatetime },
+              assets: {},
+              links: [],
+            },
+          ],
+        },
+      }
+    )
+    cy.visit(`/dataset/${stacCollectionId}`, {
+      onBeforeLoad(window) {
+        cy.stub(window, 'open').as('openStacItem')
+      },
+    })
+    cy.get('#preview').contains('[role="tab"]', /^Map$/).click()
+    cy.wait('@stacCollectionProbe')
+    cy.get('#preview gn-ui-map-view gn-ui-map-container')
+      .find('canvas')
+      .should((canvases) => {
+        expect(hasFootprintStroke(canvases, collectionStroke), 'collection').to.be
+          .true
+      })
+
+    cy.get('#preview')
+      .contains('[role="tab"]', /^STAC$/)
+      .click()
+    cy.get('[data-cy="stac-item-card"]')
+      .as('stacItemCard')
+      .should('be.visible')
+      .and('contain.text', itemId)
+      .and(($card) => {
+        expect($card).to.have.attr('href', itemUrl)
+        expect($card).to.have.attr('target', '_blank')
+        expect($card).to.have.attr('rel', 'noopener')
+      })
+
+    cy.get('#preview gn-ui-stac-view gn-ui-map-container')
+      .should('be.visible')
+      .as('stacMap')
+    cy.get('@stacMap').find('canvas').should((canvases) => {
+      expect(hasFootprintStroke(canvases, collectionStroke), 'collection').to.be
+        .true
+      expect(hasFootprintStroke(canvases, [253, 100, 18]), 'item').to.equal(true)
+    })
+
+    // Allow for the translucent highlight being composited over the item stroke.
+    cy.get('@stacItemCard').trigger('mouseenter')
+    cy.get('@stacMap').find('canvas').should((canvases) => {
+      expect(hasFootprintStroke(canvases, highlightStroke, 18), 'highlight').to
+        .equal(true)
+    })
+    cy.get('@stacItemCard').trigger('mouseleave')
+    cy.get('@stacMap').find('canvas').should((canvases) => {
+      expect(hasFootprintStroke(canvases, highlightStroke, 18), 'highlight').to
+        .equal(false)
+    })
+
+    cy.get('@stacMap').find('.ol-viewport').realClick()
+    cy.get('@openStacItem').should(
+      'have.been.calledOnceWithExactly',
+      itemUrl,
+      '_blank',
+      'noopener'
+    )
   })
 
   // skip for now as modifying dump on my side breaks all tests on GN 4.2.2
