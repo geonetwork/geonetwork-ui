@@ -15,7 +15,7 @@
           "browser": ""
         },
         "index": "apps/search/src/index.html",
-        "polyfills": ["zone.js", "document-register-element"],
+        "polyfills": ["zone.js"],
         "tsConfig": "apps/search/tsconfig.app.json",
         "assets": ["apps/search/src/favicon.ico", "apps/search/src/assets"],
         "styles": ["apps/search/src/styles.css", "node_modules/ol/ol.css"],

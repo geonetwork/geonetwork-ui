@@ -56,7 +56,6 @@
     "chart.js": "~4.6.2",
     "chroma-js": "~3.3.0",
     "date-fns": "4.4.0",
-    "document-register-element": "~1.14.10",
     "duration-relativetimeformat": "~2.0.4",
     "embla-carousel": "~8.6.0",
     "flag-icons": "~7.5.0",
