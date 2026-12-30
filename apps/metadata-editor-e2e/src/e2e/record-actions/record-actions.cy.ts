@@ -16,11 +16,6 @@ function waitForResults() {
     .should('have.length.above', 1)
 }
 
-function createRecord() {
-  waitForResults()
-  cy.get('[data-cy="create-record"]').click()
-}
-
 const createdRecordUuids: string[] = []
 
 function deleteOpenRecordAfterTest() {
@@ -45,7 +40,7 @@ describe('record-actions', () => {
     const recordId = `TEST_RECORD_${Date.now()}`
     it('should delete the record, delete its associated draft and refresh the interface', () => {
       // Create a record, make it draft
-      createRecord()
+      cy.get('[data-cy="create-record"]').click()
       deleteOpenRecordAfterTest()
       cy.get('gn-ui-form-field[ng-reflect-model=abstract] textarea')
         .as('abstractField')
@@ -111,7 +106,7 @@ describe('record-actions', () => {
   describe('create', () => {
     beforeEach(() => {
       // create a record
-      createRecord()
+      cy.get('[data-cy="create-record"]').click()
       deleteOpenRecordAfterTest()
     })
 
@@ -177,7 +172,7 @@ describe('record-actions', () => {
 
   it('undo action', () => {
     // create a record
-    createRecord()
+    cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
 
     // should restore the record and refresh the interface
@@ -434,7 +429,7 @@ describe('record-actions', () => {
 
   it('new record default language should follow configuration', () => {
     // with no editor config (default to English)
-    createRecord()
+    cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishDefault')
     cy.get('md-editor-publish-button').click()
@@ -447,7 +442,7 @@ describe('record-actions', () => {
       fixture: 'config-with-french-default-language.toml',
     })
     cy.visit('/catalog/search')
-    createRecord()
+    cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
     cy.intercept({ method: 'PUT', pathname: '**/records' }).as('publishFrench')
     cy.get('md-editor-publish-button').click()
@@ -464,7 +459,7 @@ describe('record-actions', () => {
         .find('[data-test=expandable-cell]')
         .eq(column)
     // with no editor config (defaults to iso19139; body contains gmd root element)
-    createRecord()
+    cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
     cy.get('[data-test=pageSelectorButtons] gn-ui-button').eq(1).click()
     cy.get('gn-ui-form-field-online-resources').should('exist')
@@ -480,7 +475,7 @@ describe('record-actions', () => {
       fixture: 'config-with-iso19115-3-standard.toml',
     })
     cy.visit('/catalog/search')
-    createRecord()
+    cy.get('[data-cy="create-record"]').click()
     deleteOpenRecordAfterTest()
 
     // the feature catalog can be edited right away

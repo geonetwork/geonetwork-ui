@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import {
-  FieldsService,
-  SearchFacade,
-  SearchService,
-} from '@geonetwork-ui/feature/search'
+import { RouterFacade } from '@geonetwork-ui/feature/router'
+import { FieldsService, SearchFacade } from '@geonetwork-ui/feature/search'
 import { ChangeDetectionStrategy } from '@angular/core'
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs'
 import { barbieUserFixture } from '@geonetwork-ui/common/fixtures'
@@ -35,7 +32,6 @@ describe('AllRecordsComponent', () => {
   let searchFacade: SearchFacade
   let platformService: PlatformServiceInterface
   let fieldsService: FieldsService
-  let searchService: SearchService
 
   beforeEach(() => {
     return MockBuilder(AllRecordsComponent)
@@ -53,7 +49,7 @@ describe('AllRecordsComponent', () => {
           PlatformServiceInterface,
           EditorRouterService,
           ActivatedRoute,
-          SearchService
+          RouterFacade
         ),
       ],
     }).overrideComponent(AllRecordsComponent, {
@@ -69,6 +65,13 @@ describe('AllRecordsComponent', () => {
       'get'
     ).mockReturnValue(searchFilters)
 
+    MockInstance(
+      RouterFacade,
+      'searchParams$',
+      jest.fn(),
+      'get'
+    ).mockReturnValue(of({ q: ['hello world'], _page: '2' }))
+
     MockInstance(ActivatedRoute, 'snapshot', jest.fn(), 'get').mockReturnValue({
       paramMap: new Map([['paramId', 'paramValue']]),
       queryParams: new Map([['paramId', 'paramValue']]),
@@ -78,7 +81,6 @@ describe('AllRecordsComponent', () => {
 
     router = TestBed.inject(Router)
     searchFacade = TestBed.inject(SearchFacade)
-    searchService = TestBed.inject(SearchService)
     platformService = TestBed.inject(PlatformServiceInterface)
     fieldsService = TestBed.inject(FieldsService)
 
@@ -100,13 +102,12 @@ describe('AllRecordsComponent', () => {
     )
 
     searchFacade.resetSearch = jest.fn(() => this)
-    searchFacade.updateFilters = jest.fn(() => this)
+    searchFacade.updateFilters = jest.fn(() => searchFacade)
+    searchFacade.paginate = jest.fn(() => searchFacade)
     searchFacade.setFilters = jest.fn(() => this)
     searchFacade.setSortBy = jest.fn(() => this)
     searchFacade.setPageSize = jest.fn(() => this)
     searchFacade.setConfigRequestFields = jest.fn(() => this)
-
-    searchService.setFilters = jest.fn(() => this)
 
     component = fixture.componentInstance
 
@@ -124,6 +125,13 @@ describe('AllRecordsComponent', () => {
     })
   })
 
+  it('takes the text and the page of the URL', () => {
+    expect(searchFacade.updateFilters).toHaveBeenCalledWith({
+      any: 'hello world',
+    })
+    expect(searchFacade.paginate).toHaveBeenCalledWith(2)
+  })
+
   describe('when updating the search filters', () => {
     beforeEach(() => {
       searchFilters.next({ any: 'new search', owner: { 1: true } })
@@ -132,11 +140,6 @@ describe('AllRecordsComponent', () => {
     it('updates the search text', async () => {
       const searchText = await firstValueFrom(component.searchText$)
       expect(searchText).toBe('new search')
-    })
-    it('resets the owner filter', () => {
-      expect(searchService.setFilters).toHaveBeenCalledWith({
-        any: 'new search',
-      })
     })
   })
 
@@ -147,9 +150,6 @@ describe('AllRecordsComponent', () => {
 
     it('resets the search filters', () => {
       expect(searchFacade.updateFilters).toHaveBeenCalledWith({ any: '' })
-    })
-    it('unsubscribes from component subscription', () => {
-      expect(component.subscription.closed).toBe(true)
     })
   })
 

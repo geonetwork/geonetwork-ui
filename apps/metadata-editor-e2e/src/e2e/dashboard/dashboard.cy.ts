@@ -32,6 +32,12 @@ describe('dashboard (landing page)', () => {
     cy.visit('/')
   })
 
+  function checkCurrentPage(page: number) {
+    cy.get(`gn-ui-pagination-buttons div[data-test="page-${page}"]`).should(
+      'exist'
+    )
+  }
+
   it('home page', () => {
     // it redirects to search
     cy.url().should('include', '/catalog/search')
@@ -74,16 +80,21 @@ describe('dashboard (landing page)', () => {
       .as('pageOneFirstRecord')
 
     // go to page 2 (url): first record is different!
-    // FIXME: this test passes but it's a false positive: the page parameter is actually not taken correctly into account!
-    // cy.visit('/catalog/search?_page=2')
-    // cy.then(function () {
-    //   cy.get('gn-ui-results-table')
-    //     .find('.table-row-cell')
-    //     .eq(1)
-    //     .invoke('text')
-    //     .invoke('trim')
-    //     .should('not.equal', this.pageOneFirstRecord)
-    // })
+    cy.visit('/catalog/search?_page=2')
+    cy.get('gn-ui-results-table')
+      .find('[data-cy="resultItemTitle"]')
+      .should('exist')
+    cy.url().should('include', '_page=2')
+    checkCurrentPage(2)
+    cy.then(function () {
+      cy.get('gn-ui-results-table')
+        .find('.table-row-cell')
+        .eq(1)
+        .invoke('text')
+        .invoke('trim')
+        .should('not.equal', this.pageOneFirstRecord)
+    })
+    cy.visit('/')
 
     // go to page 2 (click)
     cy.get('gn-ui-pagination-buttons').find('[data-test="page-2"]').click()
@@ -260,6 +271,41 @@ describe('dashboard (landing page)', () => {
         .invoke('text')
         .should('not.eq', this.firstRecordTitle)
     })
+  })
+
+  it('page of the list', () => {
+    const recordOfPageTwo =
+      '[data-cy-title="Leitungskataster Fernwärme AEW Energie AG"] [data-cy="resultItemTitle"]'
+
+    // it should stay on page 2 when coming back from a record
+    cy.visit(
+      '/catalog/search?_sort=resourceTitleObject.default.keyword&_page=2'
+    )
+    cy.get('gn-ui-results-table').find(recordOfPageTwo).click()
+    cy.url().should('include', '/edit/')
+    cy.go('back')
+    cy.get('gn-ui-results-table').find(recordOfPageTwo).should('exist')
+    cy.url().should('include', '_page=2')
+    checkCurrentPage(2)
+
+    // it should go back to page 1 when the search changes
+    cy.get('gn-ui-fuzzy-search gn-ui-autocomplete').type('de{enter}')
+    cy.url().should('include', 'q=de').and('not.include', '_page')
+    checkCurrentPage(1)
+
+    // it should go to page 2 of the new search
+    cy.get('gn-ui-pagination-buttons').find('[data-test="page-2"]').click()
+    cy.url().should('include', 'q=de').and('include', '_page=2')
+    checkCurrentPage(2)
+
+    // it should open the same page of the same search from the URL
+    cy.reload()
+    cy.get('gn-ui-results-table')
+      .find('[data-cy="resultItemTitle"]')
+      .should('exist')
+    cy.url().should('include', 'q=de').and('include', '_page=2')
+    checkCurrentPage(2)
+    cy.get('gn-ui-autocomplete input').should('have.value', 'de')
   })
 
   it('search', () => {
