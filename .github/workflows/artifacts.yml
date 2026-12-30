@@ -45,6 +45,8 @@ jobs:
     if: github.event_name != 'issue_comment' || needs.checks.outputs.shouldRun
     name: Build and upload docker images and archives
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # so it can add the archives to the release
 
     steps:
       - name: Checkout
