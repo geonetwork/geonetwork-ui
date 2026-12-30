@@ -83,10 +83,7 @@ describe('Multilingual panel', () => {
 
   it('Switching default language', () => {
     const multilingualRecord = '8698bf0b-fceb-4f0f-989b-111e7c4af0a4'
-    const multilingualRecordTitle = 'alpenkonvention'
-    cy.editor_createRecordCopy(multilingualRecord, multilingualRecordTitle).as(
-      'recordUuid'
-    )
+    cy.editor_createRecordCopy(multilingualRecord).as('recordUuid')
 
     cy.login('admin', 'admin', false)
     cy.get<string>('@recordUuid').then((recordUuid) =>

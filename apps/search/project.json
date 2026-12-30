@@ -55,6 +55,8 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
       "configurations": {
         "production": {
           "buildTarget": "search:build:production"
@@ -64,25 +66,8 @@
           "buildTarget": "search:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "continuous": true
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/search/src/**/*.ts",
-          "apps/search/src/**/*.html"
-        ]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/search"],
-      "options": {
-        "jestConfig": "apps/search/jest.config.ts",
-        "tsConfig": "apps/search/tsconfig.spec.json"
+      "readyWhen": {
+        "signal": true
       }
     }
   }

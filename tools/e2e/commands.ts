@@ -27,9 +27,9 @@ declare global {
       clearFavorites(): void
       clearRecordDrafts(): void
       deleteRecord(uuid: string): void
+      deleteRecordCopies(uuid: string): void
       editor_createRecordCopy(
         uuidToCopy?: string,
-        titleToCopy?: string,
         username?: string,
         password?: string
       ): Chainable<string | number | string[]>
@@ -265,39 +265,50 @@ Cypress.Commands.add('deleteRecord', (uuid: string) => {
     })
 })
 
+function searchRecords(query: object) {
+  return cy
+    .getCookie('XSRF-TOKEN')
+    .its('value')
+    .then((token) =>
+      cy.request({
+        url: '/geonetwork/srv/api/search/records/_search',
+        method: 'POST',
+        headers: { accept: 'application/json', 'X-XSRF-TOKEN': token },
+        body: { _source: ['uuid', 'resourceTitleObject.default'], query },
+      })
+    )
+    .then((response) => response.body.hits.hits.map((hit) => hit._source))
+}
+
+// the copies are named after the original: "Copy of record <title> …"
+Cypress.Commands.add('deleteRecordCopies', (uuid: string) => {
+  searchRecords({ term: { uuid } }).then((records) => {
+    expect(records, `record ${uuid}`).to.have.length(1)
+    const title = records[0].resourceTitleObject.default
+    searchRecords({
+      prefix: {
+        'resourceTitleObject.default.keyword': `Copy of record ${title}`,
+      },
+    }).then((copies) => copies.forEach((copy) => cy.deleteRecord(copy.uuid)))
+  })
+})
+
 Cypress.Commands.add(
   'editor_createRecordCopy',
-  (uuidToCopy, titleToCopy, username, password) => {
+  (uuidToCopy, username, password) => {
     cy.login(username ?? 'admin', password ?? 'admin', false)
     cy.viewport(1920, 2400)
 
     cy.clearRecordDrafts()
 
-    const recordTitle = titleToCopy ?? 'station épuration'
     const recordUuid = uuidToCopy ?? '011963da-afc0-494c-a2cc-5cbd59e122e4'
 
     // Clear any existing copy of the test record
-    cy.visit('/catalog/search')
-    cy.get('gn-ui-fuzzy-search input').type(
-      //`{selectall}{del}${recordTitle}{enter}`
-      `{selectall}{del}{enter}${recordTitle}{enter}` // FIXME: we should not need to press "enter" before typing something to search! there is a debounce problem here
-    )
-    cy.get('[data-cy="table-row"]')
-      .should('have.length.lt', 10) // making sure the records were updated
-      .then((rows$) => {
-        if (rows$.length === 1) {
-          return
-        }
-        // there is a copy: delete it
-        cy.get('[data-test="record-menu-button"]').eq(1).click()
-        cy.get('[data-test="record-menu-delete-button"]').click()
-        cy.get('[data-cy="confirm-button"]').click()
-        cy.log('An existing copy of the test record was found and deleted.')
-      })
+    cy.deleteRecordCopies(recordUuid)
 
     // Duplicate the Stations d'épuration record
     cy.visit(`/duplicate/${recordUuid}`)
-    cy.url().should('include', '/edit/')
+    cy.url({ timeout: 10000 }).should('include', '/edit/')
     return cy.editor_readFormUniqueIdentifier()
   }
 )

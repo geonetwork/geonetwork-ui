@@ -1,4 +1,4 @@
-import { lastValueFrom, of } from 'rxjs'
+import { lastValueFrom, NEVER, of } from 'rxjs'
 import {
   AbstractSearchField,
   AvailableServicesField,
@@ -1140,6 +1140,12 @@ describe('search fields implementations', () => {
             'Office fédéral de la communication OFCOM': true,
           },
         })
+      })
+      it('does not wait for the organizations when no value is given', () => {
+        TestBed.inject(OrganizationsServiceInterface).organisations$ = NEVER
+        let emitted
+        searchField.getFiltersForValues([]).subscribe((f) => (emitted = f))
+        expect(emitted).toEqual({ orgs: {} })
       })
     })
     describe('#getValuesForFilter', () => {

@@ -1,8 +1,9 @@
 import { EditableLabelDirective } from './editable-label.directive'
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<span
     [gnUiEditableLabel]="label"
     (editableLabelChanged)="handleEditableLabelChanged($event)"

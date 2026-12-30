@@ -208,9 +208,10 @@ describe('dashboard (landing page)', () => {
 
     // it should display the right info for published records
     cy.get('md-editor-dashboard-menu').find('a').eq(1).click()
-    cy.get('gn-ui-results-table')
-      .find('[data-cy="table-row"]')
-      .eq(1)
+    // sort by title, as the default order depends on the indexing
+    cy.get('md-editor-my-records').find('.table-header-cell').eq(1).click()
+    cy.get('md-editor-my-records')
+      .find('[data-cy-title="Accroches vélos MEL"]')
       .as('record')
     cy.get('@record')
       .children('div')

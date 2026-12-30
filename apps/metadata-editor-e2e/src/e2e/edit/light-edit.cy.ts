@@ -4,7 +4,6 @@ describe('light edit page', () => {
   beforeEach(() => {
     cy.editor_createRecordCopy(
       '7eb795c2-d612-4b5e-b15e-d985b0f4e697', // reuse record
-      'ongulés', // one result search term
       'johndoe',
       'p4ssworD_'
     ).then((uuid) => {

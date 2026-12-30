@@ -13,7 +13,7 @@ export const FIGURE_OPERATION_DELIMITER = '|'
 })
 export class FigureService {
   private operations: FigureOperationsModel = {
-    sum: (data) => data.reduce((sum, value) => (sum += value), 0),
+    sum: (data) => data.reduce((sum, value) => sum + value, 0),
     average: (data) => this.operations.sum(data) / data.length,
   }
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ExpandableCellDirective } from './expandable-cell.directive'
@@ -15,6 +15,7 @@ import { ExpandableCellsComponent } from './expandable-cells.component'
       <div data-test="values-content"></div>
     </ng-template>
   </gn-ui-expandable-cells>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 class HostComponent {
   preview = ''

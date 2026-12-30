@@ -183,14 +183,14 @@ You can test a specific lib or app or file with
 
 ```shell script
 nx test (lib_name)
-nx test --test-match=/data/dev/gn/ui/libs/common/src/lib/services/bootstrap.service.spec.ts
+nx test (lib_name) --testPathPatterns=bootstrap.service.spec.ts
 ```
 
 Run `npm test` to execute the unit tests affected by a change.
 
 ### Running end-to-end tests
 
-Run `nx e2e my-app` to execute the end-to-end tests via [Cypress](https://www.cypress.io).
+Run `nx e2e my-app-e2e` to execute the end-to-end tests via [Cypress](https://www.cypress.io), or `nx open-cypress my-app-e2e` to choose them in its interface.
 
 Run `nx affected:e2e` to execute the end-to-end tests affected by a change.
 

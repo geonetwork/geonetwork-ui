@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Claude Code, and any tool that 
 
 ## Overview
 
-GeoNetwork-UI is an Nx monorepo of Angular applications and Web Components that provide a modern UI on top of a GeoNetwork 4 catalog backend. It is built on Angular 21, NgRx, RxJS, Tailwind, and OpenLayers.
+GeoNetwork-UI is an Nx monorepo of Angular applications and Web Components that provide a modern UI on top of a GeoNetwork 4 catalog backend. It is built on Angular 22, NgRx, RxJS, Tailwind, and OpenLayers.
 
 Node version is pinned in `.nvmrc` (currently 24); `engines` requires Node >= 24.
 
@@ -22,11 +22,11 @@ npx nx build <app>                   # build one app (always a production build)
 npm run lint                         # lint affected   | npm run lint:all
 npm run test                         # test affected (Jest) | npm run test:all
 npx nx test <project>                # test a single lib/app, e.g. npx nx test feature-search
-npx nx test <project> --test-file=path/to/file.spec.ts   # single spec file
+npx nx test <project> --testPathPatterns=file.spec.ts   # single spec file (args go to the Jest CLI)
 npx nx test <project> -t "describe or it name"           # single test by name
 
-npx nx e2e <app> --watch             # Cypress e2e with UI (requires support-services running)
-npx nx e2e <app>                     # Cypress e2e headless
+npx nx open-cypress <app>-e2e        # Cypress e2e with UI (requires support-services running)
+npx nx e2e <app>-e2e                 # Cypress e2e headless
 
 npm run format:write                 # Prettier — RUN BEFORE COMMITTING (format:check to verify)
 npm run storybook                    # Storybook for the `demo` project
