@@ -18,8 +18,9 @@ import { FetchError } from '@geonetwork-ui/data-fetcher'
 import { MockBuilder, MockProvider, ngMocks } from 'ng-mocks'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { Extent } from '@geospatial-sdk/core/dist/model'
-import { Component, Input } from '@angular/core'
+import { Component, Input, output } from '@angular/core'
 import { MapContext } from '@geospatial-sdk/core'
+import type { Feature, FeatureCollection } from 'geojson'
 import { MapContainerComponent } from '@geonetwork-ui/ui/map'
 import { Collection } from 'ol'
 import { Interaction } from 'ol/interaction.js'
@@ -55,6 +56,7 @@ class InteractionsMock extends Collection<Interaction> {}
 })
 export class MockMapContainerComponent {
   @Input() context: MapContext
+  readonly featuresClick = output<Feature[]>()
   openlayersMap = Promise.resolve(new OpenLayersMapMock())
 }
 
@@ -162,6 +164,7 @@ describe('StacViewComponent', () => {
     fixture = null
 
     jest.clearAllMocks()
+    jest.restoreAllMocks()
   })
 
   it('should create', () => {
@@ -590,7 +593,8 @@ describe('StacViewComponent', () => {
     })
   })
 
-  it('displays item footprints and keeps the collection extent across hover and pagination', fakeAsync(() => {
+  it('links cards and footprints to the same items and keeps the collection extent across hover and pagination', fakeAsync(() => {
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null)
     const dataService = TestBed.inject(DataService)
     jest
       .mocked(dataService.getStacCollectionExtent)
@@ -643,7 +647,9 @@ describe('StacViewComponent', () => {
 
     const map = ngMocks.findInstance(MockMapContainerComponent)
     const initialView = map.context.view
-    const [collectionLayer, baseLayer] = map.context.layers
+    const [collectionLayer, baseLayer] = map.context.layers as {
+      data: FeatureCollection
+    }[]
     expect(collectionLayer).toEqual(
       expect.objectContaining({
         id: 'stac-collection-extent',
@@ -661,6 +667,7 @@ describe('StacViewComponent', () => {
       collectionLayer,
       expect.objectContaining({
         type: 'geojson',
+        clickable: true,
         data: {
           type: 'FeatureCollection',
           features: [
@@ -697,7 +704,31 @@ describe('StacViewComponent', () => {
       }),
     ])
 
-    const [, secondCard] = ngMocks.findAll('[data-test="stac-item-card"]')
+    map.featuresClick.emit(collectionLayer.data.features)
+    expect(open).not.toHaveBeenCalled()
+
+    map.featuresClick.emit(baseLayer.data.features)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(open).toHaveBeenLastCalledWith(
+      'https://browser.stac.teledetection.fr/collections/first-collection/items/item1',
+      '_blank',
+      'noopener'
+    )
+
+    const [firstCard, secondCard, cardWithoutBbox] = ngMocks.findAll(
+      'a[data-test="stac-item-card"]'
+    )
+    expect(firstCard.nativeElement.getAttribute('href')).toBe(
+      'https://browser.stac.teledetection.fr/collections/first-collection/items/item1'
+    )
+    expect(secondCard.nativeElement.getAttribute('href')).toBe(
+      'https://browser.stac.teledetection.fr/collections/second%20collection/items/item%2F2'
+    )
+    expect(secondCard.nativeElement.getAttribute('target')).toBe('_blank')
+    expect(secondCard.nativeElement.getAttribute('rel')).toBe('noopener')
+    expect(cardWithoutBbox.nativeElement.getAttribute('href')).toBe(
+      'https://browser.stac.teledetection.fr/collections/second%20collection/items/item-without-bbox'
+    )
     secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseenter'))
     fixture.detectChanges()
 
@@ -705,6 +736,7 @@ describe('StacViewComponent', () => {
       collectionLayer,
       baseLayer,
       expect.objectContaining({
+        clickable: true,
         style: expect.objectContaining({
           'stroke-color': 'rgba(235, 12, 12, 0.86)',
         }),
@@ -718,6 +750,15 @@ describe('StacViewComponent', () => {
     ])
     expect(map.context.layers[1]).toBe(baseLayer)
     expect(map.context.view).toBe(initialView)
+
+    const highlight = map.context.layers[2] as { data: FeatureCollection }
+    map.featuresClick.emit(highlight.data.features)
+    expect(open).toHaveBeenCalledTimes(2)
+    expect(open).toHaveBeenLastCalledWith(
+      'https://browser.stac.teledetection.fr/collections/second%20collection/items/item%2F2',
+      '_blank',
+      'noopener'
+    )
 
     secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseleave'))
     fixture.detectChanges()

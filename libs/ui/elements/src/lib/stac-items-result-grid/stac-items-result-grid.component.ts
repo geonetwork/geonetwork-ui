@@ -15,6 +15,6 @@ import { StacItem } from '@camptocamp/ogc-client'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StacItemsResultGridComponent {
-  @Input() items: StacItem[] = []
+  @Input() items: (StacItem & { stacItemUrl?: string | null })[] = []
   readonly itemHover = output<StacItem | null>()
 }

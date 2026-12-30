@@ -1,18 +1,21 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[10px]">
   @for (item of items; track item) {
     <div>
-      <div
+      <a
         data-cy="stac-item-card"
         data-test="stac-item-card"
+        [attr.href]="item.stacItemUrl ?? null"
+        [attr.target]="item.stacItemUrl ? '_blank' : null"
+        [attr.rel]="item.stacItemUrl ? 'noopener' : null"
+        class="h-[173px] flex flex-col justify-between gap-4 bg-white rounded-lg border border-gray-300 px-5 py-3 mx-auto hover:shadow-md"
         (mouseenter)="itemHover.emit(item)"
         (mouseleave)="itemHover.emit(null)"
-        class="h-[173px] flex flex-col justify-between gap-4 bg-white rounded-lg border border-gray-300 px-5 py-3 mx-auto"
       >
         <h2 class="text-xl text-black line-clamp-4 break-words">
           {{ item.id }}
         </h2>
         <p class="truncate">{{ item.properties.datetime }}</p>
-      </div>
+      </a>
     </div>
   }
 </div>

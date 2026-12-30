@@ -66,6 +66,8 @@ import { bboxToGeometry, to2dBoundingBox } from '@geonetwork-ui/util/shared'
 
 const STAC_ITEMS_PER_PAGE = 12
 const DEBOUNCE_TIME_MS = 500
+const STAC_BROWSER_COLLECTIONS_URL =
+  'https://browser.stac.teledetection.fr/collections/'
 const ITEM_EXTENT_STYLE = {
   ...DEFAULT_SPATIAL_EXTENT_STYLE,
   'circle-radius': 4,
@@ -183,7 +185,15 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   )
 
   readonly items$ = this.itemsPage$.pipe(
-    map((page) => page?.document.features ?? []),
+    map((page) =>
+      (page?.document.features ?? []).map((item) => ({
+        ...item,
+        stacItemUrl:
+          item.collection && item.id
+            ? `${STAC_BROWSER_COLLECTIONS_URL}${encodeURIComponent(item.collection)}/items/${encodeURIComponent(item.id)}`
+            : null,
+      }))
+    ),
     shareReplay({ bufferSize: 1, refCount: true })
   )
 
@@ -214,7 +224,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
         footprints.set(item, {
           type: 'Feature',
           geometry: bboxToGeometry(to2dBoundingBox(item.bbox)),
-          properties: {},
+          properties: { stacItemUrl: item.stacItemUrl },
         })
       }
 
@@ -223,6 +233,7 @@ export class StacViewComponent implements OnInit, AfterViewInit {
         id: 'stac-item-extents',
         label: 'Spatial extents',
         data: { type: 'FeatureCollection', features: [...footprints.values()] },
+        clickable: true,
         style: ITEM_EXTENT_STYLE,
       }
       const layers = footprints.size ? [layer] : []
@@ -321,6 +332,19 @@ export class StacViewComponent implements OnInit, AfterViewInit {
 
   onItemHover(item: StacItem | null) {
     this.hoveredItem$.next(item)
+  }
+
+  onFootprintClick(features: Feature[]) {
+    for (const { properties } of features) {
+      const url: unknown = properties?.stacItemUrl
+      if (
+        typeof url === 'string' &&
+        url.startsWith(STAC_BROWSER_COLLECTIONS_URL)
+      ) {
+        window.open(url, '_blank', 'noopener')
+        return
+      }
+    }
   }
 
   onTemporalExtentChange(extent: DatasetTemporalExtent | null) {
