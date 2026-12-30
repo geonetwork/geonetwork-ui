@@ -1,5 +1,6 @@
 import {
   ElasticsearchService,
+  KEYWORD_BOOST,
   REFERENCE_DATASET_BOOST,
 } from './elasticsearch.service'
 import {
@@ -26,6 +27,22 @@ const referenceDatasetBoost = {
     boost: REFERENCE_DATASET_BOOST,
   },
 }
+
+const keywordBoost = (
+  text: string,
+  fields = ['tag.default', 'tag.langfre']
+) => ({
+  constant_score: {
+    filter: {
+      bool: {
+        should: fields.map((field) => ({
+          term: { [field]: { value: text, case_insensitive: true } },
+        })),
+      },
+    },
+    boost: KEYWORD_BOOST,
+  },
+})
 
 describe('ElasticsearchService', () => {
   let service: ElasticsearchService
@@ -207,6 +224,16 @@ describe('ElasticsearchService', () => {
       expect(query.bool.should).toEqual([referenceDatasetBoost])
       expect(query.bool.filter).toEqual([{ terms: { isTemplate: ['n'] } }])
     })
+    it('boosts records having the whole search text as keyword, ignoring case and outer spaces', () => {
+      const query = service['buildPayloadQuery'](
+        { any: ' Occupation du sol ' },
+        {}
+      )
+      expect(query.bool.should).toEqual([
+        referenceDatasetBoost,
+        keywordBoost('Occupation du sol'),
+      ])
+    })
     it('should not add fields query_strings if fieldsSearchFilters Object is empty', () => {
       const query = service['buildPayloadQuery'](
         {
@@ -230,14 +257,13 @@ describe('ElasticsearchService', () => {
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [referenceDatasetBoost, keywordBoost('hello')],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langfre^5',
-                  'tag.langfre^4',
                   'resourceAbstractObject.langfre^3',
                   'lineageObject.langfre^2',
                   'any.langfre',
@@ -301,14 +327,13 @@ describe('ElasticsearchService', () => {
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [referenceDatasetBoost, keywordBoost('hello')],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langfre^5',
-                  'tag.langfre^4',
                   'resourceAbstractObject.langfre^3',
                   'lineageObject.langfre^2',
                   'any.langfre',
@@ -370,14 +395,13 @@ describe('ElasticsearchService', () => {
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [referenceDatasetBoost, keywordBoost('hello')],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langfre^5',
-                  'tag.langfre^4',
                   'resourceAbstractObject.langfre^3',
                   'lineageObject.langfre^2',
                   'any.langfre',
@@ -530,14 +554,13 @@ describe('ElasticsearchService', () => {
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [referenceDatasetBoost, keywordBoost('hello')],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langfre^5',
-                  'tag.langfre^4',
                   'resourceAbstractObject.langfre^3',
                   'lineageObject.langfre^2',
                   'any.langfre',
@@ -630,14 +653,13 @@ describe('ElasticsearchService', () => {
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [referenceDatasetBoost, keywordBoost('hello')],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langfre^5',
-                  'tag.langfre^4',
                   'resourceAbstractObject.langfre^3',
                   'lineageObject.langfre^2',
                   'any.langfre',
@@ -1026,7 +1048,6 @@ describe('ElasticsearchService', () => {
                   default_operator: 'AND',
                   fields: [
                     'resourceTitleObject.langfre^5',
-                    'tag.langfre^4',
                     'resourceAbstractObject.langfre^3',
                     'lineageObject.langfre^2',
                     'any.langfre',
@@ -1046,6 +1067,7 @@ describe('ElasticsearchService', () => {
             ],
             should: [
               referenceDatasetBoost,
+              keywordBoost('hello'),
               {
                 geo_shape: {
                   geom: {
@@ -1147,53 +1169,103 @@ describe('ElasticsearchService', () => {
   })
 
   describe('#buildAutocompletePayload', () => {
-    describe('given an autocomplete config', () => {
-      it('returns the search payload', () => {
-        const payload = service.buildAutocompletePayload('blarg')
-        expect(payload).toEqual({
-          _source: [
-            'resourceTitleObject',
-            'uuid',
-            'resourceType',
-            'cl_presentationForm',
-          ],
-
-          query: {
-            bool: {
-              must: [
-                {
-                  terms: {
-                    isTemplate: ['n'],
-                  },
-                },
-                {
-                  multi_match: {
-                    fields: [
-                      'resourceTitleObject.langfre^4',
-                      'resourceAbstractObject.langfre^3',
-                      'tag^2',
-                      'resourceIdentifier',
-                    ],
-                    query: 'blarg',
-                    type: 'bool_prefix',
-                  },
-                },
-              ],
-              must_not: [
-                {
-                  query_string: {
-                    query:
-                      'resourceType:featureCatalog AND !resourceType:(dataset OR document OR series) AND !cl_level.key:dataset',
-                  },
-                },
-              ],
-            },
-          },
-
-          from: 0,
-          size: 20,
-        })
+    it('returns the search payload', () => {
+      const payload = service.buildAutocompletePayload('blarg')
+      const keywordPrefix = (field: string) => ({
+        prefix: { [field]: { value: 'blarg', case_insensitive: true } },
       })
+      expect(payload).toEqual({
+        _source: [
+          'resourceTitleObject',
+          'uuid',
+          'resourceType',
+          'cl_presentationForm',
+        ],
+        query: {
+          bool: {
+            must: [
+              {
+                dis_max: {
+                  queries: [
+                    {
+                      multi_match: {
+                        fields: [
+                          'resourceTitleObject.langfre^5',
+                          'resourceAbstractObject.langfre^3',
+                          'lineageObject.langfre^2',
+                          'any.langfre',
+                          'uuid',
+                        ],
+                        operator: 'and',
+                        query: 'blarg',
+                      },
+                    },
+                    {
+                      multi_match: {
+                        boost: 0.3,
+                        fields: [
+                          'resourceTitleObject.langfre^4',
+                          'resourceAbstractObject.langfre^3',
+                        ],
+                        operator: 'and',
+                        query: 'blarg',
+                        type: 'bool_prefix',
+                      },
+                    },
+                    {
+                      constant_score: {
+                        boost: 0.3,
+                        filter: {
+                          bool: {
+                            should: [
+                              keywordPrefix('tag.default'),
+                              keywordPrefix('tag.langfre'),
+                            ],
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            should: [referenceDatasetBoost, keywordBoost('blarg')],
+            filter: [{ terms: { isTemplate: ['n'] } }],
+            must_not: [
+              {
+                query_string: {
+                  query:
+                    'resourceType:featureCatalog AND !resourceType:(dataset OR document OR series) AND !cl_level.key:dataset',
+                },
+              },
+            ],
+          },
+        },
+        from: 0,
+        size: 20,
+      })
+    })
+    it('uses the same fields and boosts as the main search', () => {
+      const suggestions =
+        service.buildAutocompletePayload('ocs2d oise').query['bool']
+      const results = service['buildPayloadQuery'](
+        { any: 'ocs2d oise' },
+        {}
+      ).bool
+      expect(suggestions.must[0].dis_max.queries[0].multi_match.fields).toEqual(
+        results.must[0].query_string['fields']
+      )
+      expect(suggestions.should).toEqual(results.should)
+      expect(suggestions.filter).toEqual(results.filter)
+      expect(suggestions.must_not).toEqual(results.must_not)
+    })
+    it('keeps the outer spaces to look for keyword prefixes, so that a blank text matches nothing', () => {
+      const { queries } =
+        service.buildAutocompletePayload('   ').query['bool'].must[0].dis_max
+      expect(
+        queries[2].constant_score.filter.bool.should[0].prefix['tag.default']
+          .value
+      ).toBe('   ')
     })
   })
 
@@ -1737,14 +1809,16 @@ Cette section contient des *caractères internationaux* (ainsi que des "caractè
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [
+            referenceDatasetBoost,
+            keywordBoost('hello', ['tag.default']),
+          ],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.*^5',
-                  'tag.*^4',
                   'resourceAbstractObject.*^3',
                   'lineageObject.*^2',
                   'any.*',
@@ -1791,14 +1865,16 @@ Cette section contient des *caractères internationaux* (ainsi que des "caractè
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [
+            referenceDatasetBoost,
+            keywordBoost('hello', ['tag.default', 'tag.langger']),
+          ],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langger^5',
-                  'tag.langger^4',
                   'resourceAbstractObject.langger^3',
                   'lineageObject.langger^2',
                   'any.langger',
@@ -1837,14 +1913,16 @@ Cette section contient des *caractères internationaux* (ainsi que des "caractè
               },
             },
           ],
-          should: [referenceDatasetBoost],
+          should: [
+            referenceDatasetBoost,
+            keywordBoost('hello', ['tag.default', 'tag.langeng']),
+          ],
           must: [
             {
               query_string: {
                 default_operator: 'AND',
                 fields: [
                   'resourceTitleObject.langeng^5',
-                  'tag.langeng^4',
                   'resourceAbstractObject.langeng^3',
                   'lineageObject.langeng^2',
                   'any.langeng',
