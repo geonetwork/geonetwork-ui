@@ -59,9 +59,7 @@ interface IncompleteOrganization {
 }
 
 @Injectable()
-export class OrganizationsFromMetadataService
-  implements OrganizationsServiceInterface
-{
+export class OrganizationsFromMetadataService implements OrganizationsServiceInterface {
   private groups$: Observable<GroupApiModel[]> = of(true).pipe(
     switchMap(() => this.groupsApiService.getGroups()),
     shareReplay()

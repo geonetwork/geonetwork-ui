@@ -111,8 +111,7 @@ export class FormFieldComponent {
   @Input() config: FormFieldConfig
   @Input() value: unknown
   @Input() createNewElementFn: () =>
-    | Record<string, EditorFieldValue>
-    | undefined
+    Record<string, EditorFieldValue> | undefined
 
   @Output() valueChange: EventEmitter<unknown> = new EventEmitter()
 

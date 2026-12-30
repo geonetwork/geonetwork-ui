@@ -58,7 +58,7 @@ the repository, so a dependency added to (or bumped in) the root is easily forgo
 - `dependencies` ranges are published as-is, so they must be **exactly** the ones the repository is
   built against;
 - `peerDependencies` ranges are deliberately broader than the pinned version used here
-  (`19.x || 20.x || 21.x` vs `20.3.19`), so comparing them for equality would be meaningless. They are
+  (`21.x` vs `21.2.9`), so comparing them for equality would be meaningless. They are
   checked by **semver satisfaction** instead: the range offered to consumers has to cover every version
   the root may install. A range such as `*` therefore never fails, since it covers everything.
 

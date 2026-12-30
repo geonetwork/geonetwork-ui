@@ -21,12 +21,7 @@ export async function openDataset(
 ): Promise<BaseReader> {
   const fileType = await inferDatasetType(url, options?.typeHint)
   let reader:
-    | CsvReader
-    | JsonReader
-    | GeojsonReader
-    | ExcelReader
-    | GmlReader
-    | WfsReader
+    CsvReader | JsonReader | GeojsonReader | ExcelReader | GmlReader | WfsReader
   try {
     switch (fileType) {
       case 'csv':

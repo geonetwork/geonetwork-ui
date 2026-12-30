@@ -21,9 +21,7 @@ export interface FiltersAggregationParams {
   filters: Record<string, FilterAggregationParams>
 }
 export type AggregationParams =
-  | TermsAggregationParams
-  | HistogramAggregationParams
-  | FiltersAggregationParams
+  TermsAggregationParams | HistogramAggregationParams | FiltersAggregationParams
 export type AggregationsParams = Record<FieldName, AggregationParams>
 
 export type AggregationsTypes = AggregationParams['type']

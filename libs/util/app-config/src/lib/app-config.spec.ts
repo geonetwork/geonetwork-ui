@@ -32,15 +32,13 @@ describe('app config utils', () => {
     })
     describe('loadAppConfig', () => {
       it('throws an error', async () => {
-        await expect(loadAppConfig()).rejects.toThrowError(
-          'could not be loaded'
-        )
+        await expect(loadAppConfig()).rejects.toThrow('could not be loaded')
       })
     })
     describe('getGlobalConfig', () => {
       it('throws an error', async () => {
         await loadAppConfig().catch(() => {}) // eslint-disable-line
-        expect(() => getGlobalConfig()).toThrowError('not initialized')
+        expect(() => getGlobalConfig()).toThrow('not initialized')
       })
     })
   })
@@ -50,7 +48,7 @@ describe('app config utils', () => {
     })
     describe('loadAppConfig', () => {
       it('throws an error', async () => {
-        await expect(loadAppConfig()).rejects.toThrowError(
+        await expect(loadAppConfig()).rejects.toThrow(
           'error occurred when parsing'
         )
       })
@@ -58,7 +56,7 @@ describe('app config utils', () => {
     describe('getGlobalConfig', () => {
       it('throws an error', async () => {
         await loadAppConfig().catch(() => {}) // eslint-disable-line
-        expect(() => getGlobalConfig()).toThrowError('not initialized')
+        expect(() => getGlobalConfig()).toThrow('not initialized')
       })
     })
   })
@@ -76,7 +74,7 @@ describe('app config utils', () => {
     describe('getGlobalConfig', () => {
       it('throws an error', async () => {
         await loadAppConfig().catch(() => {}) // eslint-disable-line
-        expect(() => getGlobalConfig()).toThrowError('not initialized')
+        expect(() => getGlobalConfig()).toThrow('not initialized')
       })
     })
   })
@@ -575,7 +573,7 @@ my_key = "my value"
     })
     it('does not require the sections which were not selected', () => {
       expect(isConfigLoaded()).toBe(true)
-      expect(() => getGlobalConfig()).toThrowError('not initialized')
+      expect(() => getGlobalConfig()).toThrow('not initialized')
       expect(getOptionalMapConfig()).toBeNull()
     })
     it('stores the selected sections', () => {
@@ -600,9 +598,9 @@ my_key = "my value"
     })
     it('clears all sections', () => {
       expect(isConfigLoaded()).toBe(false)
-      expect(() => getGlobalConfig()).toThrowError('not initialized')
-      expect(() => getThemeConfig()).toThrowError('not initialized')
-      expect(() => getCustomTranslations('en')).toThrowError('not initialized')
+      expect(() => getGlobalConfig()).toThrow('not initialized')
+      expect(() => getThemeConfig()).toThrow('not initialized')
+      expect(() => getCustomTranslations('en')).toThrow('not initialized')
       expect(getOptionalMapConfig()).toBeNull()
       expect(getOptionalSearchConfig()).toBeNull()
       expect(getOptionalEditorConfig()).toBeNull()

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { Router } from '@angular/router'
 import { Location } from '@angular/common'
@@ -37,7 +38,7 @@ describe('RecordService', () => {
   beforeEach(() => {
     routerMock = {
       navigateByUrl: jest.fn(),
-      lastSuccessfulNavigation: null,
+      lastSuccessfulNavigation: signal(null),
     } as any
 
     locationMock = {
@@ -74,13 +75,15 @@ describe('RecordService', () => {
 
   describe('back', () => {
     it('should call location.back() if previous navigation exists', () => {
-      ;(routerMock as any).lastSuccessfulNavigation = { previousNavigation: {} }
+      ;(routerMock as any).lastSuccessfulNavigation = signal({
+        previousNavigation: {},
+      })
       service.back()
       expect(locationMock.back).toHaveBeenCalled()
     })
 
     it('should navigate to /search if no previous navigation exists', () => {
-      ;(routerMock as any).lastSuccessfulNavigation = null
+      ;(routerMock as any).lastSuccessfulNavigation = signal(null)
       service.back()
       expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/search')
     })

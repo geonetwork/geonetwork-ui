@@ -39,7 +39,7 @@ The package _does not_ contain:
 ## What is the NPM package compatible with?
 
 The NPM package is compiled as a single Angular Library with the so-called [partial-Ivy mode](https://angular.io/guide/angular-compiler-options#compilationmode), which means that
-it is theoretically compatible with a wide range of Angular versions.
+it is not tied to one exact Angular version. **The current version of the package requires Angular 21.**
 
 The [package.json](https://github.com/geonetwork/geonetwork-ui/tree/main/package/package.json) file of the NPM package lists Angular libraries as peer dependencies, along with a range of versions that indicate what can be
 expected in terms of compatibility with Angular.
@@ -176,6 +176,40 @@ export class AppModule {
     ThemeService.applyCssVariables('#e73f51', '#c2e9dc', '#212029', '#fdfbff')
   }
 }
+```
+
+### Step 9: Enable Zone.js
+
+Since version 21, Angular creates _zoneless_ applications by default. In theory GeoNetwork-UI works in a zoneless application,
+but some components may occasionally not refresh when their data changes. Until GeoNetwork-UI is migrated to zoneless too, we recommend
+enabling [Zone.js](https://angular.dev/guide/zoneless) in your application.
+
+Install it:
+
+```shell
+npm install --save zone.js
+```
+
+Load it in the `build` options of the `angular.json` file:
+
+```json
+"options": {
+  // ...
+  "polyfills": ["zone.js"]
+}
+```
+
+Then provide it when starting the application:
+
+```ts
+import { provideZoneChangeDetection } from '@angular/core'
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideZoneChangeDetection(),
+    // ...
+  ],
+})
 ```
 
 ### That's it! 🎉

@@ -1248,10 +1248,7 @@ export class RegistriesApiService {
     process?: string,
     schema?: string,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: number,
     observe?: 'body',
     reportProgress?: boolean,
@@ -1269,10 +1266,7 @@ export class RegistriesApiService {
     process?: string,
     schema?: string,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: number,
     observe?: 'response',
     reportProgress?: boolean,
@@ -1290,10 +1284,7 @@ export class RegistriesApiService {
     process?: string,
     schema?: string,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: number,
     observe?: 'events',
     reportProgress?: boolean,
@@ -1311,10 +1302,7 @@ export class RegistriesApiService {
     process?: string,
     schema?: string,
     uuidProcessing?:
-      | 'GENERATEUUID'
-      | 'NOTHING'
-      | 'OVERWRITE'
-      | 'REMOVE_AND_REPLACE',
+      'GENERATEUUID' | 'NOTHING' | 'OVERWRITE' | 'REMOVE_AND_REPLACE',
     group?: number,
     observe: any = 'body',
     reportProgress: boolean = false,

@@ -38,9 +38,7 @@ marker('editor.record.form.constraint.securityConstraints')
 marker('editor.record.form.constraint.otherConstraints')
 
 export type ConstraintChoice =
-  | 'legalConstraints'
-  | 'securityConstraints'
-  | 'otherConstraints'
+  'legalConstraints' | 'securityConstraints' | 'otherConstraints'
 
 /**
  * This component offers two toggles to easily define common constraints (no applicable constraint

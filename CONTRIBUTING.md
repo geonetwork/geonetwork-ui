@@ -87,7 +87,6 @@ You'll need manual configuration to make the application running:
   ```
 
   > Note that the config file is _always_ available at this path
-
   4. Use the config using functions in `@geonetwork-ui/util/app-config`:
 
   ```ts

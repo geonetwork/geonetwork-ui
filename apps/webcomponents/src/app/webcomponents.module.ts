@@ -5,6 +5,7 @@ import {
   Injector,
   NgModule,
 } from '@angular/core'
+import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay'
 import { createCustomElement } from '@angular/elements'
 import {
   ChartViewComponent,
@@ -129,6 +130,7 @@ const CUSTOM_ELEMENTS: [
       provide: TitleStrategy,
       useClass: NoopTitleStrategy,
     },
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
   ],
 })
 export class WebcomponentsModule implements DoBootstrap {

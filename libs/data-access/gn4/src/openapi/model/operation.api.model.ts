@@ -19,12 +19,7 @@ export interface OperationApiModel {
 }
 export namespace OperationApiModel {
   export type ReservedOperationEnum =
-    | 'view'
-    | 'download'
-    | 'editing'
-    | 'notify'
-    | 'dynamic'
-    | 'featured'
+    'view' | 'download' | 'editing' | 'notify' | 'dynamic' | 'featured'
   export const ReservedOperationEnum = {
     View: 'view' as ReservedOperationEnum,
     Download: 'download' as ReservedOperationEnum,

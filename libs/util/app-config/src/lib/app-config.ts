@@ -270,8 +270,7 @@ function parseSearchSection(
   )
   const parsedGeocodingProviderLabels =
     parsedSearchSection?.geocoding_provider_labels as
-      | Record<string, string>
-      | undefined
+      Record<string, string> | undefined
   return parsedSearchSection === null
     ? null
     : ({
@@ -364,11 +363,9 @@ function parseEditingSection(
     : ({
         NEW_RECORD_DEFAULT_LANGUAGE:
           parsedEditingSection.new_record_default_language as
-            | string
-            | undefined,
+            string | undefined,
         NEW_RECORD_STANDARD: parsedEditingSection.new_record_standard as
-          | EditorConfig['NEW_RECORD_STANDARD']
-          | undefined,
+          EditorConfig['NEW_RECORD_STANDARD'] | undefined,
       } as EditorConfig)
 }
 
