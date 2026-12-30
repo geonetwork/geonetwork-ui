@@ -23,6 +23,7 @@ describe('RecordPreviewDatahubComponent', () => {
         },
       ],
     } as CatalogRecord
+    component.linkHref = '#record'
     fixture.detectChanges()
   })
 
@@ -31,5 +32,26 @@ describe('RecordPreviewDatahubComponent', () => {
   })
   it('abstract is stripped', () => {
     expect(component.abstract).toBe('abstract')
+  })
+  it.each<[string, MouseEventInit, boolean]>([
+    ['plain click', { detail: 1 }, true],
+    ['keyboard activation', { detail: 0 }, true],
+    ['Ctrl-click', { ctrlKey: true }, false],
+    ['Cmd-click', { metaKey: true }, false],
+    ['Shift-click', { shiftKey: true }, false],
+    ['Alt-click', { altKey: true }, false],
+    ['non-primary click', { button: 1 }, false],
+  ])('handles %s once or leaves it to the browser', (_, options, handled) => {
+    const emit = jest.spyOn(component.mdSelect, 'emit')
+    const link = fixture.nativeElement.querySelector('a')
+    const click = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      ...options,
+    })
+    link.dispatchEvent(click)
+    expect(link.getAttribute('href')).toBe('#record')
+    expect(emit).toHaveBeenCalledTimes(handled ? 1 : 0)
+    expect(click.defaultPrevented).toBe(handled)
   })
 })

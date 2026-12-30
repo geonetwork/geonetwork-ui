@@ -188,23 +188,20 @@ describe('InternalLinkCardComponent', () => {
     })
   })
 
-  describe('event handlers', () => {
-    let openSpy: jest.SpyInstance
-
-    beforeEach(() => {
-      openSpy = jest.spyOn(window, 'open').mockImplementation(() => null)
-      fixture.detectChanges()
+  it('keeps the event for regular clicks without intercepting the link', () => {
+    component.linkHref = '#record'
+    fixture.detectChanges()
+    const emit = jest.spyOn(component.mdSelect, 'emit')
+    const link = fixture.nativeElement.querySelector('a')
+    const modified = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
     })
-
-    afterEach(() => {
-      openSpy.mockRestore()
-    })
-
-    it('should emit mdSelect when card is clicked', () => {
-      const mdSelectSpy = jest.spyOn(component.mdSelect, 'emit')
-      const cardElement = fixture.debugElement.nativeElement
-      cardElement.click()
-      expect(mdSelectSpy).toHaveBeenCalledWith(mockRecord)
-    })
+    expect(link.dispatchEvent(modified)).toBe(true)
+    expect(emit).not.toHaveBeenCalled()
+    link.click()
+    expect(emit).toHaveBeenCalledTimes(1)
+    expect(emit).toHaveBeenCalledWith(mockRecord)
   })
 })
