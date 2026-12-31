@@ -19,11 +19,13 @@ import {
   SupportedTypes,
 } from '@geonetwork-ui/data-fetcher'
 import {
+  BoundingBox,
   getFileFormat,
   getFileFormatFromServiceOutput,
   getMimeTypeForFormat,
   isMimeTypeKnown,
   ProxyService,
+  to2dBoundingBox,
 } from '@geonetwork-ui/util/shared'
 import type { FeatureCollection } from 'geojson'
 import { from, Observable, throwError } from 'rxjs'
@@ -277,6 +279,29 @@ export class DataService {
       .catch(() => {
         throw new Error(`ogc.unreachable.unknown`)
       })
+  }
+
+  getStacParentUrl(
+    itemsUrl: string,
+    document: StacItemsDocument
+  ): string | null {
+    const href = document.links?.find((link) => link.rel === 'parent')?.href
+    if (!href) return null
+
+    try {
+      return new URL(href, itemsUrl).href
+    } catch {
+      return null
+    }
+  }
+
+  async getStacCollectionExtent(url: string): Promise<BoundingBox | null> {
+    const resource = await StacEndpoint.fromUrl(url)
+    if (resource.type !== 'Collection') return null
+
+    // The first STAC bounding box is the overall collection extent.
+    const bbox = resource.data.extent?.spatial?.bbox?.[0]
+    return bbox ? to2dBoundingBox(bbox) : null
   }
 
   async getGeodataLinksFromTms(

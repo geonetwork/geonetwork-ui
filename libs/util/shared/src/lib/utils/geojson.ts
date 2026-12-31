@@ -1,5 +1,11 @@
 import type { DatasetSpatialExtent } from '@geonetwork-ui/common/domain/model/record'
-import type { Feature, FeatureCollection, Geometry, Position } from 'geojson'
+import type {
+  Feature,
+  FeatureCollection,
+  Geometry,
+  Position,
+  BBox,
+} from 'geojson'
 
 /**
  * @returns The geometry if available, otherwise null.
@@ -32,6 +38,11 @@ export function getGeometryFromGeoJSON(
 // FIXME: this type should be more generic across the project
 export type BoundingBox = [number, number, number, number]
 
+/** Drops the Z bounds if present. */
+export function to2dBoundingBox(bbox: BBox): BoundingBox {
+  return bbox.length === 6 ? [bbox[0], bbox[1], bbox[3], bbox[4]] : bbox
+}
+
 export function isBoundingBox(value: unknown): value is BoundingBox {
   return (
     Array.isArray(value) &&
@@ -59,9 +70,7 @@ export function isBoundingBoxWithinWorldExtent(bbox: BoundingBox): boolean {
 export function getGeometryBoundingBox(geometry: Geometry): BoundingBox {
   // use the bounding box if specified in the GeoJSON object
   if (geometry.bbox) {
-    return geometry.bbox.length > 4
-      ? [geometry.bbox[0], geometry.bbox[1], geometry.bbox[3], geometry.bbox[4]]
-      : (geometry.bbox as BoundingBox)
+    return to2dBoundingBox(geometry.bbox)
   }
 
   const coordinatesReducer = (prev: BoundingBox, coords: Position) =>
@@ -125,6 +134,16 @@ export function getGeometryBoundingBox(geometry: Geometry): BoundingBox {
  */
 export function bboxToGeometry(bbox: BoundingBox): Geometry {
   const [minX, minY, maxX, maxY] = bbox
+  if (minX > maxX && minX <= 180 && maxX >= -180) {
+    // Split bounding boxes that cross the antimeridian (see RFC 7946, section 5.2).
+    return {
+      type: 'GeometryCollection',
+      geometries: [
+        bboxToGeometry([minX, minY, 180, maxY]),
+        bboxToGeometry([-180, minY, maxX, maxY]),
+      ],
+    }
+  }
   if (minX === maxX && minY === maxY) {
     return {
       type: 'Point',

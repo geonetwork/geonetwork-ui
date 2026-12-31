@@ -24,6 +24,20 @@ const RECORD_EXTENT_OVERLAY_STYLE: SpatialExtentLayerStyle = {
   providedIn: 'root',
 })
 export class MapUtilsService {
+  getStacCollectionExtentLayer(bbox: BoundingBox): MapContextLayer | null {
+    const layer = createSpatialExtentLayer([{ bbox }], {
+      label: 'STAC collection extent',
+      clickable: false,
+      style: {
+        'stroke-color': '#1680f9',
+        'stroke-width': 3,
+        'circle-radius': 5,
+        'circle-fill-color': '#1680f9',
+      },
+    })
+    return layer ? { ...layer, id: 'stac-collection-extent' } : null
+  }
+
   getRecordExtent(record: Partial<CatalogRecord>): BoundingBox {
     if (!('spatialExtents' in record) || record.spatialExtents.length === 0) {
       return null

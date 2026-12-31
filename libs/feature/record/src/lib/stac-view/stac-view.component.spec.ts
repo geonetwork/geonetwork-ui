@@ -18,11 +18,14 @@ import { FetchError } from '@geonetwork-ui/data-fetcher'
 import { MockBuilder, MockProvider, ngMocks } from 'ng-mocks'
 import { MapUtilsService } from '@geonetwork-ui/feature/map'
 import { Extent } from '@geospatial-sdk/core/dist/model'
-import { Component, Input } from '@angular/core'
+import { Component, Input, output } from '@angular/core'
 import { MapContext } from '@geospatial-sdk/core'
+import type { Feature, FeatureCollection } from 'geojson'
 import { MapContainerComponent } from '@geonetwork-ui/ui/map'
 import { Collection } from 'ol'
 import { Interaction } from 'ol/interaction.js'
+import { StacItemsResultGridComponent } from '@geonetwork-ui/ui/elements'
+import { bboxToGeometry } from '@geonetwork-ui/util/shared'
 
 const STAC_ITEMS_PER_PAGE = 12
 
@@ -53,6 +56,7 @@ class InteractionsMock extends Collection<Interaction> {}
 })
 export class MockMapContainerComponent {
   @Input() context: MapContext
+  readonly featuresClick = output<Feature[]>()
   openlayersMap = Promise.resolve(new OpenLayersMapMock())
 }
 
@@ -123,10 +127,9 @@ describe('StacViewComponent', () => {
   ]
 
   beforeEach(() =>
-    MockBuilder(StacViewComponent).replace(
-      MapContainerComponent,
-      MockMapContainerComponent
-    )
+    MockBuilder(StacViewComponent)
+      .keep(StacItemsResultGridComponent)
+      .replace(MapContainerComponent, MockMapContainerComponent)
   )
 
   beforeEach(async () => {
@@ -137,6 +140,8 @@ describe('StacViewComponent', () => {
           getItemsFromStacApi: jest
             .fn()
             .mockReturnValue(Promise.resolve(mockStacDocument)),
+          getStacParentUrl: DataService.prototype.getStacParentUrl,
+          getStacCollectionExtent: jest.fn().mockResolvedValue(null),
         }),
         MockProvider(MdViewFacade, {
           metadata$: of(mockDatasetRecord),
@@ -144,6 +149,8 @@ describe('StacViewComponent', () => {
         }),
         MockProvider(MapUtilsService, {
           getRecordExtent: jest.fn().mockReturnValue(mockInitialSpatialExtent),
+          getStacCollectionExtentLayer:
+            MapUtilsService.prototype.getStacCollectionExtentLayer,
         }),
         MockProvider(TranslateService, {
           instant: jest.fn().mockImplementation((key) => `translated:${key}`),
@@ -157,6 +164,7 @@ describe('StacViewComponent', () => {
     fixture = null
 
     jest.clearAllMocks()
+    jest.restoreAllMocks()
   })
 
   it('should create', () => {
@@ -179,7 +187,7 @@ describe('StacViewComponent', () => {
       component = createTestComponent()
 
       expect(component.initialSpatialExtent).toEqual(mockInitialSpatialExtent)
-      expect(component.mapContext$.value).toEqual({
+      expect(ngMocks.findInstance(MockMapContainerComponent).context).toEqual({
         layers: [],
         view: {
           extent: mockInitialSpatialExtent,
@@ -383,7 +391,7 @@ describe('StacViewComponent', () => {
       expect(component.filterState$.value.spatialExtent).toEqual(
         mockInitialResolvedSpatialExtent
       )
-      expect(component.mapContext$.value).toEqual({
+      expect(ngMocks.findInstance(MockMapContainerComponent).context).toEqual({
         layers: [],
         view: {
           extent: mockInitialSpatialExtent,
@@ -584,6 +592,299 @@ describe('StacViewComponent', () => {
       })
     })
   })
+
+  it.each([undefined, 'javascript:void(0)'])(
+    'disables card and footprint links when the browser URL is %p',
+    fakeAsync((browserUrl) => {
+      TestBed.inject(MdViewFacade).metadata$ = of({
+        ...mockDatasetRecord,
+        onlineResources: browserUrl
+          ? [{ type: 'link', role: 'stac-browser', url: new URL(browserUrl) }]
+          : [],
+      })
+      const open = jest.spyOn(window, 'open').mockImplementation(() => null)
+      const dataService = TestBed.inject(DataService)
+      jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
+        ...mockStacDocument,
+        type: 'FeatureCollection',
+        features: [
+          {
+            ...mockStacDocument.features[0],
+            collection: 'collection',
+            type: 'Feature',
+            geometry: null,
+            links: [],
+            bbox: [1, 2, 3, 4],
+          },
+        ],
+      })
+
+      createTestComponent()
+      tick(500)
+      fixture.detectChanges()
+
+      const card = ngMocks.find('[data-test="stac-item-card"]').nativeElement
+      expect(card.hasAttribute('href')).toBe(false)
+      const map = ngMocks.findInstance(MockMapContainerComponent)
+      const [layer] = map.context.layers as { data: FeatureCollection }[]
+      expect(layer).toMatchObject({
+        id: 'stac-item-extents',
+        clickable: false,
+      })
+      map.featuresClick.emit(layer.data.features)
+      expect(open).not.toHaveBeenCalled()
+    })
+  )
+
+  it.each([
+    '/collections/dinamis-openspot-6-7',
+    '/collections/dinamis-openspot-6-7/',
+  ])(
+    'uses the browser marked in the record for cards and footprints (%s)',
+    fakeAsync((path: string) => {
+      const browserUrl = new URL(`https://browser.example.org${path}?lang=fr`)
+      TestBed.inject(MdViewFacade).metadata$ = of({
+        ...mockDatasetRecord,
+        onlineResources: [
+          {
+            type: 'link',
+            name: 'browser',
+            url: new URL('https://example.org/docs'),
+          },
+          {
+            type: 'link',
+            role: 'stac-browser',
+            name: 'Navigateur',
+            url: browserUrl,
+          },
+        ],
+      })
+      const dataService = TestBed.inject(DataService)
+      jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
+        ...mockStacDocument,
+        type: 'FeatureCollection',
+        features: [
+          {
+            ...mockStacDocument.features[0],
+            id: 'item/1',
+            type: 'Feature',
+            geometry: null,
+            links: [],
+            bbox: [1, 2, 3, 4],
+          },
+        ],
+      })
+      const open = jest.spyOn(window, 'open').mockImplementation(() => null)
+
+      createTestComponent()
+      tick(500)
+      fixture.detectChanges()
+
+      const url =
+        'https://browser.example.org/collections/dinamis-openspot-6-7/items/item%2F1?lang=fr'
+      const card = ngMocks.find('[data-test="stac-item-card"]').nativeElement
+      expect(card.getAttribute('href')).toBe(url)
+      const map = ngMocks.findInstance(MockMapContainerComponent)
+      const [layer] = map.context.layers as { data: FeatureCollection }[]
+      expect(layer).toMatchObject({ clickable: true })
+      map.featuresClick.emit(layer.data.features)
+      expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener')
+      expect(browserUrl.pathname).toBe(path)
+    })
+  )
+
+  it('links cards and footprints to the same items and keeps the collection extent across hover and pagination', fakeAsync(() => {
+    const browserUrl = 'https://stac.example.org/collections/collection'
+    TestBed.inject(MdViewFacade).metadata$ = of({
+      ...mockDatasetRecord,
+      onlineResources: [
+        { type: 'link', role: 'stac-browser', url: new URL(browserUrl) },
+      ],
+    })
+    const open = jest.spyOn(window, 'open').mockImplementation(() => null)
+    const dataService = TestBed.inject(DataService)
+    jest
+      .mocked(dataService.getStacCollectionExtent)
+      .mockResolvedValueOnce([0, 0, 8, 8])
+    jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
+      ...mockStacDocument,
+      links: [
+        ...mockStacDocument.links,
+        { rel: 'parent', href: './collection' },
+        { rel: 'parent', href: './other-collection' },
+      ],
+      type: 'FeatureCollection',
+      features: [
+        {
+          ...mockStacDocument.features[0],
+          collection: 'first-collection',
+          type: 'Feature',
+          geometry: null,
+          links: [],
+          bbox: [1, 2, 50, 3, 4, 100],
+        },
+        {
+          ...mockStacDocument.features[1],
+          collection: 'second collection',
+          id: 'item/2',
+          type: 'Feature',
+          geometry: null,
+          links: [],
+          bbox: [5, 6, 7, 8],
+        },
+        {
+          ...mockStacDocument.features[1],
+          id: 'item-without-bbox',
+          collection: 'second collection',
+          type: 'Feature',
+          geometry: null,
+          links: [],
+        },
+      ],
+    })
+    jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
+      ...mockStacDocument,
+      type: 'FeatureCollection',
+      features: [],
+    })
+
+    component = createTestComponent()
+    tick(500)
+    fixture.detectChanges()
+
+    const map = ngMocks.findInstance(MockMapContainerComponent)
+    const initialView = map.context.view
+    const [collectionLayer, baseLayer] = map.context.layers as {
+      data: FeatureCollection
+    }[]
+    expect(collectionLayer).toEqual(
+      expect.objectContaining({
+        id: 'stac-collection-extent',
+        clickable: false,
+        style: expect.objectContaining({ 'stroke-color': '#1680f9' }),
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            expect.objectContaining({ geometry: bboxToGeometry([0, 0, 8, 8]) }),
+          ],
+        },
+      })
+    )
+    expect(map.context.layers).toEqual([
+      collectionLayer,
+      expect.objectContaining({
+        type: 'geojson',
+        clickable: true,
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            expect.objectContaining({
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [1, 2],
+                    [1, 4],
+                    [3, 4],
+                    [3, 2],
+                    [1, 2],
+                  ],
+                ],
+              },
+            }),
+            expect.objectContaining({
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [5, 6],
+                    [5, 8],
+                    [7, 8],
+                    [7, 6],
+                    [5, 6],
+                  ],
+                ],
+              },
+            }),
+          ],
+        },
+      }),
+    ])
+
+    map.featuresClick.emit(collectionLayer.data.features)
+    expect(open).not.toHaveBeenCalled()
+
+    map.featuresClick.emit(baseLayer.data.features)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(open).toHaveBeenLastCalledWith(
+      `${browserUrl}/items/item1`,
+      '_blank',
+      'noopener'
+    )
+
+    const [firstCard, secondCard, cardWithoutBbox] = ngMocks.findAll(
+      'a[data-test="stac-item-card"]'
+    )
+    expect(firstCard.nativeElement.getAttribute('href')).toBe(
+      `${browserUrl}/items/item1`
+    )
+    expect(secondCard.nativeElement.getAttribute('href')).toBe(
+      `${browserUrl}/items/item%2F2`
+    )
+    expect(secondCard.nativeElement.getAttribute('target')).toBe('_blank')
+    expect(secondCard.nativeElement.getAttribute('rel')).toBe('noopener')
+    expect(cardWithoutBbox.nativeElement.getAttribute('href')).toBe(
+      `${browserUrl}/items/item-without-bbox`
+    )
+    secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseenter'))
+    fixture.detectChanges()
+
+    expect(map.context.layers).toEqual([
+      collectionLayer,
+      baseLayer,
+      expect.objectContaining({
+        clickable: true,
+        style: expect.objectContaining({
+          'stroke-color': 'rgba(235, 12, 12, 0.86)',
+        }),
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            expect.objectContaining({ geometry: bboxToGeometry([5, 6, 7, 8]) }),
+          ],
+        },
+      }),
+    ])
+    expect(map.context.layers[1]).toBe(baseLayer)
+    expect(map.context.view).toBe(initialView)
+
+    const highlight = map.context.layers[2] as { data: FeatureCollection }
+    map.featuresClick.emit(highlight.data.features)
+    expect(open).toHaveBeenCalledTimes(2)
+    expect(open).toHaveBeenLastCalledWith(
+      `${browserUrl}/items/item%2F2`,
+      '_blank',
+      'noopener'
+    )
+
+    secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseleave'))
+    fixture.detectChanges()
+    expect(map.context.layers).toEqual([collectionLayer, baseLayer])
+
+    secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseenter'))
+    fixture.detectChanges()
+    component.goToNextPage()
+    tick(500)
+    fixture.detectChanges()
+
+    expect(map.context.layers).toEqual([collectionLayer])
+    expect(map.context.view).toBe(initialView)
+    expect(dataService.getItemsFromStacApi).toHaveBeenCalledTimes(2)
+    expect(dataService.getStacCollectionExtent).toHaveBeenCalledTimes(1)
+    expect(dataService.getStacCollectionExtent).toHaveBeenCalledWith(
+      'http://example.com/collection'
+    )
+  }))
 
   describe('pagination', () => {
     describe('isFirstPage', () => {

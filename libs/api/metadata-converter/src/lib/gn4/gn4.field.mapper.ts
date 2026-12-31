@@ -682,12 +682,17 @@ export class Gn4FieldMapper {
           accessServiceProtocol,
           accessRestricted: accessRestricted,
         }
-      case 'link':
+      case 'link': {
+        const isStacBrowser =
+          protocol?.trim().toUpperCase() === 'WWW:LINK:STAC-BROWSER' ||
+          name?.trim().toLowerCase() === 'stac browser'
         return {
           ...distribution,
           type,
           url: url,
+          ...(isStacBrowser && { role: 'stac-browser' }),
         }
+      }
       case 'download':
         return {
           ...distribution,

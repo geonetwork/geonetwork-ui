@@ -215,6 +215,7 @@ export interface DatasetDownloadDistribution {
 export interface OnlineLinkResource {
   type: 'link'
   url: URL
+  role?: 'stac-browser'
   name?: string
   description?: string
   translations?: OnlineResourceTranslations

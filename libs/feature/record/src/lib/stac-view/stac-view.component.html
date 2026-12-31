@@ -25,6 +25,7 @@
     <div class="w-full md:w-7/12 h-[334px] md:h-[366px] flex flex-col">
       <gn-ui-map-container
         #mapContainer
+        (featuresClick)="onFootprintClick($event)"
         [context]="mapContext$ | async"
         (extentChange)="onSpatialExtentChange($event)"
         (resolvedExtentChange)="onResolvedMapExtentChange($event)"
@@ -49,6 +50,7 @@
     <!-- Keep grid outside ngIf to keep items$ observable alive -->
     <gn-ui-stac-items-result-grid
       [items]="items$ | async"
+      (itemHover)="onItemHover($event)"
     ></gn-ui-stac-items-result-grid>
     <div
       *ngIf="(items$ | async)?.length > 0; else noResultsOrError"

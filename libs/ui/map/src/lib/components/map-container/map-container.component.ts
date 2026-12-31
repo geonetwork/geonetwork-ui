@@ -206,10 +206,13 @@ export class MapContainerComponent implements AfterViewInit, OnChanges {
   async ngOnChanges(changes: SimpleChanges) {
     if ('context' in changes && !changes['context'].isFirstChange()) {
       const olMap = await this.openlayersMap
-      const diff = computeMapContextDiff(
-        this.processContext(changes['context'].currentValue),
-        this.processContext(changes['context'].previousValue)
-      )
+      const { currentValue, previousValue } = changes['context']
+      const previousContext = this.processContext(previousValue)
+      const currentContext = this.processContext(currentValue)
+      if (currentValue?.view === previousValue?.view) {
+        currentContext.view = previousContext.view
+      }
+      const diff = computeMapContextDiff(currentContext, previousContext)
       await applyContextDiffToMap(olMap, diff)
 
       if (this._resolvedExtentChange && diff.viewChanges) {

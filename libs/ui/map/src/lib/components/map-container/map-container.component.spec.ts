@@ -258,6 +258,29 @@ describe('MapContainerComponent', () => {
         { 'this is': 'a diff' }
       )
     })
+    it('reuses the constrained view when only layers change', async () => {
+      component['mapViewConstraints'] = { maxZoom: 18 }
+      const previousContext = mapCtxFixture()
+      const currentContext = {
+        ...previousContext,
+        layers: [mapCtxLayerWmsFixture()],
+      }
+
+      await component.ngOnChanges({
+        context: {
+          currentValue: currentContext,
+          previousValue: previousContext,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      })
+
+      const [current, previous] = jest.mocked(computeMapContextDiff).mock
+        .lastCall
+      expect(current.view).toBe(previous.view)
+      expect(current.view).toEqual({ maxZoom: 18, ...previousContext.view })
+    })
+
     describe('resolvedExtentChange emission on view changes', () => {
       it('emits resolvedExtentChange when viewChanges is true and output is subscribed to', async () => {
         const emittedExtents: number[][] = []
