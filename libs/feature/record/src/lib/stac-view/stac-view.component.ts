@@ -4,7 +4,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
-  InjectionToken,
   OnInit,
   ViewChild,
 } from '@angular/core'
@@ -71,9 +70,6 @@ import {
 
 const STAC_ITEMS_PER_PAGE = 12
 const DEBOUNCE_TIME_MS = 500
-export const STAC_ITEM_URL_TEMPLATE = new InjectionToken<string>(
-  'STAC item URL template'
-)
 const ITEM_EXTENT_STYLE = {
   ...DEFAULT_SPATIAL_EXTENT_STYLE,
   'circle-radius': 4,
@@ -116,9 +112,6 @@ export class StacViewComponent implements OnInit, AfterViewInit {
   private metadataViewFacade = inject(MdViewFacade)
   private mapUtils = inject(MapUtilsService)
   private translateService = inject(TranslateService)
-  private readonly itemUrlTemplate = inject(STAC_ITEM_URL_TEMPLATE, {
-    optional: true,
-  })
 
   @ViewChild('mapContainer') mapContainer: MapContainerComponent
 
@@ -193,11 +186,27 @@ export class StacViewComponent implements OnInit, AfterViewInit {
     shareReplay({ bufferSize: 1, refCount: true })
   )
 
-  readonly items$ = this.itemsPage$.pipe(
-    map((page) =>
+  private readonly stacBrowserUrl$ = this.metadataViewFacade.metadata$.pipe(
+    map((metadata) =>
+      metadata && 'onlineResources' in metadata
+        ? metadata.onlineResources?.find(
+            (resource) =>
+              resource.type === 'link' &&
+              resource.role === 'stac-browser' &&
+              isHttpUrl(resource.url?.href)
+          )?.url
+        : undefined
+    ),
+    distinctUntilChanged(
+      (previous, current) => previous?.href === current?.href
+    )
+  )
+
+  readonly items$ = combineLatest([this.itemsPage$, this.stacBrowserUrl$]).pipe(
+    map(([page, browserUrl]) =>
       (page?.document.features ?? []).map((item) => ({
         ...item,
-        stacItemUrl: this.getItemUrl(item),
+        stacItemUrl: this.getItemUrl(item, browserUrl),
       }))
     ),
     shareReplay({ bufferSize: 1, refCount: true })
@@ -344,13 +353,15 @@ export class StacViewComponent implements OnInit, AfterViewInit {
     this.hoveredItem$.next(item)
   }
 
-  private getItemUrl({ collection, id }: StacItem): string | null {
-    if (!this.itemUrlTemplate || !collection || !id) return null
+  private getItemUrl(
+    { id }: StacItem,
+    browserUrl: URL | undefined
+  ): string | null {
+    if (!browserUrl || !id) return null
 
-    const url = this.itemUrlTemplate
-      .replaceAll('${collection}', encodeURIComponent(collection))
-      .replaceAll('${item_id}', encodeURIComponent(id))
-    return isHttpUrl(url) ? url : null
+    const url = new URL(browserUrl.href)
+    url.pathname = `${url.pathname.replace(/\/+$/, '')}/items/${encodeURIComponent(id)}`
+    return url.href
   }
 
   onFootprintClick(features: Feature[]) {

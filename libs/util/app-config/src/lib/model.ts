@@ -93,10 +93,6 @@ export interface MetadataQualityConfig {
   ENABLED: boolean
 }
 
-export interface StacConfig {
-  ITEM_URL_TEMPLATE?: string
-}
-
 export type NewRecordStandard = 'iso19139' | 'iso19115-3'
 
 export interface EditorConfig {
@@ -121,7 +117,6 @@ export interface AppConfig {
   search: SearchConfig | null
   metadataQuality: MetadataQualityConfig | null
   editor: EditorConfig | null
-  stac: StacConfig | null
   translations: CustomTranslationsAllLanguages
 }
 

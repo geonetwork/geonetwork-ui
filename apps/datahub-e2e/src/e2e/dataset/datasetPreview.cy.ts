@@ -544,16 +544,17 @@ describe('Preview section', () => {
     cy.get('@firstItemDate').should('have.text', noDateDate)
   })
 
-  it('draws STAC footprints and links items to the configured browser', () => {
+  it('draws STAC footprints and links items to the browser from the record', () => {
     const itemId = 'scene 01+preview'
-    const itemUrl =
-      'https://stac-browser.example.test/collections/sentinel2-l2a-sen2cor/items/scene%2001%2Bpreview'
+    const browserUrl =
+      'https://stac-browser.example.test/collections/sentinel2-l2a-sen2cor'
+    const itemUrl = `${browserUrl}/items/scene%2001%2Bpreview`
     const collectionStroke: [number, number, number] = [22, 128, 249]
     const highlightStroke: [number, number, number] = [235, 12, 12]
     const geojsonUrl = 'https://data.example.test/stac-preview.geojson'
 
     cy.intercept('GET', '/assets/configuration/default.toml', {
-      fixture: 'config-with-stac-item-url.toml',
+      fixture: 'config-without-default-basemap.toml',
     })
 
     // Give the STAC record a data source so both preview tabs are available.
@@ -564,11 +565,18 @@ describe('Preview section', () => {
         request.continue((response) => {
           for (const { _source } of response.body.hits.hits) {
             if (_source.uuid !== stacCollectionId) continue
-            _source.link.push({
-              name: 'Preview data',
-              protocol: 'WWW:DOWNLOAD:application/geo+json',
-              url: geojsonUrl,
-            })
+            _source.link.push(
+              {
+                name: 'Preview data',
+                protocol: 'WWW:DOWNLOAD:application/geo+json',
+                url: geojsonUrl,
+              },
+              {
+                name: 'browser',
+                protocol: 'WWW:LINK:STAC-BROWSER',
+                url: browserUrl,
+              }
+            )
           }
         })
       }

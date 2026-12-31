@@ -6,7 +6,6 @@ import {
   getOptionalEditorConfig,
   getOptionalMapConfig,
   getOptionalSearchConfig,
-  getStacConfig,
   getThemeConfig,
   isConfigLoaded,
   loadAppConfig,
@@ -553,24 +552,6 @@ new_record_standard = "dcat"
     })
   })
 
-  it('loads the STAC item URL template and clears it when the section is omitted', async () => {
-    const template =
-      'https://stac.example.org/item/${item_id}?collection=${collection}'
-    fetchMock.get(
-      'end:default.toml',
-      () => `${minimalAppConfigFixture()}
-[stac]
-item_url_template = '${template}'
-`
-    )
-
-    await loadAppConfig()
-    expect(getStacConfig()).toEqual({ ITEM_URL_TEMPLATE: template })
-
-    await loadAppConfig(undefined, ['theme'])
-    expect(getStacConfig()).toBeNull()
-  })
-
   describe('loadAppConfig with selected sections', () => {
     let parsed: Record<string, unknown>
     beforeEach(async () => {
@@ -625,7 +606,6 @@ my_key = "my value"
       expect(getOptionalMapConfig()).toBeNull()
       expect(getOptionalSearchConfig()).toBeNull()
       expect(getOptionalEditorConfig()).toBeNull()
-      expect(getStacConfig()).toBeNull()
     })
   })
 })

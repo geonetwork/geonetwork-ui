@@ -4,10 +4,7 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing'
-import {
-  STAC_ITEM_URL_TEMPLATE,
-  StacViewComponent,
-} from './stac-view.component'
+import { StacViewComponent } from './stac-view.component'
 import { provideI18n } from '@geonetwork-ui/util/i18n'
 import {
   DatasetTemporalExtent,
@@ -139,11 +136,6 @@ describe('StacViewComponent', () => {
     await TestBed.configureTestingModule({
       providers: [
         provideI18n(),
-        {
-          provide: STAC_ITEM_URL_TEMPLATE,
-          useValue:
-            'https://stac.example.org/item/${item_id}?collection=${collection}',
-        },
         MockProvider(DataService, {
           getItemsFromStacApi: jest
             .fn()
@@ -601,10 +593,16 @@ describe('StacViewComponent', () => {
     })
   })
 
-  it.each([null, 'javascript:${item_id}'])(
-    'displays items without links when the URL template is %p',
-    fakeAsync((template) => {
-      TestBed.overrideProvider(STAC_ITEM_URL_TEMPLATE, { useValue: template })
+  it.each([undefined, 'javascript:void(0)'])(
+    'disables card and footprint links when the browser URL is %p',
+    fakeAsync((browserUrl) => {
+      TestBed.inject(MdViewFacade).metadata$ = of({
+        ...mockDatasetRecord,
+        onlineResources: browserUrl
+          ? [{ type: 'link', role: 'stac-browser', url: new URL(browserUrl) }]
+          : [],
+      })
+      const open = jest.spyOn(window, 'open').mockImplementation(() => null)
       const dataService = TestBed.inject(DataService)
       jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
         ...mockStacDocument,
@@ -628,14 +626,81 @@ describe('StacViewComponent', () => {
       const card = ngMocks.find('[data-test="stac-item-card"]').nativeElement
       expect(card.hasAttribute('href')).toBe(false)
       const map = ngMocks.findInstance(MockMapContainerComponent)
-      expect(map.context.layers[0]).toMatchObject({
+      const [layer] = map.context.layers as { data: FeatureCollection }[]
+      expect(layer).toMatchObject({
         id: 'stac-item-extents',
         clickable: false,
       })
+      map.featuresClick.emit(layer.data.features)
+      expect(open).not.toHaveBeenCalled()
+    })
+  )
+
+  it.each([
+    '/collections/dinamis-openspot-6-7',
+    '/collections/dinamis-openspot-6-7/',
+  ])(
+    'uses the browser marked in the record for cards and footprints (%s)',
+    fakeAsync((path: string) => {
+      const browserUrl = new URL(`https://browser.example.org${path}?lang=fr`)
+      TestBed.inject(MdViewFacade).metadata$ = of({
+        ...mockDatasetRecord,
+        onlineResources: [
+          {
+            type: 'link',
+            name: 'browser',
+            url: new URL('https://example.org/docs'),
+          },
+          {
+            type: 'link',
+            role: 'stac-browser',
+            name: 'Navigateur',
+            url: browserUrl,
+          },
+        ],
+      })
+      const dataService = TestBed.inject(DataService)
+      jest.mocked(dataService.getItemsFromStacApi).mockResolvedValueOnce({
+        ...mockStacDocument,
+        type: 'FeatureCollection',
+        features: [
+          {
+            ...mockStacDocument.features[0],
+            id: 'item/1',
+            type: 'Feature',
+            geometry: null,
+            links: [],
+            bbox: [1, 2, 3, 4],
+          },
+        ],
+      })
+      const open = jest.spyOn(window, 'open').mockImplementation(() => null)
+
+      createTestComponent()
+      tick(500)
+      fixture.detectChanges()
+
+      const url =
+        'https://browser.example.org/collections/dinamis-openspot-6-7/items/item%2F1?lang=fr'
+      const card = ngMocks.find('[data-test="stac-item-card"]').nativeElement
+      expect(card.getAttribute('href')).toBe(url)
+      const map = ngMocks.findInstance(MockMapContainerComponent)
+      const [layer] = map.context.layers as { data: FeatureCollection }[]
+      expect(layer).toMatchObject({ clickable: true })
+      map.featuresClick.emit(layer.data.features)
+      expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener')
+      expect(browserUrl.pathname).toBe(path)
     })
   )
 
   it('links cards and footprints to the same items and keeps the collection extent across hover and pagination', fakeAsync(() => {
+    const browserUrl = 'https://stac.example.org/collections/collection'
+    TestBed.inject(MdViewFacade).metadata$ = of({
+      ...mockDatasetRecord,
+      onlineResources: [
+        { type: 'link', role: 'stac-browser', url: new URL(browserUrl) },
+      ],
+    })
     const open = jest.spyOn(window, 'open').mockImplementation(() => null)
     const dataService = TestBed.inject(DataService)
     jest
@@ -752,7 +817,7 @@ describe('StacViewComponent', () => {
     map.featuresClick.emit(baseLayer.data.features)
     expect(open).toHaveBeenCalledTimes(1)
     expect(open).toHaveBeenLastCalledWith(
-      'https://stac.example.org/item/item1?collection=first-collection',
+      `${browserUrl}/items/item1`,
       '_blank',
       'noopener'
     )
@@ -761,15 +826,15 @@ describe('StacViewComponent', () => {
       'a[data-test="stac-item-card"]'
     )
     expect(firstCard.nativeElement.getAttribute('href')).toBe(
-      'https://stac.example.org/item/item1?collection=first-collection'
+      `${browserUrl}/items/item1`
     )
     expect(secondCard.nativeElement.getAttribute('href')).toBe(
-      'https://stac.example.org/item/item%2F2?collection=second%20collection'
+      `${browserUrl}/items/item%2F2`
     )
     expect(secondCard.nativeElement.getAttribute('target')).toBe('_blank')
     expect(secondCard.nativeElement.getAttribute('rel')).toBe('noopener')
     expect(cardWithoutBbox.nativeElement.getAttribute('href')).toBe(
-      'https://stac.example.org/item/item-without-bbox?collection=second%20collection'
+      `${browserUrl}/items/item-without-bbox`
     )
     secondCard.nativeElement.dispatchEvent(new MouseEvent('mouseenter'))
     fixture.detectChanges()
@@ -797,7 +862,7 @@ describe('StacViewComponent', () => {
     map.featuresClick.emit(highlight.data.features)
     expect(open).toHaveBeenCalledTimes(2)
     expect(open).toHaveBeenLastCalledWith(
-      'https://stac.example.org/item/item%2F2?collection=second%20collection',
+      `${browserUrl}/items/item%2F2`,
       '_blank',
       'noopener'
     )

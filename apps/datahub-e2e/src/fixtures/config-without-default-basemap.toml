@@ -10,6 +10,3 @@ background_color = "#fdfbff"
 
 [map]
 do_not_use_default_basemap = true
-
-[stac]
-item_url_template = 'https://stac-browser.example.test/collections/${collection}/items/${item_id}'
