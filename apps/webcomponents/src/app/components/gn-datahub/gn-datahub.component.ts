@@ -9,7 +9,12 @@ import {
   OnInit,
   ViewEncapsulation,
 } from '@angular/core'
-import { getGlobalConfig, loadAppConfig } from '@geonetwork-ui/util/app-config'
+import {
+  getCustomTranslations,
+  getGlobalConfig,
+  isConfigLoaded,
+  loadAppConfig,
+} from '@geonetwork-ui/util/app-config'
 import { AsyncPipe } from '@angular/common'
 import { Router } from '@angular/router'
 import { Overlay, OverlayContainer } from '@angular/cdk/overlay'
@@ -95,6 +100,7 @@ export class GnDatahubComponent implements OnInit, OnChanges {
 
   ngOnChanges() {
     useTextLanguage(this.translate, this.textLanguage)
+    if (isConfigLoaded()) this.addCustomTranslations()
   }
 
   ngOnInit() {
@@ -112,8 +118,17 @@ export class GnDatahubComponent implements OnInit, OnChanges {
     this.configReady$ = loadAppConfig(this.configUrl).then(() => {
       standaloneConfigurationObject.apiConfiguration.basePath =
         getGlobalConfig().GN4_API_URL
+      this.addCustomTranslations()
       this.router.initialNavigation()
       return true
     })
+  }
+
+  // only the languages already loaded are extended, otherwise their default translations would never be loaded
+  private addCustomTranslations() {
+    for (const lang of this.translate.getLangs()) {
+      const customTranslations = getCustomTranslations(lang.substring(0, 2)) // removing the right part of e.g. en_EN
+      this.translate.setTranslation(lang, customTranslations, true)
+    }
   }
 }

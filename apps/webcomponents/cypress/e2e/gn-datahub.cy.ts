@@ -134,3 +134,28 @@ it('gn-datahub keyword filter', () => {
   cy.get('gn-ui-dropdown-multiselect[data-cy-field="keyword"]').click()
   cy.get('[role=listbox] input[type=checkbox]').should('have.length.gt', 0)
 })
+
+it('gn-datahub custom translations', () => {
+  cy.intercept('GET', '**/datahub-webcomponent-config.toml', {
+    fixture: 'config-with-custom-translations.toml',
+  })
+  cy.visit('/webcomponents/gn-datahub.html')
+
+  // english is always loaded before the config
+  cy.get('gn-datahub').invoke('attr', 'text-language', 'en')
+  cy.get('datahub-navigation-menu', { timeout: 6000 })
+    .find('button')
+    .eq(1)
+    .should('contain', 'My custom catalog')
+
+  // french is loaded after the config, other labels should keep their default translation
+  cy.get('gn-datahub').invoke('attr', 'text-language', 'fr')
+  cy.get('datahub-navigation-menu')
+    .find('button')
+    .eq(1)
+    .should('contain', 'Mon catalogue personnalisé')
+  cy.get('datahub-navigation-menu')
+    .find('button')
+    .eq(0)
+    .should('contain', 'Accueil')
+})
